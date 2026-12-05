@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:boorusama/core/configs/config/types.dart';
 import 'package:boorusama/core/downloads/downloader/types.dart';
 import 'package:boorusama/core/settings/types.dart';
+import 'package:boorusama/foundation/permissions/local_network.dart';
 import 'package:boorusama/foundation/platform.dart';
 
 import '../../support/boorusama_test_runtime.dart';
@@ -82,6 +83,7 @@ final class ApplicationTestStore {
     Size? viewportSize,
     List<Override> additionalOverrides = const [],
     DownloadService? downloadService,
+    LocalNetworkAccess? localNetworkAccess,
   }) async {
     _lastMount = (
       backend: backend,
@@ -116,6 +118,7 @@ final class ApplicationTestStore {
         favoriteTagRepository: favoriteTagRepository,
         searchHistoryRepository: searchHistoryRepository,
         downloadService: downloadService,
+        localNetworkAccess: localNetworkAccess,
       ),
     );
     addTearDown(() => harness.teardown(tester));

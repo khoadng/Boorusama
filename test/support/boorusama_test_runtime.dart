@@ -28,6 +28,7 @@ import 'package:boorusama/foundation/iap/iap.dart';
 import 'package:boorusama/foundation/info/app_info.dart';
 import 'package:boorusama/foundation/info/device_info.dart';
 import 'package:boorusama/foundation/networking/connectivity_service.dart';
+import 'package:boorusama/foundation/permissions/local_network.dart';
 import 'package:boorusama/foundation/picker.dart';
 import 'package:boorusama/foundation/pincode/pincode.dart';
 import 'package:boorusama/foundation/platform.dart';
@@ -48,6 +49,7 @@ export 'fakes/test_platform_services.dart';
 BoorusamaRuntime createTestBoorusamaRuntime({
   AppPlatform platform = AppPlatform.unknown,
   ConnectivityService? connectivityService,
+  LocalNetworkAccess? localNetworkAccess,
   DeviceAuthenticator? deviceAuthenticator,
   PinCredentialRepositoryFactory? pinCredentialRepositoryFactory,
   WebViewUserAgentService? webViewUserAgentService,
@@ -153,6 +155,8 @@ BoorusamaRuntime createTestBoorusamaRuntime({
       platform: platform,
       connectivityService:
           connectivityService ?? const TestConnectivityService(),
+      localNetworkAccess:
+          localNetworkAccess ?? const UnrestrictedLocalNetworkAccess(),
       deviceAuthenticator:
           deviceAuthenticator ?? const TestDeviceAuthenticator(),
       pinCredentialRepositoryFactory:

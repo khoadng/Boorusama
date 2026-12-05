@@ -1481,5 +1481,18 @@
       "joined": "Joined",
       "last_active": "Last active"
     }
+  },
+  "local_network": {
+    "allow_title": "Allow local network access",
+    "send_description": "To send data, Boorusama connects to your other device over your local network. Your device will ask you to allow this.",
+    "receive_description": "To receive data, Boorusama connects to your other device over your local network. Your device will ask you to allow this.",
+    "profile_description": "This profile connects to $host, which is on your local network. Your device will ask you to allow Boorusama to reach it.",
+    "denied_title": "Can't reach your local network",
+    "denied_description": "Without local network access, Boorusama can't connect to devices on your network.",
+    "blocked_title": "Turn on local network access",
+    "blocked_description": "Your device won't ask again. Turn on local network access for Boorusama in your device settings.",
+    "local_address_note": "This address is on your local network. Your device will ask for local network access the first time you use this profile.",
+    "switch_profile": "Switch profile",
+    "continue_action": "Continue"
   }
 }

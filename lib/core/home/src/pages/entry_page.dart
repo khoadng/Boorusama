@@ -15,8 +15,11 @@ import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
 import '../../../configs/manage/providers.dart';
 import '../../../configs/manage/widgets.dart';
+import '../../../local_network/widgets.dart';
 import '../../../premiums/widgets.dart';
 import '../../../settings/providers.dart';
+import '../controllers/home_page_controller.dart';
+import '../widgets/side_bar_menu.dart';
 import 'empty_booru_config_home_page.dart';
 
 class EntryPage extends ConsumerStatefulWidget {
@@ -170,9 +173,12 @@ class _Boorus extends ConsumerWidget {
     final booruBuilder = ref.watch(booruBuilderProvider(config.auth));
 
     if (booruBuilder != null) {
-      return Builder(
-        key: ValueKey(config),
-        builder: (context) => booruBuilder.homePageBuilder(context),
+      return ProfileLocalNetworkGate(
+        frame: (context, gate) => _LocalNetworkBlockedHome(gate: gate),
+        child: Builder(
+          key: ValueKey(config),
+          builder: (context) => booruBuilder.homePageBuilder(context),
+        ),
       );
     } else {
       final availableConfigs = ref.watch(booruConfigProvider);
@@ -226,6 +232,67 @@ class _Boorus extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LocalNetworkBlockedHome extends ConsumerStatefulWidget {
+  const _LocalNetworkBlockedHome({required this.gate});
+
+  final Widget Function(Widget? secondaryAction) gate;
+
+  @override
+  ConsumerState<_LocalNetworkBlockedHome> createState() =>
+      _LocalNetworkBlockedHomeState();
+}
+
+class _LocalNetworkBlockedHomeState
+    extends ConsumerState<_LocalNetworkBlockedHome> {
+  final scaffoldKey = GlobalKey<ScaffoldState>();
+  late final homeController = HomePageController(scaffoldKey: scaffoldKey);
+
+  @override
+  void dispose() {
+    homeController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isLargeScreen = context.isLargeScreen;
+
+    return Scaffold(
+      key: scaffoldKey,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: isLargeScreen
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.menu),
+                onPressed: () => scaffoldKey.currentState?.openDrawer(),
+              ),
+        title: Text(ref.watchConfig.name),
+      ),
+      drawer: isLargeScreen
+          ? null
+          : InheritedHomePageController(
+              controller: homeController,
+              child: const SideBarMenu(
+                width: 300,
+                padding: EdgeInsets.zero,
+              ),
+            ),
+      body: SafeArea(
+        top: false,
+        child: widget.gate(
+          isLargeScreen
+              ? null
+              : TextButton(
+                  onPressed: () => scaffoldKey.currentState?.openDrawer(),
+                  child: Text(context.t.local_network.switch_profile),
+                ),
         ),
       ),
     );

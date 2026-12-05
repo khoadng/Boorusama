@@ -17,6 +17,7 @@ import '../foundation/info/device_info.dart';
 import '../foundation/info/package_info.dart';
 import '../foundation/loggers/providers.dart';
 import '../foundation/networking/connectivity_service.dart';
+import '../foundation/permissions/local_network.dart';
 import '../foundation/picker.dart';
 import '../foundation/pincode/pincode.dart';
 import '../foundation/platform.dart';
@@ -100,6 +101,9 @@ List<Override> buildBoorusamaOverrides(
     ),
     connectivityServiceProvider.overrideWithValue(
       dependencies.connectivityService,
+    ),
+    localNetworkAccessProvider.overrideWithValue(
+      dependencies.localNetworkAccess,
     ),
     deviceAuthenticatorProvider.overrideWithValue(
       dependencies.deviceAuthenticator,

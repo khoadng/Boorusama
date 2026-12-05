@@ -52,7 +52,7 @@
 		<string>_boorusama._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>$(PRODUCT_NAME) needs local network access to transfer data between your devices.</string>
+	<string>$(PRODUCT_NAME) needs local network access to transfer data between your devices and to reach sites hosted on your network.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>$(PRODUCT_NAME) needs permission to access photos on your device</string>
 	<key>NSPhotoLibraryUsageDescription</key>

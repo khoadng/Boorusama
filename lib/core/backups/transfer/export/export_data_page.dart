@@ -6,6 +6,7 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../../foundation/networking.dart';
+import '../../../local_network/widgets.dart';
 import 'export_data_notifier.dart';
 
 class ExportDataPage extends ConsumerStatefulWidget {
@@ -18,13 +19,12 @@ class ExportDataPage extends ConsumerStatefulWidget {
 class _ExportDataPageState extends ConsumerState<ExportDataPage> {
   @override
   Widget build(BuildContext context) {
-    final notifier = ref.watch(exportDataProvider.notifier);
     final connectedToWifi = ref.watch(connectedToWifiProvider);
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
-        if (didPop) {
-          notifier.stopServer();
+        if (didPop && ref.exists(exportDataProvider)) {
+          ref.read(exportDataProvider.notifier).stopServer();
         }
       },
       child: Scaffold(
@@ -38,15 +38,20 @@ class _ExportDataPageState extends ConsumerState<ExportDataPage> {
             horizontal: 12,
           ),
           child: connectedToWifi
-              ? ref
-                    .watch(exportDataProvider)
-                    .when(
-                      data: (data) => _buildBody(data),
-                      error: (error, _) => Text('Error: $error'),
-                      loading: () => const Center(
-                        child: CircularProgressIndicator(),
-                      ),
-                    )
+              ? LocalNetworkGate(
+                  description: context.t.local_network.send_description,
+                  child: Consumer(
+                    builder: (context, ref, _) => ref
+                        .watch(exportDataProvider)
+                        .when(
+                          data: (data) => _buildBody(data),
+                          error: (error, _) => Text('Error: $error'),
+                          loading: () => const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        ),
+                  ),
+                )
               : _buildNoWifi(context),
         ),
       ),

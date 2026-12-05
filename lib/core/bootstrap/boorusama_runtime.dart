@@ -12,6 +12,7 @@ import '../../foundation/info/app_info.dart';
 import '../../foundation/info/device_info.dart';
 import '../../foundation/loggers.dart';
 import '../../foundation/networking/connectivity_service.dart';
+import '../../foundation/permissions/local_network.dart';
 import '../../foundation/picker.dart';
 import '../../foundation/pincode/pincode.dart';
 import '../../foundation/platform.dart';
@@ -87,6 +88,7 @@ final class BoorusamaRuntimeDependencies {
     required this.persistentCacheStore,
     required this.platform,
     required this.connectivityService,
+    this.localNetworkAccess = const UnrestrictedLocalNetworkAccess(),
     required this.deviceAuthenticator,
     required this.pinCredentialRepositoryFactory,
     required this.windowService,
@@ -128,6 +130,7 @@ final class BoorusamaRuntimeDependencies {
   final AppUpdateBuilder? appUpdateChecker;
   final AppPlatform platform;
   final ConnectivityService connectivityService;
+  final LocalNetworkAccess localNetworkAccess;
   final DeviceAuthenticator deviceAuthenticator;
   final PinCredentialRepositoryFactory pinCredentialRepositoryFactory;
   final WindowService windowService;

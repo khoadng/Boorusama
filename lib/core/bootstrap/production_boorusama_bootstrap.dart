@@ -29,6 +29,7 @@ import '../../foundation/info/package_info.dart';
 import '../../foundation/loggers.dart';
 import '../../foundation/mobile.dart';
 import '../../foundation/networking/plugin_connectivity_service.dart';
+import '../../foundation/permissions/local_network.dart';
 import '../../foundation/pincode/pincode.dart';
 import '../../foundation/platform.dart';
 import '../../foundation/plugin_app_file_picker.dart';
@@ -263,6 +264,9 @@ final class ProductionBoorusamaBootstrap implements BoorusamaBootstrap {
           connectivityService: PluginConnectivityService(
             connectivity: Connectivity(),
           ),
+          localNetworkAccess: platform.isAndroid
+              ? const AndroidLocalNetworkAccess()
+              : const UnrestrictedLocalNetworkAccess(),
           deviceAuthenticator: LocalAuthDeviceAuthenticator(
             localAuthentication: LocalAuthentication(),
           ),

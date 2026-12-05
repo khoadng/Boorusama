@@ -7,3 +7,4 @@ export 'src/widgets/unknown_booru_widgets.dart';
 export 'src/pages/create_booru_config_scaffold.dart';
 export 'src/pages/create_anon_config_page.dart';
 export 'src/widgets/booru_url_form.dart';
+export 'src/widgets/local_network_note.dart';

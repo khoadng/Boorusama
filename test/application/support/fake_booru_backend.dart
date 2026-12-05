@@ -46,6 +46,7 @@ import 'package:boorusama/core/tags/autocompletes/types.dart';
 import 'package:boorusama/core/tags/favorites/types.dart';
 import 'package:boorusama/core/tags/tag/types.dart';
 import 'package:boorusama/foundation/filesystem.dart';
+import 'package:boorusama/foundation/permissions/local_network.dart';
 import 'package:boorusama/foundation/platform.dart';
 import 'package:boorusama/foundation/picker.dart';
 import 'package:boorusama/foundation/pincode/pincode.dart';
@@ -263,6 +264,7 @@ final class FakeBooruBackend {
     AppFilePicker? appFilePicker,
     AppFileSystem? fileSystem,
     ExternalUrlLauncher? externalUrlLauncher,
+    LocalNetworkAccess? localNetworkAccess,
   }) {
     final effectiveConfigs = configs ?? [config];
     final effectiveInitialConfig = initialConfig ?? effectiveConfigs.first;
@@ -297,6 +299,7 @@ final class FakeBooruBackend {
       fileSystem: fileSystem,
       externalUrlLauncher: externalUrlLauncher,
       pinCredentialRepositoryFactory: pinCredentialRepositoryFactory,
+      localNetworkAccess: localNetworkAccess,
     );
   }
 
