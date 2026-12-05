@@ -99,7 +99,6 @@ class DefaultImageGridItem<T extends Post> extends StatelessWidget {
                                   ref: ref,
                                   controller: controller,
                                   initialIndex: index,
-                                  scrollController: autoScrollController,
                                   initialThumbnailUrl: media.url,
                                 );
                               },

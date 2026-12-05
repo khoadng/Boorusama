@@ -1,6 +1,10 @@
 // Dart imports:
 import 'dart:async';
 
+// Flutter imports:
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
@@ -10,9 +14,11 @@ import 'package:material_symbols_icons/symbols.dart';
 // Project imports:
 import '../../../../foundation/mobile.dart';
 import '../../../../foundation/platform.dart';
+import '../../../settings/providers.dart';
 import '../../slideshow/widgets.dart';
 import 'constants.dart';
 import 'drag_sheet.dart';
+import 'lock_dim.dart';
 import 'page_nav_button.dart';
 import 'pointer_count_on_screen.dart';
 import 'post_details_overlay.dart';
@@ -39,7 +45,6 @@ class PostDetailsPageView extends ConsumerStatefulWidget {
     this.maxSize = 0.7,
     this.controller,
     this.onSwipeDownThresholdReached,
-    this.onExit,
     this.onExpanded,
     this.onShrink,
     this.onPageChanged,
@@ -65,7 +70,6 @@ class PostDetailsPageView extends ConsumerStatefulWidget {
   final Widget? bottomSheet;
 
   final void Function()? onSwipeDownThresholdReached;
-  final void Function()? onExit;
   final void Function()? onExpanded;
   final void Function()? onShrink;
   final void Function(int page)? onPageChanged;
@@ -171,7 +175,7 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
         PostDetailsPageViewController(
           initialPage: 0,
           checkIfLargeScreen: widget.checkIfLargeScreen,
-          totalPage: widget.itemCount,
+          totalPage: () => widget.itemCount,
           viewMode: widget.viewMode,
         );
 
@@ -217,7 +221,6 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _controller.restoreSystemStatus();
-      widget.onExit?.call();
     });
   }
 
@@ -244,6 +247,7 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
         SheetState.hidden => SheetState.collapsed,
       };
 
+      _controller.cancelEdgePull();
       widget.onPageChanged?.call(pageNum);
 
       // Hide UI elements when page changes
@@ -331,6 +335,8 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
 
     _pointerCount.dispose();
     _interacting.dispose();
+    _edgeShift.dispose();
+    _edgeSettle.dispose();
     _isSheetAnimating.dispose();
 
     _overlayCurvedAnimation?.dispose();
@@ -420,10 +426,13 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
     return ValueListenableBuilder(
       valueListenable: _controller.forceHideOverlay,
       builder: (_, hide, child) => hide ? const SizedBox.shrink() : child!,
-      child: SideSheet(
+      child: LockDim(
         controller: _controller,
-        sheetBuilder: widget.sheetBuilder,
-        animationController: _sheetAnimController,
+        child: SideSheet(
+          controller: _controller,
+          sheetBuilder: widget.sheetBuilder,
+          animationController: _sheetAnimController,
+        ),
       ),
     );
   }
@@ -441,15 +450,28 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
                   valueListenable: _interacting,
                   builder: (_, interacting, _) => ValueListenableBuilder(
                     valueListenable: _controller.swipe,
-                    builder: (_, swipe, _) => _buildPageView(
-                      swipe,
-                      interacting,
+                    builder: (_, swipe, _) => ValueListenableBuilder(
+                      valueListenable: _controller.locked,
+                      builder: (_, locked, _) => _buildPageView(
+                        swipe && !locked,
+                        interacting,
+                      ),
                     ),
                   ),
                 ),
               ),
               _buildBottomDisplacement(),
             ],
+          ),
+        ),
+        Positioned.fill(
+          child: ValueListenableBuilder(
+            valueListenable: _controller.locked,
+            builder: (_, locked, _) => locked
+                ? const AbsorbPointer(
+                    child: ColoredBox(color: Color(0x99000000)),
+                  )
+                : const SizedBox.shrink(),
           ),
         ),
         if (bottomSheet != null && !isLargeScreen)
@@ -459,39 +481,49 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
               valueListenable: _controller.forceHideBottomSheet,
               builder: (_, hide, _) => hide
                   ? const SizedBox.shrink()
-                  : _bottomInfoAnimController != null
-                  ? SlideTransition(
-                      position: Tween(
-                        begin: const Offset(0, 1),
-                        end: Offset.zero,
-                      ).animate(_bottomInfoAnimController),
-                      child: ColoredBox(
-                        color: Kurumi.themeOf(context).colorScheme.surface,
-                        child: FadeTransition(
-                          opacity:
-                              Tween(
-                                begin: 0.0,
-                                end: 1.0,
-                              ).animate(
-                                CurvedAnimation(
-                                  parent: _bottomInfoAnimController,
-                                  curve: Curves.easeInCubic,
+                  : LockDim(
+                      controller: _controller,
+                      child: _fadeOnEdgePull(
+                        _bottomInfoAnimController != null
+                            ? SlideTransition(
+                                position: Tween(
+                                  begin: const Offset(0, 1),
+                                  end: Offset.zero,
+                                ).animate(_bottomInfoAnimController),
+                                child: ColoredBox(
+                                  color: Kurumi.themeOf(context)
+                                      .colorScheme
+                                      .surface,
+                                  child: FadeTransition(
+                                    opacity:
+                                        Tween(
+                                          begin: 0.0,
+                                          end: 1.0,
+                                        ).animate(
+                                          CurvedAnimation(
+                                            parent: _bottomInfoAnimController,
+                                            curve: Curves.easeInCubic,
+                                          ),
+                                        ),
+                                    child: bottomSheet,
+                                  ),
                                 ),
-                              ),
-                          child: bottomSheet,
-                        ),
+                              )
+                            : bottomSheet,
                       ),
-                    )
-                  : bottomSheet,
+                    ),
             ),
           ),
         Align(
           alignment: Alignment.bottomCenter,
           child: !isLargeScreen
-              ? DragSheet(
-                  sheetBuilder: widget.sheetBuilder,
-                  pageViewController: _controller,
-                  isSheetAnimating: _isSheetAnimating,
+              ? LockDim(
+                  controller: _controller,
+                  child: DragSheet(
+                    sheetBuilder: widget.sheetBuilder,
+                    pageViewController: _controller,
+                    isSheetAnimating: _isSheetAnimating,
+                  ),
                 )
               : const SizedBox.shrink(),
         ),
@@ -506,6 +538,23 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
           disableAnimation: widget.disableAnimation,
         ),
       ],
+    );
+  }
+
+  Widget _fadeOnEdgePull(Widget child) {
+    if (!useVerticalLayout) return child;
+
+    return ValueListenableBuilder(
+      valueListenable: _controller.edgePull,
+      builder: (_, pull, child) => Opacity(
+        opacity: switch (pull) {
+          (edge: PageEdge.end, :final progress, byKey: false) =>
+            1 - progress.clamp(0.0, 1.0),
+          _ => 1,
+        },
+        child: child,
+      ),
+      child: child,
     );
   }
 
@@ -552,20 +601,180 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
       builder: (_, state, _) {
         final blockSwipe = !swipe || state.isExpanded || interacting;
 
-        return PageView.builder(
-          scrollDirection: useVerticalLayout ? Axis.vertical : Axis.horizontal,
-          onPageChanged: blockSwipe && !isPortrait
-              ? (_) => _controller.startCooldownTimer()
-              : null,
-          controller: _controller.pageController,
-          physics: blockSwipe
-              ? const NeverScrollableScrollPhysics()
-              : const _PostDetailsPagePhysics(),
-          itemCount: widget.itemCount,
-          itemBuilder: (context, index) => _buildItem(index, blockSwipe),
+        return NotificationListener<OverscrollIndicatorNotification>(
+          onNotification: _onOverscrollIndicator,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onPageScroll,
+            child: ValueListenableBuilder(
+              valueListenable: _edgeShift,
+              builder: (_, shift, child) => Transform.translate(
+                offset: switch (useVerticalLayout) {
+                  true => Offset(0, -shift),
+                  false => Offset(-shift, 0),
+                },
+                child: child,
+              ),
+              child: PageView.builder(
+                scrollDirection: useVerticalLayout
+                    ? Axis.vertical
+                    : Axis.horizontal,
+                onPageChanged: blockSwipe && !isPortrait
+                    ? (_) => _controller.startCooldownTimer()
+                    : null,
+                controller: _controller.pageController,
+                physics: blockSwipe
+                    ? const NeverScrollableScrollPhysics()
+                    : _pagePhysics,
+                itemCount: widget.itemCount,
+                itemBuilder: (context, index) => _buildItem(index, blockSwipe),
+              ),
+            ),
+          ),
         );
       },
     );
+  }
+
+  final _edgeShift = ValueNotifier(0.0);
+  late final _pagePhysics = _PostDetailsPagePhysics(
+    interceptUserOffset: _interceptEdgeDrag,
+    canPullPastEdge: () =>
+        _controller.canTurnPast(PageEdge.start) ||
+        _controller.canTurnPast(PageEdge.end),
+  );
+  var _edgeDragStartedAtEdge = false;
+  var _edgeDragging = false;
+  var _edgeDragDistance = 0.0;
+  var _edgeWidth = 0.0;
+
+  bool _onOverscrollIndicator(OverscrollIndicatorNotification notification) {
+    final edge = notification.leading ? PageEdge.start : PageEdge.end;
+    if (_controller.canTurnPast(edge)) notification.disallowIndicator();
+    return false;
+  }
+
+  bool _onPageScroll(ScrollNotification notification) {
+    if (notification.depth != 0) return false;
+
+    switch (notification) {
+      case ScrollStartNotification(dragDetails: _?, :final metrics):
+        _edgeSettle.stop();
+        if (_controller.edgePull.value case (
+          byKey: true,
+          edge: _,
+          progress: _,
+        )) {
+          _controller.cancelEdgePull();
+        }
+        _edgeWidth = context.size?.width ?? metrics.viewportDimension;
+        _edgeDragStartedAtEdge = _isAtStart(metrics) || _isAtEnd(metrics);
+        _edgeDragging = true;
+      // Both arrive when a drag ends, so release only once.
+      case UserScrollNotification(direction: ScrollDirection.idle) ||
+              ScrollEndNotification()
+          when _edgeDragging:
+        _edgeDragging = false;
+        _edgeDragStartedAtEdge = false;
+        _releaseEdgeDrag();
+    }
+    return false;
+  }
+
+  bool _isAtStart(ScrollMetrics metrics) =>
+      metrics.pixels <= metrics.minScrollExtent + 0.5;
+
+  bool _isAtEnd(ScrollMetrics metrics) =>
+      metrics.pixels >= metrics.maxScrollExtent - 0.5;
+
+  // Finger travel past an edge feeds the page turn instead of the pager, and
+  // dragging back shrinks it first, so the page only moves once it is gone.
+  double _interceptEdgeDrag(ScrollMetrics metrics, double delta) {
+    if (!_edgeDragStartedAtEdge) return delta;
+
+    final pulling = switch (_edgeDragDistance) {
+      > 0 => true,
+      < 0 => true,
+      _ when delta < 0 && _isAtEnd(metrics) => _controller.canTurnPast(
+        PageEdge.end,
+      ),
+      _ when delta > 0 && _isAtStart(metrics) => _controller.canTurnPast(
+        PageEdge.start,
+      ),
+      _ => false,
+    };
+    if (!pulling) return delta;
+
+    final current = _edgeDragDistance;
+    final next = current - delta;
+    if (next != 0 && next.sign != current.sign && current != 0) {
+      _setEdgeDragDistance(0);
+      return -next;
+    }
+    _setEdgeDragDistance(next);
+    return 0;
+  }
+
+  late final _edgeSettle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
+  );
+
+  void _releaseEdgeDrag() {
+    final reach = kEdgeTurnMaxFraction * _edgeWidth;
+    final distance = _edgeDragDistance.clamp(-reach, reach);
+    final shift = _edgeShift.value;
+    final turning = (_controller.edgePull.value?.progress ?? 0) >= 1;
+    _controller.releaseEdgePull();
+    if (distance == 0) return;
+
+    final settle = CurvedAnimation(
+      parent: _edgeSettle,
+      curve: Curves.easeOutCubic,
+    );
+    void onTick() {
+      if (turning) {
+        _edgeDragDistance = 0;
+        _edgeShift.value = shift * (1 - settle.value);
+      } else {
+        _setEdgeDragDistance(distance * (1 - settle.value));
+      }
+    }
+
+    _edgeSettle
+      ..stop()
+      ..value = 0;
+    settle.addListener(onTick);
+    _edgeSettle.forward().whenCompleteOrCancel(() {
+      settle
+        ..removeListener(onTick)
+        ..dispose();
+      // A new drag stops the settle and carries on from where it got to.
+      if (mounted && _edgeSettle.isCompleted) _setEdgeDragDistance(0);
+    });
+  }
+
+  void _setEdgeDragDistance(double distance) {
+    _edgeDragDistance = distance;
+    if (distance == 0) {
+      _edgeShift.value = 0;
+      _controller.cancelEdgePull();
+      return;
+    }
+
+    final width = _edgeWidth;
+    if (width == 0) return;
+
+    final edge = distance > 0 ? PageEdge.end : PageEdge.start;
+    final fraction = (distance.abs() / width).clamp(0.0, kEdgeTurnMaxFraction);
+    final previous = _controller.edgePull.value?.progress ?? 0;
+    _edgeShift.value = fraction * width * distance.sign;
+    _controller.pullPastEdge(edge, fraction / kEdgeTurnFraction);
+
+    if (previous < 1 &&
+        fraction >= kEdgeTurnFraction &&
+        ref.read(hapticFeedbackLevelProvider).isBalanceAndAbove) {
+      HapticFeedback.selectionClick();
+    }
   }
 
   final _dummyAlwaysFalse = ValueNotifier(false);
@@ -580,7 +789,7 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
               ? Alignment.bottomCenter
               : Alignment.centerRight,
           controller: _controller,
-          visibleWhen: (page) => page < widget.itemCount - 1,
+          edge: PageEdge.end,
           icon: Icon(
             isVertical ? Symbols.keyboard_arrow_down : Symbols.arrow_forward,
           ),
@@ -589,7 +798,7 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
         PageNavButton(
           alignment: isVertical ? Alignment.topCenter : Alignment.centerLeft,
           controller: _controller,
-          visibleWhen: (page) => page > 0,
+          edge: PageEdge.start,
           icon: Icon(
             isVertical ? Symbols.keyboard_arrow_up : Symbols.arrow_back,
           ),
@@ -769,11 +978,36 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
 // if the widget is disposed before the deferred retry fires.
 // See https://github.com/flutter/flutter/pull/48536
 class _PostDetailsPagePhysics extends ScrollPhysics {
-  const _PostDetailsPagePhysics({super.parent});
+  const _PostDetailsPagePhysics({
+    this.interceptUserOffset,
+    this.canPullPastEdge,
+    super.parent,
+  });
+
+  final double Function(ScrollMetrics metrics, double delta)?
+  interceptUserOffset;
+  final bool Function()? canPullPastEdge;
 
   @override
   _PostDetailsPagePhysics applyTo(ScrollPhysics? ancestor) {
-    return _PostDetailsPagePhysics(parent: buildParent(ancestor));
+    return _PostDetailsPagePhysics(
+      interceptUserOffset: interceptUserOffset,
+      canPullPastEdge: canPullPastEdge,
+      parent: buildParent(ancestor),
+    );
+  }
+
+  // A single post has nothing to scroll, so the pager would refuse the drag
+  // that pulls to the next or previous page.
+  @override
+  bool shouldAcceptUserOffset(ScrollMetrics position) =>
+      super.shouldAcceptUserOffset(position) ||
+      (canPullPastEdge?.call() ?? false);
+
+  @override
+  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
+    final remaining = interceptUserOffset?.call(position, offset) ?? offset;
+    return super.applyPhysicsToUserOffset(position, remaining);
   }
 
   @override

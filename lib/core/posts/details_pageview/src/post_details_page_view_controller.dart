@@ -11,13 +11,12 @@ import '../../slideshow/types.dart';
 import 'constants.dart';
 import 'post_details_page_view.dart';
 
-// Dart imports:
 // ignore_for_file: prefer_int_literals
 
 class PostDetailsPageViewController extends ChangeNotifier {
   PostDetailsPageViewController({
     required this.initialPage,
-    required this.totalPage,
+    required int Function() totalPage,
     required this.checkIfLargeScreen,
     this.disableAnimation = false,
     this.initialHideOverlay = false,
@@ -27,7 +26,12 @@ class PostDetailsPageViewController extends ChangeNotifier {
     SlideshowOptions slideshowOptions = const SlideshowOptions(),
     this.viewMode = ViewMode.horizontal,
     this.onBeforeSlideshowAdvance,
-  }) : currentPage = ValueNotifier(initialPage),
+    this.canTurnPastEdge,
+    this.onTurnPastEdge,
+    this.onStepPastEdge,
+    this.edgeTurnLabel,
+  }) : _totalPage = totalPage,
+       currentPage = ValueNotifier(initialPage),
        overlay = ValueNotifier(!initialHideOverlay),
        bottomSheet = ValueNotifier(!initialHideOverlay),
        hoverToControlOverlay = ValueNotifier(hoverToControlOverlay),
@@ -35,7 +39,8 @@ class PostDetailsPageViewController extends ChangeNotifier {
        _initialSlideshowOptions = slideshowOptions;
 
   final int initialPage;
-  final int totalPage;
+  final int Function() _totalPage;
+  int get totalPage => _totalPage();
   final bool initialHideOverlay;
   final double maxSize;
   final double thresholdSizeToExpand;
@@ -43,6 +48,10 @@ class PostDetailsPageViewController extends ChangeNotifier {
   final ViewMode viewMode;
   final SlideshowOptions _initialSlideshowOptions;
   final SlideshowAdvanceCallback? onBeforeSlideshowAdvance;
+  final bool Function(PageEdge edge)? canTurnPastEdge;
+  final void Function(PageEdge edge)? onTurnPastEdge;
+  final void Function(PageEdge edge)? onStepPastEdge;
+  final String Function(PageEdge edge)? edgeTurnLabel;
 
   // Use for large screen when details is on the side to prevent spamming
   Timer? _debounceTimer;
@@ -61,6 +70,8 @@ class PostDetailsPageViewController extends ChangeNotifier {
 
   int get page => currentPage.value;
   bool get isExpanded => sheetState.value.isExpanded;
+  double get sideSheetInset =>
+      checkIfLargeScreen() && isExpanded ? kSideSheetWidth : 0;
   bool get useVerticalLayout =>
       viewMode == ViewMode.vertical && !checkIfLargeScreen();
 
@@ -99,6 +110,8 @@ class PostDetailsPageViewController extends ChangeNotifier {
   final forceHideBottomSheet = ValueNotifier(false);
   final cooldown = ValueNotifier(false);
   final keyboardShortcutsEnabled = ValueNotifier(true);
+  final edgePull = ValueNotifier<EdgePull?>(null);
+  final locked = ValueNotifier(false);
 
   var previouslyForcedShowUIByDrag = false;
 
@@ -354,10 +367,73 @@ class PostDetailsPageViewController extends ChangeNotifier {
     _pageController.jumpToPage(page);
   }
 
+  // After the post list changes, the pager may already sit at the target
+  // offset (it clamps when the list shrinks), so jumping alone may not
+  // report the new index.
+  void showPage(int page) {
+    _pageController.jumpToPage(page);
+    currentPage.value = page;
+  }
+
+  bool canTurnPast(PageEdge edge) =>
+      onTurnPastEdge != null &&
+      (canTurnPastEdge?.call(edge) ?? false) &&
+      switch (edge) {
+        PageEdge.start => page <= 0,
+        PageEdge.end => page >= totalPage - 1,
+      };
+
+  void pullPastEdge(PageEdge edge, double progress) {
+    edgePull.value = canTurnPast(edge)
+        ? (edge: edge, progress: progress, byKey: false)
+        : null;
+  }
+
+  // Only a pull commits on release. A turn armed by a key waits for the key.
+  void releaseEdgePull() {
+    switch (edgePull.value) {
+      case (:final edge, :final progress, byKey: false) when progress >= 1:
+        turnPastEdge(edge);
+      case _:
+        edgePull.value = null;
+    }
+  }
+
+  void cancelEdgePull() => edgePull.value = null;
+
+  void turnPastEdge(PageEdge edge) {
+    cancelEdgePull();
+    if (canTurnPast(edge)) onTurnPastEdge?.call(edge);
+  }
+
+  bool _stepTowards(PageEdge edge, {required bool repeat}) {
+    switch (edgePull.value) {
+      case (edge: final armed, progress: >= 1, byKey: _) when armed != edge:
+        cancelEdgePull();
+        return true;
+      case (edge: final armed, progress: >= 1, byKey: _) when armed == edge:
+        if (!repeat) turnPastEdge(edge);
+        return true;
+      case _ when canTurnPast(edge):
+        edgePull.value = (edge: edge, progress: 1, byKey: true);
+        return true;
+      case _:
+        return false;
+    }
+  }
+
   Future<void> nextPage({
     Duration? duration,
     Curve? curve,
+    bool repeat = false,
   }) async {
+    if (locked.value || (repeat && _animatingStep)) return;
+    if (_stepTowards(PageEdge.end, repeat: repeat)) return;
+    if (page >= totalPage - 1) {
+      onStepPastEdge?.call(PageEdge.end);
+      return;
+    }
+
     final nextPage = page + 1;
 
     if (duration == Duration.zero) {
@@ -365,17 +441,21 @@ class PostDetailsPageViewController extends ChangeNotifier {
       return;
     }
 
-    return animateToPage(
-      nextPage,
-      duration: duration,
-      curve: curve,
-    );
+    return _animateStep(nextPage, duration: duration, curve: curve);
   }
 
   Future<void> previousPage({
     Duration? duration,
     Curve? curve,
+    bool repeat = false,
   }) async {
+    if (locked.value || (repeat && _animatingStep)) return;
+    if (_stepTowards(PageEdge.start, repeat: repeat)) return;
+    if (page <= 0) {
+      onStepPastEdge?.call(PageEdge.start);
+      return;
+    }
+
     final prevPage = page - 1;
 
     if (duration == Duration.zero) {
@@ -383,11 +463,24 @@ class PostDetailsPageViewController extends ChangeNotifier {
       return;
     }
 
-    return animateToPage(
-      page - 1,
-      duration: duration,
-      curve: curve,
-    );
+    return _animateStep(prevPage, duration: duration, curve: curve);
+  }
+
+  // A held key repeats faster than a step animates. Restarting the animation
+  // on every repeat keeps it in its slow ease-in, so the page barely moves.
+  var _animatingStep = false;
+
+  Future<void> _animateStep(
+    int page, {
+    Duration? duration,
+    Curve? curve,
+  }) async {
+    _animatingStep = true;
+    try {
+      await animateToPage(page, duration: duration, curve: curve);
+    } finally {
+      _animatingStep = false;
+    }
   }
 
   Future<void> animateToPage(
@@ -621,10 +714,19 @@ class PostDetailsPageViewController extends ChangeNotifier {
     forceHideOverlay.dispose();
     forceHideBottomSheet.dispose();
     keyboardShortcutsEnabled.dispose();
+    edgePull.dispose();
+    locked.dispose();
 
     super.dispose();
   }
 }
+
+const kEdgeTurnFraction = 0.3;
+const kEdgeTurnMaxFraction = 0.35;
+
+enum PageEdge { start, end }
+
+typedef EdgePull = ({PageEdge edge, double progress, bool byKey});
 
 enum SheetState {
   /// When the sheet is completely expanded

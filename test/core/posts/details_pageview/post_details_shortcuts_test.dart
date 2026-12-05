@@ -19,7 +19,7 @@ void main() {
       addTearDown(tester.view.reset);
       final controller = PostDetailsPageViewController(
         initialPage: 0,
-        totalPage: 1,
+        totalPage: () => 1,
         checkIfLargeScreen: () => true,
       );
       addTearDown(controller.dispose);

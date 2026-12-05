@@ -76,17 +76,40 @@ class _PostGridState<T extends Post> extends ConsumerState<PostGrid<T>> {
   late final SelectionModeController _selectionModeController;
 
   final ValueNotifier<bool> _disableHero = ValueNotifier(false);
+  var _revealFocusedPost = false;
 
   @override
   void initState() {
     super.initState();
+    widget.controller.focusedPostId.addListener(_onFocusedPostChanged);
 
     _selectionModeController =
         widget.selectionModeController ?? SelectionModeController();
   }
 
+  void _onFocusedPostChanged() => _revealFocusedPost = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!TickerMode.valuesOf(context).enabled || !_revealFocusedPost) return;
+    _revealFocusedPost = false;
+
+    if (ref.read(settingsProvider).reduceAnimations) return;
+
+    final id = widget.controller.focusedPostId.value;
+    final index = widget.controller.posts.indexWhere((post) => post.id == id);
+    if (index < 0) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _autoScrollController.scrollToIndex(index);
+    });
+  }
+
   @override
   void dispose() {
+    widget.controller.focusedPostId.removeListener(_onFocusedPostChanged);
     super.dispose();
     if (widget.selectionModeController == null) {
       _selectionModeController.dispose();

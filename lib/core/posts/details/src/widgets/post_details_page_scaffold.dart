@@ -74,8 +74,6 @@ class PostDetailsPageScaffold<T extends Post> extends ConsumerStatefulWidget {
 
 class _PostDetailPageScaffoldState<T extends Post>
     extends ConsumerState<PostDetailsPageScaffold<T>> {
-  late final _posts = widget.posts;
-
   PostDetailsPageViewController? _pageViewController;
   PostDetailsPageViewController get _controller {
     return _pageViewController ??= PostDetailsPageViewScope.of(context);
@@ -86,7 +84,7 @@ class _PostDetailPageScaffoldState<T extends Post>
   ValueNotifier<bool> visibilityNotifier = ValueNotifier(false);
   late final _isInitPage = widget.isInitPage;
 
-  List<T> get posts => _posts;
+  List<T> get posts => widget.posts;
 
   @override
   void initState() {
@@ -110,7 +108,7 @@ class _PostDetailPageScaffoldState<T extends Post>
 
     _volumeKeyPageNavigator ??= VolumeKeyPageNavigator(
       pageViewController: _controller,
-      totalPosts: _posts.length,
+      totalPosts: () => widget.posts.length,
       visibilityNotifier: visibilityNotifier,
       enableVolumeKeyViewerNavigation: () => ref.read(
         settingsProvider.select((value) => value.volumeKeyViewerNavigation),
@@ -315,9 +313,6 @@ class _PostDetailPageScaffoldState<T extends Post>
         ),
         checkIfLargeScreen: () => context.isLargeScreen,
         controller: _controller,
-        onExit: () {
-          widget.controller.onExit();
-        },
         itemCount: posts.length,
         leftActions: [
           KurumiCircularIconButton(

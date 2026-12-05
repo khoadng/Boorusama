@@ -148,8 +148,7 @@ class PostDetailsDataLoadingTransitionPage extends ConsumerWidget {
 
             final detailsContext = DetailsRouteContext(
               initialIndex: 0,
-              posts: [post],
-              scrollController: null,
+              feed: FixedPostFeed([post]),
               isDesktop: false,
               hero: false,
               initialThumbnailUrl: null,

@@ -82,13 +82,10 @@ class SzurubooruBuilder extends BaseBooruBuilder {
 
   @override
   PostDetailsPageBuilder get postDetailsPageBuilder => (context, payload) {
-    final posts = payload.posts.map((e) => e as SzurubooruPost).toList();
-
     return PostDetailsScope(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: posts,
-      scrollController: payload.scrollController,
+      feed: payload.feedOf<SzurubooruPost>(),
       dislclaimer: payload.dislclaimer,
       child: const DefaultPostDetailsPage<SzurubooruPost>(),
     );

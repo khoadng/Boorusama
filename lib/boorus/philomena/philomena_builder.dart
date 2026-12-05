@@ -49,13 +49,10 @@ class PhilomenaBuilder extends BaseBooruBuilder {
 
   @override
   PostDetailsPageBuilder get postDetailsPageBuilder => (context, payload) {
-    final posts = payload.posts.map((e) => e as PhilomenaPost).toList();
-
     return PostDetailsScope(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: posts,
-      scrollController: payload.scrollController,
+      feed: payload.feedOf<PhilomenaPost>(),
       dislclaimer: payload.dislclaimer,
       child: const DefaultPostDetailsPage<PhilomenaPost>(),
     );

@@ -70,3 +70,18 @@ Post currentDetailPost(WidgetTester tester) => tester
     .controller
     .currentPost
     .value;
+
+/// Text drawn outside any Material falls back to the app's error style, a
+/// yellow double underline, without failing a test on its own.
+Finder textMissingMaterial() => find.byWidgetPredicate((widget) {
+  if (widget is! RichText) return false;
+  var missing = false;
+  widget.text.visitChildren((span) {
+    final style = span.style;
+    missing |=
+        style?.decorationStyle == TextDecorationStyle.double &&
+        style?.decorationColor == const Color(0xFFFFFF00);
+    return !missing;
+  });
+  return missing;
+}, description: 'text missing a Material ancestor');

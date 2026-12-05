@@ -4,7 +4,6 @@ import 'dart:async';
 // Package imports:
 import 'package:foundation/foundation.dart';
 import 'package:kurumi/material.dart';
-import 'package:scroll_to_index/scroll_to_index.dart';
 
 // Project imports:
 import '../../../../videos/engines/types.dart';
@@ -20,21 +19,19 @@ enum PlayPauseAction { play, pause }
 
 class PostDetailsController<T extends Post> extends ChangeNotifier {
   PostDetailsController({
-    required this.scrollController,
     required int initialPage,
-    required this.posts,
+    required List<T> Function() posts,
     required this.initialThumbnailUrl,
-    required this.reduceAnimations,
     required this.dislclaimer,
     required this.doubleTapSeekDuration,
   }) : currentPage = ValueNotifier(initialPage),
        _initialPage = initialPage,
-       currentPost = ValueNotifier(posts[initialPage]),
+       _posts = posts,
+       currentPost = ValueNotifier(posts()[initialPage]),
        _playback = VideoPlaybackManager(),
        currentSettledPage = ValueNotifier(null);
-  final AutoScrollController? scrollController;
-  final bool reduceAnimations;
-  final List<T> posts;
+  final List<T> Function() _posts;
+  List<T> get posts => _posts();
   final int _initialPage;
   final String? initialThumbnailUrl;
   final String? dislclaimer;
@@ -59,12 +56,15 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
     }
   }
 
+  int? _settledPostId;
+
   void onPageSettled(int page) {
-    if (page == currentSettledPage.value) return;
+    final post = posts.getOrNull(page);
+    // A page turn can land a different post at the same index.
+    if (page == currentSettledPage.value && post?.id == _settledPostId) return;
 
     currentSettledPage.value = page;
-
-    final post = posts.getOrNull(page);
+    _settledPostId = post?.id;
 
     if (post != null) {
       _playback.resetProgress();
@@ -73,16 +73,6 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
         playVideo(post.id);
       });
     }
-  }
-
-  void onExit() {
-    // https://github.com/quire-io/scroll-to-index/issues/44
-    // skip scrolling if reduceAnimations is enabled due to a limitation in the package
-    if (reduceAnimations) return;
-
-    final page = currentPage.value;
-
-    scrollController?.scrollToIndex(page);
   }
 
   final _seekDirection = ValueNotifier<SeekDirection?>(null);

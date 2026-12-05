@@ -30,9 +30,33 @@ class _PostDetailsShortcutsState extends State<PostDetailsShortcuts> {
   final _pageNode = FocusNode(debugLabel: 'PostDetailsPage');
 
   @override
+  void initState() {
+    super.initState();
+    widget.controller.locked.addListener(_onLockedChanged);
+  }
+
+  @override
+  void didUpdateWidget(PostDetailsShortcuts oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.locked.removeListener(_onLockedChanged);
+      widget.controller.locked.addListener(_onLockedChanged);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.controller.locked.removeListener(_onLockedChanged);
     _pageNode.dispose();
     super.dispose();
+  }
+
+  // The controls go out of reach while a page loads, so keep focus on the
+  // page and the arrows work as soon as the new page lands.
+  void _onLockedChanged() {
+    if (widget.controller.locked.value && !_pageNode.hasPrimaryFocus) {
+      _pageNode.requestFocus();
+    }
   }
 
   // Arrows only act on the page while the page itself holds focus. Once a
@@ -43,26 +67,24 @@ class _PostDetailsShortcutsState extends State<PostDetailsShortcuts> {
       return KeyEventResult.ignored;
     }
     if (!node.hasPrimaryFocus ||
-        !widget.controller.keyboardShortcutsEnabled.value) {
+        !widget.controller.keyboardShortcutsEnabled.value ||
+        widget.controller.locked.value) {
       return KeyEventResult.ignored;
     }
 
     final duration = widget.isLargeScreen ? Duration.zero : null;
     final vertical = widget.useVerticalLayout;
+    final repeat = event is KeyRepeatEvent;
+    void next() =>
+        widget.controller.nextPage(duration: duration, repeat: repeat);
+    void previous() =>
+        widget.controller.previousPage(duration: duration, repeat: repeat);
 
     return switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowDown when vertical => _handled(
-        () => widget.controller.nextPage(duration: duration),
-      ),
-      LogicalKeyboardKey.arrowRight when !vertical => _handled(
-        () => widget.controller.nextPage(duration: duration),
-      ),
-      LogicalKeyboardKey.arrowUp when vertical => _handled(
-        () => widget.controller.previousPage(duration: duration),
-      ),
-      LogicalKeyboardKey.arrowLeft when !vertical => _handled(
-        () => widget.controller.previousPage(duration: duration),
-      ),
+      LogicalKeyboardKey.arrowDown when vertical => _handled(next),
+      LogicalKeyboardKey.arrowRight when !vertical => _handled(next),
+      LogicalKeyboardKey.arrowUp when vertical => _handled(previous),
+      LogicalKeyboardKey.arrowLeft when !vertical => _handled(previous),
       LogicalKeyboardKey.arrowUp => _enterControls(TraversalDirection.up),
       LogicalKeyboardKey.arrowDown => _enterControls(TraversalDirection.down),
       LogicalKeyboardKey.arrowLeft => _enterControls(TraversalDirection.left),

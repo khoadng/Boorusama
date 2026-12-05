@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../widgets/widgets.dart';
+import 'lock_dim.dart';
 import 'post_details_page_view_controller.dart';
 
 class PostDetailsOverlay extends StatelessWidget {
@@ -90,23 +91,32 @@ class PostDetailsOverlay extends StatelessWidget {
                 const SizedBox(
                   width: 4,
                 ),
-                ...leftActions,
+                LockDim(
+                  controller: controller,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: leftActions,
+                  ),
+                ),
               ],
             ),
           ),
           Flexible(
-            child: OverflowBar(
-              children: [
-                ...actions,
-                const SizedBox(width: 8),
-                _SheetControlButton(
-                  controller: controller,
-                  isLargeScreen: isLargeScreen,
-                  useVerticalLayout: useVerticalLayout,
-                  disableAnimation: disableAnimation,
-                  sheetAnimController: sheetAnimController,
-                ),
-              ],
+            child: LockDim(
+              controller: controller,
+              child: OverflowBar(
+                children: [
+                  ...actions,
+                  const SizedBox(width: 8),
+                  _SheetControlButton(
+                    controller: controller,
+                    isLargeScreen: isLargeScreen,
+                    useVerticalLayout: useVerticalLayout,
+                    disableAnimation: disableAnimation,
+                    sheetAnimController: sheetAnimController,
+                  ),
+                ],
+              ),
             ),
           ),
         ],

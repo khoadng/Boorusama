@@ -81,13 +81,10 @@ class DanbooruBuilder extends BaseBooruBuilder {
 
   @override
   PostDetailsPageBuilder get postDetailsPageBuilder => (context, payload) {
-    final posts = payload.posts.map((e) => e as DanbooruPost).toList();
-
     return PostDetailsScope<DanbooruPost>(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: posts,
-      scrollController: payload.scrollController,
+      feed: payload.feedOf<DanbooruPost>(),
       dislclaimer: payload.dislclaimer,
       child: const DanbooruPostDetailsPage(),
     );

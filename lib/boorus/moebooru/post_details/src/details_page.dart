@@ -18,13 +18,10 @@ class MoebooruPostDetailsPage extends StatelessWidget {
   const MoebooruPostDetailsPage({super.key});
 
   static Widget fromRouteData(DetailsRouteContext payload) {
-    final posts = payload.posts.map((e) => e as MoebooruPost).toList();
-
     return PostDetailsScope(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: posts,
-      scrollController: payload.scrollController,
+      feed: payload.feedOf<MoebooruPost>(),
       dislclaimer: payload.dislclaimer,
       child: const MoebooruPostDetailsPage(),
     );

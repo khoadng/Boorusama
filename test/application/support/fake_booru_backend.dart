@@ -160,27 +160,29 @@ final class FakeBooruDetailsRequest {
 }
 
 final class FakeBooruBackend {
-  FakeBooruBackend({this.strictPostScripts = false})
-    : config = BooruConfig.defaultConfig(
-        booruType: BooruType.danbooru,
-        url: siteUrl,
-        customDownloadFileNameFormat: null,
-      ).copyWith(name: 'Headless Booru'),
-      posts = [
-        TestPost(
-          id: 101,
-          tags: const {'cat', 'blue_hair'},
-          source: RawWebSource(
-            faviconUrl: null,
-            url: 'https://source.booru.test/101',
-            uri: Uri.parse('https://source.booru.test/101'),
-          ),
-        ),
-        TestPost(
-          id: 102,
-          tags: const {'landscape'},
-        ),
-      ] {
+  FakeBooruBackend({
+    this.strictPostScripts = false,
+    this.showTagsAndRelatedPosts = false,
+  }) : config = BooruConfig.defaultConfig(
+         booruType: BooruType.danbooru,
+         url: siteUrl,
+         customDownloadFileNameFormat: null,
+       ).copyWith(name: 'Headless Booru'),
+       posts = [
+         TestPost(
+           id: 101,
+           tags: const {'cat', 'blue_hair'},
+           source: RawWebSource(
+             faviconUrl: null,
+             url: 'https://source.booru.test/101',
+             uri: Uri.parse('https://source.booru.test/101'),
+           ),
+         ),
+         TestPost(
+           id: 102,
+           tags: const {'landscape'},
+         ),
+       ] {
     configB = BooruConfig.fromJson({
       ...config.toJson(),
       'id': 2,
@@ -201,7 +203,8 @@ final class FakeBooruBackend {
       BooruType.danbooru,
       BooruComponents(
         parser: DefaultBooruParser(config: _testDanbooruYaml),
-        createBuilder: _FakeBooruBuilder.new,
+        createBuilder: () =>
+            _FakeBooruBuilder(showTagsAndRelatedPosts: showTagsAndRelatedPosts),
         createRepository: (ref) => _FakeBooruRepository(
           ref: ref,
           backend: this,
@@ -219,6 +222,9 @@ final class FakeBooruBackend {
   final BooruConfig config;
   final List<TestPost> posts;
   final bool strictPostScripts;
+
+  /// Adds the tag list and a related posts preview to the full details sheet.
+  final bool showTagsAndRelatedPosts;
   late final BooruConfig configB;
   late final List<TestPost> postsB;
   final requests = <Object>[];
@@ -692,6 +698,10 @@ final class _FakePostRepository implements PostRepository<Post> {
 }
 
 final class _FakeBooruBuilder extends BaseBooruBuilder {
+  _FakeBooruBuilder({required this.showTagsAndRelatedPosts});
+
+  final bool showTagsAndRelatedPosts;
+
   @override
   PostDetailsUIBuilder get postDetailsUIBuilder => PostDetailsUIBuilder(
     preview: {
@@ -702,6 +712,10 @@ final class _FakeBooruBuilder extends BaseBooruBuilder {
       DetailsPart.toolbar: (context) =>
           const DefaultInheritedPostActionToolbar(),
       DetailsPart.source: (context) => const DefaultInheritedSourceSection(),
+      if (showTagsAndRelatedPosts) ...{
+        DetailsPart.tags: (context) => const DefaultInheritedTagsTile(),
+        DetailsPart.relatedPosts: (context) => const _FakeRelatedPosts(),
+      },
     },
   );
 
@@ -725,6 +739,24 @@ final class _FakeBooruBuilder extends BaseBooruBuilder {
   @override
   CharacterPageBuilder? get characterPageBuilder =>
       (context, characterName) => _FakeArtistPage(artistName: characterName);
+}
+
+/// Posts every fake post lists as related, so a viewer can open a viewer.
+final fakeRelatedPosts = [
+  for (var id = 301; id <= 303; id++)
+    TestPost(id: id, thumbnailImageUrl: 'https://headless.booru.test/$id.jpg'),
+];
+
+class _FakeRelatedPosts extends ConsumerWidget {
+  const _FakeRelatedPosts();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      SliverPreviewPostGrid<Post>(
+        posts: fakeRelatedPosts,
+        auth: ref.watchConfigAuth,
+        imageUrl: (post) => post.thumbnailImageUrl,
+      );
 }
 
 class _FakeFavoritesPage extends ConsumerWidget {

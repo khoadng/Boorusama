@@ -32,7 +32,7 @@ class GelbooruV2PostDetailsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final configSearch = ref.watchConfigSearch;
 
-    final postId = payload.posts.getOrNull(payload.initialIndex)?.id;
+    final postId = payload.feed.posts.getOrNull(payload.initialIndex)?.id;
 
     if (postId == null) {
       return InvalidPage(message: 'Invalid post: $postId');
@@ -62,13 +62,10 @@ class GelbooruV2PostDetailsPage extends ConsumerWidget {
       );
     }
 
-    final posts = payload.posts.map((e) => e as GelbooruV2Post).toList();
-
     return PostDetailsScope(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: posts,
-      scrollController: payload.scrollController,
+      feed: payload.feedOf<GelbooruV2Post>(),
       dislclaimer: payload.dislclaimer,
       child: const DefaultPostDetailsPage<GelbooruV2Post>(),
     );
@@ -90,8 +87,7 @@ class _PayloadPostDetailsPage<T extends Post> extends ConsumerWidget {
     return PostDetailsScope(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: payload.posts.map((e) => e as GelbooruV2Post).toList(),
-      scrollController: payload.scrollController,
+      feed: payload.feedOf<GelbooruV2Post>(),
       dislclaimer: payload.dislclaimer,
       child: const DefaultPostDetailsPage<GelbooruV2Post>(),
     );
@@ -127,8 +123,7 @@ class _PostDetailsDataLoadingTransitionPage extends ConsumerWidget {
 
             final detailsContext = DetailsRouteContext(
               initialIndex: 0,
-              posts: [post],
-              scrollController: null,
+              feed: FixedPostFeed([post]),
               isDesktop: false,
               hero: false,
               initialThumbnailUrl: null,

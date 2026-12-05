@@ -73,13 +73,10 @@ class E621Builder extends BaseBooruBuilder {
 
   @override
   PostDetailsPageBuilder get postDetailsPageBuilder => (context, payload) {
-    final posts = payload.posts.map((e) => e as E621Post).toList();
-
     return PostDetailsScope(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: posts,
-      scrollController: payload.scrollController,
+      feed: payload.feedOf<E621Post>(),
       dislclaimer: payload.dislclaimer,
       child: const DefaultPostDetailsPage<E621Post>(),
     );

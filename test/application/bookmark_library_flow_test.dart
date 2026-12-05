@@ -398,6 +398,116 @@ void main() {
       expect(_bookmarkIcon(tester).fill, 1);
     },
   );
+  testWidgets(
+    'swipes between bookmarks in the library viewer and keeps the current '
+    'one on screen after removing it',
+    (tester) async {
+      final backend = FakeBooruBackend(strictPostScripts: true);
+      backend
+        ..enqueuePosts(
+          siteUrl: backend.config.url,
+          page: 1,
+          posts: [
+            _post(
+              101,
+              tags: const {'cat'},
+              sourceUrl: 'https://s.test/101',
+              imageUrl: 'https://images.test/a-101.png',
+            ),
+            _post(
+              102,
+              tags: const {'dog'},
+              sourceUrl: 'https://s.test/102',
+              imageUrl: 'https://images.test/a-102.png',
+            ),
+          ],
+        )
+        ..enqueuePosts(siteUrl: backend.config.url, page: 2, posts: const []);
+      final store = ApplicationTestStore.withProfiles(backend.config);
+      final harness = await _mount(tester, backend, store);
+      final driver = AppFlowDriver(tester: tester, harness: harness);
+
+      await _waitForSourcePost(harness, tester, 101);
+      await driver.openPost(101);
+      await _tapBookmark(tester);
+      await harness.pumpUntil(
+        tester,
+        () => store.bookmarkRepository.bookmarks.length == 1,
+        description: 'bookmark 101 to persist',
+      );
+      await _swipeViewer(tester, harness, next: true);
+      expect(currentDetailPost(tester).id, 102);
+      await _tapBookmark(tester);
+      await harness.pumpUntil(
+        tester,
+        () => store.bookmarkRepository.bookmarks.length == 2,
+        description: 'both bookmarks to persist',
+      );
+
+      await driver.goBack();
+      await harness.pumpUntilFound(tester, find.byType(PostGrid<Post>));
+      await driver.openBookmarks();
+      final opened = store.bookmarkRepository.bookmarks.firstWhere(
+        (b) => b.postId == 102,
+      );
+      await driver.openBookmarkDetails(
+        postId: 102,
+        booruId: opened.booruId,
+        sourceUrl: opened.sourceUrl,
+      );
+      await harness.settle(tester);
+
+      var towardOther = true;
+      await _swipeViewer(tester, harness, next: towardOther);
+      if (_bookmarkedPostId(tester) != 101) {
+        towardOther = false;
+        await _swipeViewer(tester, harness, next: towardOther);
+      }
+      expect(_bookmarkedPostId(tester), 101);
+
+      await _tapBookmark(tester);
+      await harness.pumpUntil(
+        tester,
+        () => store.bookmarkRepository.bookmarks.length == 1,
+        description: 'bookmark 101 to be removed from the viewer',
+      );
+      await harness.settle(tester);
+      expect(_bookmarkedPostId(tester), 101);
+
+      await _swipeViewer(tester, harness, next: !towardOther);
+      expect(_bookmarkedPostId(tester), 102);
+
+      await driver.goBack();
+      await harness.pumpUntil(
+        tester,
+        () => bookmarkTile(
+          postId: 101,
+          booruId: opened.booruId,
+        ).evaluate().isEmpty,
+        description: 'removed bookmark tile to leave the library',
+      );
+      expect(
+        bookmarkTile(postId: 102, booruId: opened.booruId),
+        findsOneWidget,
+      );
+    },
+  );
+}
+
+int _bookmarkedPostId(WidgetTester tester) =>
+    (currentDetailPost(tester) as BookmarkPost).bookmark.postId ?? -1;
+
+Future<void> _swipeViewer(
+  WidgetTester tester,
+  HeadlessAppHarness harness, {
+  required bool next,
+}) async {
+  final pages = find
+      .descendant(of: postDetailsScaffold(), matching: find.byType(PageView))
+      .first;
+  await tester.fling(pages, Offset(next ? -300 : 300, 0), 1500);
+  await tester.pump();
+  await harness.settle(tester);
 }
 
 Future<HeadlessAppHarness> _mount(

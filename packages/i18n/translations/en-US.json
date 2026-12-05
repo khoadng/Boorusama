@@ -1418,8 +1418,15 @@
       "highres": "Caution: The app is displaying high-resolution images using mobile data."
     },
     "load_more": "Load more",
+    "loading_more": "Loading more…",
     "nore_more_data": "That's all for now",
     "page_label": "Page $page",
+    "loading_page": "Loading page $page…",
+    "page_failed": "Couldn't load page $page",
+    "pull_to_load": "Pull to load",
+    "release_to_load": "Release to load",
+    "click_to_load": "Click to load",
+    "press_again_to_load": "Press again to load",
     "next_page": "Next page",
     "previous_page": "Previous page"
   },

@@ -138,8 +138,7 @@ class BaseBooruBuilder implements BooruBuilder {
     return PostDetailsScope(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: payload.posts,
-      scrollController: payload.scrollController,
+      feed: payload.feed,
       dislclaimer: payload.dislclaimer,
       child: const DefaultPostDetailsPage(),
     );

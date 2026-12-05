@@ -38,18 +38,12 @@ class BookmarkDetailsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ValueListenableBuilder(
-      valueListenable: controller.itemsNotifier,
-      builder: (_, posts, _) {
-        return PostDetailsScope(
-          initialIndex: initialIndex,
-          initialThumbnailUrl: initialThumbnailUrl,
-          posts: posts,
-          scrollController: null,
-          dislclaimer: null,
-          child: const BookmarkDetailsPageInternal(),
-        );
-      },
+    return PostDetailsScope(
+      initialIndex: initialIndex,
+      initialThumbnailUrl: initialThumbnailUrl,
+      feed: controller,
+      dislclaimer: null,
+      child: const BookmarkDetailsPageInternal(),
     );
   }
 }

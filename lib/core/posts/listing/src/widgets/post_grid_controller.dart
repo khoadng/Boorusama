@@ -30,7 +30,8 @@ extension TagCountX on Map<String, Set<int>> {
   int get totalNonDuplicatesPostCount => values.expand((e) => e).toSet().length;
 }
 
-class PostGridController<T extends Post> extends ChangeNotifier {
+class PostGridController<T extends Post> extends ChangeNotifier
+    implements PostFeed<T> {
   PostGridController({
     required this.fetcher,
     required this.blacklistedTagsFetcher,
@@ -82,11 +83,60 @@ class PostGridController<T extends Post> extends ChangeNotifier {
   var _total = 0;
 
   Iterable<T> get items => _filteredItems;
+
+  @override
+  List<T> get posts => _filteredItems;
+
+  @override
+  final focusedPostId = ValueNotifier<int?>(null);
+
+  @override
+  PostFeedLoadState get loadState => switch (_pageMode) {
+    PageMode.paginated when _refreshing => PostFeedLoadState.loading,
+    PageMode.paginated when errors.value != null => PostFeedLoadState.failed,
+    PageMode.paginated => PostFeedLoadState.fixed,
+    PageMode.infinite
+        when _loading || _refreshing || (_debounceTimer?.isActive ?? false) =>
+      PostFeedLoadState.loading,
+    PageMode.infinite when errors.value != null => PostFeedLoadState.failed,
+    PageMode.infinite when !_hasMore => PostFeedLoadState.exhausted,
+    PageMode.infinite => PostFeedLoadState.idle,
+  };
+
+  @override
+  void loadMore() {
+    if (loadState != PostFeedLoadState.idle) return;
+
+    fetchMore();
+  }
+
+  @override
+  bool get canGoToNextPage => hasNextPage();
+
+  @override
+  bool get canGoToPreviousPage => hasPreviousPage();
+
+  @override
+  void retryLoadMore() {
+    if (loadState != PostFeedLoadState.failed) return;
+    if (_pageMode == PageMode.paginated) {
+      jumpToPage(_page);
+      return;
+    }
+
+    errors.value = null;
+    _hasMore = true;
+    _setPage(_page - 1);
+    fetchMore();
+    notifyListeners();
+  }
+
   Iterable<T> get allItems => _items;
 
   bool get hasMore => _hasMore;
   bool get loading => _loading;
   bool get refreshing => _refreshing;
+  @override
   int get page => pageNotifier.value;
   int get total => _total;
 
@@ -358,9 +408,8 @@ class PostGridController<T extends Post> extends ChangeNotifier {
 
     // make sure the target page is larger than 0
     _setPage(targetPage > 0 ? targetPage : _kFirstPage);
-    _clear();
     _setRefreshing(true);
-    notifyListeners();
+    _clear();
 
     final newItems = await _fetchPosts(_page);
     _hasMore = newItems.posts.isNotEmpty;
@@ -373,12 +422,14 @@ class PostGridController<T extends Post> extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
   Future<void> goToPreviousPage() async {
     if (hasPreviousPage()) {
       await jumpToPage(_page - _kJumpStep);
     }
   }
 
+  @override
   Future<void> goToNextPage() async {
     if (hasNextPage()) {
       await jumpToPage(_page + _kJumpStep);
@@ -491,6 +542,7 @@ class PostGridController<T extends Post> extends ChangeNotifier {
     hasBlacklist.dispose();
     visibleHiddenTags.dispose();
     errors.dispose();
+    focusedPostId.dispose();
 
     super.dispose();
   }

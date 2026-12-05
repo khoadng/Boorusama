@@ -59,13 +59,10 @@ class SankakuBuilder extends BaseBooruBuilder {
 
   @override
   PostDetailsPageBuilder get postDetailsPageBuilder => (context, payload) {
-    final posts = payload.posts.map((e) => e as SankakuPost).toList();
-
     return PostDetailsScope(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: posts,
-      scrollController: payload.scrollController,
+      feed: payload.feedOf<SankakuPost>(),
       dislclaimer: payload.dislclaimer,
       child: const DefaultPostDetailsPage<SankakuPost>(),
     );

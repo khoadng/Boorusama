@@ -52,13 +52,10 @@ class Shimmie2Builder extends BaseBooruBuilder {
 
   @override
   PostDetailsPageBuilder get postDetailsPageBuilder => (context, payload) {
-    final posts = payload.posts.map((e) => e as Shimmie2Post).toList();
-
     return PostDetailsScope(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: posts,
-      scrollController: payload.scrollController,
+      feed: payload.feedOf<Shimmie2Post>(),
       dislclaimer: payload.dislclaimer,
       child: const DefaultPostDetailsPage<Shimmie2Post>(),
     );

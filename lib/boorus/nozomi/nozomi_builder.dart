@@ -37,13 +37,10 @@ class NozomiBuilder extends BaseBooruBuilder {
 
   @override
   PostDetailsPageBuilder get postDetailsPageBuilder => (context, payload) {
-    final posts = payload.posts.map((e) => e as NozomiPost).toList();
-
     return PostDetailsScope(
       initialIndex: payload.initialIndex,
       initialThumbnailUrl: payload.initialThumbnailUrl,
-      posts: posts,
-      scrollController: payload.scrollController,
+      feed: payload.feedOf<NozomiPost>(),
       dislclaimer: payload.dislclaimer,
       child: const DefaultPostDetailsPage<NozomiPost>(),
     );

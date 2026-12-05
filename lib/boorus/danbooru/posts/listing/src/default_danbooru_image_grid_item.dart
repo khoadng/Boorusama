@@ -106,7 +106,6 @@ class DefaultDanbooruImageGridItem extends ConsumerWidget {
                                         ref: ref,
                                         controller: controller,
                                         initialIndex: index,
-                                        scrollController: autoScrollController,
                                         initialThumbnailUrl: media.url,
                                       );
                                     }),

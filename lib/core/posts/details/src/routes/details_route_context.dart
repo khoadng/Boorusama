@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:equatable/equatable.dart';
-import 'package:scroll_to_index/scroll_to_index.dart';
 
 // Project imports:
 import '../../../../configs/config/types.dart';
@@ -9,8 +8,7 @@ import '../../../post/types.dart';
 class DetailsRouteContext<T extends Post> extends Equatable {
   const DetailsRouteContext({
     required this.initialIndex,
-    required this.posts,
-    required this.scrollController,
+    required this.feed,
     required this.isDesktop,
     required this.hero,
     required this.initialThumbnailUrl,
@@ -20,13 +18,11 @@ class DetailsRouteContext<T extends Post> extends Equatable {
 
   DetailsRouteContext<T> copyWith({
     int? initialIndex,
-    AutoScrollController? scrollController,
     bool? isDesktop,
   }) {
     return DetailsRouteContext<T>(
       initialIndex: initialIndex ?? this.initialIndex,
-      posts: posts,
-      scrollController: scrollController ?? this.scrollController,
+      feed: feed,
       isDesktop: isDesktop ?? this.isDesktop,
       hero: hero,
       initialThumbnailUrl: initialThumbnailUrl,
@@ -36,19 +32,19 @@ class DetailsRouteContext<T extends Post> extends Equatable {
   }
 
   final int initialIndex;
-  final List<T> posts;
-  final AutoScrollController? scrollController;
+  final PostFeed<T> feed;
   final bool isDesktop;
   final bool hero;
   final String? initialThumbnailUrl;
   final String? dislclaimer;
   final BooruConfigSearch? configSearch;
 
+  PostFeed<R> feedOf<R extends Post>() => feed.cast<R>();
+
   @override
   List<Object?> get props => [
     initialIndex,
-    posts,
-    scrollController,
+    feed,
     isDesktop,
     hero,
     initialThumbnailUrl,
