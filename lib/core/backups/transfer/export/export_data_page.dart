@@ -21,39 +21,32 @@ class _ExportDataPageState extends ConsumerState<ExportDataPage> {
   Widget build(BuildContext context) {
     final connectedToWifi = ref.watch(connectedToWifiProvider);
 
-    return PopScope(
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop && ref.exists(exportDataProvider)) {
-          ref.read(exportDataProvider.notifier).stopServer();
-        }
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            context.t.settings.backup_and_restore.transfer_data,
-          ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          context.t.settings.backup_and_restore.transfer_data,
         ),
-        body: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-          ),
-          child: connectedToWifi
-              ? LocalNetworkGate(
-                  description: context.t.local_network.send_description,
-                  child: Consumer(
-                    builder: (context, ref, _) => ref
-                        .watch(exportDataProvider)
-                        .when(
-                          data: (data) => _buildBody(data),
-                          error: (error, _) => Text('Error: $error'),
-                          loading: () => const Center(
-                            child: CircularProgressIndicator(),
-                          ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12,
+        ),
+        child: connectedToWifi
+            ? LocalNetworkGate(
+                description: context.t.local_network.send_description,
+                child: Consumer(
+                  builder: (context, ref, _) => ref
+                      .watch(exportDataProvider)
+                      .when(
+                        data: (data) => _buildBody(data),
+                        error: (error, _) => Text('Error: $error'),
+                        loading: () => const Center(
+                          child: CircularProgressIndicator(),
                         ),
-                  ),
-                )
-              : _buildNoWifi(context),
-        ),
+                      ),
+                ),
+              )
+            : _buildNoWifi(context),
       ),
     );
   }

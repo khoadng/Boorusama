@@ -59,6 +59,7 @@ class ExportDataNotifier extends AutoDisposeAsyncNotifier<ExportDataState> {
   @override
   FutureOr<ExportDataState> build() async {
     final server = ref.watch(dataSyncServerProvider);
+    ref.onDispose(server.stopServer);
 
     final localIpAddress = await ref.watch(localIPAddressProvider.future);
 
@@ -87,10 +88,5 @@ class ExportDataNotifier extends AutoDisposeAsyncNotifier<ExportDataState> {
       serverName: server.serverName,
       appVersion: server.appVersion,
     );
-  }
-
-  void stopServer() {
-    ref.read(dataSyncServerProvider).stopServer();
-    state = const AsyncValue.data(ExportDataState.initial());
   }
 }
