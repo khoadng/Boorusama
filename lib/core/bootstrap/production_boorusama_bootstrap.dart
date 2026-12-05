@@ -120,28 +120,12 @@ final class ProductionBoorusamaBootstrap implements BoorusamaBootstrap {
 
       final booruConfigRepository = await createBooruConfigsRepo(
         logger: logger,
-        onCreateNew: !isFossBuild
-            ? (id) async {
-                final settings = await settingsRepository.load().run().then(
-                  (value) => value.fold(
-                    (l) => Settings.defaultSettings,
-                    (r) => r,
-                  ),
-                );
-
-                await settingsRepository.save(
-                  settings.copyWith(currentBooruConfigId: id),
-                );
-              }
-            : null,
       );
 
       logger.debugBoot('Load settings');
-      final settings = await settingsRepository.load().run().then(
-        (value) => value.fold(
-          (l) => Settings.defaultSettings,
-          (r) => r,
-        ),
+      final settings = await loadStartupSettings(
+        settingsRepository,
+        deviceLocales: PlatformDispatcher.instance.locales,
       );
 
       logger.debugBoot('Initialize developer options repository');

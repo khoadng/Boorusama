@@ -30,6 +30,18 @@ class _EmptyBooruConfigHomePageState
   );
 
   @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (ModalRoute.of(context)?.isCurrent == false) return;
+
+      goToAddBooruConfigPage(ref);
+    });
+  }
+
+  @override
   void dispose() {
     homeController.dispose();
     super.dispose();

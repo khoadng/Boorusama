@@ -23,10 +23,17 @@ final class ApplicationTestStore {
   ApplicationTestStore({
     Settings? settings,
     Iterable<BooruConfig> configs = const [],
+    this.deviceLocales = const [Locale('en', 'US')],
   }) : settingsRepository = MemorySettingsRepository(
          settings ?? Settings.defaultSettings,
        ),
        booruConfigRepository = MemoryBooruConfigRepository(configs: configs);
+
+  /// Nothing persisted yet, as on a new install.
+  ApplicationTestStore.freshInstall({
+    this.deviceLocales = const [Locale('en', 'US')],
+  }) : settingsRepository = MemorySettingsRepository.empty(),
+       booruConfigRepository = MemoryBooruConfigRepository();
 
   /// Seeds [initial] as the selected profile followed by [additional] in the
   /// profile order.
@@ -44,6 +51,7 @@ final class ApplicationTestStore {
     );
   }
 
+  final List<Locale> deviceLocales;
   final MemorySettingsRepository settingsRepository;
   final MemoryBooruConfigRepository booruConfigRepository;
   final bookmarkRepository = MemoryBookmarkRepository();
@@ -76,7 +84,10 @@ final class ApplicationTestStore {
       additionalOverrides: additionalOverrides,
     );
 
-    final settings = await _loadSettings();
+    final settings = await loadStartupSettings(
+      settingsRepository,
+      deviceLocales: deviceLocales,
+    );
     final configs = await booruConfigRepository.getAll();
     final initialConfig =
         await booruConfigRepository.getCurrentBooruConfigFrom(settings) ??
@@ -122,14 +133,6 @@ final class ApplicationTestStore {
       platform: options.platform,
       viewportSize: options.viewportSize,
       additionalOverrides: options.additionalOverrides,
-    );
-  }
-
-  Future<Settings> _loadSettings() async {
-    final result = await settingsRepository.load().run();
-    return result.fold(
-      (error) => throw StateError('Stored settings failed to load: $error'),
-      (settings) => settings,
     );
   }
 }

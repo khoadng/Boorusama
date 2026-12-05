@@ -6,8 +6,6 @@ import 'package:foundation/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
 // Project imports:
-import '../../../../boorus/booru/types.dart';
-import '../../../../downloads/filename/types.dart';
 import '../types/booru_config.dart';
 import '../types/booru_config_data.dart';
 import '../types/booru_config_repository.dart';
@@ -18,21 +16,6 @@ class HiveBooruConfigRepository implements BooruConfigRepository {
     required this.box,
   });
   final Box<String> box;
-
-  static String defaultValue() => jsonEncode(
-    BooruConfigData.anonymous(
-      booru: BooruType.danbooru,
-      booruHint: BooruType.danbooru,
-      name: 'Default profile',
-      filter: BooruConfigRatingFilter.none,
-      url: 'https://safebooru.donmai.us/',
-      customDownloadFileNameFormat: kBoorusamaCustomDownloadFileNameFormat,
-      customBulkDownloadFileNameFormat:
-          kBoorusamaBulkDownloadCustomFileNameFormat,
-      imageDetaisQuality: null,
-      videoQuality: null,
-    ),
-  );
 
   @override
   Future<BooruConfig?> add(BooruConfigData booruConfigData) async {

@@ -172,12 +172,16 @@ final class MemoryDownloadServiceFactory implements DownloadServiceFactory {
 }
 
 final class MemorySettingsRepository implements SettingsRepository {
-  MemorySettingsRepository([this._settings = Settings.defaultSettings]);
+  MemorySettingsRepository([
+    Settings this._settings = Settings.defaultSettings,
+  ]);
 
-  Settings _settings;
+  MemorySettingsRepository.empty() : _settings = null;
+
+  Settings? _settings;
   final savedSettings = <Settings>[];
 
-  Settings get settings => _settings;
+  Settings get settings => _settings ?? Settings.defaultSettings;
 
   @override
   Future<bool> save(Settings setting) async {
@@ -187,7 +191,10 @@ final class MemorySettingsRepository implements SettingsRepository {
   }
 
   @override
-  SettingsOrError load() => TaskEither.right(_settings);
+  SettingsOrError load() => switch (_settings) {
+    final settings? => TaskEither.right(settings),
+    null => TaskEither.left(SettingsLoadError.tableNotFound),
+  };
 }
 
 final class MemoryGlobalBlacklistedTagRepository
