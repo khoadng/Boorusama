@@ -9,7 +9,6 @@ import 'package:foundation/widgets.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:selection_mode/selection_mode.dart';
@@ -23,6 +22,7 @@ import '../../../../widgets/animated_footer.dart';
 import '../../../../widgets/default_selection_bar.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../post/types.dart';
+import '../../../post/widgets.dart';
 import '../types/grid_size.dart';
 import '../types/grid_utils.dart';
 import '../types/page_mode.dart';
@@ -422,58 +422,24 @@ class _SwipeTo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Kurumi.themeOf(context).colorScheme;
-
     return SwipeTo(
       enabled: pageMode == PageMode.paginated && !refreshing,
       swipeRightEnabled: controller.hasPreviousPage(),
       swipeLeftEnabled: controller.hasNextPage(),
       hapticFeedbackEnabled:
           options.hapticFeedbackLevel?.isBalanceAndAbove ?? false,
-      rightSwipeWidget: KurumiMaterialChip(
-        visualDensity: VisualDensity.compact,
-        side: BorderSide(
-          color: colorScheme.hintColor,
-        ),
-        backgroundColor: colorScheme.surface,
-        label: Row(
-          children: [
-            Icon(
-              Symbols.arrow_back,
-              color: colorScheme.onSurface,
-              size: 16,
-            ),
-            const SizedBox(width: 4),
-            ValueListenableBuilder(
-              valueListenable: controller.pageNotifier,
-              builder: (_, page, _) => Text(
-                context.t.infinite_scroll.page_label(page: page - 1),
-              ),
-            ),
-          ],
+      rightSwipeWidget: ValueListenableBuilder(
+        valueListenable: controller.pageNotifier,
+        builder: (_, page, _) => PageTurnChip(
+          turn: PageTurn.previous,
+          label: context.t.infinite_scroll.page_label(page: page - 1),
         ),
       ),
-      leftSwipeWidget: KurumiMaterialChip(
-        visualDensity: VisualDensity.compact,
-        side: BorderSide(
-          color: colorScheme.hintColor,
-        ),
-        backgroundColor: colorScheme.surface,
-        label: Row(
-          children: [
-            ValueListenableBuilder(
-              valueListenable: controller.pageNotifier,
-              builder: (_, page, _) => Text(
-                context.t.infinite_scroll.page_label(page: page + 1),
-              ),
-            ),
-            const SizedBox(width: 4),
-            Icon(
-              Symbols.arrow_forward,
-              color: colorScheme.onSurface,
-              size: 16,
-            ),
-          ],
+      leftSwipeWidget: ValueListenableBuilder(
+        valueListenable: controller.pageNotifier,
+        builder: (_, page, _) => PageTurnChip(
+          turn: PageTurn.next,
+          label: context.t.infinite_scroll.page_label(page: page + 1),
         ),
       ),
       onLeftSwipe: (_) => onNextPage(),
