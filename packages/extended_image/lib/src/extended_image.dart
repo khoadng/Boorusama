@@ -23,14 +23,16 @@ const kDefaultImageCacheDuration = Duration(hours: 1);
 bool shouldUseAvif(
   String url, {
   TargetPlatform? platform,
-  int? androidVersion,
+  int? osVersion,
 }) {
-  final fileExt = _extractExtension(url);
-  final isAvif = fileExt == 'avif';
+  if (_extractExtension(url) != 'avif') return false;
 
-  return switch (platform) {
-    TargetPlatform.iOS || TargetPlatform.macOS || null => false,
-    _ => isAvif,
+  return switch ((platform, osVersion)) {
+    (null, _) => false,
+    (TargetPlatform.iOS, final version?) => version < 16,
+    (TargetPlatform.macOS, final version?) => version < 13,
+    (TargetPlatform.iOS || TargetPlatform.macOS, null) => false,
+    _ => true,
   };
 }
 
@@ -105,7 +107,7 @@ class ExtendedImage extends StatefulWidget {
     this.placeholderWidget,
     this.errorWidget,
     TargetPlatform? platform,
-    int? androidVersion,
+    int? osVersion,
     ImageCacheManager? cacheManager,
   }) : assert(cacheWidth == null || cacheWidth > 0),
        assert(cacheHeight == null || cacheHeight > 0),
@@ -114,7 +116,7 @@ class ExtendedImage extends StatefulWidget {
            useAvif: shouldUseAvif(
              url,
              platform: platform,
-             androidVersion: androidVersion,
+             osVersion: osVersion,
            ),
            cacheWidth: cacheWidth,
            cacheHeight: cacheHeight,

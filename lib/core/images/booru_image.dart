@@ -8,11 +8,11 @@ import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
-import '../../foundation/info/device_info.dart';
 import '../configs/config/types.dart';
 import '../configs/network/providers.dart';
 import '../developer_options/blocked_media_placeholder.dart';
 import '../developer_options/providers.dart';
+import '../environment/providers.dart';
 import '../http/client/providers.dart';
 import '../settings/providers.dart';
 import 'image_quality.dart';
@@ -92,7 +92,9 @@ class BooruImage extends ConsumerWidget {
         (value) => value.imageGridAspectRatio,
       ),
     );
-    final deviceInfo = ref.watch(deviceInfoProvider);
+    final osVersion = ref.watch(
+      appEnvironmentProvider.select((e) => e.os.version?.major),
+    );
     final fallbackCacheManager = ref.watch(
       defaultImageCacheManagerProvider,
     );
@@ -123,7 +125,7 @@ class BooruImage extends ConsumerWidget {
       headers: imageRequest.headers,
       placeholderWidget: placeholderWidget,
       controller: controller,
-      androidVersion: deviceInfo.androidDeviceInfo?.version.sdkInt,
+      osVersion: osVersion,
       imageCacheManager: imageCacheManager ?? fallbackCacheManager,
     );
   }
@@ -154,7 +156,7 @@ class BooruRawImage extends StatelessWidget {
     this.gaplessPlayback = false,
     this.placeholderWidget,
     this.controller,
-    this.androidVersion,
+    this.osVersion,
     this.imageCacheManager,
   });
 
@@ -180,7 +182,7 @@ class BooruRawImage extends StatelessWidget {
   final bool gaplessPlayback;
   final Widget? placeholderWidget;
   final ExtendedImageController? controller;
-  final int? androidVersion;
+  final int? osVersion;
   final ImageCacheManager? imageCacheManager;
 
   @override
@@ -236,7 +238,7 @@ class BooruRawImage extends StatelessWidget {
                   fetchStrategy: _fetchStrategy,
                   controller: controller,
                   platform: Kurumi.themeOf(context).platform,
-                  androidVersion: androidVersion,
+                  osVersion: osVersion,
                   cacheManager: imageCacheManager,
                   placeholderWidget:
                       placeholderWidget ??
@@ -278,7 +280,7 @@ class BooruRawImage extends StatelessWidget {
                                       platform: Kurumi.themeOf(
                                         context,
                                       ).platform,
-                                      androidVersion: androidVersion,
+                                      osVersion: osVersion,
                                       cacheManager: imageCacheManager,
                                     ),
                                   )

@@ -3,64 +3,71 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:extended_image/src/extended_image.dart';
 
 void main() {
-  group('shouldUseAvif', () {
-    test('returns false when platform is null', () {
-      expect(shouldUseAvif('test.avif'), false);
-    });
+  final cases = [
+    (url: 'a.avif', platform: null, version: null, expected: false),
+    (
+      url: 'a.avif',
+      platform: TargetPlatform.android,
+      version: 14,
+      expected: true,
+    ),
+    (
+      url: 'a.avif?width=100',
+      platform: TargetPlatform.android,
+      version: 14,
+      expected: true,
+    ),
+    (
+      url: 'a.jpg',
+      platform: TargetPlatform.android,
+      version: 14,
+      expected: false,
+    ),
+    (url: 'a', platform: TargetPlatform.android, version: 14, expected: false),
+    (
+      url: 'a.avif',
+      platform: TargetPlatform.windows,
+      version: null,
+      expected: true,
+    ),
+    (url: 'a.avif', platform: TargetPlatform.iOS, version: 15, expected: true),
+    (url: 'a.avif', platform: TargetPlatform.iOS, version: 16, expected: false),
+    (
+      url: 'a.avif',
+      platform: TargetPlatform.iOS,
+      version: null,
+      expected: false,
+    ),
+    (url: 'a.jpg', platform: TargetPlatform.iOS, version: 15, expected: false),
+    (
+      url: 'a.avif',
+      platform: TargetPlatform.macOS,
+      version: 12,
+      expected: true,
+    ),
+    (
+      url: 'a.avif',
+      platform: TargetPlatform.macOS,
+      version: 13,
+      expected: false,
+    ),
+    (
+      url: 'a.avif',
+      platform: TargetPlatform.macOS,
+      version: null,
+      expected: false,
+    ),
+  ];
 
-    test('returns false for iOS', () {
-      expect(
-        shouldUseAvif(
-          'test.avif',
-          platform: TargetPlatform.iOS,
-        ),
-        false,
-      );
-    });
-
-    test('returns false for macOS', () {
-      expect(
-        shouldUseAvif(
-          'test.avif',
-          platform: TargetPlatform.macOS,
-        ),
-        false,
-      );
-    });
-
-    group('URL variations', () {
-      test('handles URLs with query parameters', () {
+  for (final c in cases) {
+    test(
+      '${c.expected ? 'decodes' : 'does not decode'} ${c.url} with the bundled decoder on ${c.platform?.name ?? 'an unknown platform'} ${c.version ?? ''}',
+      () {
         expect(
-          shouldUseAvif(
-            'test.avif?width=100',
-            platform: TargetPlatform.android,
-            androidVersion: 30,
-          ),
-          true,
+          shouldUseAvif(c.url, platform: c.platform, osVersion: c.version),
+          c.expected,
         );
-      });
-
-      test('returns false for non-avif extensions', () {
-        expect(
-          shouldUseAvif(
-            'test.jpg',
-            platform: TargetPlatform.android,
-            androidVersion: 30,
-          ),
-          false,
-        );
-      });
-
-      test('returns false for URLs without extensions', () {
-        expect(
-          shouldUseAvif(
-            'test',
-            platform: TargetPlatform.android,
-            androidVersion: 30,
-          ),
-          false,
-        );
-      });
-    });
-  });
+      },
+    );
+  }
 }
