@@ -914,7 +914,7 @@
       "enter_value": "Enter a value",
       "edit_title": "Edit favorite",
       "tag": "Tag",
-      "advanced_options": "Show advanced options",
+      "labels_hint": "Group favorites, like \u201cartists\u201d or \u201cdaily\u201d",
       "add_label": "Add label",
       "suggestions": "Suggestions"
     }

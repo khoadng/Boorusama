@@ -195,7 +195,7 @@ void main() {
     'remote opens the tag label sheet from search suggestions and returns '
     'to the search',
     (tester) async {
-      final keys = await _mountOnTv(tester);
+      final keys = await _mountOnTv(tester, favoriteLabels: ['animals']);
       await _openSearchSuggestions(keys);
       final labels = find.descendant(
         of: _searchSuggestions,
@@ -511,7 +511,7 @@ void main() {
 
   testWidgets(
     'in a short window, Tab reaches the label field of the add favorite tag '
-    'form after showing advanced options, and keeps it in view',
+    'form after turning on labels, and keeps it in view',
     (tester) async {
       const viewport = Size(1280, 400);
       final keys = await _mountOnTv(tester, viewport: viewport);
@@ -1027,6 +1027,7 @@ Future<KeyboardFlowDriver> _mountOnTv(
   bool showPremiumFeatures = false,
   List<TestPost>? posts,
   List<String> blacklistedTags = const [],
+  List<String>? favoriteLabels,
   Size viewport = kTvViewport,
   ThumbnailActions? thumbnailActions,
 }) async {
@@ -1046,10 +1047,17 @@ Future<KeyboardFlowDriver> _mountOnTv(
   for (final tag in blacklistedTags) {
     await blacklist.addTag(tag);
   }
+  final favorites = MemoryFavoriteTagRepository();
+  if (favoriteLabels != null) {
+    await favorites.create(name: 'cat', labels: favoriteLabels);
+  }
   final harness = await HeadlessAppHarness.mount(
     tester,
     booruBackend: backend,
-    runtime: backend.createRuntime(globalBlacklistedTagRepository: blacklist),
+    runtime: backend.createRuntime(
+      globalBlacklistedTagRepository: blacklist,
+      favoriteTagRepository: favorites,
+    ),
     viewportSize: viewport,
     loadImages: true,
     additionalOverrides: [

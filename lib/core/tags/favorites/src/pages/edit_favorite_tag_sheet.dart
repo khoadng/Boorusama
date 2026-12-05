@@ -72,8 +72,9 @@ class _EditFavoriteTagSheetState extends ConsumerState<EditFavoriteTagSheet> {
 
   String? errorText;
   var isSubmitting = false;
-  late var showAdvancedOptions =
-      widget.initialValue.labels?.isNotEmpty ?? false;
+  late var showLabels =
+      (widget.initialValue.labels?.isNotEmpty ?? false) ||
+      widget.availableLabels.isNotEmpty;
 
   @override
   void initState() {
@@ -181,7 +182,7 @@ class _EditFavoriteTagSheetState extends ConsumerState<EditFavoriteTagSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: QuickSearchTextField(
                     controller: valueController,
-                    autofocus: true,
+                    autofocus: widget.initialValue.name.isEmpty,
                     maxLength: 255,
                     textInputAction: TextInputAction.done,
                     showInputSelector: false,
@@ -226,21 +227,17 @@ class _EditFavoriteTagSheetState extends ConsumerState<EditFavoriteTagSheet> {
                   ),
                 ),
                 KurumiSwitchListTile(
-                  title: Text(context.t.favorite_tags.editor.advanced_options),
-                  value: showAdvancedOptions,
-                  onChanged: (value) =>
-                      setState(() => showAdvancedOptions = value),
+                  title: Text(context.t.favorite_tags.labels.title),
+                  subtitle: Text(context.t.favorite_tags.editor.labels_hint),
+                  value: showLabels,
+                  onChanged: (value) => setState(() => showLabels = value),
                 ),
-                if (showAdvancedOptions) ...[
-                  const Divider(),
+                if (showLabels) ...[
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        KurumiSettingsCardTitle(
-                          title: context.t.favorite_tags.labels.title,
-                        ),
                         if (selectedLabels.isNotEmpty) ...[
                           Wrap(
                             spacing: 5,

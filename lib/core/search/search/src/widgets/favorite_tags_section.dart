@@ -43,11 +43,13 @@ class FavoriteTagsSection extends ConsumerWidget {
         sortType: FavoriteTagsSortType.nameAZ,
         builder: (_, tags, labels, selected) => OptionTagsArenaNoEdit(
           title: context.t.favorite_tags.favorites,
-          titleTrailing: FavoriteTagLabelSelectorField(
-            selected: selected,
-            labels: labels,
-            onSelect: (value) => notifier.put(value),
-          ),
+          titleTrailing: labels.isEmpty && selected.isEmpty
+              ? null
+              : FavoriteTagLabelSelectorField(
+                  selected: selected,
+                  labels: labels,
+                  onSelect: (value) => notifier.put(value),
+                ),
           children: _buildFavoriteTags(ref, tags),
         ),
       ),

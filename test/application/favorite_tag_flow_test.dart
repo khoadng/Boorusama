@@ -138,6 +138,58 @@ void main() {
     },
   );
 
+  final labelCases = [
+    (labels: ['animals'], shown: true, user: 'already uses labels'),
+    (labels: <String>[], shown: false, user: 'has no labels'),
+  ];
+  for (final c in labelCases) {
+    testWidgets(
+      'the new favorite sheet ${c.shown ? 'opens' : 'hides'} labels when '
+      'the user ${c.user}',
+      (tester) async {
+        final flow = await _FavoriteFlow.mount(
+          tester,
+          existingLabels: c.labels,
+        );
+        await flow.openFavoritesPage();
+        await tester.tap(
+          find.descendant(
+            of: find.byType(FavoriteTagsPage),
+            matching: find.byIcon(Symbols.add),
+          ),
+        );
+        await tester.pump();
+        await flow.harness.settle(tester);
+
+        expect(
+          find.descendant(
+            of: find.byType(EditFavoriteTagSheet),
+            matching: find.byTooltip('Add label'),
+          ),
+          c.shown ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'search ${c.shown ? 'shows' : 'hides'} the favorite label filter when '
+      'the user ${c.user}',
+      (tester) async {
+        final flow = await _FavoriteFlow.mount(
+          tester,
+          existingLabels: c.labels,
+        );
+        await flow.driver.openSearch();
+        await flow.harness.pumpUntilFound(tester, find.text('cat'));
+
+        expect(
+          find.byType(FavoriteTagLabelSelectorField),
+          c.shown ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+  }
+
   final operatorCases = ['-dog', '~dog'];
   for (final tag in operatorCases) {
     testWidgets(
@@ -179,9 +231,15 @@ final class _FavoriteFlow {
   _FavoriteFlow._(this.tester, this.harness, this.repository)
     : driver = AppFlowDriver(tester: tester, harness: harness);
 
-  static Future<_FavoriteFlow> mount(WidgetTester tester) async {
+  static Future<_FavoriteFlow> mount(
+    WidgetTester tester, {
+    List<String>? existingLabels,
+  }) async {
     final backend = FakeBooruBackend();
     final repository = MemoryFavoriteTagRepository();
+    if (existingLabels != null) {
+      await repository.create(name: 'cat', labels: existingLabels);
+    }
     final harness = await HeadlessAppHarness.mount(
       tester,
       booruBackend: backend,
