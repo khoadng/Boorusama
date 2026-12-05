@@ -1,11 +1,15 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../../core/configs/config/types.dart';
 import '../../../core/tags/autocompletes/types.dart';
 import '../client_provider.dart';
 import 'parser.dart';
+import '../../../core/tags/metatag/types.dart';
+import '../../../core/tags/metatag/widgets.dart';
+import 'metatags.dart';
 
 final philomenaAutoCompleteRepoProvider =
     Provider.family<AutocompleteRepository, BooruConfigAuth>((ref, config) {
@@ -27,3 +31,12 @@ final philomenaAutoCompleteRepoProvider =
         },
       );
     });
+
+final philomenaQueryMatcherProvider = Provider<TextMatcher>(
+  (ref) => MetatagQueryMatcher(
+    MetatagHighlighter.withSuffixes(
+      philomenaMetatags,
+      suffixes: ['.gt', '.gte', '.lt', '.lte'],
+    ),
+  ),
+);

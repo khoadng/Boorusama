@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:booru_clients/e621.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../core/boorus/defaults/types.dart';
@@ -127,4 +128,8 @@ class E621Repository extends BooruRepositoryDefault {
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) {
     return ref.watch(e621MetatagExtractorProvider);
   }
+
+  @override
+  TextMatcher queryMatcher(BooruConfigAuth config) =>
+      ref.watch(e621QueryMatcherProvider);
 }

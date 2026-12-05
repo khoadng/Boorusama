@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:booru_clients/shimmie2.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../core/boorus/defaults/types.dart';
@@ -86,4 +87,8 @@ class Shimmie2Repository extends BooruRepositoryDefault {
   CommentExtractor commentExtractor(BooruConfigAuth config) {
     return ref.watch(shimmie2CommentExtractorProvider(config));
   }
+
+  @override
+  TextMatcher queryMatcher(BooruConfigAuth config) =>
+      ref.watch(shimmie2QueryMatcherProvider);
 }

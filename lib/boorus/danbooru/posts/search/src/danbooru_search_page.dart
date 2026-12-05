@@ -1,15 +1,14 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/material.dart';
-import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../../../../core/configs/config/providers.dart';
 import '../../../../../core/posts/count/widgets.dart';
 import '../../../../../core/search/search/routes.dart';
 import '../../../../../core/search/search/widgets.dart';
+import '../../../../../core/search/syntax/providers.dart';
 import '../../../../../core/search/selected_tags/types.dart';
-import '../../../../../core/tags/metatag/widgets.dart';
 import '../../../../../foundation/utils/flutter_utils.dart';
 import '../../../tags/user_metatags/providers.dart';
 import '../../listing/widgets.dart';
@@ -35,10 +34,6 @@ class _DanbooruSearchPageState extends ConsumerState<DanbooruSearchPage> {
   Widget build(BuildContext context) {
     final config = ref.watchConfigSearch;
     final postRepo = ref.watch(danbooruPostRepoProvider(config));
-    final metatags = ref
-        .watch(metatagsProvider)
-        .expand((e) => e.names)
-        .join('|');
     final metatagExtractor = ref.watch(
       danbooruMetatagExtractorProvider(config.auth),
     );
@@ -47,20 +42,7 @@ class _DanbooruSearchPageState extends ConsumerState<DanbooruSearchPage> {
       fetcher: (page, controller) =>
           postRepo.getPostsFromController(controller.tagSet, page),
       params: widget.params,
-      textMatchers: [
-        RegexMatcher(
-          pattern: RegExp(
-            '($metatags)+:',
-            caseSensitive: false,
-          ),
-          spanBuilder: (match) => WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: MetatagContainer(
-              tag: match.text,
-            ),
-          ),
-        ),
-      ],
+      textMatchers: [?ref.watch(queryMatcherProvider(config.auth))],
       itemBuilder:
           (context, index, scrollController, postController, useHero) =>
               DanbooruPostListingContextMenu(

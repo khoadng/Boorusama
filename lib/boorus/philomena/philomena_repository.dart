@@ -2,6 +2,7 @@
 import 'package:booru_clients/philomena.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../core/boorus/defaults/types.dart';
@@ -88,4 +89,8 @@ class PhilomenaRepository extends BooruRepositoryDefault {
   DownloadSourceProvider? downloadSource(BooruConfigAuth config) {
     return const PhilomenaDownloadSource();
   }
+
+  @override
+  TextMatcher queryMatcher(BooruConfigAuth config) =>
+      ref.watch(philomenaQueryMatcherProvider);
 }

@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../../core/configs/config/types.dart';
@@ -15,6 +16,7 @@ import '../client_provider.dart';
 import '../posts/types.dart';
 import 'metatags.dart';
 import 'query_composer.dart';
+import '../../../core/tags/metatag/widgets.dart';
 
 final szurubooruAutocompleteRepoProvider =
     Provider.family<AutocompleteRepository, BooruConfigAuth>(
@@ -100,4 +102,10 @@ final szurubooruTagExtractorProvider =
 final szurubooruMetatagExtractorProvider = Provider<MetatagExtractor>(
   (ref) =>
       DefaultMetatagExtractor(metatags: Set.unmodifiable(szurubooruMetatags)),
+);
+
+final szurubooruQueryMatcherProvider = Provider<TextMatcher>(
+  (ref) => MetatagQueryMatcher(
+    MetatagHighlighter.colon(szurubooruMetatags),
+  ),
 );

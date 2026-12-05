@@ -1,10 +1,14 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../../core/configs/config/types.dart';
 import '../../../core/tags/autocompletes/types.dart';
 import '../clients/providers.dart';
+import '../../../core/tags/metatag/types.dart';
+import '../../../core/tags/metatag/widgets.dart';
+import 'metatags.dart';
 
 final shimmie2AutocompleteRepoProvider =
     Provider.family<AutocompleteRepository, BooruConfigAuth>(
@@ -28,3 +32,12 @@ final shimmie2AutocompleteRepoProvider =
         );
       },
     );
+
+final shimmie2QueryMatcherProvider = Provider<TextMatcher>(
+  (ref) => MetatagQueryMatcher(
+    MetatagHighlighter.withSeparators(
+      shimmie2Metatags,
+      separators: [':', '=', '<=', '>=', '<', '>'],
+    ),
+  ),
+);

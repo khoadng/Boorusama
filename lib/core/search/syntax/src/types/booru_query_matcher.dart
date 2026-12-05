@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
+import '../../../../tags/metatag/types.dart';
+import '../../../../tags/metatag/widgets.dart';
 import 'grammar_interface.dart';
 import 'query_highlight_style.dart';
 
@@ -12,11 +14,15 @@ class BooruQueryMatcher extends FunctionMatcher {
   BooruQueryMatcher({
     required BooruGrammar grammar,
     required this.style,
+    MetatagHighlighter? metatags,
     super.priority,
     super.options,
   }) : _grammar = grammar,
        super(
-         finder: (context) => _parseToMatchResults(grammar, context),
+         finder: (context) => [
+           ..._parseToMatchResults(grammar, context),
+           ...?metatags?.find(context.fullText),
+         ],
          spanBuilder: (candidate) => _buildSpan(grammar, candidate, style),
        );
 
@@ -46,6 +52,10 @@ class BooruQueryMatcher extends FunctionMatcher {
     MatchCandidate candidate,
     QueryHighlightStyle style,
   ) {
+    if (MetatagHighlighter.isMetatagMatch(candidate.data)) {
+      return buildMetatagSpan(candidate.text);
+    }
+
     final token = candidate.data['token'];
     return grammar.styler.styleToken(token, style);
   }

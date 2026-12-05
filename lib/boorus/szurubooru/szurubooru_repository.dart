@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:booru_clients/szurubooru.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../core/boorus/defaults/types.dart';
@@ -106,4 +107,8 @@ class SzurubooruRepository extends BooruRepositoryDefault {
   NoteRepository note(BooruConfigAuth config) {
     return ref.watch(szurubooruNoteRepoProvider(config));
   }
+
+  @override
+  TextMatcher queryMatcher(BooruConfigAuth config) =>
+      ref.watch(szurubooruQueryMatcherProvider);
 }

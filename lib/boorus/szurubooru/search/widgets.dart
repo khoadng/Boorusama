@@ -7,6 +7,7 @@ import 'package:kurumi/material.dart';
 import '../../../core/configs/config/providers.dart';
 import '../../../core/search/search/routes.dart';
 import '../../../core/search/search/widgets.dart';
+import '../../../core/search/syntax/providers.dart';
 import '../../../core/tags/metatag/providers.dart';
 import '../../../core/tags/metatag/types.dart';
 import '../../../foundation/html.dart';
@@ -58,6 +59,7 @@ class SzurubooruSearchPage extends ConsumerWidget {
         ),
       ),
       params: params,
+      textMatchers: [?ref.watch(queryMatcherProvider(config.auth))],
       fetcher: (page, controller) =>
           postRepo.getPostsFromController(controller.tagSet, page),
     );

@@ -4,6 +4,7 @@ import 'dart:isolate';
 // Package imports:
 import 'package:booru_clients/moebooru.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../../core/boorus/booru/types.dart';
@@ -20,6 +21,7 @@ import 'metatags.dart';
 import 'parser.dart';
 import 'query_composer.dart';
 import 'repository.dart';
+import '../../../core/tags/metatag/widgets.dart';
 
 final moebooruTagRepoProvider =
     Provider.family<MoebooruTagRepository, BooruConfigAuth>((ref, config) {
@@ -91,4 +93,10 @@ final moebooruTagQueryComposerProvider =
 
 final moebooruMetatagExtractorProvider = Provider<MetatagExtractor>(
   (ref) => DefaultMetatagExtractor(metatags: {...moebooruMetatags}),
+);
+
+final moebooruQueryMatcherProvider = Provider<TextMatcher>(
+  (ref) => MetatagQueryMatcher(
+    MetatagHighlighter.colon(moebooruMetatags),
+  ),
 );

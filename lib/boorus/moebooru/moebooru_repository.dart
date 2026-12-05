@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:booru_clients/moebooru.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../core/boorus/defaults/types.dart';
@@ -95,4 +96,8 @@ class MoebooruRepository extends BooruRepositoryDefault {
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) {
     return ref.watch(moebooruMetatagExtractorProvider);
   }
+
+  @override
+  TextMatcher queryMatcher(BooruConfigAuth config) =>
+      ref.watch(moebooruQueryMatcherProvider);
 }

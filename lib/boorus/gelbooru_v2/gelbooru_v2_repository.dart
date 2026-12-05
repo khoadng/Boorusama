@@ -91,7 +91,7 @@ class GelbooruV2Repository extends BooruRepositoryDefault {
 
   @override
   TextMatcher? queryMatcher(BooruConfigAuth config) {
-    return ref.watch(gelbooruV2QueryMatcherProvider);
+    return ref.watch(gelbooruV2QueryMatcherProvider(config));
   }
 
   @override

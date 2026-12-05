@@ -5,6 +5,8 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 // Project imports:
 import '../../../../../core/search/syntax/providers.dart';
 import '../../../../../core/search/syntax/types.dart';
+import '../../../../../core/tags/metatag/types.dart';
+import '../../../tags/user_metatags/providers.dart';
 import '../types/danbooru_parser.dart';
 import '../types/danbooru_styler.dart';
 import '../types/danbooru_tokens.dart';
@@ -23,6 +25,7 @@ final danbooruQueryMatcherProvider = Provider<TextMatcher>(
     return BooruQueryMatcher(
       grammar: ref.watch(danbooruGrammarProvider),
       style: ref.watch(defaultQueryHighlightStyleProvider),
+      metatags: MetatagHighlighter.colon(ref.watch(metatagsProvider)),
     );
   },
 );

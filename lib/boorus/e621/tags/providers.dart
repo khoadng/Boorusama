@@ -1,5 +1,6 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../../core/configs/config/types.dart';
@@ -12,6 +13,7 @@ import '../client_provider.dart';
 import '../posts/types.dart';
 import 'metatags.dart';
 import 'parser.dart';
+import '../../../core/tags/metatag/widgets.dart';
 
 const _kMaxTagsPerRequest = 50;
 
@@ -157,4 +159,10 @@ final e621AutocompleteRepoProvider =
 
 final e621MetatagExtractorProvider = Provider<MetatagExtractor>(
   (ref) => DefaultMetatagExtractor(metatags: Set.unmodifiable(e621Metatags)),
+);
+
+final e621QueryMatcherProvider = Provider<TextMatcher>(
+  (ref) => MetatagQueryMatcher(
+    MetatagHighlighter.colon(e621Metatags),
+  ),
 );

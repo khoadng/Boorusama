@@ -1,5 +1,6 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../../core/configs/config/types.dart';
@@ -11,6 +12,7 @@ import '../../../foundation/riverpod/riverpod.dart';
 import '../client_provider.dart';
 import 'metatags.dart';
 import 'parser.dart';
+import '../../../core/tags/metatag/widgets.dart';
 
 final hybooruTagsFromIdProvider = FutureProvider.autoDispose
     .family<List<Tag>, (BooruConfigAuth, int)>(
@@ -61,4 +63,10 @@ final hybooruAutocompleteRepoProvider =
 
 final hybooruMetatagExtractorProvider = Provider<MetatagExtractor>(
   (ref) => DefaultMetatagExtractor(metatags: Set.unmodifiable(hybooruMetatags)),
+);
+
+final hybooruQueryMatcherProvider = Provider<TextMatcher>(
+  (ref) => MetatagQueryMatcher(
+    MetatagHighlighter.colon(hybooruMetatags),
+  ),
 );

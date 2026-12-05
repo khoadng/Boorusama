@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kurumi/material.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
@@ -20,34 +19,9 @@ final sankakuMetatagExtractorProvider = Provider<MetatagExtractor>(
       DefaultMetatagExtractor(metatags: Set.unmodifiable(kSankakuMetatags)),
 );
 
-final sankakuQueryMatcherProvider = Provider<TextMatcher>((ref) {
-  final extractor = ref.watch(sankakuMetatagExtractorProvider);
-  final words = RegExp(r'\S+');
-  return FunctionMatcher(
-    finder: (context) {
-      final matches = <MatchResult>[];
-      for (final word in words.allMatches(context.fullText)) {
-        final text = word.group(0)!;
-        final prefix = extractor.fromString(text);
-        if (prefix == null) continue;
-        final end = word.start + text.indexOf(':') + 1;
-        matches.add(
-          MatchResult(
-            start: end - prefix.length - 1,
-            end: end,
-            text: '$prefix:',
-            priority: 0,
-          ),
-        );
-      }
-      return matches;
-    },
-    spanBuilder: (match) => WidgetSpan(
-      alignment: PlaceholderAlignment.middle,
-      child: MetatagContainer(tag: match.text),
-    ),
-  );
-});
+final sankakuQueryMatcherProvider = Provider<TextMatcher>(
+  (ref) => MetatagQueryMatcher(MetatagHighlighter.colon(kSankakuMetatags)),
+);
 
 final sankakuAutocompleteRepoProvider =
     Provider.family<AutocompleteRepository, BooruConfigAuth>((ref, config) {
