@@ -1,27 +1,19 @@
 // Package imports:
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kurumi/kurumi.dart';
-import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../core/boorus/defaults/widgets.dart';
 import '../../core/boorus/engine/types.dart';
-import '../../core/configs/config/providers.dart';
 import '../../core/configs/config/types.dart';
 import '../../core/configs/create/widgets.dart';
 import '../../core/configs/manage/widgets.dart';
 import '../../core/posts/details/widgets.dart';
-import '../../core/search/search/routes.dart';
-import '../../core/search/search/widgets.dart';
-import '../../foundation/html.dart';
 import 'comments/widgets.dart';
-import 'configs/providers.dart';
 import 'configs/widgets.dart';
 import 'favorites/widgets.dart';
 import 'home/widgets.dart';
-import 'posts/providers.dart';
 import 'posts/types.dart';
 import 'posts/widgets.dart';
+import 'search/widgets.dart';
 
 class SzurubooruBuilder extends BaseBooruBuilder {
   SzurubooruBuilder();
@@ -93,36 +85,4 @@ class SzurubooruBuilder extends BaseBooruBuilder {
 
   @override
   final postDetailsUIBuilder = kSzurubooruPostDetailsUIBuilder;
-}
-
-class SzurubooruSearchPage extends ConsumerWidget {
-  const SzurubooruSearchPage({
-    required this.params,
-    super.key,
-  });
-
-  final SearchParams params;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watchConfigSearch;
-    final loginDetails = ref.watch(szurubooruLoginDetailsProvider(config.auth));
-    final postRepo = ref.watch(szurubooruPostRepoProvider(config));
-
-    return SearchPageScaffold(
-      landingViewBuilder: (controller) => DefaultMobileSearchLandingView(
-        notice: !loginDetails.hasLogin()
-            ? KurumiInfoContainer(
-                contentBuilder: (context) => const AppHtml(
-                  data: 'You need to log in to use <b>Szurubooru</b> tag completion.',
-                ),
-              )
-            : null,
-        controller: controller,
-      ),
-      params: params,
-      fetcher: (page, controller) =>
-          postRepo.getPostsFromController(controller.tagSet, page),
-    );
-  }
 }

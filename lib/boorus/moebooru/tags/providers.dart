@@ -11,10 +11,12 @@ import '../../../core/configs/config/types.dart';
 import '../../../core/search/queries/types.dart';
 import '../../../core/tags/categories/types.dart';
 import '../../../core/tags/local/providers.dart';
+import '../../../core/tags/metatag/types.dart';
 import '../../../core/tags/tag/types.dart';
 import '../../../foundation/platform.dart';
 import '../tag_summary/parser.dart';
 import '../tag_summary/repo.dart';
+import 'metatags.dart';
 import 'parser.dart';
 import 'query_composer.dart';
 import 'repository.dart';
@@ -86,3 +88,7 @@ final moebooruTagQueryComposerProvider =
     Provider.family<TagQueryComposer, BooruConfigSearch>(
       (ref, config) => MoebooruTagQueryComposer(config: config),
     );
+
+final moebooruMetatagExtractorProvider = Provider<MetatagExtractor>(
+  (ref) => DefaultMetatagExtractor(metatags: {...moebooruMetatags}),
+);

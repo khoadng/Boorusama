@@ -18,6 +18,7 @@ import '../../core/posts/post/types.dart';
 import '../../core/search/queries/providers.dart';
 import '../../core/search/queries/types.dart';
 import '../../core/tags/autocompletes/types.dart';
+import '../../core/tags/metatag/types.dart';
 import '../../core/tags/tag/colors.dart';
 import '../../core/tags/tag/types.dart';
 import 'comments/providers.dart';
@@ -120,5 +121,10 @@ class E621Repository extends BooruRepositoryDefault {
   @override
   DownloadSourceProvider? downloadSource(BooruConfigAuth config) {
     return const E621DownloadSource();
+  }
+
+  @override
+  MetatagExtractor getMetatagExtractor(BooruConfigAuth config) {
+    return ref.watch(e621MetatagExtractorProvider);
   }
 }

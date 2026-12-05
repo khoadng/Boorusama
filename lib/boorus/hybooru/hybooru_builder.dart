@@ -6,6 +6,7 @@ import '../../core/configs/create/widgets.dart';
 import '../../core/posts/details/widgets.dart';
 import 'posts/types.dart';
 import 'posts/widgets.dart';
+import 'search/widgets.dart';
 
 class HybooruBuilder extends BaseBooruBuilder {
   HybooruBuilder();
@@ -27,6 +28,10 @@ class HybooruBuilder extends BaseBooruBuilder {
           backgroundColor: backgroundColor,
         ),
       );
+
+  @override
+  SearchPageBuilder get searchPageBuilder =>
+      (context, params) => HybooruSearchPage(params: params);
 
   @override
   PostDetailsPageBuilder get postDetailsPageBuilder => (context, payload) {

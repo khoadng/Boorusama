@@ -14,6 +14,7 @@ import '../../core/posts/post/providers.dart';
 import '../../core/posts/post/types.dart';
 import '../../core/search/queries/types.dart';
 import '../../core/tags/autocompletes/types.dart';
+import '../../core/tags/metatag/types.dart';
 import '../../core/tags/tag/types.dart';
 import 'autocompletes/providers.dart';
 import 'comments/providers.dart';
@@ -88,5 +89,10 @@ class MoebooruRepository extends BooruRepositoryDefault {
   @override
   DownloadSourceProvider? downloadSource(BooruConfigAuth config) {
     return const MoebooruDownloadSource();
+  }
+
+  @override
+  MetatagExtractor getMetatagExtractor(BooruConfigAuth config) {
+    return ref.watch(moebooruMetatagExtractorProvider);
   }
 }

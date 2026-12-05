@@ -13,6 +13,7 @@ import 'home/types.dart';
 import 'home/widgets.dart';
 import 'posts/types.dart';
 import 'posts/widgets.dart';
+import 'search/widgets.dart';
 
 class Shimmie2Builder extends BaseBooruBuilder {
   Shimmie2Builder();
@@ -48,6 +49,12 @@ class Shimmie2Builder extends BaseBooruBuilder {
           backgroundColor: backgroundColor,
           initialTab: initialTab,
         ),
+      );
+
+  @override
+  SearchPageBuilder get searchPageBuilder =>
+      (context, params) => Shimmie2SearchPage(
+        params: params,
       );
 
   @override

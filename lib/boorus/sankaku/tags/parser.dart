@@ -9,7 +9,9 @@ AutocompleteData tagDtoToAutocompleteData(TagDto e) {
   if (e case TagDto(type: 9, name: final name?)) {
     final separator = name.indexOf(':');
     final prefix = separator > 0 ? name.substring(0, separator) : null;
-    final recognized = kSankakuMetatags.any((tag) => tag.name == prefix);
+    final recognized = kSankakuMetatags.any(
+      (tag) => tag.names.contains(prefix),
+    );
     return AutocompleteData(
       type: switch (prefix) {
         'fav' || 'user' => AutocompleteData.user,

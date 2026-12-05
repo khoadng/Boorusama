@@ -28,7 +28,6 @@ import '../../core/settings/providers.dart';
 import '../../core/tags/autocompletes/types.dart';
 import '../../core/tags/metatag/types.dart';
 import '../../core/tags/tag/types.dart';
-import '../gelbooru/tags/providers.dart';
 import 'client_provider.dart';
 import 'comments/providers.dart';
 import 'configs/providers.dart';
@@ -166,7 +165,7 @@ class GelbooruV2Repository extends BooruRepositoryDefault {
 
   @override
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) {
-    return ref.watch(gelbooruMetatagExtractorProvider(config));
+    return ref.watch(gelbooruV2MetatagExtractorProvider(config));
   }
 }
 

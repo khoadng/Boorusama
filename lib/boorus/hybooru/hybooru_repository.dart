@@ -11,6 +11,7 @@ import '../../core/http/client/providers.dart';
 import '../../core/posts/post/providers.dart';
 import '../../core/posts/post/types.dart';
 import '../../core/tags/autocompletes/types.dart';
+import '../../core/tags/metatag/types.dart';
 import '../../core/tags/tag/types.dart';
 import 'posts/providers.dart';
 import 'tags/providers.dart';
@@ -68,5 +69,10 @@ class HybooruRepository extends BooruRepositoryDefault {
   @override
   TagExtractor tagExtractor(BooruConfigAuth config) {
     return ref.watch(hybooruTagExtractorProvider(config));
+  }
+
+  @override
+  MetatagExtractor getMetatagExtractor(BooruConfigAuth config) {
+    return ref.watch(hybooruMetatagExtractorProvider);
   }
 }

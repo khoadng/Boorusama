@@ -15,6 +15,7 @@ import '../../core/posts/post/providers.dart';
 import '../../core/posts/post/types.dart';
 import '../../core/search/queries/types.dart';
 import '../../core/tags/autocompletes/types.dart';
+import '../../core/tags/metatag/types.dart';
 import '../../core/tags/tag/types.dart';
 import 'comments/providers.dart';
 import 'configs/providers.dart';
@@ -86,6 +87,10 @@ class SzurubooruRepository extends BooruRepositoryDefault {
       ],
     );
   }
+
+  @override
+  MetatagExtractor getMetatagExtractor(BooruConfigAuth config) =>
+      ref.watch(szurubooruMetatagExtractorProvider);
 
   @override
   TagExtractor tagExtractor(BooruConfigAuth config) {

@@ -10,6 +10,7 @@ import '../../core/posts/details/widgets.dart';
 import 'configs/widgets.dart';
 import 'posts/types.dart';
 import 'posts/widgets.dart';
+import 'search/widgets.dart';
 
 class PhilomenaBuilder extends BaseBooruBuilder {
   PhilomenaBuilder();
@@ -45,6 +46,12 @@ class PhilomenaBuilder extends BaseBooruBuilder {
           backgroundColor: backgroundColor,
           initialTab: initialTab,
         ),
+      );
+
+  @override
+  SearchPageBuilder get searchPageBuilder =>
+      (context, params) => PhilomenaSearchPage(
+        params: params,
       );
 
   @override

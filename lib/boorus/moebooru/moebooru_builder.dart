@@ -12,6 +12,7 @@ import 'favorites/widgets.dart';
 import 'home/types.dart';
 import 'home/widgets.dart';
 import 'post_details/widgets.dart';
+import 'search/widgets.dart';
 
 class MoebooruBuilder extends BaseBooruBuilder {
   MoebooruBuilder();
@@ -63,6 +64,12 @@ class MoebooruBuilder extends BaseBooruBuilder {
   CharacterPageBuilder? get characterPageBuilder =>
       (context, characterName) => MoebooruArtistPage(
         artistName: characterName,
+      );
+
+  @override
+  SearchPageBuilder get searchPageBuilder =>
+      (context, params) => MoebooruSearchPage(
+        params: params,
       );
 
   @override

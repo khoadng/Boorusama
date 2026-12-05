@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/configs/config/types.dart';
 import '../../../core/tags/autocompletes/types.dart';
 import '../../../core/tags/local/providers.dart';
+import '../../../core/tags/metatag/types.dart';
 import '../../../core/tags/tag/providers.dart';
 import '../../../core/tags/tag/types.dart';
 import '../client_provider.dart';
 import '../posts/types.dart';
+import 'metatags.dart';
 import 'parser.dart';
 
 const _kMaxTagsPerRequest = 50;
@@ -152,3 +154,7 @@ final e621AutocompleteRepoProvider =
         },
       );
     });
+
+final e621MetatagExtractorProvider = Provider<MetatagExtractor>(
+  (ref) => DefaultMetatagExtractor(metatags: Set.unmodifiable(e621Metatags)),
+);

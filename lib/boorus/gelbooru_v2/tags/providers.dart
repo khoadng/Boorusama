@@ -6,11 +6,13 @@ import '../../../core/configs/config/types.dart';
 import '../../../core/search/queries/types.dart';
 import '../../../core/tags/autocompletes/types.dart';
 import '../../../core/tags/local/providers.dart';
+import '../../../core/tags/metatag/types.dart';
 import '../../../core/tags/tag/types.dart';
 import '../../../foundation/riverpod/riverpod.dart';
-import '../../gelbooru/tags/providers.dart';
+import '../../gelbooru/tags/metatag_extractor.dart';
 import '../../gelbooru/tags/types.dart';
 import '../client_provider.dart';
+import 'metatags.dart';
 import 'parser.dart';
 import 'query_composer.dart';
 
@@ -67,14 +69,42 @@ final gelbooruV2AutocompleteRepoProvider =
       );
     });
 
+final gelbooruV2MetatagsProvider =
+    Provider.family<Set<Metatag>, BooruConfigAuth>(
+      (ref, config) => {...gelbooruV2Metatags},
+    );
+
+final gelbooruV2SortableTagTypesProvider =
+    Provider.family<Set<SortableTagType>, BooruConfigAuth>(
+      (ref, config) => {
+        const SortableTagType(name: 'id'),
+        const SortableTagType(name: 'score'),
+        const SortableTagType(name: 'rating'),
+        const SortableTagType(name: 'user'),
+        const SortableTagType(name: 'height'),
+        const SortableTagType(name: 'width'),
+        const SortableTagType(name: 'parent'),
+        const SortableTagType(name: 'source'),
+        const SortableTagType(name: 'updated'),
+      },
+    );
+
+final gelbooruV2MetatagExtractorProvider =
+    Provider.family<GelbooruMetatagExtractor, BooruConfigAuth>(
+      (ref, config) => GelbooruMetatagExtractor(
+        metatags: ref.watch(gelbooruV2MetatagsProvider(config)),
+        sortableTypes: ref.watch(gelbooruV2SortableTagTypesProvider(config)),
+      ),
+    );
+
 final gelbooruV2MetatagRegexProvider = Provider.family<RegExp, BooruConfigAuth>(
   (ref, config) {
     final metatags = ref
-        .watch(gelbooruMetatagsProvider(config))
+        .watch(gelbooruV2MetatagsProvider(config))
         .map((e) => e.name)
         .toList();
     final sortableTypes = ref
-        .watch(gelbooruSortableTagTypesProvider(config))
+        .watch(gelbooruV2SortableTagTypesProvider(config))
         .map((e) => e.name)
         .toList();
 

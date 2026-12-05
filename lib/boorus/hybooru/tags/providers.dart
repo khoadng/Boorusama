@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/configs/config/types.dart';
 import '../../../core/tags/autocompletes/types.dart';
 import '../../../core/tags/local/providers.dart';
+import '../../../core/tags/metatag/types.dart';
 import '../../../core/tags/tag/types.dart';
 import '../../../foundation/riverpod/riverpod.dart';
 import '../client_provider.dart';
+import 'metatags.dart';
 import 'parser.dart';
 
 final hybooruTagsFromIdProvider = FutureProvider.autoDispose
@@ -56,3 +58,7 @@ final hybooruAutocompleteRepoProvider =
         );
       },
     );
+
+final hybooruMetatagExtractorProvider = Provider<MetatagExtractor>(
+  (ref) => DefaultMetatagExtractor(metatags: Set.unmodifiable(hybooruMetatags)),
+);
