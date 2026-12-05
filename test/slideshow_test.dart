@@ -296,5 +296,70 @@ void main() {
         expect(calls, [(0, 1), (1, 2)]);
       });
     });
+
+    group('resizing', () {
+      test('a forward slideshow continues into added pages', () async {
+        final controller = createController();
+
+        controller.start(4, 5);
+        controller.resize(8);
+        await timerController.triggerNext();
+
+        expect(navigatedPages, [5]);
+      });
+
+      test('pages added before an advance completes are used by it', () async {
+        late final SlideshowController controller;
+        controller = createController(
+          onBeforeAdvance: (_, _) async => controller.resize(8),
+        );
+
+        controller.start(4, 5);
+        await timerController.triggerNext();
+
+        expect(navigatedPages, [5]);
+      });
+
+      test('a random slideshow also shows the added pages', () async {
+        final controller = createController(
+          options: const SlideshowOptions(
+            direction: SlideshowDirection.random,
+          ),
+        );
+
+        controller.start(0, 3);
+        controller.resize(6);
+        for (var i = 0; i < 5; i++) {
+          await timerController.triggerNext();
+        }
+
+        expect(navigatedPages.toSet(), {1, 2, 3, 4, 5});
+      });
+
+      test('a paused slideshow resumes with the new page count', () async {
+        final controller = createController();
+
+        controller.start(4, 5);
+        controller.stop();
+        controller.resize(8);
+        controller.resume();
+        await timerController.triggerNext();
+
+        expect(navigatedPages, [5]);
+      });
+
+      test(
+        'removing pages keeps the slideshow within the remaining ones',
+        () async {
+          final controller = createController();
+
+          controller.start(4, 5);
+          controller.resize(3);
+          await timerController.triggerNext();
+
+          expect(navigatedPages, [0]);
+        },
+      );
+    });
   });
 }

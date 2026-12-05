@@ -1,3 +1,6 @@
+// Dart imports:
+import 'dart:math';
+
 // Project imports:
 import 'slideshow_direction.dart';
 import 'slideshow_options.dart';
@@ -62,18 +65,13 @@ final class SlideshowRunning extends SlideshowState {
     required int totalPages,
     required SlideshowDirection direction,
   }) {
-    final sequence = direction == SlideshowDirection.random
-        ? _generateRandomSequence(totalPages)
-        : null;
-
-    final randomIndex = sequence?.indexOf(startPage) ?? 0;
-
     return SlideshowRunning(
       currentPage: startPage,
       totalPages: totalPages,
       direction: direction,
-      randomSequence: sequence,
-      randomIndex: randomIndex != -1 ? randomIndex : 0,
+      randomSequence: direction == SlideshowDirection.random
+          ? _generateRandomSequence(totalPages, startPage: startPage)
+          : null,
     );
   }
 
@@ -84,10 +82,27 @@ final class SlideshowRunning extends SlideshowState {
   final List<int>? randomSequence;
   final int randomIndex;
 
-  static List<int> _generateRandomSequence(int totalPages) {
-    final pages = List.generate(totalPages, (index) => index)..shuffle();
-    return pages;
-  }
+  ({int index, int length})? get deckPosition =>
+      switch ((direction, randomSequence)) {
+        (SlideshowDirection.random, final sequence?) => (
+          index: randomIndex,
+          length: sequence.length,
+        ),
+        _ => null,
+      };
+
+  // The start page leads the deck, so a full cycle ends at the deck's end and
+  // pages appended later come right after every loaded page was shown once.
+  static List<int> _generateRandomSequence(
+    int totalPages, {
+    required int startPage,
+  }) => [
+    if (startPage >= 0 && startPage < totalPages) startPage,
+    ...[
+      for (var page = 0; page < totalPages; page++)
+        if (page != startPage) page,
+    ]..shuffle(),
+  ];
 
   SlideshowRunning advance() {
     final nextPage = _calculateNextPage();
@@ -130,6 +145,25 @@ final class SlideshowRunning extends SlideshowState {
     return options.skipTransition;
   }
 
+  SlideshowRunning resize(int totalPages) {
+    if (totalPages == this.totalPages || totalPages <= 0) return this;
+
+    final page = min(currentPage, totalPages - 1);
+    final sequence = _resizeSequence(
+      randomSequence,
+      from: this.totalPages,
+      to: totalPages,
+    );
+
+    return SlideshowRunning(
+      currentPage: page,
+      totalPages: totalPages,
+      direction: direction,
+      randomSequence: sequence,
+      randomIndex: _indexIn(sequence, page, fallback: randomIndex),
+    );
+  }
+
   SlideshowPaused pause() {
     return SlideshowPaused(
       currentPage: currentPage,
@@ -154,6 +188,24 @@ final class SlideshowPaused extends SlideshowState {
   final List<int>? randomSequence;
   final int randomIndex;
 
+  SlideshowPaused resize(int totalPages) {
+    if (totalPages == this.totalPages || totalPages <= 0) return this;
+
+    final page = min(currentPage, totalPages - 1);
+    final sequence = _resizeSequence(
+      randomSequence,
+      from: this.totalPages,
+      to: totalPages,
+    );
+
+    return SlideshowPaused(
+      currentPage: page,
+      totalPages: totalPages,
+      randomSequence: sequence,
+      randomIndex: _indexIn(sequence, page, fallback: randomIndex),
+    );
+  }
+
   SlideshowRunning resume(SlideshowDirection direction) {
     return SlideshowRunning(
       currentPage: currentPage,
@@ -164,3 +216,22 @@ final class SlideshowPaused extends SlideshowState {
     );
   }
 }
+
+List<int>? _resizeSequence(
+  List<int>? sequence, {
+  required int from,
+  required int to,
+}) => switch (sequence) {
+  null => null,
+  final sequence => [
+    for (final page in sequence)
+      if (page < to) page,
+    ...[for (var page = from; page < to; page++) page]..shuffle(),
+  ],
+};
+
+int _indexIn(List<int>? sequence, int page, {required int fallback}) =>
+    switch (sequence?.indexOf(page)) {
+      null || -1 => fallback,
+      final index => index,
+    };

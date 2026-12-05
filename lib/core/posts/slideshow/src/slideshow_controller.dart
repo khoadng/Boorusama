@@ -66,6 +66,7 @@ class SlideshowController {
   final ValueNotifier<SlideshowState> _state;
   Timer? _timer;
   var _skipOnBeforeAdvance = false;
+  var _disposed = false;
 
   ValueListenable<SlideshowState> get state => _state;
   bool get isRunning => _state.value.isRunning;
@@ -107,7 +108,19 @@ class SlideshowController {
     }
   }
 
+  void resize(int totalPages) {
+    switch (_state.value) {
+      case SlideshowRunning() && final running:
+        _transitionTo(running.resize(totalPages));
+      case SlideshowPaused() && final paused:
+        _transitionTo(paused.resize(totalPages));
+      case SlideshowIdle():
+        return;
+    }
+  }
+
   void dispose() {
+    _disposed = true;
     _timer?.cancel();
     _state.dispose();
   }
@@ -115,7 +128,7 @@ class SlideshowController {
   void _scheduleNextAdvance() {
     _timer = _createTimer(options.duration, () async {
       await _advance();
-      if (_state.value.isRunning) {
+      if (!_disposed && _state.value.isRunning) {
         _scheduleNextAdvance();
       }
     });
@@ -124,7 +137,6 @@ class SlideshowController {
   Future<void> _advance() async {
     switch (_state.value) {
       case SlideshowRunning() && final running:
-        final nextState = running.advance();
         final skipAnimation = running.shouldSkipAnimation(
           options,
         );
@@ -132,14 +144,17 @@ class SlideshowController {
         if (!_skipOnBeforeAdvance) {
           await onBeforeAdvance?.call(
             running.currentPage,
-            nextState.currentPage,
+            running.advance().currentPage,
           );
         } else {
           _skipOnBeforeAdvance = false;
         }
 
-        if (_state.value is! SlideshowRunning) return;
+        if (_disposed) return;
+        final latest = _state.value;
+        if (latest is! SlideshowRunning) return;
 
+        final nextState = latest.advance();
         _transitionTo(nextState);
         await onNavigateToPage(nextState.currentPage, skipAnimation);
 
