@@ -18,16 +18,24 @@ extension LocalHostsRefX on WidgetRef {
 }
 
 extension LocalNetworkAccessRefX on WidgetRef {
-  Future<bool> ensureLocalNetworkAccess(Iterable<String> hosts) async {
+  Future<bool> ensureLocalNetworkAccess(
+    Iterable<String> hosts, {
+    Future<bool> Function(List<String> localHosts)? explain,
+  }) async {
     final status = await read(localNetworkStatusProvider.future);
     if (status.allowsAccess) return true;
 
-    final local = await Future.wait(
-      hosts.map((host) => read(isLocalHostProvider(host).future)),
-    );
-    if (!local.contains(true)) return true;
+    final localHosts = [
+      for (final host in hosts)
+        if (await read(isLocalHostProvider(host).future)) host,
+    ];
+    if (localHosts.isEmpty) return true;
 
     if (status == LocalNetworkStatus.blocked) return false;
+
+    if (status == LocalNetworkStatus.notAsked && explain != null) {
+      if (!await explain(localHosts)) return false;
+    }
 
     await read(localNetworkStatusProvider.notifier).request();
     return read(localNetworkStatusProvider).value?.allowsAccess ?? false;

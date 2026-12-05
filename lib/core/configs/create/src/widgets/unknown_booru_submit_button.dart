@@ -8,6 +8,7 @@ import 'package:kurumi/material.dart';
 import '../../../../boorus/booru/types.dart';
 import '../../../../local_network/providers.dart';
 import '../../../../local_network/types.dart';
+import '../../../../local_network/widgets.dart';
 import '../../../config/types.dart';
 import '../../../manage/providers.dart';
 import '../providers/internal_providers.dart';
@@ -135,6 +136,8 @@ class UnknownBooruSubmitButton extends ConsumerWidget {
           ? () async {
               final allowed = await ref.ensureLocalNetworkAccess(
                 resolveFirstHopHosts(url: url!, network: networkSettings),
+                explain: (hosts) =>
+                    showLocalNetworkExplanation(context, hosts: hosts),
               );
               if (!allowed || !context.mounted) return;
 

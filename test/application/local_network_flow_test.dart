@@ -205,7 +205,7 @@ void main() {
   );
 
   testWidgets(
-    'verifying a site on the local network asks for access before connecting',
+    'verifying a site on the local network explains and asks for access before connecting',
     (tester) async {
       const localSite = 'http://192.168.1.10/';
       final backend = FakeBooruBackend();
@@ -248,6 +248,10 @@ void main() {
       }
 
       await tapVerify();
+      expect(find.text(t.local_network.allow_title), findsOneWidget);
+
+      await _tapText(tester, harness, t.local_network.continue_action);
+      expect(find.text(t.local_network.allow_title), findsNothing);
       expect(find.text(t.local_network.denied_description), findsOneWidget);
       expect(backend.siteValidations, isEmpty);
 

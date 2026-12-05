@@ -75,11 +75,15 @@ class LocalNetworkGateView extends ConsumerWidget {
     required this.description,
     super.key,
     this.secondaryAction,
+    this.onAllow,
+    this.asSheet = false,
   });
 
   final LocalNetworkStatus status;
   final String description;
   final Widget? secondaryAction;
+  final VoidCallback? onAllow;
+  final bool asSheet;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -106,7 +110,7 @@ class LocalNetworkGateView extends ConsumerWidget {
         title: t.allow_title,
         body: description,
         action: t.continue_action,
-        onPressed: notifier.request,
+        onPressed: onAllow ?? notifier.request,
         isError: false,
       ),
     };
@@ -115,57 +119,84 @@ class LocalNetworkGateView extends ConsumerWidget {
         ? theme.colorScheme.error
         : theme.colorScheme.primary;
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(
-                    isError ? Symbols.wifi_off : Symbols.wifi,
-                    color: accent,
-                    size: 28,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                body,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.hintColor,
-                ),
-              ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: onPressed,
-                child: Text(action),
-              ),
-              if (secondaryAction case final secondary?) ...[
-                const SizedBox(height: 4),
-                secondary,
-              ],
-            ],
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(
+              isError ? Symbols.wifi_off : Symbols.wifi,
+              color: accent,
+              size: 28,
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: 16),
+        Text(
+          title,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          body,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: theme.colorScheme.hintColor,
+          ),
+        ),
+        const SizedBox(height: 24),
+        FilledButton(
+          onPressed: onPressed,
+          child: Text(action),
+        ),
+        if (secondaryAction case final secondary?) ...[
+          const SizedBox(height: 4),
+          secondary,
+        ],
+      ],
     );
+
+    return asSheet
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            child: content,
+          )
+        : Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: content,
+              ),
+            ),
+          );
   }
+}
+
+Future<bool> showLocalNetworkExplanation(
+  BuildContext context, {
+  required List<String> hosts,
+}) async {
+  final allowed = await Kurumi.showAppModalBottomSheet<bool>(
+    context: context,
+    useSafeArea: true,
+    builder: (context) => LocalNetworkGateView(
+      status: LocalNetworkStatus.notAsked,
+      description: context.t.local_network.profile_description(
+        host: hosts.join(', '),
+      ),
+      onAllow: () => Navigator.of(context).pop(true),
+      asSheet: true,
+    ),
+  );
+
+  return allowed ?? false;
 }
