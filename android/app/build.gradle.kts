@@ -30,6 +30,10 @@ val minSdkVersion = providers.gradleProperty("boorusama.android.minSdk").get().t
 val androidBuildToolsVersion = providers.gradleProperty("boorusama.android.buildTools").get()
 val ndkVersionName = providers.gradleProperty("boorusama.android.ndk").get()
 
+// flutter_tools resolves the app id before the first build by regex-matching
+// `android {` followed by `namespace = ...`. The `android {` accessor is the
+// deprecated legacy DSL while android.newDsl=false, so this comment keeps
+// that lookup working. Remove it after migrating to the new DSL.
 extensions.configure<ApplicationExtension> {
     namespace = "com.degenk.boorusama"
     compileSdk = compileSdkVersion
