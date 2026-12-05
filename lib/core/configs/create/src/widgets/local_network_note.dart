@@ -13,7 +13,12 @@ import '../../../config/types.dart';
 import '../providers/providers.dart';
 
 class LocalNetworkNote extends ConsumerWidget {
-  const LocalNetworkNote({super.key});
+  const LocalNetworkNote({
+    super.key,
+    this.margin = const EdgeInsets.fromLTRB(16, 8, 16, 0),
+  });
+
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,23 +40,64 @@ class LocalNetworkNote extends ConsumerWidget {
     if (hosts.isEmpty) return const SizedBox.shrink();
 
     final theme = Kurumi.themeOf(context);
+    final t = context.t.local_network;
+    final notifier = ref.read(localNetworkStatusProvider.notifier);
+
+    final (:text, :action, :isError) = switch (status) {
+      LocalNetworkStatus.blocked => (
+        text: t.blocked_description,
+        action: (
+          label: context.t.settings.open_app_settings,
+          onPressed: notifier.openSettings,
+        ),
+        isError: true,
+      ),
+      LocalNetworkStatus.denied => (
+        text: t.denied_description,
+        action: (
+          label: context.t.generic.action.retry,
+          onPressed: notifier.request,
+        ),
+        isError: true,
+      ),
+      _ => (text: t.local_address_note, action: null, isError: false),
+    };
+
+    final accent = isError
+        ? theme.colorScheme.error
+        : theme.colorScheme.primary;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      margin: margin,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary.withValues(alpha: 0.08),
+        color: accent.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Symbols.info, size: 18, color: theme.colorScheme.primary),
+          Icon(
+            isError ? Symbols.wifi_off : Symbols.info,
+            size: 18,
+            color: accent,
+          ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              context.t.local_network.local_address_note,
-              style: theme.textTheme.bodySmall,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(text, style: theme.textTheme.bodySmall),
+                if (action case (:final label, :final onPressed))
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: onPressed,
+                    child: Text(label),
+                  ),
+              ],
             ),
           ),
         ],

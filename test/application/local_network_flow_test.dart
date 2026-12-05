@@ -2,20 +2,25 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
+import 'package:boorusama/core/boorus/booru/types.dart';
 import 'package:boorusama/core/configs/config/types.dart';
+import 'package:boorusama/core/configs/create/src/pages/add_booru_page.dart';
+import 'package:boorusama/core/configs/create/src/pages/add_unknown_booru_page.dart';
+import 'package:boorusama/core/configs/create/src/widgets/create_booru_config_name_field.dart';
+import 'package:boorusama/core/configs/create/src/widgets/create_booru_submit_button.dart';
+import 'package:boorusama/core/configs/create/src/widgets/unknown_booru_submit_button.dart';
 import 'package:boorusama/core/posts/listing/widgets.dart';
 import 'package:boorusama/foundation/networking/local_address.dart';
 import 'package:boorusama/foundation/permissions/local_network.dart';
 
+import 'support/app_flow_driver.dart';
+import 'support/app_flow_finders.dart';
 import 'support/application_test_store.dart';
 import 'support/fake_booru_backend.dart';
 import 'support/headless_app_harness.dart';
-
-const _allowTitle = 'Allow local network access';
-const _deniedTitle = "Can't reach your local network";
-const _blockedTitle = 'Turn on local network access';
 
 void main() {
   testWidgets(
@@ -31,27 +36,34 @@ void main() {
         backend: FakeBooruBackend(),
         localNetworkAccess: access,
       );
+      final t = appStrings(tester);
       await harness.settle(tester);
 
-      await _tapText(tester, harness, 'Transfer or restore data');
-      await _tapText(tester, harness, 'Receive');
-      expect(find.text(_allowTitle), findsOneWidget);
-      expect(find.text('Nearby devices'), findsNothing);
+      await _tapText(tester, harness, t.booru.transfer_or_restore_data);
+      await _tapText(tester, harness, t.settings.backup_and_restore.receive);
+      expect(find.text(t.local_network.allow_title), findsOneWidget);
+      expect(
+        find.text(t.settings.backup_and_restore.receive_data.nearby_devices),
+        findsNothing,
+      );
 
-      await _tapText(tester, harness, 'Continue');
-      expect(find.text(_deniedTitle), findsOneWidget);
+      await _tapText(tester, harness, t.local_network.continue_action);
+      expect(find.text(t.local_network.denied_title), findsOneWidget);
 
-      await _tapText(tester, harness, 'Retry');
-      expect(find.text(_blockedTitle), findsOneWidget);
+      await _tapText(tester, harness, t.generic.action.retry);
+      expect(find.text(t.local_network.blocked_title), findsOneWidget);
 
-      await _tapText(tester, harness, 'Open settings');
+      await _tapText(tester, harness, t.settings.open_app_settings);
       expect(access.settingsOpened, 1);
 
       access.current = LocalNetworkStatus.granted;
       await _returnToApp(tester, harness);
 
-      expect(find.text(_blockedTitle), findsNothing);
-      expect(find.text('Nearby devices'), findsOneWidget);
+      expect(find.text(t.local_network.blocked_title), findsNothing);
+      expect(
+        find.text(t.settings.backup_and_restore.receive_data.nearby_devices),
+        findsOneWidget,
+      );
     },
   );
 
@@ -140,16 +152,20 @@ void main() {
             hostLookupProvider.overrideWithValue(_lookup),
           ],
         );
+        final t = appStrings(tester);
 
         if (c.gated) {
-          await harness.pumpUntilFound(tester, find.text(_allowTitle));
+          await harness.pumpUntilFound(
+            tester,
+            find.text(t.local_network.allow_title),
+          );
           expect(find.byType(SliverPostGridImageGridItem), findsNothing);
         } else {
           await harness.pumpUntilFound(
             tester,
             find.byType(SliverPostGridImageGridItem),
           );
-          expect(find.text(_allowTitle), findsNothing);
+          expect(find.text(t.local_network.allow_title), findsNothing);
         }
       },
     );
@@ -171,16 +187,80 @@ void main() {
         ),
         additionalOverrides: [hostLookupProvider.overrideWithValue(_lookup)],
       );
-      await harness.pumpUntilFound(tester, find.text(_blockedTitle));
+      final t = appStrings(tester);
+      await harness.pumpUntilFound(
+        tester,
+        find.text(t.local_network.blocked_title),
+      );
 
-      await _tapText(tester, harness, 'Switch profile');
+      await _tapText(tester, harness, t.local_network.switch_profile);
       await _tapText(tester, harness, backend.configB.name);
 
       await harness.pumpUntilFound(
         tester,
         find.byType(SliverPostGridImageGridItem),
       );
-      expect(find.text(_blockedTitle), findsNothing);
+      expect(find.text(t.local_network.blocked_title), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'verifying a site on the local network asks for access before connecting',
+    (tester) async {
+      const localSite = 'http://192.168.1.10/';
+      final backend = FakeBooruBackend();
+      final access = _FakeLocalNetworkAccess(
+        LocalNetworkStatus.notAsked,
+        answers: [LocalNetworkStatus.denied, LocalNetworkStatus.granted],
+      );
+      final harness = await ApplicationTestStore.withProfiles(
+        backend.config,
+      ).mount(tester, backend: backend, localNetworkAccess: access);
+      final t = appStrings(tester);
+      await harness.settle(tester);
+
+      await AppFlowDriver(tester: tester, harness: harness).openAddProfile();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AddBooruPageInternal),
+          matching: find.byType(EditableText),
+        ),
+        localSite,
+      );
+      await tester.pump();
+      await _tapText(tester, harness, t.booru.next_step);
+      await harness.pumpUntilFound(tester, find.byType(AddUnknownBooruPage));
+      await tester.tap(find.byType(KurumiOptionDropDownButton<BooruType?>));
+      await harness.settle(tester);
+      await _tapText(tester, harness, BooruType.danbooru.displayName);
+      await harness.pumpUntilFound(tester, find.byType(BooruConfigNameField));
+      expect(find.text(t.local_network.local_address_note), findsOneWidget);
+
+      final verify = find.descendant(
+        of: find.byType(UnknownBooruSubmitButton),
+        matching: find.byType(CreateBooruSubmitButton),
+      );
+      Future<void> tapVerify() async {
+        await tester.ensureVisible(verify);
+        await tester.tap(verify);
+        await tester.pump();
+        await harness.settle(tester);
+      }
+
+      await tapVerify();
+      expect(find.text(t.local_network.denied_description), findsOneWidget);
+      expect(backend.siteValidations, isEmpty);
+
+      await _tapText(tester, harness, t.generic.action.retry);
+      expect(find.text(t.local_network.denied_description), findsNothing);
+      expect(find.text(t.local_network.local_address_note), findsNothing);
+
+      await tapVerify();
+      await harness.pumpUntilFound(
+        tester,
+        find.text(t.booru.config_booru_confirm),
+      );
+      expect(backend.siteValidations.map((v) => v.siteUrl), [localSite]);
     },
   );
 }

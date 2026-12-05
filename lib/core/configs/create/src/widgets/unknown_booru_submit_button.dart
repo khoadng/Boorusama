@@ -6,6 +6,8 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../../boorus/booru/types.dart';
+import '../../../../local_network/providers.dart';
+import '../../../../local_network/types.dart';
 import '../../../config/types.dart';
 import '../../../manage/providers.dart';
 import '../providers/internal_providers.dart';
@@ -130,7 +132,12 @@ class UnknownBooruSubmitButton extends ConsumerWidget {
     return CreateBooruSubmitButton(
       fill: true,
       onSubmit: isValid && engine != null
-          ? () {
+          ? () async {
+              final allowed = await ref.ensureLocalNetworkAccess(
+                resolveFirstHopHosts(url: url!, network: networkSettings),
+              );
+              if (!allowed || !context.mounted) return;
+
               final notifier = ref.read(
                 targetConfigToValidateProvider.notifier,
               );
@@ -143,7 +150,7 @@ class UnknownBooruSubmitButton extends ConsumerWidget {
                 notifier.state =
                     BooruConfig.defaultConfig(
                           booruType: engine,
-                          url: url!,
+                          url: url,
                           customDownloadFileNameFormat: null,
                         )
                         .copyWith(

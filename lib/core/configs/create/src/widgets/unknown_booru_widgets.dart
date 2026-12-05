@@ -7,6 +7,7 @@ import '../../../auth/widgets.dart';
 import '../../../network/widgets.dart';
 import 'booru_url_field.dart';
 import 'create_booru_config_name_field.dart';
+import 'local_network_note.dart';
 import 'unknown_booru_submit_button.dart';
 
 class DefaultUnknownBooruWidgets extends StatelessWidget {
@@ -80,6 +81,7 @@ class UnknownBooruWidgetsBuilder extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               urlField ?? const BooruUrlField(),
+              const LocalNetworkNote(margin: EdgeInsets.only(top: 8)),
               const SizedBox(height: 16),
               if (hasAdvancedOptions) ...[
                 if (!credentialsNeeded) ...[
