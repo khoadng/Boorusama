@@ -10,6 +10,7 @@ class KurumiBottomSheetHeader extends StatelessWidget {
     required this.onConfirm,
     super.key,
     this.isConfirming = false,
+    this.dense = false,
   });
 
   final String title;
@@ -18,33 +19,43 @@ class KurumiBottomSheetHeader extends StatelessWidget {
   final VoidCallback? onClose;
   final VoidCallback? onConfirm;
   final bool isConfirming;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      padding: dense
+          ? const EdgeInsets.fromLTRB(12, 4, 12, 8)
+          : const EdgeInsets.fromLTRB(16, 12, 16, 20),
       child: Row(
         children: [
           _HeaderAction(
             tooltip: closeTooltip,
             icon: Symbols.close,
             onPressed: onClose,
+            size: dense ? 40 : 52,
+            iconSize: dense ? 22 : 28,
           ),
           Expanded(
             child: Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style:
+                  (dense
+                          ? Theme.of(context).textTheme.titleMedium
+                          : Theme.of(context).textTheme.titleLarge)
+                      ?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
             ),
           ),
           _HeaderAction(
             tooltip: confirmTooltip,
             icon: Icons.check_rounded,
-            iconSize: 34,
+            iconSize: dense ? 26 : 34,
+            size: dense ? 40 : 52,
             foregroundColor: colorScheme.primary,
             backgroundColor: colorScheme.primary.withValues(alpha: 0.1),
             onPressed: onConfirm,
@@ -69,6 +80,7 @@ class _HeaderAction extends StatelessWidget {
     this.foregroundColor,
     this.backgroundColor,
     this.iconSize = 28,
+    this.size = 52,
     this.child,
   });
 
@@ -78,6 +90,7 @@ class _HeaderAction extends StatelessWidget {
   final Color? foregroundColor;
   final Color? backgroundColor;
   final double iconSize;
+  final double size;
   final Widget? child;
 
   @override
@@ -88,7 +101,7 @@ class _HeaderAction extends StatelessWidget {
       tooltip: tooltip,
       iconSize: iconSize,
       style: IconButton.styleFrom(
-        fixedSize: const Size.square(52),
+        fixedSize: Size.square(size),
         shape: const CircleBorder(),
         foregroundColor: foregroundColor ?? colorScheme.onSurface,
         disabledForegroundColor: colorScheme.outline,

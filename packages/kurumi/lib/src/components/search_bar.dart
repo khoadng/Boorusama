@@ -26,6 +26,7 @@ class KurumiSearchBar extends StatefulWidget {
     this.cursorHeight,
     this.suggestionsFocus,
     this.listbox,
+    this.backgroundColor,
   });
 
   final VoidCallback? onTap;
@@ -54,6 +55,8 @@ class KurumiSearchBar extends StatefulWidget {
   /// Rows suggested for what is typed, highlighted by arrows while typing
   /// goes on in the field. Takes the arrows before [suggestionsFocus] does.
   final KurumiListboxController? listbox;
+
+  final Color? backgroundColor;
 
   @override
   State<KurumiSearchBar> createState() => _KurumiSearchBarState();
@@ -214,9 +217,12 @@ class _KurumiSearchBarState extends State<KurumiSearchBar> {
         onKeyEvent: _handleKey,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colorScheme.brightness == Brightness.dark
-                ? colorScheme.surfaceContainerHigh
-                : colorScheme.surfaceContainerHighest,
+            color:
+                widget.backgroundColor ??
+                switch (colorScheme.brightness) {
+                  Brightness.dark => colorScheme.surfaceContainerHigh,
+                  Brightness.light => colorScheme.surfaceContainerHighest,
+                },
             borderRadius: BorderRadius.circular(8),
           ),
           child: GestureDetector(
