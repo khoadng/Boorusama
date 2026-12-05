@@ -44,7 +44,7 @@ class EshuushuuRepository extends BooruRepositoryDefault {
 
   @override
   PostLinkGenerator<Post> postLinkGenerator(BooruConfigAuth config) {
-    return DirectIdPathPostLinkGenerator(baseUrl: config.url);
+    return ImagePostLinkGenerator(baseUrl: config.url);
   }
 
   @override
