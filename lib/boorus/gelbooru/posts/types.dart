@@ -152,7 +152,7 @@ class GelbooruImageUrlResolver implements ImageUrlResolver {
   const GelbooruImageUrlResolver();
 
   static const _currentImageHost = 'img4.gelbooru.com';
-  static final _imgHostPattern = RegExp(r'^img\d+\.gelbooru\.com$');
+  static final _imgHostPattern = RegExp(r'^(img|video-cdn)\d+\.gelbooru\.com$');
 
   @override
   String resolveImageUrl(String url) {
