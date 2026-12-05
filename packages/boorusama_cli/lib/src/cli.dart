@@ -7,6 +7,7 @@ import 'command/doctor_command.dart';
 import 'command/gen_command.dart';
 import 'command/release_command.dart';
 import 'command/setup_command.dart';
+import 'command/test_command.dart';
 
 Future<void> runBoorusamaCli(List<String> args) async {
   if (args.isEmpty || args.first == '--help' || args.first == '-h') {
@@ -16,6 +17,11 @@ Future<void> runBoorusamaCli(List<String> args) async {
 
   if (args.firstOrNull == 'build') {
     final exitCode = await _runBuild(args.skip(1).toList());
+    exit(exitCode);
+  }
+
+  if (args.firstOrNull == 'test') {
+    final exitCode = await _runTest(args.skip(1).toList());
     exit(exitCode);
   }
 
@@ -44,6 +50,15 @@ Future<int> _runBuild(List<String> args) async {
   }
 }
 
+Future<int> _runTest(List<String> args) async {
+  try {
+    return await TestCommand().runWithArguments(args);
+  } on FormatException catch (error) {
+    stderr.writeln(error.message);
+    return 64;
+  }
+}
+
 void _printHelp() {
   print('Boorusama development tool.');
   print('');
@@ -60,6 +75,7 @@ void _printHelp() {
   print('  i18n     Run i18n tooling.');
   print('  release  Run release flows.');
   print('  setup    Install repository build dependencies.');
+  print('  test     Run app tests in parallel bundles.');
   print('');
   print('Run "boorusama help <command>" for more information about a command.');
 }

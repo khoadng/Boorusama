@@ -1,5 +1,5 @@
 ## Commands
-- `flutter test` - Run tests
+- `./test.sh [paths] [-- flutter test args]` - Run tests (fast, parallel). Use `flutter test <file>` for a single file. Test files share an isolate, so don't leak global state.
 - `./gen.sh` - Generate i18n, language configs, and booru client configs
 
 # Code style
