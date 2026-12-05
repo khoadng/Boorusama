@@ -184,7 +184,9 @@ class _BooruScopeState extends ConsumerState<BooruScope> {
                   _ => const SizedBox.shrink(),
                 }
               : switch (area.data) {
-                  'content' => widget.content,
+                  // Same wrapper as the large layout so resizing keeps the
+                  // content's state, including the grid an open viewer uses.
+                  'content' => KurumiFocusPane(child: widget.content),
                   _ => const SizedBox.shrink(),
                 },
         ),
