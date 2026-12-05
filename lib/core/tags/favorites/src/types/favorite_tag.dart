@@ -14,15 +14,23 @@ class FavoriteTag extends Equatable with QueryTypeMixin {
   });
 
   factory FavoriteTag.fromJson(Map<String, dynamic> json) => FavoriteTag(
-    name: json['name'] as String,
-    createdAt: DateTime.parse(json['createdAt'] as String),
-    updatedAt: json['updatedAt'] != null
-        ? DateTime.parse(json['updatedAt'] as String)
-        : null,
-    labels: (json['labels'] as List<dynamic>?)
-        ?.map((e) => e as String)
-        .toList(),
-    queryType: parseQueryType(json['queryType'] as String?),
+    name: switch (json['name']) {
+      final String name => name.trim(),
+      _ => throw const FormatException('Favorite tag has no name'),
+    },
+    createdAt: _parseDate(json['createdAt']) ?? DateTime.now(),
+    updatedAt: _parseDate(json['updatedAt']),
+    labels: switch (json['labels']) {
+      final List<dynamic> labels => [
+        for (final label in labels.whereType<String>())
+          if (label.trim().isNotEmpty) label.trim(),
+      ],
+      _ => null,
+    },
+    queryType: switch (json['queryType']) {
+      final String type => parseQueryType(type),
+      _ => null,
+    },
   );
 
   factory FavoriteTag.empty() => FavoriteTag(
@@ -77,6 +85,11 @@ class FavoriteTag extends Equatable with QueryTypeMixin {
     queryType,
   ];
 }
+
+DateTime? _parseDate(Object? value) => switch (value) {
+  final String date => DateTime.tryParse(date),
+  _ => null,
+};
 
 extension FavoriteTagX on FavoriteTag {
   FavoriteTag ensureValid() {

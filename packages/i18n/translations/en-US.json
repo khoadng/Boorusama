@@ -903,6 +903,28 @@
         "other": "Saved to $n collections"
       }
     },
+    "transfer": {
+      "export_title": "Export favorites",
+      "import_title": "Import favorites",
+      "everything": "Everything",
+      "everything_description": "Keeps raw queries and collections. Import it in Boorusama.",
+      "names_only": "Tag names only",
+      "names_only_description": "Separated by spaces, for other apps and sites.",
+      "preview": "Preview",
+      "paste": "Paste",
+      "paste_hint": "Paste favorites exported from Boorusama, or tags separated by spaces",
+      "from_boorusama": "From Boorusama · raw queries and collections included",
+      "tag_list": "Tag list · each word becomes a favorite",
+      "already_saved": "Already saved",
+      "collection_count": {
+        "one": "$n collection",
+        "other": "$n collections"
+      },
+      "imported": {
+        "one": "Imported $n tag",
+        "other": "Imported $n tags"
+      }
+    },
     "search_hint": "Find saved tags",
     "unlabelled": "Not in a collection",
     "copy_exact_value": "Copy exact value",

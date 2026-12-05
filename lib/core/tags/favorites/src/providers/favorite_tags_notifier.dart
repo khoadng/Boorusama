@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../search/selected_tags/types.dart';
 import '../types/favorite_picker.dart';
 import '../types/favorite_tag.dart';
+import '../types/favorite_transfer.dart';
 import 'providers.dart';
 
 final favoriteTagsProvider =
@@ -230,26 +231,26 @@ class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
     await _refresh(repo);
   }
 
-  Future<void> import(String tagString) async {
-    if (tagString.isEmpty) return;
-
+  /// Returns how many favorites were added or gained collections.
+  Future<int> importFavorites(List<FavoriteTag> tags) async {
     final repo = await this.repo;
-    final tags = tagString.split(' ');
-    for (final t in tags) {
-      await repo.create(name: t);
+    final steps = planFavoriteImport(tags, await repo.getAll());
+
+    for (final step in steps) {
+      switch (step) {
+        case FavoriteImportCreate(:final tag):
+          await repo.create(
+            name: tag.name,
+            labels: tag.labels,
+            queryType: tag.queryType,
+          );
+        case FavoriteImportAddLabels(:final tag):
+          await repo.updateFirst(tag.name, tag.ensureValid());
+      }
     }
 
     await _refresh(repo);
-  }
-
-  Future<void> export({
-    required void Function(String tagString) onDone,
-  }) async {
-    final repo = await this.repo;
-    final tags = await repo.getAll();
-    final tagString = tags.map((e) => e.name).join(' ');
-
-    onDone(tagString);
+    return steps.length;
   }
 
   Future<void> _refresh(FavoriteTagRepository repo) async {

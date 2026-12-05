@@ -10,7 +10,6 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../providers/folded_favorite_groups_notifier.dart';
 import '../../../../../core/widgets/widgets.dart';
 import '../../../../../foundation/clipboard.dart';
-import '../../../../routers/utils.dart';
 import '../../../../search/search/routes.dart';
 import '../../../../search/search/widgets.dart';
 import '../../../../search/selected_tags/types.dart';
@@ -33,7 +32,6 @@ class FavoriteTagsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final favoritesNotifier = ref.watch(favoriteTagsProvider.notifier);
     final allTags = ref.watch(favoriteTagsProvider);
 
     return Scaffold(
@@ -50,19 +48,13 @@ class FavoriteTagsPage extends ConsumerWidget {
               KurumiPopupMenuItem(
                 title: Text(context.t.settings.backup_and_restore.import),
                 icon: const Icon(Symbols.upload),
-                onTap: () => goToFavoriteTagImportPage(context),
+                onTap: () => showFavoriteImport(context, ref),
               ),
               if (allTags.isNotEmpty)
                 KurumiPopupMenuItem(
                   title: Text(context.t.settings.backup_and_restore.export),
                   icon: const Icon(Symbols.download),
-                  onTap: () => favoritesNotifier.export(
-                    onDone: (value) => AppClipboard.copyAndToast(
-                      context,
-                      value,
-                      message: context.t.favorite_tags.export_notification,
-                    ),
-                  ),
+                  onTap: () => showFavoriteExport(context, ref),
                 ),
             ],
           ),

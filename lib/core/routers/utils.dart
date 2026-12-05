@@ -3,14 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
-import '../../foundation/display.dart';
 import '../boorus/engine/providers.dart';
 import '../comments/routes.dart';
 import '../configs/config/providers.dart';
 import '../posts/post/types.dart';
 import '../router.dart';
-import '../tags/favorites/providers.dart';
-import '../widgets/widgets.dart';
 
 void goToHomePage(WidgetRef ref) {
   ref.router.go('/');
@@ -42,22 +39,6 @@ void goToCharacterPage(WidgetRef ref, String character) {
         kCharacterNameKey: character,
       },
     ).toString(),
-  );
-}
-
-Future<Object?> goToFavoriteTagImportPage(
-  BuildContext context,
-) {
-  return showGeneralDialog(
-    context: context,
-    routeSettings: const RouteSettings(
-      name: RouterPageConstant.favoriteTagsImport,
-    ),
-    pageBuilder: (context, _, _) => ImportTagsDialog(
-      padding: kPreferredLayout.isMobile ? 0 : 8,
-      onImport: (tagString, ref) =>
-          ref.read(favoriteTagsProvider.notifier).import(tagString),
-    ),
   );
 }
 

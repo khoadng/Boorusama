@@ -4,16 +4,13 @@ import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
-import '../../../foundation/clipboard.dart';
 import '../../../foundation/info/package_info.dart';
-import '../../routers/routers.dart';
 import '../../tags/favorites/providers.dart';
 import '../../tags/favorites/types.dart';
+import '../../tags/favorites/widgets.dart';
 import '../utils/json_handler.dart';
 import '../widgets/backup_restore_tile.dart';
 import 'json_source.dart';
-
-const kFavoriteTagsBackupVersion = 1;
 
 class FavoriteTagsBackupSource extends JsonBackupSource<List<FavoriteTag>> {
   FavoriteTagsBackupSource(Ref ref)
@@ -51,22 +48,10 @@ class FavoriteTagsBackupSource extends JsonBackupSource<List<FavoriteTag>> {
         'export_simple': Text('Export (simple)'),
         'import_simple': Text('Import (simple)'),
       },
-      onCustomAction: (context, ref, action) {
-        if (action == 'export_simple') {
-          ref
-              .read(favoriteTagsProvider.notifier)
-              .export(
-                onDone: (tagString) {
-                  AppClipboard.copyAndToast(
-                    context,
-                    tagString,
-                    message: 'Favorite tags copied to clipboard',
-                  );
-                },
-              );
-        } else if (action == 'import_simple') {
-          goToFavoriteTagImportPage(context);
-        }
+      onCustomAction: (context, ref, action) => switch (action) {
+        'export_simple' => showFavoriteExport(context, ref),
+        'import_simple' => showFavoriteImport(context, ref),
+        _ => null,
       },
     );
   }

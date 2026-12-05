@@ -1,3 +1,6 @@
+// Flutter imports:
+import 'package:flutter/services.dart';
+
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kurumi/kurumi.dart';
@@ -11,6 +14,7 @@ import 'package:boorusama/core/search/search/src/widgets/selected_tag_list.dart'
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/tags/favorites/src/pages/create_favorite_list_sheet.dart';
 import 'package:boorusama/core/tags/favorites/src/pages/favorite_picker_sheet.dart';
+import 'package:boorusama/core/tags/favorites/src/pages/favorite_transfer_sheets.dart';
 import 'package:boorusama/core/tags/favorites/widgets.dart';
 
 import '../support/boorusama_test_runtime.dart';
@@ -237,10 +241,11 @@ void main() {
   );
 
   testWidgets(
-    'the picker scrolls to collections below the fold',
+    'the picker scrolls to collections below the fold on a phone',
     (tester) async {
       final flow = await _FavoriteFlow.mount(
         tester,
+        viewport: kMobileViewport,
         favorites: {
           for (var i = 0; i < 30; i++) 'tag_$i': ['collection_$i'],
         },
@@ -406,6 +411,139 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'exporting everything and importing it on another device keeps raw '
+    'queries and collections',
+    (tester) async {
+      final clipboard = _mockClipboard(tester);
+      final source = await _FavoriteFlow.mount(
+        tester,
+        favorites: {
+          'cat': ['animals'],
+        },
+        raw: {
+          'rating:general order:score': ['daily'],
+        },
+      );
+      await source.openFavoritesPage();
+      await source.openPageMenu();
+      await source.tapText(
+        appStrings(tester).settings.backup_and_restore.export,
+      );
+      await source.confirmSheet(
+        find.byType(FavoriteExportSheet),
+        appStrings(tester).post.action.copy,
+      );
+      await source.waitForToast();
+      await source.harness.teardown(tester);
+
+      final target = await _FavoriteFlow.mount(
+        tester,
+        favorites: {
+          'cat': ['pets'],
+        },
+      );
+      await target.openFavoritesPage();
+      await target.openPageMenu();
+      await target.tapText(
+        appStrings(tester).settings.backup_and_restore.import,
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(FavoriteImportSheet),
+          matching: find.byType(EditableText),
+        ),
+        clipboard.text!,
+      );
+      await target.harness.settle(tester);
+      expect(
+        find.text(appStrings(tester).favorite_tags.transfer.already_saved),
+        findsOneWidget,
+      );
+      await target.confirmSheet(
+        find.byType(FavoriteImportSheet),
+        appStrings(tester).settings.backup_and_restore.import,
+      );
+      await target.waitForToast();
+
+      final saved = {for (final t in target.repository.tags) t.name: t};
+      expect(saved['cat']?.labels, unorderedEquals(['pets', 'animals']));
+      expect(saved['rating:general order:score']?.labels, ['daily']);
+      expect(
+        saved['rating:general order:score']?.queryType,
+        QueryType.simple,
+      );
+    },
+  );
+
+  testWidgets(
+    'the import preview scrolls to favorites below the fold on a phone',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        viewport: kMobileViewport,
+      );
+      await flow.openFavoritesPage();
+      await flow.openPageMenu();
+      await flow.tapText(appStrings(tester).settings.backup_and_restore.import);
+      final sheet = find.byType(FavoriteImportSheet);
+      expect(
+        find.ancestor(of: sheet, matching: find.byType(Dialog)),
+        findsNothing,
+      );
+      await tester.enterText(
+        find.descendant(of: sheet, matching: find.byType(EditableText)),
+        [for (var i = 0; i < 40; i++) 'tag_$i'].join(' '),
+      );
+      await flow.harness.settle(tester);
+
+      final last = find.descendant(of: sheet, matching: find.text('tag_39'));
+      await tester.scrollUntilVisible(
+        last,
+        200,
+        scrollable: find
+            .descendant(of: sheet, matching: find.byType(Scrollable))
+            .last,
+      );
+
+      expect(
+        tester.getRect(last).bottom,
+        lessThanOrEqualTo(
+          tester.view.physicalSize.height / tester.view.devicePixelRatio,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'importing a plain tag list adds each word as a favorite',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(tester);
+      await flow.openFavoritesPage();
+      await flow.openPageMenu();
+      await flow.tapText(appStrings(tester).settings.backup_and_restore.import);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(FavoriteImportSheet),
+          matching: find.byType(EditableText),
+        ),
+        'cat  dog cat',
+      );
+      await flow.harness.settle(tester);
+      await flow.confirmSheet(
+        find.byType(FavoriteImportSheet),
+        appStrings(tester).settings.backup_and_restore.import,
+      );
+      await flow.waitForToast();
+
+      expect(
+        flow.repository.tags.map((t) => t.name),
+        unorderedEquals(['cat', 'dog']),
+      );
+    },
+  );
 }
 
 final _picker = find.byType(FavoritePickerSheet);
@@ -426,16 +564,26 @@ final class _FavoriteFlow {
   static Future<_FavoriteFlow> mount(
     WidgetTester tester, {
     Map<String, List<String>> favorites = const {},
+    Map<String, List<String>> raw = const {},
+    Size? viewport,
   }) async {
     final backend = FakeBooruBackend();
     final repository = MemoryFavoriteTagRepository();
     for (final MapEntry(key: name, value: lists) in favorites.entries) {
       await repository.create(name: name, labels: lists);
     }
+    for (final MapEntry(key: name, value: lists) in raw.entries) {
+      await repository.create(
+        name: name,
+        labels: lists,
+        queryType: QueryType.simple,
+      );
+    }
     final harness = await HeadlessAppHarness.mount(
       tester,
       booruBackend: backend,
       runtime: backend.createRuntime(favoriteTagRepository: repository),
+      viewportSize: viewport,
     );
     await harness.pumpUntilFound(tester, postTile(101));
     await harness.settle(tester);
@@ -500,6 +648,24 @@ final class _FavoriteFlow {
     await harness.settle(tester);
   }
 
+  Future<void> openPageMenu() async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(KurumiPopupMenuButton),
+      ),
+    );
+    await harness.settle(tester);
+  }
+
+  Future<void> confirmSheet(Finder sheet, String tooltip) async {
+    await tester.tap(
+      find.descendant(of: sheet, matching: find.byTooltip(tooltip)),
+    );
+    await tester.pump();
+    await harness.settle(tester);
+  }
+
   Future<void> openFavoritesPage() async {
     await tester.tap(find.byIcon(Symbols.menu).first);
     await tester.pump();
@@ -509,4 +675,26 @@ final class _FavoriteFlow {
     await harness.pumpUntilFound(tester, find.byType(FavoriteTagsPage));
     await harness.settle(tester);
   }
+}
+
+final class _Clipboard {
+  String? text;
+}
+
+_Clipboard _mockClipboard(WidgetTester tester) {
+  final clipboard = _Clipboard();
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    switch (call.method) {
+      case 'Clipboard.setData':
+        clipboard.text = (call.arguments as Map)['text'] as String?;
+      case 'Clipboard.getData':
+        return {'text': clipboard.text};
+    }
+    return null;
+  });
+  addTearDown(
+    () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+  );
+  return clipboard;
 }

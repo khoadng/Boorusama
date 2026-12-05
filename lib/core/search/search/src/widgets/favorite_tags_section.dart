@@ -174,14 +174,14 @@ class OptionTagsArenaNoEdit extends ConsumerWidget {
   }
 }
 
-class ImportTagButton extends StatelessWidget {
+class ImportTagButton extends ConsumerWidget {
   const ImportTagButton({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return FilledButton(
       style: FilledButton.styleFrom(shape: const StadiumBorder()),
-      onPressed: () => goToFavoriteTagImportPage(context),
+      onPressed: () => showFavoriteImport(context, ref),
       child: Text(context.t.settings.backup_and_restore.import),
     );
   }

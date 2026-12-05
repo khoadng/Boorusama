@@ -5,9 +5,13 @@ import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
+import '../../../../routers/router_page_constant.dart';
 import '../pages/favorite_picker_sheet.dart';
+import '../pages/favorite_transfer_sheets.dart';
 import '../providers/favorite_tags_notifier.dart';
+import '../providers/providers.dart';
 import '../types/favorite_picker.dart';
+import '../types/favorite_tag.dart';
 import 'confirm_remove_dialog.dart';
 
 Future<void> showFavoritePicker(
@@ -106,13 +110,47 @@ void _toast(BuildContext context, String message) => Kurumi.showSuccessToast(
   duration: KurumiDurations.shortToast,
 );
 
+Future<void> showFavoriteExport(BuildContext context, WidgetRef ref) async {
+  final favorites = await _loadFavorites(ref);
+  if (!context.mounted) return;
+
+  await _showSheet<void>(
+    context,
+    routeName: 'favorite_tags_export',
+    builder: (_) => FavoriteExportSheet(favorites: favorites),
+  );
+}
+
+Future<void> showFavoriteImport(BuildContext context, WidgetRef ref) async {
+  final strings = context.t.favorite_tags.transfer;
+  final favorites = await _loadFavorites(ref);
+  if (!context.mounted) return;
+
+  final tags = await _showSheet<List<FavoriteTag>>(
+    context,
+    routeName: RouterPageConstant.favoriteTagsImport,
+    builder: (_) => FavoriteImportSheet(favorites: favorites),
+  );
+  if (tags == null) return;
+
+  final count = await ref
+      .read(favoriteTagsProvider.notifier)
+      .importFavorites(tags);
+  if (count == 0 || !context.mounted) return;
+  _toast(context, strings.imported(n: count));
+}
+
+Future<List<FavoriteTag>> _loadFavorites(WidgetRef ref) async =>
+    (await ref.read(favoriteTagRepoProvider.future)).getAll();
+
 Future<T?> _showSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
+  String routeName = 'favorite_picker',
 }) => switch (KurumiScreen.of(context).size) {
   KurumiScreenSize.small => Kurumi.showAppModalBottomSheet<T>(
     context: context,
-    routeSettings: const RouteSettings(name: 'favorite_picker'),
+    routeSettings: RouteSettings(name: routeName),
     resizeToAvoidBottomInset: true,
     enableDrag: false,
     showDragHandle: false,
@@ -120,7 +158,7 @@ Future<T?> _showSheet<T>(
   ),
   _ => showDialog<T>(
     context: context,
-    routeSettings: const RouteSettings(name: 'favorite_picker'),
+    routeSettings: RouteSettings(name: routeName),
     builder: (context) => Dialog(
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
