@@ -854,9 +854,7 @@
     "editor": {
       "enter_value": "Bir değer gir",
       "edit_title": "Favoriyi düzenle",
-      "tag": "Etiket",
-      "add_label": "Etiket ekle",
-      "suggestions": "Öneriler"
+      "tag": "Etiket"
     }
   },
   "rating": {

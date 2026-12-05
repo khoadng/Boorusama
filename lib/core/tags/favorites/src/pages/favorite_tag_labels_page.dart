@@ -6,6 +6,8 @@ import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
+import '../widgets/confirm_remove_dialog.dart';
+import '../widgets/unsaved_changes_scope.dart';
 import '../../../../search/search/widgets.dart';
 import '../providers/favorite_tags_notifier.dart';
 
@@ -138,6 +140,7 @@ class _LabelTile extends ConsumerWidget {
       context: context,
       routeSettings: const RouteSettings(name: 'rename_favorite_tag_label'),
       resizeToAvoidBottomInset: true,
+      enableDrag: false,
       showDragHandle: false,
       builder: (context) => _RenameLabelSheet(
         initialValue: label,
@@ -188,74 +191,13 @@ class _RemoveLabelDialog extends StatelessWidget {
   final int favoriteCount;
 
   @override
-  Widget build(BuildContext context) {
-    final colorScheme = Kurumi.themeOf(context).colorScheme;
-
-    return KurumiDialog(
-      color: colorScheme.surfaceContainer,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              context.t.favorite_tags.labels.remove_title,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              context.t.favorite_tags.labels.remove_description(
-                n: favoriteCount,
-                label: label,
-              ),
-              style: TextStyle(
-                fontSize: 14,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 20),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: colorScheme.error,
-                shadowColor: Colors.transparent,
-                elevation: 0,
-              ),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: Text(
-                  context.t.favorite_tags.labels.remove_title,
-                  style: TextStyle(
-                    color: colorScheme.onError,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: Text(
-                  context.t.generic.action.cancel,
-                  style: TextStyle(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ConfirmRemoveDialog(
+    title: context.t.favorite_tags.labels.remove_title,
+    description: context.t.favorite_tags.labels.remove_description(
+      n: favoriteCount,
+      label: label,
+    ),
+  );
 }
 
 class _RenameLabelSheet extends StatefulWidget {
@@ -285,31 +227,36 @@ class _RenameLabelSheetState extends State<_RenameLabelSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        KurumiBottomSheetHeader(
-          title: context.t.favorite_tags.labels.rename_title,
-          closeTooltip: context.t.generic.action.cancel,
-          confirmTooltip: context.t.favorite_tags.labels.rename,
-          onClose: () => Navigator.of(context).pop(),
-          onConfirm: value.trim().isEmpty ? null : _submit,
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: KurumiTextField(
-            controller: controller,
-            autofocus: true,
-            textInputAction: TextInputAction.done,
-            onChanged: (newValue) => setState(() => value = newValue),
-            onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              hintText: context.t.favorite_tags.labels.label_hint,
+    return UnsavedChangesScope(
+      hasChanges: value.trim() != widget.initialValue,
+      onSave: _submit,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          KurumiBottomSheetHeader(
+            title: context.t.favorite_tags.labels.rename_title,
+            closeTooltip: context.t.generic.action.cancel,
+            confirmTooltip: context.t.favorite_tags.labels.rename,
+            onClose: () => Navigator.of(context).maybePop(),
+            onConfirm: value.trim().isEmpty ? null : _submit,
+            dense: true,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: KurumiTextField(
+              controller: controller,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onChanged: (newValue) => setState(() => value = newValue),
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                hintText: context.t.favorite_tags.labels.label_hint,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -344,6 +291,7 @@ class _MergeLabelSheetState extends State<_MergeLabelSheet> {
           onConfirm: selectedLabel == null
               ? null
               : () => Navigator.of(context).pop(selectedLabel),
+          dense: true,
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),

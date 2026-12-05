@@ -134,6 +134,33 @@ void main() {
     expect(await repository.getFirst('old_tag'), isNull);
   });
 
+  final saveCases = [
+    (replaceLists: false, expected: ['daily', 'artists']),
+    (replaceLists: true, expected: ['artists']),
+  ];
+  for (final c in saveCases) {
+    test(
+      'saving to lists creates new favorites and '
+      '${c.replaceLists ? 'replaces' : 'adds to'} the lists of existing ones',
+      () async {
+        await notifier.add('cat', labels: ['daily']);
+
+        await notifier.saveToLists(
+          const [FavoriteDraft('cat'), FavoriteDraft('a b', isRaw: true)],
+          {'artists'},
+          replaceLists: c.replaceLists,
+        );
+
+        final favorites = {
+          for (final f in container.read(favoriteTagsProvider)) f.name: f,
+        };
+        expect(favorites['cat']!.labels, c.expected);
+        expect(favorites['a b']!.labels, ['artists']);
+        expect(favorites['a b']!.queryType, QueryType.simple);
+      },
+    );
+  }
+
   test('editing rejects a duplicate value', () async {
     await notifier.add('first');
     await notifier.add('second');

@@ -15,13 +15,14 @@ import '../../../../search/search/widgets.dart';
 import '../../../../search/selected_tags/types.dart';
 import '../providers/favorite_tags_notifier.dart';
 import '../providers/local_providers.dart';
+import '../types/favorite_picker.dart';
 import '../types/favorite_tag.dart';
 import '../types/favorite_tag_filter_type.dart';
 import '../types/favorite_tag_group_type.dart';
 import '../types/favorite_tags_sort_type.dart';
+import '../widgets/favorite_tag_actions.dart';
 import '../widgets/favorite_tag_label_chip.dart';
 import '../widgets/favorite_tags_filter_scope.dart';
-import 'edit_favorite_tag_sheet.dart';
 import 'favorite_tag_labels_page.dart';
 
 const kFavoriteTagsSelectedLabelKey = 'favorite_tags_selected_label';
@@ -41,7 +42,7 @@ class FavoriteTagsPage extends ConsumerWidget {
           IconButton(
             tooltip: context.t.favorite_tags.manage_labels,
             onPressed: () => _goToLabelsPage(context),
-            icon: const Icon(Symbols.label, fill: 1, size: 20),
+            icon: const Icon(Symbols.format_list_bulleted, size: 20),
           ),
           KurumiPopupMenuButton(
             items: [
@@ -157,27 +158,8 @@ class FavoriteTagsPage extends ConsumerWidget {
     );
   }
 
-  void _showAddSheet(BuildContext context, WidgetRef ref) {
-    final duplicateError = context.t.favorite_tags.duplicate_error;
-    showEditFavoriteTagSheet(
-      context,
-      routeName: 'add_favorite_tag',
-      builder: (context) => EditFavoriteTagSheet(
-        initialValue: FavoriteTag.empty(),
-        availableLabels: ref.read(favoriteTagLabelsProvider),
-        onSubmit: (tag) async {
-          final added = await ref
-              .read(favoriteTagsProvider.notifier)
-              .add(
-                tag.name,
-                labels: tag.labels,
-                isRaw: tag.queryType == QueryType.simple,
-              );
-          return added ? null : duplicateError;
-        },
-      ),
-    );
-  }
+  void _showAddSheet(BuildContext context, WidgetRef ref) =>
+      showFavoritePicker(context, ref, const [], editableQuery: true);
 }
 
 class _SearchAndFilterControls extends StatelessWidget {
@@ -634,21 +616,11 @@ class _FavoriteTagTile extends ConsumerWidget {
   }
 
   void _edit(BuildContext context, WidgetRef ref) {
-    final duplicateError = context.t.favorite_tags.duplicate_error;
-    showEditFavoriteTagSheet(
+    showFavoritePicker(
       context,
-      routeName: 'edit_favorite_tag',
-      builder: (context) => EditFavoriteTagSheet(
-        initialValue: tag,
-        isEditing: true,
-        availableLabels: ref.read(favoriteTagLabelsProvider),
-        onSubmit: (updated) async {
-          final success = await ref
-              .read(favoriteTagsProvider.notifier)
-              .update(tag.name, updated);
-          return success ? null : duplicateError;
-        },
-      ),
+      ref,
+      [FavoriteDraft(tag.name, isRaw: tag.queryType == QueryType.simple)],
+      editableQuery: true,
     );
   }
 

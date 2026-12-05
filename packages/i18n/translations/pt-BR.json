@@ -895,9 +895,7 @@
     "editor": {
       "enter_value": "Insira um valor",
       "edit_title": "Editar favorito",
-      "tag": "Tag",
-      "add_label": "Adicionar etiqueta",
-      "suggestions": "Sugestões"
+      "tag": "Tag"
     }
   },
   "rating": {

@@ -7,8 +7,10 @@ import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../tags/favorites/providers.dart';
+import '../../../../tags/favorites/types.dart';
+import '../../../../tags/favorites/widgets.dart';
 import '../../../../tags/tag/widgets.dart';
-import '../../../selected_tags/tag_search_item.dart';
+import '../../../selected_tags/types.dart';
 import 'selected_tag_chip.dart';
 
 class SelectedTagList extends StatelessWidget {
@@ -44,20 +46,10 @@ class SelectedTagList extends StatelessWidget {
     return KurumiAnimatedCrossFade(
       firstChild: Row(
         children: [
-          KurumiPopupMenuButton(
-            maxWidth: 250,
-            items: [
-              KurumiPopupMenuItem(
-                title: Text(context.t.search.remove_all_selected),
-                icon: const Icon(Symbols.clear_all),
-                onTap: onClear,
-              ),
-              KurumiPopupMenuItem(
-                title: Text(context.t.sideMenu.bulk_download),
-                icon: const Icon(Symbols.download),
-                onTap: () => onBulkDownload(tags),
-              ),
-            ],
+          _QueryActionsMenu(
+            tags: tags,
+            onClear: onClear,
+            onBulkDownload: onBulkDownload,
           ),
           Expanded(
             child: SizedBox(
@@ -154,6 +146,53 @@ class SelectedTagList extends StatelessWidget {
   }
 }
 
+class _QueryActionsMenu extends ConsumerWidget {
+  const _QueryActionsMenu({
+    required this.tags,
+    required this.onClear,
+    required this.onBulkDownload,
+  });
+
+  final List<TagSearchItem> tags;
+  final VoidCallback onClear;
+  final void Function(List<TagSearchItem> tags) onBulkDownload;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final draft = tags.toFavoriteDraft();
+    final isSaved = ref.watch(
+      favoriteTagsProvider.select(
+        (favorites) => favorites.any((e) => e.name == draft.name),
+      ),
+    );
+
+    return KurumiPopupMenuButton(
+      maxWidth: 250,
+      items: [
+        KurumiPopupMenuItem(
+          title: Text(context.t.search.remove_all_selected),
+          icon: const Icon(Symbols.clear_all),
+          onTap: onClear,
+        ),
+        KurumiPopupMenuItem(
+          title: Text(
+            isSaved
+                ? context.t.favorite_tags.picker.remove
+                : context.t.post.detail.add_to_favorites,
+          ),
+          icon: Icon(Symbols.star, fill: isSaved ? 1 : 0),
+          onTap: () => addOrRemoveFavorite(context, ref, draft),
+        ),
+        KurumiPopupMenuItem(
+          title: Text(context.t.sideMenu.bulk_download),
+          icon: const Icon(Symbols.download),
+          onTap: () => onBulkDownload(tags),
+        ),
+      ],
+    );
+  }
+}
+
 class SelectedTagContextMenu extends ConsumerWidget
     with TagContextMenuItemsMixin {
   const SelectedTagContextMenu({
@@ -171,10 +210,12 @@ class SelectedTagContextMenu extends ConsumerWidget
       menuItemsBuilder: (_) => [
         copyButton(context, tag),
         KurumiContextMenuTile(
-          title: context.t.post.detail.add_to_favorites,
-          onTap: () {
-            ref.read(favoriteTagsProvider.notifier).add(tag, isRaw: true);
-          },
+          title: favoriteMenuTitle(context, ref, tag),
+          onTap: () => addOrRemoveFavorite(
+            context,
+            ref,
+            FavoriteDraft(tag, isRaw: true),
+          ),
         ),
       ],
       child: child,

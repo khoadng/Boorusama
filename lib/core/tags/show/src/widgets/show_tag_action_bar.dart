@@ -30,7 +30,7 @@ class ShowTagActionBar extends ConsumerWidget {
   final List<Tag> originalItems;
   final void Function(Tag tag)? onAddToBlacklist;
   final void Function(Tag tag)? onAddToGlobalBlacklist;
-  final void Function(Tag tag)? onAddToFavoriteTags;
+  final void Function(List<Tag> tags)? onAddToFavoriteTags;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -159,11 +159,7 @@ class ShowTagActionBar extends ConsumerWidget {
     List<Tag> tags,
     SelectionModeController controller,
   ) {
-    for (final tag in tags) {
-      if (onAddToFavoriteTags case final callback?) {
-        callback(tag);
-      }
-    }
+    onAddToFavoriteTags?.call(tags);
     controller.disable();
   }
 }

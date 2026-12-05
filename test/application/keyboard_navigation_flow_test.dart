@@ -24,7 +24,7 @@ import 'package:boorusama/core/posts/listing/widgets.dart';
 import 'package:boorusama/core/posts/post/widgets.dart';
 import 'package:boorusama/core/posts/post/src/pages/original_image_page.dart';
 import 'package:boorusama/core/premiums/providers.dart';
-import 'package:boorusama/core/tags/favorites/src/pages/edit_favorite_tag_sheet.dart';
+import 'package:boorusama/core/tags/favorites/src/pages/favorite_picker_sheet.dart';
 import 'package:boorusama/core/tags/favorites/src/widgets/favorite_tag_label_selector_field.dart';
 import 'package:boorusama/core/search/search/src/views/search_landing_view.dart';
 import 'package:boorusama/core/search/search/src/widgets/desktop_search_bar.dart';
@@ -491,11 +491,10 @@ void main() {
       (tester) async {
         final keys = await _mountOnTv(tester, viewport: c.viewport);
         await _openAddFavoriteTagForm(keys);
-        final form = find.byType(EditFavoriteTagSheet);
-        final field = find.descendant(
-          of: form,
-          matching: find.byType(EditableText),
-        );
+        final form = find.byType(FavoritePickerSheet);
+        final field = find
+            .descendant(of: form, matching: find.byType(EditableText))
+            .first;
 
         final rect = tester.getRect(form);
         expect(
@@ -510,30 +509,25 @@ void main() {
   }
 
   testWidgets(
-    'in a short window, Tab reaches the label field of the add favorite tag '
-    'form after turning on labels, and keeps it in view',
+    'in a short window, Tab moves from the query field of the add favorite '
+    'tag form to its first list row and keeps it in view',
     (tester) async {
       const viewport = Size(1280, 400);
       final keys = await _mountOnTv(tester, viewport: viewport);
       await _openAddFavoriteTagForm(keys);
-      await keys.focusOn(find.byType(KurumiSwitchListTile));
-      await keys.select();
-      await keys.harness.settle(tester);
 
-      final labelField = find
-          .descendant(
-            of: find.byType(EditFavoriteTagSheet),
-            matching: find.byType(EditableText),
-          )
-          .last;
-      for (var i = 0; i < 10 && !keys.isFocusWithin(labelField); i++) {
+      final newListRow = find.ancestor(
+        of: find.text(appStrings(tester).favorite_tags.picker.new_list),
+        matching: find.byType(ListTile),
+      );
+      for (var i = 0; i < 10 && !keys.isFocusWithin(newListRow); i++) {
         await keys.tab();
       }
 
-      expect(keys.isFocusWithin(labelField), isTrue);
+      expect(keys.isFocusWithin(newListRow), isTrue);
       expect(
         (Offset.zero & viewport).contains(
-          tester.getRect(labelField).bottomCenter - const Offset(0, 1),
+          tester.getRect(newListRow).bottomCenter - const Offset(0, 1),
         ),
         isTrue,
       );
@@ -977,7 +971,7 @@ Future<void> _openAddFavoriteTagForm(KeyboardFlowDriver keys) async {
   await keys.select();
   await keys.harness.pumpUntilFound(
     keys.tester,
-    find.byType(EditFavoriteTagSheet),
+    find.byType(FavoritePickerSheet),
   );
   await keys.harness.settle(keys.tester);
   // Lets an autofocused field finish opening the keyboard.

@@ -8,7 +8,8 @@ import 'package:kurumi/material.dart';
 import '../../../../blacklists/providers.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../posts/post/types.dart';
-import '../../../favorites/providers.dart';
+import '../../../favorites/types.dart';
+import '../../../favorites/widgets.dart';
 import '../../../tag/types.dart';
 import '../providers.dart';
 import '../widgets/show_tag_action_bar.dart';
@@ -49,11 +50,8 @@ class _ShowTagListPageState extends ConsumerState<ShowTagListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Kurumi.themeOf(context);
-    final textTheme = theme.textTheme;
-    final colorScheme = theme.colorScheme;
+    final textTheme = Kurumi.themeOf(context).textTheme;
     final globalNotifier = ref.watch(globalBlacklistedTagsProvider.notifier);
-    final favoriteNotifier = ref.watch(favoriteTagsProvider.notifier);
     final params = (widget.auth, widget.post);
 
     void onAddToGlobalBlacklist(Tag tag) {
@@ -63,20 +61,11 @@ class _ShowTagListPageState extends ConsumerState<ShowTagListPage> {
       );
     }
 
-    Future<void> onAddToFavoriteTags(Tag tag) async {
-      await favoriteNotifier.add(tag.rawName);
-
-      if (!context.mounted) return;
-
-      Kurumi.showSuccessToast(
-        context,
-        context.t.tags.added,
-        backgroundColor: colorScheme.onSurface,
-        textStyle: TextStyle(
-          color: colorScheme.surface,
-        ),
-      );
-    }
+    void onAddToFavoriteTags(List<Tag> tags) => showFavoritePicker(
+      context,
+      ref,
+      [for (final tag in tags) FavoriteDraft(tag.rawName)],
+    );
 
     return ShowTagListPageScaffold(
       post: widget.post,
@@ -111,7 +100,7 @@ class _ShowTagListPageState extends ConsumerState<ShowTagListPage> {
                     auth: widget.auth,
                     onAddToBlacklist: widget.onAddToBlacklist,
                     onAddToGlobalBlacklist: onAddToGlobalBlacklist,
-                    onAddToFavoriteTags: onAddToFavoriteTags,
+                    onAddToFavoriteTags: (tag) => onAddToFavoriteTags([tag]),
                     onOpenWiki: widget.onOpenWiki,
                     contextMenuBuilder: widget.contextMenuBuilder,
                   ),

@@ -905,9 +905,7 @@
     "editor": {
       "enter_value": "Masukkan nilai",
       "edit_title": "Sunting favorit",
-      "tag": "Tagar",
-      "add_label": "Tambahkan label",
-      "suggestions": "Saran"
+      "tag": "Tagar"
     }
   },
   "rating": {

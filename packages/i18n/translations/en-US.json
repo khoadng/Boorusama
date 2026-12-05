@@ -867,11 +867,29 @@
     "import_hint": "Enter your tag string here. Space delimited.",
     "export_notification": "Tag string copied to clipboard",
     "title": "Favorite tags",
-    "manage_labels": "Manage lists",
+    "manage_labels": "Manage collections",
     "add_favorite": "Add favorite",
     "duplicate_error": "This favorite already exists",
+    "saved": "Saved to favorites",
+    "picker": {
+      "title": "Add to favorites",
+      "title_bulk": {
+        "one": "Add $n tag to favorites",
+        "other": "Add $n tags to favorites"
+      },
+      "save_to": "Save to",
+      "lists_info": "Collections group your favorites. A favorite can be in several collections, or none.",
+      "new_list": "New collection",
+      "remove": "Remove from favorites",
+      "remove_description": "“$name” is removed from your favorite tags and its collections.",
+      "saved_to": "Saved to $list",
+      "saved_to_lists": {
+        "one": "Saved to $n collection",
+        "other": "Saved to $n collections"
+      }
+    },
     "search_hint": "Find saved tags",
-    "unlabelled": "Not in a list",
+    "unlabelled": "Not in a collection",
     "copy_exact_value": "Copy exact value",
     "deleted": "Favorite deleted",
     "undo": "Undo",
@@ -881,42 +899,39 @@
     "filter": {
       "all_types": "All types",
       "raw": "Raw",
-      "any_label": "Any list",
+      "any_label": "Any collection",
       "no_group": "No group",
-      "by_label": "By list",
-      "label_picker_title": "Filter by list"
+      "by_label": "By collection",
+      "label_picker_title": "Filter by collection"
     },
     "labels": {
-      "title": "Lists",
-      "all": "All lists",
-      "search_hint": "Find lists",
-      "empty": "Lists appear after you add a favorite to one",
-      "no_match": "No lists match this search",
+      "title": "Collections",
+      "all": "All collections",
+      "search_hint": "Find collections",
+      "empty": "Collections appear after you add a favorite to one",
+      "no_match": "No collections match this search",
       "rename": "Rename",
       "merge_into": "Merge into…",
-      "remove_from_all": "Delete list",
+      "remove_from_all": "Delete collection",
       "favorite_count": {
-        "one": "$n favorite",
-        "other": "$n favorites"
+        "one": "$n tag",
+        "other": "$n tags"
       },
-      "remove_title": "Delete list",
+      "remove_title": "Delete collection",
       "remove_description": {
-        "one": "This deletes the list “$label”. Its $n favorite stays in your favorites.",
-        "other": "This deletes the list “$label”. Its $n favorites stay in your favorites."
+        "one": "This deletes the collection “$label”. Its $n favorite stays in your favorites.",
+        "other": "This deletes the collection “$label”. Its $n favorites stay in your favorites."
       },
-      "rename_title": "Rename list",
-      "label_hint": "List name",
-      "merge_title": "Merge list",
+      "rename_title": "Rename collection",
+      "label_hint": "Collection name",
+      "merge_title": "Merge collection",
       "merge": "Merge",
       "merge_source_into": "Merge “$label” into"
     },
     "editor": {
       "enter_value": "Enter a value",
       "edit_title": "Edit favorite",
-      "tag": "Tag",
-      "labels_hint": "Group favorites, like \u201cartists\u201d or \u201cdaily\u201d",
-      "add_label": "Add to a list",
-      "suggestions": "Suggestions"
+      "tag": "Tag"
     }
   },
   "rating": {

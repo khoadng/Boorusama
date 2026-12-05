@@ -8,7 +8,8 @@ import 'package:kurumi/material.dart';
 import '../../../../../foundation/clipboard.dart';
 import '../../../../blacklists/providers.dart';
 import '../../../../search/search/routes.dart';
-import '../../../favorites/providers.dart';
+import '../../../favorites/types.dart';
+import '../../../favorites/widgets.dart';
 
 class GeneralTagContextMenu extends ConsumerWidget
     with TagContextMenuItemsMixin {
@@ -37,10 +38,12 @@ class GeneralTagContextMenu extends ConsumerWidget
         copyButton(context, tag),
         searchButton(ref, tag),
         KurumiContextMenuTile(
-          title: context.t.post.detail.add_to_favorites,
-          onTap: () {
-            ref.read(favoriteTagsProvider.notifier).add(favoriteTag ?? tag);
-          },
+          title: favoriteMenuTitle(context, ref, favoriteTag ?? tag),
+          onTap: () => addOrRemoveFavorite(
+            context,
+            ref,
+            FavoriteDraft(favoriteTag ?? tag),
+          ),
         ),
         KurumiContextMenuTile(
           title: context.t.tags.actions.add_to_blacklist_global,

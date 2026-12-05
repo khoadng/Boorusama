@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../../search/selected_tags/types.dart';
+import '../types/favorite_picker.dart';
 import '../types/favorite_tag.dart';
 import 'providers.dart';
 
@@ -75,6 +76,49 @@ class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
 
     await _refresh(repo);
     return true;
+  }
+
+  Future<void> saveToLists(
+    List<FavoriteDraft> drafts,
+    Set<String> lists, {
+    bool replaceLists = false,
+  }) async {
+    final cleaned = lists.map((e) => e.trim()).where((e) => e.isNotEmpty);
+
+    for (final draft in drafts) {
+      switch (state.firstWhereOrNull((e) => e.name == draft.name)) {
+        case null:
+          await add(draft.name, labels: cleaned.toList(), isRaw: draft.isRaw);
+        case final existing:
+          final labels = replaceLists
+              ? {...cleaned}
+              : {...?existing.labels, ...cleaned};
+          await update(
+            existing.name,
+            existing.copyWith(
+              labels: () => labels.isEmpty ? null : labels.toList(),
+            ),
+          );
+      }
+    }
+  }
+
+  Future<bool> saveEdited(
+    String originalName,
+    FavoriteDraft draft,
+    Set<String> lists,
+  ) async {
+    final existing = state.firstWhereOrNull((e) => e.name == originalName);
+    if (existing == null) return false;
+
+    return update(
+      originalName,
+      existing.copyWith(
+        name: draft.name,
+        queryType: () => draft.isRaw ? QueryType.simple : null,
+        labels: () => lists.isEmpty ? null : lists.toList(),
+      ),
+    );
   }
 
   Future<bool> update(String tag, FavoriteTag newTag) async {
