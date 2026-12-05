@@ -1,6 +1,8 @@
 // Flutter imports:
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+// Package imports:
+import 'package:material_ui/material_ui.dart';
 
 // Project imports:
 import 'package:boorusama/foundation/boot/runtime_error_widget.dart';

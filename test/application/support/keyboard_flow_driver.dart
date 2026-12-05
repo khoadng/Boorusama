@@ -2,11 +2,11 @@ import 'dart:collection';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as mui show InputDecorator;
+import 'package:material_ui/material_ui.dart';
 
 import 'headless_app_harness.dart';
 

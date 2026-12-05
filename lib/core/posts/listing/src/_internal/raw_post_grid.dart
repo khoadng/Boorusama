@@ -1,5 +1,4 @@
 // Flutter imports:
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 
 // Package imports:

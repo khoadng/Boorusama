@@ -1,6 +1,3 @@
-// Flutter imports:
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
-
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
