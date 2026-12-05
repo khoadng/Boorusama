@@ -54,10 +54,10 @@ packages:
     dependency: "direct main"
     description:
       name: archive
-      sha256: "6c5bcd986e06b94e3c40244af471750840a3d2341d1f9763a1100a14add517b4"
+      sha256: "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0"
       url: "https://pub.dev"
     source: hosted
-    version: "4.3.0"
+    version: "4.7.1"
   args:
     dependency: transitive
     description:
@@ -239,10 +239,10 @@ packages:
     dependency: transitive
     description:
       name: code_assets
-      sha256: bf394f466ba9205f1812a0433b392d6af280f155f56651eda7c18cc32ed493b8
+      sha256: "1ef22a0be3af9370bd9481ac76db114db92bfe75d5ca2b2d7bc911764478a4d9"
       url: "https://pub.dev"
     source: hosted
-    version: "1.2.1"
+    version: "2.2.0"
   collection:
     dependency: "direct main"
     description:
@@ -327,10 +327,10 @@ packages:
     dependency: transitive
     description:
       name: cupertino_http
-      sha256: d57188b07349a373bec9a78997a80c00e1de08dab0fe454b3f86c84661ac457c
+      sha256: "997b9464b0c165bf56620b4a74c4bd74f496c7445400e72b751501e7404da1bf"
       url: "https://pub.dev"
     source: hosted
-    version: "3.1.0"
+    version: "3.2.0"
   cupertino_ui:
     dependency: "direct main"
     description:
@@ -584,10 +584,10 @@ packages:
     dependency: transitive
     description:
       name: flutter_libavif
-      sha256: "94954d197390dda27afced5a6c4d6e8e38f5e23bc1aeca19003237d32d40a757"
+      sha256: "2072d32446aa203801817c655412f92af9553b75a871be7eb1837bc8756be7f8"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.1"
+    version: "0.2.0-dev.1"
   flutter_lints:
     dependency: "direct dev"
     description:
@@ -1088,14 +1088,13 @@ packages:
     source: hosted
     version: "3.0.2"
   libavif:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "packages/libavif"
-      ref: "0f286d670be82c32272b4c51cc3fc1672127cb9a"
-      resolved-ref: "0f286d670be82c32272b4c51cc3fc1672127cb9a"
-      url: "https://github.com/dartgfx/libavif.git"
-    source: git
-    version: "0.1.1"
+      name: libavif
+      sha256: "2ac27db1cf2b2b872efb4d08b386ae794682d4440a2573286d208aeb6b2bf24d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.0-dev.1"
   lints:
     dependency: transitive
     description:
@@ -1328,6 +1327,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.5"
+  nasm:
+    dependency: transitive
+    description:
+      name: nasm
+      sha256: "23af503277e41b09af645625697abdfdec0dec55f4ce033b1d78d145addd8c84"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0-dev.1"
   native_dio_adapter:
     dependency: "direct main"
     description:
@@ -1340,19 +1347,18 @@ packages:
     dependency: transitive
     description:
       name: native_toolchain_c
-      sha256: a1c26117c48cebe5677b0cf0e33a980a79a7c5577effc86f52e5a0d309cdcb60
+      sha256: "120b6fc66acd8a5ddeaeb1e59b78836bb3ec9919bd9d9dfb1e2401985710c2c0"
       url: "https://pub.dev"
     source: hosted
-    version: "0.19.3"
-  native_toolchain_rust:
-    dependency: "direct overridden"
+    version: "0.19.6"
+  native_toolchain_c_plus:
+    dependency: transitive
     description:
-      path: native_toolchain_rust
-      ref: fca16906b7f3ea0668a650387f367153d35f896f
-      resolved-ref: fca16906b7f3ea0668a650387f367153d35f896f
-      url: "https://github.com/khoadng/native_toolchain_rust.git"
-    source: git
-    version: "1.0.4+0"
+      name: native_toolchain_c_plus
+      sha256: ed2c35c2d769dbbe11cfcfc5128f0b424773644c9eab988be77e2aa0b55602d6
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.19.5+plus.1"
   nm:
     dependency: transitive
     description:
@@ -1381,10 +1387,10 @@ packages:
     dependency: transitive
     description:
       name: objective_c
-      sha256: b7fb95a6d9a4f009edd63dc5ac69f07420b23a16161c6dd8660290b59c602e8e
+      sha256: c965d264fd4b0b4dd402dce9d049b70656bf98d3ca108b9bc55d2544ceadbe5e
       url: "https://pub.dev"
     source: hosted
-    version: "9.5.0"
+    version: "9.6.4"
   oktoast:
     dependency: "direct main"
     description:
@@ -1577,6 +1583,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.5.2"
+  process:
+    dependency: transitive
+    description:
+      name: process
+      sha256: "4242ba3508d37e01808bdf71ad1d5bb93a8d671bf2e7450e6b1b353fb0808891"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.0.6"
   pub_semver:
     dependency: transitive
     description:
@@ -2048,14 +2062,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.1"
-  toml:
-    dependency: transitive
-    description:
-      name: toml
-      sha256: "35a35f782228656a2af31e8c73d1353cc4ef3d683fd68af1111b44631879c05e"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.18.0"
   typed_data:
     dependency: transitive
     description:

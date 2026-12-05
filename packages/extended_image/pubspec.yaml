@@ -21,7 +21,7 @@ dependencies:
     sdk: flutter
   material_ui: ^1.2.0
   cupertino_ui: ^1.0.2
-  flutter_libavif: ^0.1.1
+  flutter_libavif: ^0.2.0-dev.1
   path: ^1.8.3
   path_provider: ^2.1.2
   retriable:
