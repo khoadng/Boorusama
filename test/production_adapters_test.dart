@@ -27,9 +27,9 @@ void main() {
   setUpAll(() async {
     root = await Directory.systemTemp.createTemp('boorusama-adapters-');
     Hive.init(root.path);
-    Hive.registerAdapter(FavoriteTagHiveObjectAdapter());
-    Hive.registerAdapter(BlacklistedTagHiveObjectAdapter());
-    Hive.registerAdapter(BookmarkHiveObjectAdapter());
+    _registerOnce(FavoriteTagHiveObjectAdapter());
+    _registerOnce(BlacklistedTagHiveObjectAdapter());
+    _registerOnce(BookmarkHiveObjectAdapter());
   });
 
   tearDownAll(() async {
@@ -182,4 +182,10 @@ final class _TestFileSystem extends IoFileSystem {
 
   @override
   Future<String> getAppStoragePath() async => path;
+}
+
+/// Other test files in the same isolate may have registered the adapter.
+void _registerOnce<T>(TypeAdapter<T> adapter) {
+  if (Hive.isAdapterRegistered(adapter.typeId)) return;
+  Hive.registerAdapter(adapter);
 }

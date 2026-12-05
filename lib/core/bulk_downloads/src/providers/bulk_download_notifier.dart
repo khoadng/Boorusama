@@ -78,6 +78,7 @@ extension SessionActionX on BulkDownloadSession {
 
 class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
   final _completionChecks = <String, Future<void>>{};
+  var _disposed = false;
   Future<d.DownloadNetworkConstraint?> _resolveNetworkConstraint() {
     final policy = ref.read(settingsProvider).downloadNetworkPolicy;
     return resolveDownloadNetworkConstraint(ref, policy);
@@ -160,6 +161,7 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
         },
       )
       ..onDispose(() {
+        _disposed = true;
         for (final timer in progressUpdateTimers.values) {
           timer.cancel();
         }
@@ -550,6 +552,8 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
         networkConstraint: networkConstraint,
       );
     } catch (e) {
+      // Disposal cancels the session, which is resumed on the next start.
+      if (_disposed) return;
       _cancelSessionToken(sessionId);
 
       await _updateSession(
