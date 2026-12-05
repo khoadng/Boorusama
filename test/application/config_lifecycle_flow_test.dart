@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart' as km;
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:boorusama/core/boorus/booru/types.dart';
@@ -267,22 +266,8 @@ void main() {
       BooruConfig.empty,
     );
     expect(store.configs, isEmpty);
-    await remounted.harness.pumpUntilFound(
-      tester,
-      find.byType(AddBooruPageInternal),
-    );
-
-    await remounted.harness.settle(tester);
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AddBooruPageInternal),
-        matching: find.byIcon(Symbols.close),
-      ),
-    );
-    await remounted.harness.settle(tester);
     expect(find.byType(EmptyBooruConfigHomePage), findsOneWidget);
-    expect(find.text(appStrings(tester).booru.add_profile), findsOneWidget);
+    expect(find.text(appStrings(tester).booru.welcome_title), findsOneWidget);
   });
 
   testWidgets(

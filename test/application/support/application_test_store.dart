@@ -8,6 +8,7 @@ import 'package:boorusama/core/settings/types.dart';
 import 'package:boorusama/foundation/platform.dart';
 
 import '../../support/boorusama_test_runtime.dart';
+import '../../support/fakes/memory_repositories.dart';
 import 'fake_booru_backend.dart';
 import 'headless_app_harness.dart';
 
@@ -27,13 +28,17 @@ final class ApplicationTestStore {
   }) : settingsRepository = MemorySettingsRepository(
          settings ?? Settings.defaultSettings,
        ),
-       booruConfigRepository = MemoryBooruConfigRepository(configs: configs);
+       booruConfigRepository = MemoryBooruConfigRepository(configs: configs),
+       persistentCacheStore = MemoryPersistentCacheStore(
+         suppressChangelog: true,
+       );
 
   /// Nothing persisted yet, as on a new install.
   ApplicationTestStore.freshInstall({
     this.deviceLocales = const [Locale('en', 'US')],
   }) : settingsRepository = MemorySettingsRepository.empty(),
-       booruConfigRepository = MemoryBooruConfigRepository();
+       booruConfigRepository = MemoryBooruConfigRepository(),
+       persistentCacheStore = MemoryPersistentCacheStore();
 
   /// Seeds [initial] as the selected profile followed by [additional] in the
   /// profile order.
@@ -54,6 +59,7 @@ final class ApplicationTestStore {
   final List<Locale> deviceLocales;
   final MemorySettingsRepository settingsRepository;
   final MemoryBooruConfigRepository booruConfigRepository;
+  final MemoryPersistentCacheStore persistentCacheStore;
   final bookmarkRepository = MemoryBookmarkRepository();
   final favoriteTagRepository = MemoryFavoriteTagRepository();
   final searchHistoryRepository = MemorySearchHistoryRepository();
@@ -104,6 +110,7 @@ final class ApplicationTestStore {
         initialConfig: initialConfig,
         settingsRepository: settingsRepository,
         booruConfigRepository: booruConfigRepository,
+        persistentCacheStore: persistentCacheStore,
         bookmarkRepository: bookmarkRepository,
         globalBlacklistedTagRepository: globalBlacklistedTagRepository,
         favoriteTagRepository: favoriteTagRepository,

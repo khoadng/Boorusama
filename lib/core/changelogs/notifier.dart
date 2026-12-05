@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../foundation/riverpod/riverpod_extended.dart';
+import '../configs/manage/providers.dart';
 import 'providers.dart';
 import 'types.dart';
 
@@ -38,6 +39,11 @@ class ChangelogVisibilityNotifier extends AsyncNotifier<bool> {
   Future<bool> build() async {
     final data = await ref.watch(changelogDataProvider.future);
     final repo = await _repo;
+
+    if (ref.read(booruConfigProvider).isEmpty) {
+      await repo.markChangelogAsSeen(data.version);
+      return false;
+    }
 
     return repo
         .shouldShowChangelog(data.version)

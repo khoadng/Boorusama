@@ -1,21 +1,18 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
-import '../../../../../foundation/clipboard.dart';
 import '../../../../analytics/providers.dart';
 import '../../../../boorus/booru/providers.dart';
 import '../../../../boorus/booru/types.dart';
 import '../../../../boorus/engine/providers.dart';
 import '../../../config/types.dart';
 import '../types/edit_booru_config_id.dart';
-import '../types/validator/booru_url_error.dart';
-import '../types/validator/booru_url_validator.dart';
+import '../widgets/booru_url_form.dart';
 import 'add_unknown_booru_page.dart';
 import 'create_booru_config_scaffold.dart';
 
@@ -49,12 +46,7 @@ class _AddBooruPageState extends ConsumerState<AddBooruPage> {
           backgroundColor: widget.backgroundColor,
           setCurrentBooruOnSubmit: widget.setCurrentBooruOnSubmit,
           onBooruSubmit: (url) => setState(() {
-            configId = EditBooruConfigId.newId(
-              booruType: BooruType.fromLegacyId(
-                booruDb.getBooruFromUrl(url)?.id,
-              ),
-              url: url,
-            );
+            configId = EditBooruConfigId.newSite(url, booruDb);
           }),
         ),
       ),
@@ -180,172 +172,62 @@ class AddBooruPageInternal extends ConsumerStatefulWidget {
 }
 
 class _AddBooruPageInternalState extends ConsumerState<AddBooruPageInternal> {
-  final urlController = TextEditingController();
-  final booruUrlError = ValueNotifier(left(BooruUrlError.emptyUrl));
-  final inputText = ValueNotifier('');
-
-  @override
-  void dispose() {
-    urlController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Material(
       color: widget.backgroundColor,
-      child: Stack(
-        children: [
-          _buildBody(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBody() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: MediaQuery.viewPaddingOf(context).top,
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  context.t.booru.add_a_booru_site,
-                  style: Kurumi.themeOf(context).textTheme.headlineSmall!
-                      .copyWith(
-                        fontWeight: FontWeight.w900,
-                      ),
-                ),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: MediaQuery.viewPaddingOf(context).top,
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
               ),
-              IconButton(
-                onPressed: Navigator.of(context).pop,
-                icon: const Icon(Symbols.close),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        const Divider(
-          thickness: 2,
-          endIndent: 16,
-          indent: 16,
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 8,
-          ),
-          child: ValueListenableBuilder(
-            valueListenable: booruUrlError,
-            builder: (_, error, _) => AutofillGroup(
-              child: KurumiTextFormField(
-                validator: (p0) => null,
-                autocorrect: false,
-                autofillHints: const [
-                  AutofillHints.url,
-                ],
-                keyboardType: TextInputType.url,
-                autofocus: true,
-                onChanged: (value) {
-                  inputText.value = value;
-                  booruUrlError.value = createBooruUri(value);
-                },
-                onFieldSubmitted: error.fold(
-                  (l) => null,
-                  (r) =>
-                      (_) => _onNext(r.toString()),
-                ),
-                onTapOutside: (event) {
-                  FocusScope.of(context).unfocus();
-                },
-                controller: urlController,
-                decoration: InputDecoration(
-                  labelText: context.t.booru.site_url,
-                  suffixIcon: IconButton(
-                    iconSize: 20,
-                    onPressed: () {
-                      AppClipboard.paste('text/plain').then((value) {
-                        if (value != null) {
-                          urlController.text = value;
-                          inputText.value = value;
-                          booruUrlError.value = createBooruUri(value);
-                        }
-                      });
-                    },
-                    icon: const Icon(Icons.paste),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      context.t.booru.add_a_booru_site,
+                      style: Kurumi.themeOf(context).textTheme.headlineSmall!
+                          .copyWith(
+                            fontWeight: FontWeight.w900,
+                          ),
+                    ),
                   ),
-                ),
+                  IconButton(
+                    onPressed: Navigator.of(context).pop,
+                    icon: const Icon(Symbols.close),
+                  ),
+                ],
               ),
             ),
-          ),
-        ),
-        ValueListenableBuilder(
-          valueListenable: booruUrlError,
-          builder: (_, error, _) => error.fold(
-            (e) => Padding(
+            const SizedBox(height: 12),
+            const Divider(
+              thickness: 2,
+              endIndent: 16,
+              indent: 16,
+            ),
+            Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 8,
               ),
-              child: ValueListenableBuilder(
-                valueListenable: inputText,
-                builder: (_, input, _) => Text(
-                  e.message(context, input),
-                  style: Kurumi.themeOf(context).textTheme.bodyLarge!.copyWith(
-                    color: Kurumi.themeOf(context).colorScheme.error,
-                  ),
-                ),
+              child: BooruUrlForm(
+                autofocus: true,
+                onSubmit: (url) => widget.onBooruSubmit?.call(url),
               ),
             ),
-            (uri) => const SizedBox.shrink(),
-          ),
+          ],
         ),
-        ValueListenableBuilder(
-          valueListenable: booruUrlError,
-          builder: (_, error, _) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: error.fold(
-              (e) => FilledButton(
-                onPressed: null,
-                child: Text(context.t.booru.next_step),
-              ),
-              (uri) => FilledButton(
-                onPressed: () => _onNext(uri.toString()),
-                child: Text(context.t.booru.next_step),
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
-
-  void _onNext(String url) {
-    widget.onBooruSubmit?.call(url);
-  }
-}
-
-extension BooruUrlErrorX on BooruUrlError {
-  String message(BuildContext context, String url) => switch (this) {
-    BooruUrlError.nullUrl => 'URL is null',
-    BooruUrlError.emptyUrl => context.t.booru.validation_empty_url,
-    BooruUrlError.invalidUrlFormat =>
-      context.t.booru.validation_invalid_url.replaceAll('{0}', url),
-    BooruUrlError.notAnHttpOrHttpsUrl =>
-      context.t.booru.validation_invalid_http_url.replaceAll('{0}', url),
-    BooruUrlError.redundantWww =>
-      context.t.booru.validation_redundant_www.replaceAll('{0}', url),
-    BooruUrlError.stringHasInbetweenSpaces =>
-      context.t.booru.validation_contains_spaces.replaceAll('{0}', url),
-  };
 }

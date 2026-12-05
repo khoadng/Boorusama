@@ -1,11 +1,16 @@
-import 'package:flutter/widgets.dart';
+import 'package:kurumi/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:boorusama/core/changelogs/dialog.dart';
 import 'package:boorusama/core/configs/create/src/pages/add_booru_page.dart';
+import 'package:boorusama/core/configs/create/widgets.dart';
+import 'package:boorusama/core/settings/src/pages/backup_and_restore_page.dart';
 import 'package:boorusama/core/settings/types.dart';
 
+import 'support/app_flow_finders.dart';
 import 'support/application_test_store.dart';
 import 'support/fake_booru_backend.dart';
+import 'support/headless_app_harness.dart';
 
 void main() {
   final languageCases = [
@@ -63,13 +68,83 @@ void main() {
     expect(store.settingsRepository.savedSettings, isEmpty);
   });
 
-  testWidgets('a new install opens the add-site page with no profile', (
-    tester,
-  ) async {
-    final store = ApplicationTestStore.freshInstall();
-    final harness = await store.mount(tester, backend: FakeBooruBackend());
+  testWidgets(
+    'a new install on a phone welcomes the user and opens the add-site page without an error',
+    (tester) async {
+      final store = ApplicationTestStore.freshInstall();
+      final harness = await store.mount(
+        tester,
+        backend: FakeBooruBackend(),
+        viewportSize: kMobileViewport,
+      );
+      final strings = appStrings(tester);
 
-    await harness.pumpUntilFound(tester, find.byType(AddBooruPageInternal));
-    expect(store.configs, isEmpty);
-  });
+      await harness.pumpUntilFound(
+        tester,
+        find.text(strings.booru.welcome_title),
+      );
+      await harness.settle(tester);
+      expect(find.byType(ChangelogDialog), findsNothing);
+      expect(find.byType(AddBooruPageInternal), findsNothing);
+
+      await tester.tap(find.text(strings.booru.add_a_site));
+      await harness.pumpUntilFound(tester, find.byType(AddBooruPageInternal));
+      await harness.settle(tester);
+
+      expect(find.text(strings.booru.site_url_hint), findsOneWidget);
+      expect(find.text(strings.booru.validation_empty_url), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a new install on a wide screen goes from the welcome address field straight to profile setup',
+    (tester) async {
+      final store = ApplicationTestStore.freshInstall();
+      final harness = await store.mount(
+        tester,
+        backend: FakeBooruBackend(),
+        viewportSize: const Size(1280, 800),
+      );
+      final strings = appStrings(tester);
+
+      await harness.pumpUntilFound(
+        tester,
+        find.text(strings.booru.welcome_title),
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(BooruUrlForm),
+          matching: find.byType(TextField),
+        ),
+        FakeBooruBackend.siteUrl,
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+
+      await harness.pumpUntilFound(tester, find.byType(BooruConfigNameField));
+      expect(find.byType(AddBooruPageInternal), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a new install can transfer or restore data from the welcome screen',
+    (
+      tester,
+    ) async {
+      final store = ApplicationTestStore.freshInstall();
+      final harness = await store.mount(
+        tester,
+        backend: FakeBooruBackend(),
+        viewportSize: kMobileViewport,
+      );
+      final strings = appStrings(tester);
+
+      await harness.pumpUntilFound(
+        tester,
+        find.text(strings.booru.welcome_title),
+      );
+      await tester.tap(find.text(strings.booru.transfer_or_restore_data));
+      await harness.pumpUntilFound(tester, find.byType(BackupAndRestorePage));
+    },
+  );
 }

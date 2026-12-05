@@ -17,6 +17,12 @@ class EditBooruConfigId extends Equatable {
     required String url,
   }) : this(id: -1, booruType: booruType, url: url);
 
+  factory EditBooruConfigId.newSite(String url, BooruDb booruDb) =>
+      EditBooruConfigId.newId(
+        booruType: BooruType.fromLegacyId(booruDb.getBooruFromUrl(url)?.id),
+        url: url,
+      );
+
   EditBooruConfigId.fromConfig(
     BooruConfig config,
   ) : id = config.id,

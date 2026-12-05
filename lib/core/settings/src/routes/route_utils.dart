@@ -61,3 +61,14 @@ Future<void> openDataAndStoragePage(WidgetRef ref) {
     ).toString(),
   );
 }
+
+Future<void> openBackupAndRestorePage(WidgetRef ref) {
+  return ref.router.push(
+    Uri(
+      path: '/settings',
+      queryParameters: {
+        'initial': 'backup_and_restore',
+      },
+    ).toString(),
+  );
+}

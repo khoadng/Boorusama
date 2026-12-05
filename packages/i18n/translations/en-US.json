@@ -1147,7 +1147,13 @@
       "turn_on": "Turn on",
       "turn_on_description": "Override the global theme using this profile's theme",
       "overridden_notice": "These settings are overridden by custom theme. Go to <b><a href=\"booru-profiles\">Profile's Appearance</a></b> page instead."
-    }
+    },
+    "welcome_title": "Welcome to Boorusama",
+    "welcome_description": "Browse booru image boards in one app. Boorusama doesn't host any images. Connect it to a site you already use.",
+    "site_url_hint": "Copy the site's address from your browser and paste it here.",
+    "moving_from_another_device": "Moving from another device?",
+    "transfer_or_restore_data": "Transfer or restore data",
+    "add_a_site": "Add a site"
   },
   "blacklist": {
     "manage": {

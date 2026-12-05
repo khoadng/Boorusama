@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foundation/foundation.dart';
 
 // Project imports:
+import 'package:boorusama/core/cache/persistent_cache_store.dart';
 import 'package:boorusama/boorus/danbooru/danbooru.dart';
 import 'package:boorusama/core/artists/widgets.dart';
 import 'package:boorusama/core/bookmarks/types.dart';
@@ -254,6 +255,7 @@ final class FakeBooruBackend {
     GlobalBlacklistedTagRepository? globalBlacklistedTagRepository,
     SettingsRepository? settingsRepository,
     BooruConfigRepository? booruConfigRepository,
+    PersistentCacheStore? persistentCacheStore,
     DownloadService? downloadService,
     FavoriteTagRepository? favoriteTagRepository,
     PinCredentialRepositoryFactory? pinCredentialRepositoryFactory,
@@ -287,6 +289,7 @@ final class FakeBooruBackend {
       globalBlacklistedTagRepository: globalBlacklistedTagRepository,
       settingsRepository: settingsRepository,
       booruConfigRepository: booruConfigRepository,
+      persistentCacheStore: persistentCacheStore,
       downloadService: downloadService,
       favoriteTagRepository: favoriteTagRepository,
       searchHistoryRepository: searchHistoryRepository,
