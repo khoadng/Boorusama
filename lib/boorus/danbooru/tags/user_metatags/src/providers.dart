@@ -3,37 +3,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../../../core/configs/config/types.dart';
-import '../../../../../core/tags/configs/providers.dart';
+import '../../../../../core/tags/metatag/providers.dart';
 import '../../../../../core/tags/metatag/types.dart';
-import 'data/factory.dart';
-import 'user_metatag_repository.dart';
+import 'danbooru_metatags.dart';
 
-final danbooruUserMetatagRepositoryFactoryProvider =
-    Provider<DanbooruUserMetatagRepositoryFactory>(
-      (_) => const HiveDanbooruUserMetatagRepositoryFactory(),
-    );
-
-final danbooruUserMetatagRepoProvider = FutureProvider<UserMetatagRepository>(
-  (ref) async {
-    final factory = ref.watch(danbooruUserMetatagRepositoryFactoryProvider);
-    final repository = await factory.create();
-    ref.onDispose(() => factory.dispose(repository));
-    return repository;
-  },
+const _danbooruUserMetatagStore = UserMetatagStore(
+  boxName: 'user_metatags',
+  defaults: danbooruDefaultMetatags,
 );
 
-final metatagsProvider = Provider<Set<Metatag>>(
-  (ref) => ref.watch(tagInfoProvider.select((v) => v.metatags)),
-  dependencies: [tagInfoProvider],
+final danbooruUserMetatagsProvider = userMetatagsProvider(
+  _danbooruUserMetatagStore,
+);
+
+final metatagsProvider = Provider<List<Metatag>>(
+  (ref) => danbooruMetatags,
 );
 
 final danbooruMetatagExtractorProvider =
     Provider.family<DefaultMetatagExtractor, BooruConfigAuth>(
-      (ref, config) {
-        final tagInfo = ref.watch(tagInfoProvider);
-        return DefaultMetatagExtractor(
-          metatags: tagInfo.metatags,
-        );
-      },
-      dependencies: [tagInfoProvider],
+      (ref, config) => DefaultMetatagExtractor(
+        metatags: ref.watch(metatagsProvider).toSet(),
+      ),
     );

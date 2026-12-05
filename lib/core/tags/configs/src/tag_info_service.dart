@@ -5,14 +5,12 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 // Project imports:
-import '../../metatag/types.dart';
 import 'tag_info.dart';
 
 const _assetUrl = 'assets/tagdef.json';
 
 class TagInfoService {
   const TagInfoService({
-    required this.metatags,
     required this.defaultBlacklistedTags,
     required this.r18Tags,
   });
@@ -21,39 +19,26 @@ class TagInfoService {
     try {
       final data = await rootBundle.loadString(_assetUrl);
       final Map<String, dynamic> json = jsonDecode(data);
-      final metatags = <String>[...json['metatags']];
-      final freeMetatags = <String>{...json['free_metatags']};
       final defaultBlacklistedTags = json['default_blacklisted_tags'];
       final r18Tags = <String>{...json['r18_tags']};
 
       return TagInfoService(
-        metatags: metatags
-            .map(
-              (t) => Metatag.simple(
-                name: t,
-                isFree: freeMetatags.contains(t),
-              ),
-            )
-            .toSet(),
         defaultBlacklistedTags: {...defaultBlacklistedTags},
         r18Tags: r18Tags,
       );
     } catch (e) {
       return const TagInfoService(
-        metatags: {},
         defaultBlacklistedTags: {},
         r18Tags: {},
       );
     }
   }
 
-  final Set<Metatag> metatags;
   final Set<String> defaultBlacklistedTags;
   final Set<String> r18Tags;
 
   TagInfo getInfo() {
     return TagInfo(
-      metatags: metatags,
       defaultBlacklistedTags: defaultBlacklistedTags,
       r18Tags: r18Tags,
     );

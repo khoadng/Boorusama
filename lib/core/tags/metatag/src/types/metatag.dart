@@ -1,27 +1,50 @@
 // Package imports:
 import 'package:equatable/equatable.dart';
 
+enum MetatagGroup {
+  filter,
+  people,
+  collection,
+  count,
+  result,
+}
+
 class Metatag extends Equatable {
   const Metatag({
     required this.name,
-    required this.description,
-    required this.example,
+    this.description = '',
+    this.example = '',
     this.isFree = false,
+    this.group,
+    this.aliases = const [],
   });
 
   const Metatag.simple({
     required this.name,
     this.isFree = false,
   }) : description = '',
-       example = '';
+       example = '',
+       group = null,
+       aliases = const [];
 
   final String name;
   final String description;
   final String example;
   final bool isFree;
+  final MetatagGroup? group;
+  final List<String> aliases;
+
+  Iterable<String> get names => [name, ...aliases];
 
   @override
-  List<Object?> get props => [name, description, example, isFree];
+  List<Object?> get props => [
+    name,
+    description,
+    example,
+    isFree,
+    group,
+    aliases,
+  ];
 }
 
 abstract class MetatagExtractor {

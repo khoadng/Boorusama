@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -13,10 +14,16 @@ import '../../../landing/landing.dart';
 import 'add_tag_button.dart';
 import 'option_tags_arena.dart';
 
+typedef MetatagPageBuilder = Widget Function(
+  BuildContext context,
+  Set<String> selected,
+  ValueChanged<Metatag> onSelected,
+);
+
 class MetatagsSection extends ConsumerStatefulWidget {
   const MetatagsSection({
     required this.onOptionTap,
-    required this.metatags,
+    required this.pageBuilder,
     required this.userMetatags,
     required this.onUserMetatagDeleted,
     required this.onUserMetatagAdded,
@@ -25,7 +32,7 @@ class MetatagsSection extends ConsumerStatefulWidget {
   });
 
   final ValueChanged<String>? onOptionTap;
-  final List<Metatag> metatags;
+  final MetatagPageBuilder pageBuilder;
   final List<String>? userMetatags;
   final void Function()? onHelpRequest;
   final Future<void> Function(String tag) onUserMetatagDeleted;
@@ -56,7 +63,7 @@ class _MetatagsSectionState extends ConsumerState<MetatagsSection> {
       ),
       child: OptionTagsArena(
         controller: controller,
-        title: 'Metatags',
+        title: context.t.search.metatags.title,
         section: LandingSection.metatags,
         titleTrailing: widget.onHelpRequest != null
             ? IconButton(
@@ -77,8 +84,7 @@ class _MetatagsSectionState extends ConsumerState<MetatagsSection> {
             ),
           ValueListenableBuilder(
             valueListenable: controller.editMode,
-            builder: (context, editMode, _) =>
-                _buildAddButton(context, widget.metatags),
+            builder: (context, editMode, _) => _buildAddButton(context),
           ),
         ],
       ),
@@ -107,14 +113,15 @@ class _MetatagsSectionState extends ConsumerState<MetatagsSection> {
     );
   }
 
-  Widget _buildAddButton(BuildContext context, List<Metatag> metatags) {
+  Widget _buildAddButton(BuildContext context) {
     return AddTagButton(
       onPressed: () => goToMetatagsPage(
         context,
-        metatags: metatags,
-        onSelected: (tag) {
-          widget.onUserMetatagAdded(tag);
-        },
+        builder: (context) => widget.pageBuilder(
+          context,
+          {...?widget.userMetatags},
+          widget.onUserMetatagAdded,
+        ),
       ),
     );
   }

@@ -15,6 +15,8 @@ class SortableTagType extends Equatable {
     String query,
     Set<SortableTagType> sortableTypes,
   ) => switch (query.split(':')) {
+    ['sort', 'random', final seed] => int.tryParse(seed) != null,
+    ['sort', final type] => sortableTypes.any((t) => t.name == type),
     ['sort', final type, final order]
         when sortableTypes.any((t) => t.name == type) &&
             SortType.isValid(order) =>

@@ -281,6 +281,21 @@
     "hint": "Search...",
     "no_result": "We searched far and wide, but no results were found.",
     "metatags_notice": "Free metatags won't count against the tag search limits",
+    "metatags": {
+      "title": "Metatags",
+      "search_hint": "Find metatags",
+      "cheatsheet": "Search cheatsheet",
+      "empty": "No metatags found",
+      "all": "All",
+      "free": "Free",
+      "groups": {
+        "filter": "Filters",
+        "people": "People",
+        "collection": "Collections",
+        "count": "Counts",
+        "result": "Results"
+      }
+    },
     "history": {
       "history": "History",
       "clear": "Clear"

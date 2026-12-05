@@ -31,6 +31,9 @@ class DefaultMetatagExtractor implements MetatagExtractor {
   bool hasMetatag(String query) {
     final operator = FilterOperator.fromString(query.getFirstCharacter());
     final tagQuery = stripFilterOperator(query, operator);
-    return metatags?.any((tag) => tagQuery.startsWith('${tag.name}:')) ?? false;
+    return metatags?.any(
+          (tag) => tag.names.any((name) => tagQuery.startsWith('$name:')),
+        ) ??
+        false;
   }
 }

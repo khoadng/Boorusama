@@ -142,7 +142,6 @@ BoorusamaRuntime createTestBoorusamaRuntime({
       deviceInfo: DeviceInfo.empty(),
       appInfo: AppInfo.empty,
       tagInfo: const TagInfo(
-        metatags: {},
         defaultBlacklistedTags: {},
         r18Tags: {},
       ),

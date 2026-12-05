@@ -11,6 +11,7 @@ import '../../../core/tags/tag/providers.dart';
 import '../../../core/tags/tag/types.dart';
 import '../../../foundation/loggers/providers.dart';
 import '../client_provider.dart';
+import 'metatags.dart';
 import 'metatag_extractor.dart';
 import 'parser.dart';
 import 'query_composer.dart';
@@ -103,17 +104,7 @@ final gelbooruAutocompleteRepoProvider =
     });
 
 final gelbooruMetatagsProvider = Provider.family<Set<Metatag>, BooruConfigAuth>(
-  (ref, config) => {
-    const Metatag.simple(name: 'id'),
-    const Metatag.simple(name: 'score'),
-    const Metatag.simple(name: 'rating'),
-    const Metatag.simple(name: 'user'),
-    const Metatag.simple(name: 'height'),
-    const Metatag.simple(name: 'width'),
-    const Metatag.simple(name: 'parent'),
-    const Metatag.simple(name: 'md5'),
-    const Metatag.simple(name: 'sort'),
-  },
+  (ref, config) => {...gelbooruMetatags},
 );
 
 final gelbooruSortableTagTypesProvider =
@@ -128,6 +119,7 @@ final gelbooruSortableTagTypesProvider =
         const SortableTagType(name: 'parent'),
         const SortableTagType(name: 'source'),
         const SortableTagType(name: 'updated'),
+        const SortableTagType(name: 'random'),
       },
     );
 

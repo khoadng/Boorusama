@@ -9,6 +9,7 @@ import '../../../../../../foundation/url_launcher.dart';
 import '../../../../configs/providers.dart';
 import '../../../../danbooru.dart';
 import '../../../../tags/user_metatags/providers.dart';
+import '../../../../tags/user_metatags/widgets.dart';
 
 class DanbooruMetatagsSection extends ConsumerWidget {
   const DanbooruMetatagsSection({
@@ -23,28 +24,31 @@ class DanbooruMetatagsSection extends ConsumerWidget {
     final booruConfig = ref.watchConfigAuth;
     final loginDetails = ref.watch(danbooruLoginDetailsProvider(booruConfig));
     final booru = ref.watch(danbooruProvider);
-    final metatags = ref.watch(metatagsProvider);
     final cheatSheet = booru.cheetsheet(booruConfig.url);
     final notifier = ref.watch(danbooruUserMetatagsProvider.notifier);
+    final onHelp = switch (loginDetails.hasStrictSFW) {
+      true => null,
+      false => () => launchExternalUrl(
+        Uri.parse(cheatSheet),
+        mode: ExternalLaunchMode.platformDefault,
+        launcher: ref.read(externalUrlLauncherProvider),
+      ),
+    };
 
     return MetatagsSection(
       onOptionTap: onOptionTap,
-      metatags: metatags.toList(),
+      pageBuilder: (context, selected, onSelected) => DanbooruMetatagPage(
+        selected: selected,
+        onSelected: onSelected,
+        onHelp: onHelp,
+      ),
       userMetatags: ref
           .watch(danbooruUserMetatagsProvider)
           .maybeWhen(
             data: (tags) => tags,
             orElse: () => null,
           ),
-      onHelpRequest: !loginDetails.hasStrictSFW
-          ? () {
-              launchExternalUrl(
-                Uri.parse(cheatSheet),
-                mode: ExternalLaunchMode.platformDefault,
-                launcher: ref.read(externalUrlLauncherProvider),
-              );
-            }
-          : null,
+      onHelpRequest: onHelp,
       onUserMetatagDeleted: (tag) => notifier.delete(tag),
       onUserMetatagAdded: (tag) => notifier.add(tag.name),
     );

@@ -35,7 +35,10 @@ class _DanbooruSearchPageState extends ConsumerState<DanbooruSearchPage> {
   Widget build(BuildContext context) {
     final config = ref.watchConfigSearch;
     final postRepo = ref.watch(danbooruPostRepoProvider(config));
-    final metatags = ref.watch(metatagsProvider).map((e) => e.name).join('|');
+    final metatags = ref
+        .watch(metatagsProvider)
+        .expand((e) => e.names)
+        .join('|');
     final metatagExtractor = ref.watch(
       danbooruMetatagExtractorProvider(config.auth),
     );
