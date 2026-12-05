@@ -7,6 +7,7 @@ import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
+import '../providers/folded_favorite_groups_notifier.dart';
 import '../../../../../core/widgets/widgets.dart';
 import '../../../../../foundation/clipboard.dart';
 import '../../../../routers/utils.dart';
@@ -104,28 +105,15 @@ class FavoriteTagsPage extends ConsumerWidget {
                     onLabelSelected: (value) => ref
                         .read(selectedFavoriteTagLabelProvider.notifier)
                         .select(value),
-                    onTypeSelected: (value) =>
-                        ref
-                                .read(
-                                  selectedFavoriteTagFilterTypeProvider
-                                      .notifier,
-                                )
-                                .state =
-                            value,
-                    onGroupSelected: (value) =>
-                        ref
-                                .read(
-                                  selectedFavoriteTagGroupTypeProvider.notifier,
-                                )
-                                .state =
-                            value,
-                    onSortSelected: (value) =>
-                        ref
-                                .read(
-                                  selectedFavoriteTagsSortTypeProvider.notifier,
-                                )
-                                .state =
-                            value,
+                    onTypeSelected: (value) => ref
+                        .read(selectedFavoriteTagFilterTypeProvider.notifier)
+                        .select(value),
+                    onGroupSelected: (value) => ref
+                        .read(selectedFavoriteTagGroupTypeProvider.notifier)
+                        .select(value),
+                    onSortSelected: (value) => ref
+                        .read(selectedFavoriteTagsSortTypeProvider.notifier)
+                        .select(value),
                   ),
                   Expanded(
                     child: tags.isEmpty
@@ -464,7 +452,7 @@ class _FavoriteTagsList extends ConsumerWidget {
   }
 }
 
-class _FavoriteTagGroup extends StatelessWidget {
+class _FavoriteTagGroup extends ConsumerWidget {
   const _FavoriteTagGroup({
     required this.label,
     required this.tags,
@@ -476,67 +464,82 @@ class _FavoriteTagGroup extends StatelessWidget {
   final Color dividerColor;
 
   @override
-  Widget build(BuildContext context) {
-    final colorScheme = Kurumi.themeOf(context).colorScheme;
-    final displayLabel = label.isEmpty
-        ? context.t.favorite_tags.unlabelled
-        : label;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Kurumi.themeOf(context);
+    final colorScheme = theme.colorScheme;
+    final folded = ref.watch(
+      foldedFavoriteGroupsProvider.select((groups) => groups.contains(label)),
+    );
+    final headerStyle = theme.textTheme.labelMedium?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    displayLabel.toUpperCase(),
-                    style: Kurumi.themeOf(context).textTheme.labelMedium
-                        ?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                        ),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () =>
+                ref.read(foldedFavoriteGroupsProvider.notifier).toggle(label),
+            child: SizedBox(
+              height: 48,
+              child: Row(
+                children: [
+                  Icon(
+                    folded ? Symbols.chevron_right : Symbols.expand_more,
+                    size: 20,
+                    color: colorScheme.outline,
                   ),
-                ),
-                Text(
-                  '${tags.length}',
-                  style: Kurumi.themeOf(context).textTheme.labelMedium
-                      ?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      switch (label) {
+                        '' => context.t.favorite_tags.unlabelled,
+                        _ => label,
+                      }.toUpperCase(),
+                      style: headerStyle?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
                       ),
-                ),
-              ],
-            ),
-          ),
-          Material(
-            color: colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(12),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var index = 0; index < tags.length; index++) ...[
-                  if (index > 0)
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      indent: 16,
-                      endIndent: 16,
-                      color: dividerColor,
                     ),
-                  _FavoriteTagTile(
-                    tag: tags[index],
-                    showLabels: false,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: Text('${tags.length}', style: headerStyle),
                   ),
                 ],
-              ],
+              ),
             ),
           ),
-          const SizedBox(height: 8),
+          if (!folded) ...[
+            Material(
+              color: colorScheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(12),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var index = 0; index < tags.length; index++) ...[
+                    if (index > 0)
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        indent: 16,
+                        endIndent: 16,
+                        color: dividerColor,
+                      ),
+                    _FavoriteTagTile(
+                      tag: tags[index],
+                      showLabels: false,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
         ],
       ),
     );

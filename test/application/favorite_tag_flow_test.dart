@@ -268,6 +268,35 @@ void main() {
     },
   );
 
+  testWidgets(
+    'folding a collection group hides its favorites, and the grouping and '
+    'folding stay when the page is reopened',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        favorites: {
+          'cat': ['animals'],
+          'blue_archive': ['games'],
+        },
+      );
+      await flow.openFavoritesPage();
+      await flow.tapText(appStrings(tester).favorite_tags.filter.no_group);
+      await flow.tapText(appStrings(tester).favorite_tags.filter.by_label);
+      expect(find.text('cat'), findsOneWidget);
+
+      await flow.tapText('ANIMALS');
+      expect(find.text('cat'), findsNothing);
+      expect(find.text('blue_archive'), findsOneWidget);
+
+      await tester.pageBack();
+      await flow.harness.settle(tester);
+      await flow.openFavoritesPage();
+
+      expect(find.text('cat'), findsNothing);
+      expect(find.text('ANIMALS'), findsOneWidget);
+    },
+  );
+
   final removeCases = [
     (confirm: true, kept: <String>[]),
     (confirm: false, kept: ['cat']),

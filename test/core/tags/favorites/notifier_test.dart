@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:test/test.dart';
 
 // Project imports:
+import 'package:boorusama/core/cache/misc_data_store.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/tags/favorites/providers.dart';
 import 'package:boorusama/core/tags/favorites/src/providers/local_providers.dart';
 import 'package:boorusama/core/tags/favorites/types.dart';
+import '../../../support/fakes/memory_repositories.dart';
 
 class InMemoryFavoriteTagRepository implements FavoriteTagRepository {
   InMemoryFavoriteTagRepository([List<FavoriteTag>? tags]) : _tags = [...?tags];
@@ -85,6 +87,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         favoriteTagRepoProvider.overrideWith((ref) => repository),
+        miscDataStoreProvider.overrideWithValue(MemoryMiscDataStore()),
       ],
     );
     addTearDown(container.dispose);
@@ -218,7 +221,9 @@ void main() {
     );
     addTearDown(selection.close);
     await notifier.add('first', labels: ['daily']);
-    container.read(selectedFavoriteTagLabelProvider.notifier).select('daily');
+    await container
+        .read(selectedFavoriteTagLabelProvider.notifier)
+        .select('daily');
 
     await notifier.renameLabel('daily', 'archive');
 
