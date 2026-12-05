@@ -17,9 +17,14 @@ class GeneralTagContextMenu extends ConsumerWidget
     required this.child,
     super.key,
     this.itemBindings = const {},
+    this.favoriteTag,
   });
 
   final String tag;
+
+  /// What "Add to favorites" saves, when it differs from [tag], such as a
+  /// selected search tag that keeps its operator or metatag.
+  final String? favoriteTag;
   final Widget child;
   final Map<String, void Function()> itemBindings;
 
@@ -34,7 +39,7 @@ class GeneralTagContextMenu extends ConsumerWidget
         KurumiContextMenuTile(
           title: context.t.post.detail.add_to_favorites,
           onTap: () {
-            ref.read(favoriteTagsProvider.notifier).add(tag);
+            ref.read(favoriteTagsProvider.notifier).add(favoriteTag ?? tag);
           },
         ),
         KurumiContextMenuTile(
