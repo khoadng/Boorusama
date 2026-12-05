@@ -641,29 +641,6 @@ class RawSolver implements ProtectionSolver {
   }
 }
 
-Future<bool> waitForAutoSolve({
-  required Uri uri,
-  required CookieJar jar,
-  required CookieRetriever cookieRetriever,
-  required bool Function(Cookie) autoCookieValidator,
-  required bool Function() isCancelled,
-  int maxAttempts = 5,
-  Duration pollInterval = const Duration(seconds: 1),
-}) async {
-  for (var i = 0; i < maxAttempts; i++) {
-    await Future.delayed(pollInterval);
-    if (isCancelled()) return false;
-    try {
-      final cookies = await cookieRetriever.getCookies(uri.toString());
-      if (cookies.any(autoCookieValidator)) {
-        await jar.saveFromResponse(uri, cookies);
-        return true;
-      }
-    } catch (_) {}
-  }
-  return false;
-}
-
 class CloudflareSolver implements ProtectionSolver {
   CloudflareSolver({
     required this.contextProvider,

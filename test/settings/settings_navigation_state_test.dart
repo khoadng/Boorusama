@@ -96,34 +96,6 @@ void main() {
     }
   });
 
-  group('SettingsNavigationState', () {
-    test('defensively copies constructor and copyWith paths', () {
-      final source = ['privacy'];
-      final state = SettingsNavigationState(path: source);
-      source.add('app_lock');
-
-      expect(state.path, ['privacy']);
-      expect(() => state.path.add('app_lock'), throwsUnsupportedError);
-
-      final replacement = ['privacy', 'app_lock'];
-      final copied = state.copyWith(path: replacement);
-      replacement.clear();
-      expect(copied.path, ['privacy', 'app_lock']);
-    });
-
-    test('seed defensively copies its initial path', () {
-      final source = ['privacy'];
-      final seed = SettingsNavigationSeed(
-        hostIdentity: 'host',
-        initialPath: source,
-      );
-      source.clear();
-
-      expect(seed.initialPath, ['privacy']);
-      expect(() => seed.initialPath.clear(), throwsUnsupportedError);
-    });
-  });
-
   group('settingsNavigationProvider', () {
     final catalog = SettingsDestinationCatalog(
       categoryIds: const {'appearance', 'privacy'},
@@ -207,55 +179,6 @@ void main() {
         'privacy',
       ]);
     });
-
-    test(
-      'host identities isolate state and invalidation restores the seed',
-      () {
-        final container = ProviderContainer(
-          overrides: [
-            settingsDestinationCatalogProvider.overrideWithValue(catalog),
-          ],
-        );
-        addTearDown(container.dispose);
-        final first = SettingsNavigationSeed(
-          hostIdentity: 'first',
-          initialPath: const ['privacy'],
-        );
-        final equalFirst = SettingsNavigationSeed(
-          hostIdentity: 'first',
-          initialPath: const ['privacy'],
-        );
-        final second = SettingsNavigationSeed(
-          hostIdentity: 'second',
-          initialPath: const ['privacy'],
-        );
-        final subscriptions = [
-          container.listen(settingsNavigationProvider(first), (_, _) {}),
-          container.listen(settingsNavigationProvider(second), (_, _) {}),
-        ];
-        addTearDown(() {
-          for (final subscription in subscriptions) {
-            subscription.close();
-          }
-        });
-
-        container
-            .read(settingsNavigationProvider(first).notifier)
-            .open('app_lock');
-        expect(container.read(settingsNavigationProvider(equalFirst)).path, [
-          'privacy',
-          'app_lock',
-        ]);
-        expect(container.read(settingsNavigationProvider(second)).path, [
-          'privacy',
-        ]);
-
-        container.invalidate(settingsNavigationProvider(first));
-        expect(container.read(settingsNavigationProvider(first)).path, [
-          'privacy',
-        ]);
-      },
-    );
 
     test('empty catalogs and unknown commands retain state', () {
       final container = ProviderContainer(

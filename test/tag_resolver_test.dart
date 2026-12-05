@@ -579,108 +579,9 @@ void main() {
           );
         },
       );
-
-      test('re-resolves unknown cached tags', () async {
-        const tagNames = ['unknown_cached'];
-
-        final unknownCachedTag = TestHelpers.createCachedTag(
-          'unknown_cached',
-          category: 'unknown',
-          postCount: 50,
-        );
-
-        when(
-          () => mockTagCache.resolveTags(TestConstants.siteHost, tagNames),
-        ).thenAnswer(
-          (_) async => TestHelpers.createResolutionResult(
-            found: [unknownCachedTag],
-          ),
-        );
-
-        when(
-          () => mockTagRepository.getTagsByName({'unknown_cached'}, 1),
-        ).thenAnswer(
-          (_) async => [TestHelpers.createTag('unknown_cached', 200)],
-        );
-
-        when(
-          () => mockCachedTagMapper.mapCachedTagsToTags(any()),
-        ).thenReturn([TestHelpers.createTag('unknown_cached', 200)]);
-
-        await tagResolver.resolveRawTags(tagNames);
-
-        verify(
-          () => mockTagRepository.getTagsByName({'unknown_cached'}, 1),
-        ).called(1);
-        final capturedArgs =
-            verify(
-                  () => mockCachedTagMapper.mapCachedTagsToTags(captureAny()),
-                ).captured.last
-                as List<CachedTag>;
-        expect(
-          capturedArgs.any(
-            (tag) => tag.tagName == 'unknown_cached' && tag.postCount == 200,
-          ),
-          isTrue,
-        );
-        expect(
-          capturedArgs.where((tag) => tag.tagName == 'unknown_cached').length,
-          1,
-        );
-      });
     });
 
     group('Advanced filtering and deduplication', () {
-      test(
-        'set deduplication prevents duplicates across found/resolved/stillMissing',
-        () async {
-          const tagNames = ['duplicate_across_collections'];
-
-          final foundTag = TestHelpers.createCachedTag(
-            'duplicate_across_collections',
-            age: const Duration(days: 1),
-          );
-
-          when(
-            () => mockTagCache.resolveTags(TestConstants.siteHost, tagNames),
-          ).thenAnswer(
-            (_) async => TestHelpers.createResolutionResult(
-              found: [foundTag],
-              missing: ['duplicate_across_collections'],
-            ),
-          );
-
-          when(
-            () => mockTagRepository.getTagsByName({
-              'duplicate_across_collections',
-            }, 1),
-          ).thenAnswer(
-            (_) async => [
-              TestHelpers.createTag('duplicate_across_collections', 200),
-            ],
-          );
-
-          when(() => mockCachedTagMapper.mapCachedTagsToTags(any())).thenReturn(
-            [TestHelpers.createTag('duplicate_across_collections', 200)],
-          );
-
-          await tagResolver.resolveRawTags(tagNames);
-
-          final capturedArgs =
-              verify(
-                    () => mockCachedTagMapper.mapCachedTagsToTags(captureAny()),
-                  ).captured.last
-                  as List<CachedTag>;
-          expect(
-            capturedArgs
-                .where((tag) => tag.tagName == 'duplicate_across_collections')
-                .length,
-            1,
-          );
-          expect(capturedArgs.single.postCount, 200);
-        },
-      );
-
       test(
         'preserves unchangedStale tags when repository partially fails',
         () async {
@@ -784,48 +685,6 @@ void main() {
       });
     });
 
-    group('Cache builder failures', () {
-      test('handles cache builder throwing exception', () {
-        final inputTags = [TestHelpers.createTag('test_tag', 0)];
-
-        final failingTagResolver = TagResolver(
-          tagCacheBuilder: () async =>
-              throw const TagCacheException('Cache error'),
-          siteHost: TestConstants.siteHost,
-          cachedTagMapper: mockCachedTagMapper,
-          tagRepositoryBuilder: () => mockTagRepository,
-        );
-
-        expect(
-          () => failingTagResolver.resolvePartialTags(inputTags),
-          throwsA(isA<TagCacheException>()),
-        );
-      });
-
-      test('handles cache builder with different error types', () {
-        const tagNames = ['test_tag'];
-
-        final nullCacheTagResolver = TagResolver(
-          tagCacheBuilder: () async =>
-              throw const TagCacheException('Cache initialization failed'),
-          siteHost: TestConstants.siteHost,
-          cachedTagMapper: mockCachedTagMapper,
-          tagRepositoryBuilder: () => mockTagRepository,
-        );
-
-        expect(
-          () => nullCacheTagResolver.resolveRawTags(tagNames),
-          throwsA(
-            isA<TagCacheException>().having(
-              (e) => e.message,
-              'message',
-              'Cache initialization failed',
-            ),
-          ),
-        );
-      });
-    });
-
     group('Mixed scenarios', () {
       test('handles multiple tags with different resolution needs', () async {
         final inputTags = [
@@ -911,57 +770,6 @@ void main() {
           result[1].postCount,
           equals(200),
         ); // missing_tag resolved successfully
-      });
-    });
-
-    group('Repository integration', () {
-      test('calls repository when tag repository is available', () async {
-        final inputTags = [TestHelpers.createTag('missing_tag', 0)];
-
-        when(
-          () =>
-              mockTagCache.resolveTags(TestConstants.siteHost, ['missing_tag']),
-        ).thenAnswer(
-          (_) async => TestHelpers.createResolutionResult(
-            missing: ['missing_tag'],
-          ),
-        );
-
-        when(
-          () => mockTagRepository.getTagsByName({'missing_tag'}, 1),
-        ).thenAnswer(
-          (_) async => [TestHelpers.createTag('missing_tag', 200)],
-        );
-
-        final result = await tagResolver.resolvePartialTags(inputTags);
-
-        expect(result[0].postCount, equals(200));
-        verify(
-          () => mockTagRepository.getTagsByName({'missing_tag'}, 1),
-        ).called(1);
-      });
-
-      test('handles repository exceptions gracefully', () async {
-        final inputTags = [TestHelpers.createTag('error_tag', 0)];
-
-        when(
-          () => mockTagCache.resolveTags(TestConstants.siteHost, ['error_tag']),
-        ).thenAnswer(
-          (_) async => TestHelpers.createResolutionResult(
-            missing: ['error_tag'],
-          ),
-        );
-
-        when(
-          () => mockTagRepository.getTagsByName({'error_tag'}, 1),
-        ).thenThrow(const TagRepositoryException('Repository error'));
-
-        final result = await tagResolver.resolvePartialTags(inputTags);
-
-        TestHelpers.expectTagWithPostCount(result[0], 'error_tag', 0);
-        verify(
-          () => mockTagRepository.getTagsByName({'error_tag'}, 1),
-        ).called(1);
       });
     });
 

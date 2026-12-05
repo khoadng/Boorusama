@@ -2,15 +2,19 @@
 import 'dart:async';
 
 // Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
 import 'package:boorusama/core/app.dart';
+import 'package:boorusama/core/app_scope.dart';
 import 'package:boorusama/core/bootstrap/boorusama_bootstrap.dart';
 import 'package:boorusama/core/bootstrap/boorusama_runtime.dart';
 import 'package:boorusama/core/bootstrap/bootstrap_host.dart';
+import 'package:boorusama/core/widgets/reboot.dart';
 import 'package:boorusama/foundation/boot/crash_report_writer.dart';
+import 'package:boorusama/foundation/platform.dart';
 
 import '../../support/boorusama_test_runtime.dart';
 
@@ -77,6 +81,29 @@ void main() {
       expect(writer.savedData, contains('known test log'));
     },
   );
+
+  testWidgets(
+    'restarting the app scope keeps runtime dependencies available',
+    (tester) async {
+      final runtime = createTestBoorusamaRuntime(
+        platform: AppPlatform.android,
+      );
+
+      await tester.pumpWidget(
+        BoorusamaAppScope(
+          runtime: runtime,
+          child: const _RestartProbe(),
+        ),
+      );
+
+      expect(find.text('android'), findsOneWidget);
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pump();
+
+      expect(find.text('android'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 void _testWidgetsRestoringErrorBuilder(
@@ -130,5 +157,25 @@ final class _RecordingCrashReportWriter implements CrashReportWriter {
   Future<void> save(BuildContext context, String data) {
     savedData = data;
     return Future.value();
+  }
+}
+
+class _RestartProbe extends ConsumerWidget {
+  const _RestartProbe();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final platform = ref.watch(appPlatformProvider);
+    return MaterialApp(
+      home: Column(
+        children: [
+          Text(platform.wireName),
+          ElevatedButton(
+            onPressed: () => Reboot.start(context, null),
+            child: const Text('Restart'),
+          ),
+        ],
+      ),
+    );
   }
 }

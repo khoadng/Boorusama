@@ -14,6 +14,7 @@ import 'package:boorusama/core/posts/sources/types.dart';
 
 import '../support/boorusama_test_runtime.dart';
 
+import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
 import 'support/application_test_store.dart';
 import 'support/fake_booru_backend.dart';
@@ -470,6 +471,33 @@ void main() {
       );
     },
   );
+
+  for (final via in PostMenuOpener.values) {
+    testWidgets(
+      'bookmarks and unbookmarks a post from its grid menu by ${via.label}',
+      (tester) async {
+        final repository = MemoryBookmarkRepository();
+        final harness = await HeadlessAppHarness.mount(
+          tester,
+          createRuntime: (backend) =>
+              backend.createRuntime(bookmarkRepository: repository),
+        );
+
+        await harness.waitForListing(postId: 101);
+        final strings = appStrings(tester).post.detail;
+
+        await harness.driver.openPostMenu(101, via: via);
+        await harness.driver.choosePostMenuAction(strings.add_to_bookmark);
+
+        expect(repository.bookmarks, hasLength(1));
+
+        await harness.driver.openPostMenu(101, via: via);
+        await harness.driver.choosePostMenuAction(strings.remove_from_bookmark);
+
+        expect(repository.bookmarks, isEmpty);
+      },
+    );
+  }
 }
 
 int _bookmarkedPostId(WidgetTester tester) =>

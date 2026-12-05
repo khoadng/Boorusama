@@ -263,6 +263,29 @@ void main() {
       expect(adapter.starts[1] - adapter.starts[0], greaterThanOrEqualTo(990));
     });
   }
+
+  test('caps pacing delay at maxDelayMs', () async {
+    final adapter = RecordingAdapter(status: 200);
+    final dio = Dio()
+      ..httpClientAdapter = adapter
+      ..interceptors.add(
+        SlidingWindowRateLimitInterceptor(
+          config: const SlidingWindowRateLimitConfig(
+            requestsPerWindow: 1,
+            windowSizeMs: 10000,
+            maxDelayMs: 100,
+          ),
+        ),
+      );
+    addTearDown(() => dio.close(force: true));
+
+    await dio.get('https://example.test/first');
+    await dio.get('https://example.test/second');
+
+    expect(adapter.starts, hasLength(2));
+    expect(adapter.starts[1] - adapter.starts[0], greaterThanOrEqualTo(80));
+    expect(adapter.starts[1] - adapter.starts[0], lessThan(300));
+  });
 }
 
 void signal(SlidingWindowRateLimitInterceptor limiter, String header) {

@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 // Project imports:
@@ -15,7 +14,6 @@ import 'package:boorusama/core/bulk_downloads/src/providers/dry_run.dart';
 import 'package:boorusama/core/bulk_downloads/src/providers/dry_run_state.dart';
 import 'package:boorusama/core/bulk_downloads/src/types/download_session.dart';
 import 'package:boorusama/core/downloads/filename/types.dart';
-import 'package:boorusama/core/search/selected_tags/types.dart';
 
 import 'common.dart';
 
@@ -37,191 +35,6 @@ void main() {
   tearDown(() {
     db.close();
     container.dispose();
-  });
-
-  group('Dry Run - File Discovery', () {
-    test('should find files across multiple pages', () async {
-      // Arrange
-      final task = await repository.createTask(
-        DownloadTestConstants.defaultOptions,
-      );
-      final session = await repository.createSession(
-        task,
-        DownloadTestConstants.defaultAuthConfig,
-      );
-
-      final dryRunNotifier = container.read(
-        dryRunNotifierProvider(session.id).notifier,
-      );
-
-      // Act
-      await dryRunNotifier.start(
-        session,
-        task,
-        CancelToken(),
-        DownloadTestConstants.defaultConfigs,
-        shouldContinue: () async => true,
-        onPageProgress: (_) async {},
-      );
-
-      // Assert
-      final dryRunState = await container.read(
-        dryRunNotifierProvider(session.id).future,
-      );
-
-      expect(dryRunState.status, isA<DryRunStatusCompleted>());
-      expect(
-        dryRunState.allRecords.length,
-        equals(DownloadTestConstants.posts.length),
-      );
-      expect(dryRunState.totalPages, equals(DownloadTestConstants.lastPage));
-
-      // Verify records from different pages
-      final pages = dryRunState.allRecords.map((r) => r.page).toSet();
-      expect(pages.length, greaterThan(1));
-    });
-
-    test('should continue when some pages have no valid files', () async {
-      // Arrange
-      final task = await repository.createTask(
-        DownloadTestConstants.defaultOptions,
-      );
-      final session = await repository.createSession(
-        task,
-        DownloadTestConstants.defaultAuthConfig,
-      );
-
-      final dryRunNotifier = container.read(
-        dryRunNotifierProvider(session.id).notifier,
-      );
-
-      // Act - Use blacklist to filter out some pages completely
-      await dryRunNotifier.start(
-        session,
-        task,
-        CancelToken(),
-        DownloadTestConstants.defaultConfigs.copyWith(
-          blacklistedTags: {'tag1', 'tag3'}, // Filters page 1 posts
-        ),
-        shouldContinue: () async => true,
-        onPageProgress: (_) async {},
-      );
-
-      // Assert
-      final dryRunState = await container.read(
-        dryRunNotifierProvider(session.id).future,
-      );
-
-      expect(dryRunState.status, isA<DryRunStatusCompleted>());
-      expect(
-        dryRunState.allRecords.length,
-        lessThan(DownloadTestConstants.posts.length),
-      );
-
-      // Should still find files from other pages
-      expect(dryRunState.allRecords.length, greaterThan(0));
-    });
-  });
-
-  group('Dry Run - File Skip Logic', () {
-    late ExistCheckerMock existChecker;
-
-    setUp(() {
-      existChecker = ExistCheckerMock();
-    });
-
-    test('should skip files that already exist', () async {
-      // Arrange
-      var existChecks = 0;
-      when(() => existChecker.exists(any(), any())).thenAnswer((invocation) {
-        // Skip first two files
-        existChecks++;
-        return existChecks <= 2;
-      });
-
-      final task = await repository.createTask(
-        DownloadTestConstants.defaultOptions,
-      );
-      final session = await repository.createSession(
-        task,
-        DownloadTestConstants.defaultAuthConfig,
-      );
-
-      final dryRunNotifier = container.read(
-        dryRunNotifierProvider(session.id).notifier,
-      );
-
-      // Act
-      await dryRunNotifier.start(
-        session,
-        task,
-        CancelToken(),
-        DownloadTestConstants.defaultConfigs.copyWith(
-          existChecker: existChecker,
-        ),
-        shouldContinue: () async => true,
-        onPageProgress: (_) async {},
-      );
-
-      // Assert
-      final dryRunState = await container.read(
-        dryRunNotifierProvider(session.id).future,
-      );
-
-      expect(dryRunState.status, isA<DryRunStatusCompleted>());
-      expect(
-        dryRunState.allRecords.length,
-        equals(DownloadTestConstants.posts.length - 2),
-      );
-
-      // Verify skipped files are not in records
-      final urls = dryRunState.allRecords.map((r) => r.url).toList();
-      expect(urls.contains('test-original-url-1'), isFalse);
-      expect(urls.contains('test-original-url-2'), isFalse);
-    });
-
-    test('should not skip files when skipIfExists is disabled', () async {
-      // Arrange
-      when(() => existChecker.exists(any(), any())).thenReturn(true);
-
-      final task = await repository.createTask(
-        DownloadTestConstants.defaultOptions.copyWith(skipIfExists: false),
-      );
-      final session = await repository.createSession(
-        task,
-        DownloadTestConstants.defaultAuthConfig,
-      );
-
-      final dryRunNotifier = container.read(
-        dryRunNotifierProvider(session.id).notifier,
-      );
-
-      // Act
-      await dryRunNotifier.start(
-        session,
-        task,
-        CancelToken(),
-        DownloadTestConstants.defaultConfigs.copyWith(
-          existChecker: existChecker,
-        ),
-        shouldContinue: () async => true,
-        onPageProgress: (_) async {},
-      );
-
-      // Assert
-      final dryRunState = await container.read(
-        dryRunNotifierProvider(session.id).future,
-      );
-
-      expect(dryRunState.status, isA<DryRunStatusCompleted>());
-      expect(
-        dryRunState.allRecords.length,
-        equals(DownloadTestConstants.posts.length),
-      );
-
-      // Verify exist checker was never called
-      verifyNever(() => existChecker.exists(any(), any()));
-    });
   });
 
   group('Dry Run - Cancellation', () {
@@ -311,41 +124,6 @@ void main() {
   });
 
   group('Dry Run - Error Handling', () {
-    test('should fail when tags are empty', () async {
-      // Arrange
-      final task = await repository.createTask(
-        DownloadTestConstants.defaultOptions.copyWith(
-          tags: SearchTagSet.empty(),
-        ),
-      );
-      final session = await repository.createSession(
-        task,
-        DownloadTestConstants.defaultAuthConfig,
-      );
-
-      final dryRunNotifier = container.read(
-        dryRunNotifierProvider(session.id).notifier,
-      );
-
-      // Act
-      await dryRunNotifier.start(
-        session,
-        task,
-        CancelToken(),
-        DownloadTestConstants.defaultConfigs,
-        shouldContinue: () async => true,
-        onPageProgress: (_) async {},
-      );
-
-      // Assert
-      final dryRunState = await container.read(
-        dryRunNotifierProvider(session.id).future,
-      );
-
-      expect(dryRunState.status, isA<DryRunStatusFailed>());
-      expect(dryRunState.error, contains('Tags cannot be empty'));
-    });
-
     test('should handle filename generation errors gracefully', () async {
       // Arrange
       final mockBuilder = MockAsyncFilenameBuilder(

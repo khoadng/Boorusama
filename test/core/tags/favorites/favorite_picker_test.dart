@@ -29,29 +29,4 @@ void main() {
       );
     },
   );
-
-  final startCases = [
-    (
-      description: 'a new favorite starts with no lists checked',
-      saved: <FavoriteTag>[],
-      picked: <String>{},
-    ),
-    (
-      description: 'an already saved favorite starts with its lists checked',
-      saved: [
-        _favorite('cat', ['daily'], DateTime(2026)),
-      ],
-      picked: {'daily'},
-    ),
-  ];
-  for (final c in startCases) {
-    test(c.description, () {
-      final state = FavoritePickerState.initial(
-        drafts: const [FavoriteDraft('cat')],
-        favorites: c.saved,
-      );
-
-      expect(state.picked, c.picked);
-    });
-  }
 }

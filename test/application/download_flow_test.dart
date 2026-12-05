@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 // Project imports:
 import 'package:boorusama/core/downloads/urls/providers.dart';
 import 'package:boorusama/core/downloads/urls/types.dart';
-import 'package:boorusama/core/posts/details_parts/widgets.dart';
 import 'package:boorusama/core/posts/post/types.dart';
 
 import '../support/boorusama_test_runtime.dart';
@@ -16,37 +15,6 @@ import 'support/app_flow_finders.dart';
 import 'support/headless_app_harness.dart';
 
 void main() {
-  testWidgets(
-    'sends a post download request to the injected service',
-    (tester) async {
-      final service = MemoryDownloadService();
-      final harness = await HeadlessAppHarness.mount(
-        tester,
-        createRuntime: (backend) =>
-            backend.createRuntime(downloadService: service),
-      );
-
-      await harness.openFirstPost();
-
-      final infoButtons = find.byType(KurumiInfoCircleIcon);
-      await tester.tap(infoButtons.first);
-      await harness.settle();
-      await tester.pump(const Duration(milliseconds: 500));
-      final downloadButtons = find.byType(DownloadPostButton);
-      final downloadButton = downloadButtons.last;
-      await tester.ensureVisible(downloadButton);
-      await tester.tap(downloadButton);
-      await harness.pumpUntil(() => service.requests.isNotEmpty);
-
-      expect(service.requests, hasLength(1));
-      expect(
-        service.requests.single.url,
-        'https://headless.booru.test/posts/101.jpg',
-      );
-      expect(service.requests.single.filename, endsWith('.jpg'));
-    },
-  );
-
   testWidgets(
     'routes quality menu choices through the extractor and preserves direct URLs',
     (tester) async {

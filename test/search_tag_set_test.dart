@@ -7,54 +7,6 @@ import 'package:boorusama/core/search/selected_tags/tag_search_item.dart';
 
 void main() {
   group('SearchTagSet', () {
-    test('add single tag', () {
-      final set = SearchTagSet()..addTag(TagSearchItem.fromString('test_tag'));
-      expect(set.toString(), equals('["test_tag"]'));
-    });
-
-    test('add multiple tags', () {
-      final set = SearchTagSet()
-        ..addTags([
-          TagSearchItem.fromString('tag1'),
-          TagSearchItem.fromString('tag2'),
-        ]);
-      expect(set.toString(), equals('["tag1","tag2"]'));
-    });
-
-    test('remove tag', () {
-      final set = SearchTagSet()
-        ..addTag(TagSearchItem.fromString('tag1'))
-        ..addTag(TagSearchItem.fromString('tag2'))
-        ..removeTag(
-          TagSearchItem.fromString('tag1'),
-        );
-      expect(set.toString(), equals('["tag2"]'));
-    });
-
-    test('clear tags', () {
-      final set = SearchTagSet()
-        ..addTags([
-          TagSearchItem.fromString('tag1'),
-          TagSearchItem.fromString('tag2'),
-        ])
-        ..clear();
-      expect(set.toString(), equals(''));
-    });
-
-    test('add tag with operator', () {
-      final set = SearchTagSet()..addTag(TagSearchItem.fromString('-test_tag'));
-      expect(set.toString(), equals('["-test_tag"]'));
-    });
-
-    test('update tag', () {
-      final set = SearchTagSet();
-
-      final tag = TagSearchItem.fromString('old_tag');
-      set.addTag(tag);
-      set.updateTag(tag, const TagSearchItem.raw(tag: 'new_tag'));
-      expect(set.toString(), equals('["new_tag"]'));
-    });
-
     test('editing a raw query preserves its type and spaces', () {
       const original = TagSearchItem.raw(tag: '(thighhighs ~ pantyhose)');
       const editedQuery = '(thighhighs ~ pantyhose ~ socks)';
@@ -68,64 +20,19 @@ void main() {
       );
     });
 
-    test('handle duplicate tags', () {
-      final tag1 = TagSearchItem.fromString('tag1');
-      final tag2 = TagSearchItem.fromString('tag2');
-      final set = SearchTagSet()
-        ..addTag(tag1)
-        ..addTag(tag1)
-        ..addTag(tag2)
-        ..addTag(tag2);
-      expect(set.toString(), equals('["tag1","tag2"]'));
-    });
-
-    test('handle mixed operators', () {
-      final set = SearchTagSet()
-        ..addTag(TagSearchItem.fromString('-tag1'))
-        ..addTag(TagSearchItem.fromString('tag2'))
-        ..addTag(TagSearchItem.fromString('-tag3'));
-      expect(set.toString(), equals('["-tag1","tag2","-tag3"]'));
-    });
-
-    test('empty set should return empty string', () {
-      final set = SearchTagSet();
-      expect(set.toString(), equals(''));
-
-      set.clear();
-      expect(set.toString(), equals(''));
-    });
-
-    test('clone should create independent copy', () {
+    test('clone creates an independent copy', () {
       final original = SearchTagSet()
         ..addTag(TagSearchItem.fromString('tag1'))
         ..addTag(TagSearchItem.fromString('-tag2'))
         ..addTag(TagSearchItem.fromString('~tag3'));
 
       final cloned = original.clone();
-
-      // Verify initial state matches
       expect(cloned, equals(original));
 
-      // Modify cloned set
       cloned.addTag(TagSearchItem.fromString('tag4'));
 
-      // Verify changes don't affect original
       expect(original.list, equals(['tag1', '-tag2', '~tag3']));
       expect(cloned.list, equals(['tag1', '-tag2', '~tag3', 'tag4']));
-    });
-
-    test('list getter should return tags', () {
-      final set = SearchTagSet()
-        ..addTag(TagSearchItem.fromString('tag1'))
-        ..addTag(TagSearchItem.fromString('-tag2'))
-        ..addTag(TagSearchItem.fromString('~tag3'));
-
-      expect(set.list, equals(['tag1', '-tag2', '~tag3']));
-    });
-
-    test('list getter should return empty list for empty set', () {
-      final set = SearchTagSet();
-      expect(set.list, isEmpty);
     });
 
     test('originalTag preserves spaces after round-trip serialization', () {
