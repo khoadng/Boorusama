@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import 'package:boorusama/core/home/src/widgets/booru_scope.dart';
@@ -12,25 +11,12 @@ void main() {
   testWidgets(
     'starts from the test runtime and navigates between primary screens',
     (tester) async {
-      final harness = HeadlessAppHarness();
-      addTearDown(() => harness.teardown(tester));
-
-      await harness.pump(tester);
-      await harness.settle(tester);
+      final harness = await HeadlessAppHarness.mount(tester);
+      await harness.settle();
 
       expect(find.byType(BooruScope), findsOneWidget);
 
-      final settingsIcon = find.byIcon(Symbols.settings);
-      if (settingsIcon.evaluate().isNotEmpty) {
-        await tester.tap(settingsIcon.last);
-      } else {
-        await tester.tap(find.byIcon(Symbols.menu).first);
-        await tester.pump();
-        await harness.settle(tester);
-        await tester.tap(find.text('Settings').last);
-      }
-      await tester.pump();
-      await harness.settle(tester);
+      await harness.driver.openSettings();
 
       expect(find.byType(SettingsPage), findsOneWidget);
 
@@ -41,7 +27,7 @@ void main() {
         await tester.tap(find.byTooltip('Back').last);
       }
       await tester.pump();
-      await harness.settle(tester);
+      await harness.settle();
 
       expect(find.byType(BooruScope), findsOneWidget);
     },

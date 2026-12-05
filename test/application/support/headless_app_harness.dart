@@ -26,6 +26,8 @@ import 'package:boorusama/core/images/providers.dart';
 import 'package:boorusama/core/posts/details/widgets.dart';
 import 'package:boorusama/core/posts/listing/widgets.dart';
 
+import 'app_flow_driver.dart';
+import 'app_flow_finders.dart';
 import 'fake_booru_backend.dart';
 import 'memory_image_cache_manager.dart';
 import 'soft_keyboard.dart';
@@ -36,26 +38,8 @@ export 'soft_keyboard.dart';
 const kMobileViewport = Size(390, 844);
 
 final class HeadlessAppHarness {
-  factory HeadlessAppHarness({
-    BoorusamaRuntime? runtime,
-    FakeBooruBackend? booruBackend,
-    List<Override> additionalOverrides = const [],
-    Size? viewportSize,
-    TestPhone? phone,
-    bool loadImages = false,
-  }) {
-    final backend = booruBackend ?? FakeBooruBackend();
-    return HeadlessAppHarness._(
-      runtime ?? backend.createRuntime(),
-      backend,
-      additionalOverrides,
-      viewportSize,
-      phone,
-      loadImages,
-    );
-  }
-
   HeadlessAppHarness._(
+    this.tester,
     this.runtime,
     this.booruBackend,
     this.additionalOverrides,
@@ -64,27 +48,40 @@ final class HeadlessAppHarness {
     this.loadImages,
   );
 
-  /// Creates a harness, registers its teardown, and mounts the app.
+  /// Creates a harness bound to [tester], registers its teardown, stubs
+  /// platform channels, and mounts the app.
   static Future<HeadlessAppHarness> mount(
     WidgetTester tester, {
     BoorusamaRuntime? runtime,
+    BoorusamaRuntime Function(FakeBooruBackend backend)? createRuntime,
     FakeBooruBackend? booruBackend,
     List<Override> additionalOverrides = const [],
     Size? viewportSize,
     TestPhone? phone,
     bool loadImages = false,
   }) async {
-    final harness = HeadlessAppHarness(
-      runtime: runtime,
-      booruBackend: booruBackend,
-      additionalOverrides: additionalOverrides,
-      viewportSize: viewportSize,
-      phone: phone,
-      loadImages: loadImages,
+    assert(
+      runtime == null || createRuntime == null,
+      'Provide either runtime or createRuntime, not both.',
     );
-    addTearDown(() => harness.teardown(tester));
+    final backend = booruBackend ?? FakeBooruBackend();
+    final effectiveRuntime =
+        runtime ??
+        (createRuntime != null
+            ? createRuntime(backend)
+            : backend.createRuntime());
+    final harness = HeadlessAppHarness._(
+      tester,
+      effectiveRuntime,
+      backend,
+      additionalOverrides,
+      viewportSize,
+      phone,
+      loadImages,
+    );
+    addTearDown(harness.teardown);
     _stubDownloaderChannel(tester);
-    await harness.pump(tester);
+    await harness.pump();
     return harness;
   }
 
@@ -97,10 +94,17 @@ final class HeadlessAppHarness {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
   }
 
+  final WidgetTester tester;
   final BoorusamaRuntime runtime;
   final FakeBooruBackend booruBackend;
   final List<Override> additionalOverrides;
   final Size? viewportSize;
+
+  /// Common real-widget actions bound to this harness.
+  late final driver = AppFlowDriver(
+    tester: tester,
+    harness: this,
+  );
 
   /// Phone whose on-screen keyboard follows the app's text input.
   final TestPhone? phone;
@@ -117,6 +121,16 @@ final class HeadlessAppHarness {
   SoftKeyboard get keyboard =>
       _keyboard ?? (throw StateError('Mount the harness with a phone first'));
 
+  ProviderContainer get container {
+    final page = find.byType(DownloadManagerPage);
+    final scope = page.evaluate().isNotEmpty
+        ? page.first
+        : find.byType(BoorusamaCoreApp).first;
+    return ProviderScope.containerOf(tester.element(scope));
+  }
+
+  T read<T>(ProviderListenable<T> provider) => container.read(provider);
+
   /// The image cache writes through dart:io, which the in-memory test file
   /// system cannot back, so it gets a real throwaway directory.
   late final _imageCacheDirectory = Directory.systemTemp.createTempSync(
@@ -125,11 +139,11 @@ final class HeadlessAppHarness {
   var _didConfigureViewport = false;
   Duration? _previousVisibilityUpdateInterval;
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump() async {
     final size = viewportSize;
-    if (size != null) setViewport(tester, size);
+    if (size != null) setViewport(size);
     if (phone case final phone? when _keyboard == null) {
-      setViewport(tester, phone.size);
+      setViewport(phone.size);
       final keyboard = SoftKeyboard(tester, phone)..apply();
       addTearDown(keyboard.reset);
       _keyboard = keyboard;
@@ -164,8 +178,7 @@ final class HeadlessAppHarness {
     await tester.pump();
   }
 
-  Future<void> settle(
-    WidgetTester tester, {
+  Future<void> settle({
     int maxPumps = 20,
     Duration step = const Duration(milliseconds: 50),
   }) async {
@@ -189,13 +202,11 @@ final class HeadlessAppHarness {
   }
 
   Future<void> pumpUntilFound(
-    WidgetTester tester,
     Finder finder, {
     int maxPumps = 80,
     Duration step = const Duration(milliseconds: 50),
   }) async {
     await pumpUntil(
-      tester,
       () => finder.evaluate().isNotEmpty,
       description: 'widget $finder',
       maxPumps: maxPumps,
@@ -204,7 +215,6 @@ final class HeadlessAppHarness {
   }
 
   Future<void> pumpUntil(
-    WidgetTester tester,
     bool Function() condition, {
     int maxPumps = 80,
     Duration step = const Duration(milliseconds: 50),
@@ -219,12 +229,11 @@ final class HeadlessAppHarness {
     if (condition()) return;
     throw TestFailure(
       'Timed out waiting for $description after $maxPumps pumps. '
-      '${_diagnostics(tester, description)}',
+      '${_diagnostics(description)}',
     );
   }
 
   void setViewport(
-    WidgetTester tester,
     Size size, {
     double pixelRatio = 1,
   }) {
@@ -240,7 +249,7 @@ final class HeadlessAppHarness {
       ..physicalSize = size;
   }
 
-  String _diagnostics(WidgetTester tester, String expected) {
+  String _diagnostics(String expected) {
     var route = 'unknown';
     try {
       final navigator = find.byType(Navigator).first;
@@ -251,10 +260,7 @@ final class HeadlessAppHarness {
           .toString();
     } on Object catch (_) {}
 
-    final recentRequests = booruBackend.requests
-        .whereType<FakeBooruPostRequest>()
-        .toList(growable: false)
-        .reversed
+    final recentRequests = booruBackend.postRequests.reversed
         .take(8)
         .map(
           (request) =>
@@ -268,13 +274,7 @@ final class HeadlessAppHarness {
         .length;
     final taskStatuses = <String>[];
     try {
-      final page = find.byType(DownloadManagerPage);
-      final scope = page.evaluate().isNotEmpty
-          ? page.first
-          : find.byType(BoorusamaCoreApp).first;
-      final state = ProviderScope.containerOf(
-        tester.element(scope),
-      ).read(downloadTaskUpdatesProvider);
+      final state = read(downloadTaskUpdatesProvider);
       for (final entry in state.tasks.entries) {
         for (final update in entry.value) {
           final status = switch (update) {
@@ -292,14 +292,20 @@ final class HeadlessAppHarness {
         'tasks=$taskStatuses';
   }
 
-  Future<void> openFirstPost(WidgetTester tester) async {
+  Future<void> waitForListing({int? postId}) async {
     await pumpUntilFound(
-      tester,
-      find.byType(SliverPostGridImageGridItem),
+      postId != null
+          ? postTile(postId)
+          : find.byType(SliverPostGridImageGridItem),
     );
+    await settle();
+  }
+
+  Future<void> openFirstPost() async {
+    await pumpUntilFound(find.byType(SliverPostGridImageGridItem));
     await tester.tap(find.byType(SliverPostGridImageGridItem).first);
     await tester.pump();
-    await pumpUntilFound(tester, find.byType(PostDetailsPageScaffold));
+    await pumpUntilFound(find.byType(PostDetailsPageScaffold));
   }
 
   void dispose() {
@@ -307,7 +313,7 @@ final class HeadlessAppHarness {
     booruBackend.cancelPendingPostGates();
   }
 
-  Future<void> teardown(WidgetTester tester) async {
+  Future<void> teardown() async {
     if (_didTearDown) return;
 
     dispose();

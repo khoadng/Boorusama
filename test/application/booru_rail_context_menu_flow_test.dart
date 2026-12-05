@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 // Project imports:
 import 'package:boorusama/core/configs/manage/src/widgets/booru_selector_item.dart';
 import 'package:boorusama/core/home/types.dart';
-import 'package:boorusama/core/posts/listing/widgets.dart';
 import 'package:boorusama/core/settings/types.dart';
 import 'package:boorusama/foundation/platform.dart';
 
@@ -23,11 +22,10 @@ void main() {
     AppPlatform platform = AppPlatform.android,
     Size? viewportSize,
   }) async {
-    final backend = FakeBooruBackend();
-    final harness = HeadlessAppHarness(
-      booruBackend: backend,
+    final harness = await HeadlessAppHarness.mount(
+      tester,
       viewportSize: viewportSize,
-      runtime: backend.createRuntime(
+      createRuntime: (backend) => backend.createRuntime(
         platform: platform,
         configs: [backend.config, backend.configB],
         settings: Settings.defaultSettings.copyWith(
@@ -35,14 +33,8 @@ void main() {
         ),
       ),
     );
-    addTearDown(() => harness.teardown(tester));
-    await harness.pump(tester);
-    await harness.pumpUntilFound(
-      tester,
-      find.byType(SliverPostGridImageGridItem),
-    );
-    await harness.settle(tester);
-    return (harness, backend);
+    await harness.waitForListing();
+    return (harness, harness.booruBackend);
   }
 
   Finder profile(int id) => find.byWidgetPredicate(
@@ -68,7 +60,7 @@ void main() {
     expect(menuOpen(), isTrue);
 
     await gesture.up();
-    await harness.settle(tester);
+    await harness.settle();
     expect(menuOpen(), isTrue);
   });
 
@@ -83,7 +75,7 @@ void main() {
     expect(menuOpen(), isTrue);
 
     await gesture.up();
-    await harness.settle(tester);
+    await harness.settle();
   });
 
   testWidgets('dragging a held profile hides its menu and still reorders', (
@@ -107,7 +99,7 @@ void main() {
       }
     }
     await gesture.up();
-    await harness.settle(tester);
+    await harness.settle();
 
     expect(menuOpen(), isFalse);
     expect(tester.getCenter(b).dx, lessThan(tester.getCenter(a).dx));
@@ -127,7 +119,7 @@ void main() {
       buttons: kSecondaryMouseButton,
       kind: PointerDeviceKind.mouse,
     );
-    await harness.settle(tester);
+    await harness.settle();
 
     expect(menuOpen(), isTrue);
   });
@@ -150,9 +142,9 @@ void main() {
             .first,
       ),
     ).requestFocus();
-    await harness.settle(tester);
+    await harness.settle();
     await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
-    await harness.settle(tester);
+    await harness.settle();
 
     expect(menuOpen(), isTrue);
     final focused = FocusManager.instance.primaryFocus?.context;

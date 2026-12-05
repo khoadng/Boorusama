@@ -73,7 +73,7 @@ void main() {
         expect(currentDetailPost(tester).id, c.expected);
 
         await flow.driver.goBack();
-        await flow.harness.settle(tester);
+        await flow.harness.settle();
 
         expect(flow.isOnScreen(postTile(c.expected)), isTrue);
       },
@@ -95,7 +95,6 @@ void main() {
 
       await flow.driver.scrollToLoadPage(2);
       await flow.harness.pumpUntil(
-        tester,
         () => loadedPostIds(tester).length == 48,
         description: 'page two to append',
       );
@@ -132,7 +131,7 @@ void main() {
       expect(flow.listingPages, [1, 2]);
 
       await flow.driver.goBack();
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(postController(tester).page, 2);
       expect(flow.isOnScreen(postTile(104)), isTrue);
     },
@@ -150,27 +149,26 @@ void main() {
       );
 
       await flow.driver.openPost(102);
-      flow.harness.setViewport(tester, kMobileViewport);
+      flow.harness.setViewport(kMobileViewport);
       await tester.pump();
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(currentDetailPost(tester).id, 102);
 
       await flow.swipe(_Swipe.next);
       await flow.pull(_Swipe.next);
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on the first post of page two',
       );
 
-      flow.harness.setViewport(tester, kDesktopViewport);
+      flow.harness.setViewport(kDesktopViewport);
       await tester.pump();
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       await flow.press(LogicalKeyboardKey.arrowRight);
       expect(currentDetailPost(tester).id, 105);
 
       await flow.driver.goBack();
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(flow.listingPages, [1, 2]);
       expect(postController(tester).page, 2);
       expect(flow.isOnScreen(postTile(105)), isTrue);
@@ -192,8 +190,8 @@ void main() {
           ),
         ),
       );
-      await flow.harness.pumpUntilFound(tester, find.byType(ExploreList));
-      await flow.harness.settle(tester);
+      await flow.harness.pumpUntilFound(find.byType(ExploreList));
+      await flow.harness.settle();
 
       final cards = find.descendant(
         of: find.byType(ExploreList),
@@ -202,7 +200,6 @@ void main() {
       await tester.tap(cards.at(1));
       await tester.pump();
       await flow.harness.pumpUntil(
-        tester,
         () =>
             postDetailsScaffold().evaluate().isNotEmpty &&
             currentDetailPost(tester).id == 202,
@@ -265,7 +262,6 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await flow.harness.pumpUntil(
-        tester,
         () =>
             find.byType(PostDetailsPageScaffold).evaluate().length == 1 &&
             currentDetailPost(tester).id == 115,
@@ -274,7 +270,7 @@ void main() {
 
       await flow.closeInfo();
       await flow.driver.goBack();
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(flow.isOnScreen(postTile(115)), isTrue);
     },
   );
@@ -299,11 +295,8 @@ void main() {
       await flow.openTags();
       await tester.tap(_tagChip('shared'));
       await tester.pump();
-      await flow.harness.pumpUntilFound(
-        tester,
-        find.byType(SearchPageScaffold),
-      );
-      await flow.harness.pumpUntilFound(tester, postTile(201));
+      await flow.harness.pumpUntilFound(find.byType(SearchPageScaffold));
+      await flow.harness.pumpUntilFound(postTile(201));
 
       await flow.driver.openPost(214);
       for (var i = 0; i < 4; i++) {
@@ -312,13 +305,12 @@ void main() {
       expect(currentDetailPost(tester).id, 218);
 
       await flow.driver.goBack();
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(find.byType(SearchPageScaffold), findsOneWidget);
       expect(flow.isOnScreen(postTile(218)), isTrue);
 
       await tester.binding.handlePopRoute();
       await flow.harness.pumpUntil(
-        tester,
         () => find.byType(SearchPageScaffold).evaluate().isEmpty,
         description: 'search page to close',
       );
@@ -326,7 +318,7 @@ void main() {
 
       await flow.closeInfo();
       await flow.driver.goBack();
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(flow.isOnScreen(postTile(113)), isTrue);
     },
   );
@@ -346,9 +338,10 @@ void main() {
       await flow.openTags();
       await tester.longPress(_tagChip('post_103'));
       await tester.pump();
-      await flow.harness.settle(tester);
-      await flow.tapText(
+      await flow.harness.settle();
+      await flow.driver.tapText(
         appStrings(tester).tags.actions.add_to_blacklist_global,
+        ensureVisible: true,
       );
       for (var i = 0; i < 100 && grid.items.any((p) => p.id == 103); i++) {
         await tester.runAsync(
@@ -367,7 +360,7 @@ void main() {
       expect(currentDetailPost(tester).id, 103);
 
       await flow.driver.goBack();
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(postTile(103), findsNothing);
       expect(flow.isOnScreen(postTile(104)), isTrue);
     },
@@ -399,7 +392,7 @@ void main() {
 
       await flow.driver.goBack();
       await tester.pump(const Duration(seconds: 3));
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
     },
   );
 
@@ -453,7 +446,7 @@ void main() {
 
       await flow.driver.goBack();
       await tester.pump(const Duration(seconds: 3));
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
     },
   );
 
@@ -525,7 +518,7 @@ void main() {
       expect(grid.allItems, hasLength(48));
 
       await flow.driver.goBack();
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(flow.isOnScreen(postTile(130)), isTrue);
     },
   );
@@ -553,7 +546,6 @@ void main() {
 
       gate.completeSuccess(testPostResult(testPostRange(105, 108)));
       await flow.harness.pumpUntil(
-        tester,
         () => flow.loadingMore.evaluate().isEmpty,
         description: 'page two to arrive',
       );
@@ -587,14 +579,10 @@ void main() {
 
       await flow.driver.openPost(104);
       final t = appStrings(tester);
-      await flow.harness.pumpUntilFound(
-        tester,
-        find.text(t.generic.action.retry),
-      );
+      await flow.harness.pumpUntilFound(find.text(t.generic.action.retry));
 
-      await flow.tapText(t.generic.action.retry);
+      await flow.driver.tapText(t.generic.action.retry, ensureVisible: true);
       await flow.harness.pumpUntil(
-        tester,
         () =>
             find.text(t.generic.action.retry).evaluate().isEmpty &&
             flow.loadingMore.evaluate().isEmpty,
@@ -633,11 +621,10 @@ void main() {
 
       gate.completeSuccess(testPostResult(testPostRange(104, 106)));
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id != 103,
         description: 'the viewer to move on once page two arrives',
       );
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(currentDetailPost(tester).id, 104);
     },
   );
@@ -653,10 +640,10 @@ void main() {
 
       await flow.driver.openPost(102);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       for (var i = 0; i < 4; i++) {
         await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
-        await flow.harness.settle(tester);
+        await flow.harness.settle();
       }
       expect(currentDetailPost(tester).id, 103);
       expect(_viewerPageChip, findsOneWidget);
@@ -665,7 +652,6 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
       await flow.press(LogicalKeyboardKey.arrowRight);
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'a fresh press to turn to page two',
       );
@@ -685,7 +671,7 @@ void main() {
         await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
       }
       await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
 
       expect(currentDetailPost(tester).id, greaterThanOrEqualTo(103));
     },
@@ -702,7 +688,6 @@ void main() {
 
       await flow.swipe(_Swipe.next);
       await flow.harness.pumpUntilFound(
-        tester,
         find.text(t.infinite_scroll.nore_more_data),
       );
       expect(flow.listingPages, [1, 2]);
@@ -733,7 +718,6 @@ void main() {
 
       await flow.pull(_Swipe.next);
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on the first post of page two',
       );
@@ -743,7 +727,7 @@ void main() {
       expect(currentDetailPost(tester).id, 105);
 
       await flow.driver.goBack();
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(postController(tester).page, 2);
       expect(flow.isOnScreen(postTile(105)), isTrue);
     },
@@ -785,7 +769,6 @@ void main() {
       await gesture.up();
       await tester.pump();
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on the first post of page two',
       );
@@ -810,7 +793,6 @@ void main() {
       await flow.driver.openPost(104);
       await flow.pull(_Swipe.previous);
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 103,
         description: 'the viewer to land on the last post of page one',
       );
@@ -839,7 +821,6 @@ void main() {
       await flow.press(LogicalKeyboardKey.arrowRight);
       await flow.press(LogicalKeyboardKey.arrowRight);
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on the first post of page two',
       );
@@ -857,7 +838,7 @@ void main() {
       );
 
       await flow.driver.openPost(103);
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       final pages = find
           .descendant(
             of: postDetailsScaffold(),
@@ -877,7 +858,6 @@ void main() {
       await gesture.up();
       await tester.pump();
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on the first post of page two',
       );
@@ -925,13 +905,12 @@ void main() {
         PostResult<Post>(posts: testPostRange(104, 106), total: 9, maxPage: 3),
       );
       await flow.harness.pumpUntil(
-        tester,
         () =>
             postController(tester).page == 2 &&
             !postController(tester).refreshing,
         description: 'the grid to settle on page two',
       );
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(flow.isOnScreen(postTile(104)), isTrue);
       expect(flow.listingPages, [1, 2]);
     },
@@ -955,11 +934,10 @@ void main() {
       await flow.driver.openPost(103);
       await flow.pull(_Swipe.next);
       await flow.harness.pumpUntil(
-        tester,
         () => flow.listingPages.length == 3 && !grid.refreshing,
         description: 'page two to come back empty and the grid to return',
       );
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       expect(grid.page, 1);
       expect(currentDetailPost(tester).id, 103);
       expect(
@@ -1000,14 +978,12 @@ void main() {
       await flow.driver.openPost(103);
       await flow.pull(_Swipe.next);
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on the only post of page two',
       );
 
       await flow.pull(_Swipe.previous);
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 103,
         description: 'the viewer to land on the last post of page one',
       );
@@ -1053,7 +1029,6 @@ void main() {
       await flow.closeInfo();
       await flow.pull(_Swipe.next);
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on the first post of page two',
       );
@@ -1086,7 +1061,6 @@ void main() {
       await tester.tap(find.byIcon(Symbols.arrow_forward).last);
       await tester.pump();
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on the first post of page two',
       );
@@ -1139,7 +1113,6 @@ void main() {
       await gesture.up();
       await tester.pump();
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on the first post of page two',
       );
@@ -1169,7 +1142,6 @@ void main() {
 
       await flow.press(LogicalKeyboardKey.enter);
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on the first post of page two',
       );
@@ -1257,16 +1229,12 @@ void main() {
 
       await flow.driver.openPost(103);
       await flow.pull(_Swipe.next);
-      await flow.harness.pumpUntilFound(
-        tester,
-        find.text(t.generic.action.retry),
-      );
+      await flow.harness.pumpUntilFound(find.text(t.generic.action.retry));
       expect(textMissingMaterial(), findsNothing);
       expect(currentDetailPost(tester).id, 103);
 
-      await flow.tapText(t.generic.action.retry);
+      await flow.driver.tapText(t.generic.action.retry, ensureVisible: true);
       await flow.harness.pumpUntil(
-        tester,
         () => currentDetailPost(tester).id == 104,
         description: 'the viewer to land on page two after retrying',
       );
@@ -1317,7 +1285,7 @@ Future<_ViewerFlow> _mount(
     ),
     viewportSize: viewport,
   );
-  await harness.pumpUntilFound(tester, postTile(101));
+  await harness.pumpUntilFound(postTile(101));
   return _ViewerFlow(tester, harness, viewport);
 }
 
@@ -1360,26 +1328,16 @@ Future<_ViewerFlow> _mountPaginated(
 }
 
 final class _ViewerFlow {
-  _ViewerFlow(this.tester, this.harness, this.viewport)
-    : driver = AppFlowDriver(tester: tester, harness: harness);
+  _ViewerFlow(this.tester, this.harness, this.viewport);
 
   final WidgetTester tester;
   final HeadlessAppHarness harness;
-  final AppFlowDriver driver;
   final Size viewport;
 
-  Future<void> swipe(_Swipe direction) async {
-    final pages = find
-        .descendant(of: postDetailsScaffold(), matching: find.byType(PageView))
-        .first;
-    final dx = switch (direction) {
-      _Swipe.next => -300.0,
-      _Swipe.previous => 300.0,
-    };
-    await tester.fling(pages, Offset(dx, 0), 1500);
-    await tester.pump();
-    await harness.settle(tester);
-  }
+  AppFlowDriver get driver => harness.driver;
+
+  Future<void> swipe(_Swipe direction) =>
+      driver.swipeViewer(next: direction == _Swipe.next);
 
   Future<void> pull(
     _Swipe direction, {
@@ -1402,17 +1360,16 @@ final class _ViewerFlow {
       const Duration(milliseconds: 800),
     );
     await tester.pump();
-    await harness.settle(tester);
+    await harness.settle();
   }
 
   Future<void> press(LogicalKeyboardKey key) async {
     await tester.sendKeyEvent(key);
     await tester.pump();
-    await harness.settle(tester);
+    await harness.settle();
   }
 
-  List<int> get listingPages => harness.booruBackend.requests
-      .whereType<FakeBooruPostRequest>()
+  List<int> get listingPages => harness.booruBackend.postRequests
       .where((r) => r.query.isEmpty)
       .map((r) => r.page)
       .toList();
@@ -1431,7 +1388,6 @@ final class _ViewerFlow {
     await tester.tap(button);
     await tester.pump();
     await harness.pumpUntil(
-      tester,
       () =>
           postController(tester).page == page &&
           !postController(tester).refreshing,
@@ -1449,40 +1405,32 @@ final class _ViewerFlow {
           .first,
     );
     await tester.pump();
-    await harness.settle(tester);
-    final item = find.text(appStrings(tester).post.action.slideshow).last;
-    if (settle) return tapText(appStrings(tester).post.action.slideshow);
+    await harness.settle();
+    final label = appStrings(tester).post.action.slideshow;
+    if (settle) return driver.tapText(label, ensureVisible: true);
 
+    final item = find.text(label).last;
     await tester.ensureVisible(item);
     await tester.tap(item);
     await tester.pump();
   }
 
   Future<void> waitForSlideshowToLeave(int id) => harness.pumpUntil(
-    tester,
     () => currentDetailPost(tester).id != id,
     description: 'slideshow to move past post $id',
   );
 
-  Future<void> tapText(String text) async {
-    final finder = find.text(text).last;
-    await tester.ensureVisible(finder);
-    await tester.tap(finder);
-    await tester.pump();
-    await harness.settle(tester);
-  }
-
   Future<void> openInfo() async {
     await tester.tap(find.byType(KurumiInfoCircleIcon).last);
     await tester.pump();
-    await harness.settle(tester);
+    await harness.settle();
     await tester.pump(const Duration(milliseconds: 500));
   }
 
   Future<void> closeInfo() async {
     await tester.tap(find.byType(KurumiInfoCircleIcon).last);
     await tester.pump();
-    await harness.settle(tester);
+    await harness.settle();
     await tester.pump(const Duration(milliseconds: 500));
   }
 
@@ -1496,7 +1444,7 @@ final class _ViewerFlow {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(header.first);
     await tester.pump();
-    await harness.settle(tester);
+    await harness.settle();
     await tester.pump(const Duration(milliseconds: 500));
   }
 
@@ -1522,7 +1470,6 @@ final class _ViewerFlow {
     await tester.pump();
     final id = fakeRelatedPosts[index].id;
     await harness.pumpUntil(
-      tester,
       () =>
           postDetailsScaffold().evaluate().isNotEmpty &&
           currentDetailPost(tester).id == id,

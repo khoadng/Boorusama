@@ -38,7 +38,7 @@ final class KeyboardFlowDriver {
 
   Future<void> press(LogicalKeyboardKey key) async {
     await tester.sendKeyEvent(key);
-    await harness.settle(tester);
+    await harness.settle();
   }
 
   Future<void> arrow(TraversalDirection direction) =>
@@ -50,7 +50,7 @@ final class KeyboardFlowDriver {
     if (backward) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     if (backward) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-    await harness.settle(tester);
+    await harness.settle();
   }
 
   /// Presses Tab until focus comes back around to a control it already
@@ -87,7 +87,7 @@ final class KeyboardFlowDriver {
   /// The remote's back button reaches Flutter as a system pop.
   Future<void> back() async {
     await tester.binding.handlePopRoute();
-    await harness.settle(tester);
+    await harness.settle();
   }
 
   /// Presses [direction] until focus lands inside [target], failing with the
@@ -249,12 +249,12 @@ final class KeyboardFlowDriver {
           continue;
         }
         if (!_isVisible(node)) continue;
-        await harness.settle(tester);
+        await harness.settle();
         final rect = _highlightArea(node);
         final focused = await _capture();
 
         node.unfocus();
-        await harness.settle(tester);
+        await harness.settle();
         final unfocused = await _capture();
 
         final ratio = tester.view.devicePixelRatio;

@@ -11,7 +11,6 @@ import 'package:boorusama/core/posts/details_parts/src/source_section.dart';
 import 'package:boorusama/core/posts/sources/types.dart';
 
 import '../support/boorusama_test_runtime.dart';
-import 'support/fake_booru_backend.dart';
 import 'support/headless_app_harness.dart';
 
 void main() {
@@ -49,20 +48,16 @@ void main() {
     tester,
   ) async {
     final launcher = RecordingExternalUrlLauncher();
-    final backend = FakeBooruBackend();
-    final harness = HeadlessAppHarness(
-      booruBackend: backend,
-      runtime: backend.createRuntime(
+    final harness = await HeadlessAppHarness.mount(
+      tester,
+      createRuntime: (backend) => backend.createRuntime(
         externalUrlLauncher: launcher,
       ),
     );
-    addTearDown(() => harness.teardown(tester));
 
-    await harness.pump(tester);
-    await harness.openFirstPost(tester);
+    await harness.openFirstPost();
 
-    await tester.tap(find.byType(KurumiInfoCircleIcon).first);
-    await harness.settle(tester);
+    await harness.driver.tapAndSettle(find.byType(KurumiInfoCircleIcon).first);
 
     final sourceLogo = find.byType(ConfigAwareWebsiteLogo);
     expect(sourceLogo, findsOneWidget);

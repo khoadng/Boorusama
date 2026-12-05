@@ -18,6 +18,8 @@ typedef _MountOptions = ({
   AppPlatform platform,
   Size? viewportSize,
   List<Override> additionalOverrides,
+  DownloadService? downloadService,
+  LocalNetworkAccess? localNetworkAccess,
 });
 
 /// Memory-backed state shared only by the before/after apps in one flow test.
@@ -90,6 +92,8 @@ final class ApplicationTestStore {
       platform: platform,
       viewportSize: viewportSize,
       additionalOverrides: additionalOverrides,
+      downloadService: downloadService,
+      localNetworkAccess: localNetworkAccess,
     );
 
     final settings = await loadStartupSettings(
@@ -101,7 +105,8 @@ final class ApplicationTestStore {
         await booruConfigRepository.getCurrentBooruConfigFrom(settings) ??
         BooruConfig.empty;
 
-    final harness = HeadlessAppHarness(
+    return HeadlessAppHarness.mount(
+      tester,
       booruBackend: backend,
       viewportSize: viewportSize,
       additionalOverrides: additionalOverrides,
@@ -121,9 +126,6 @@ final class ApplicationTestStore {
         localNetworkAccess: localNetworkAccess,
       ),
     );
-    addTearDown(() => harness.teardown(tester));
-    await harness.pump(tester);
-    return harness;
   }
 
   /// Unmounts [previous] and boots a fresh app with the same mount options.
@@ -136,13 +138,15 @@ final class ApplicationTestStore {
       throw StateError('remount requires a previous mount from this store');
     }
 
-    await previous.teardown(tester);
+    await previous.teardown();
     return mount(
       tester,
       backend: options.backend,
       platform: options.platform,
       viewportSize: options.viewportSize,
       additionalOverrides: options.additionalOverrides,
+      downloadService: options.downloadService,
+      localNetworkAccess: options.localNetworkAccess,
     );
   }
 }

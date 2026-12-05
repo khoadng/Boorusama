@@ -72,7 +72,6 @@ void main() {
     await keys.navigateTo(_detailsBackButton());
     await keys.select();
     await keys.harness.pumpUntil(
-      tester,
       () => postDetailsScaffold().evaluate().isEmpty,
       description: 'details page to close',
     );
@@ -86,7 +85,6 @@ void main() {
 
       await k.close(keys);
       await keys.harness.pumpUntil(
-        tester,
         () => postDetailsScaffold().evaluate().isEmpty,
         description: 'details page to close',
       );
@@ -108,7 +106,6 @@ void main() {
     await _openPostWithRemote(keys);
     await keys.arrow(TraversalDirection.right);
     await keys.harness.pumpUntil(
-      tester,
       () => currentDetailPost(tester).id == 102,
       description: 'right arrow to show the next post',
     );
@@ -126,12 +123,11 @@ void main() {
       tester,
     ) async {
       final keys = await _mountOnTv(tester, showChangelog: true);
-      await keys.harness.pumpUntilFound(tester, find.byType(ChangelogDialog));
+      await keys.harness.pumpUntilFound(find.byType(ChangelogDialog));
 
       await c.dismiss(keys);
 
       await keys.harness.pumpUntil(
-        tester,
         () => find.byType(ChangelogDialog).evaluate().isEmpty,
         description: 'changelog dialog to close',
       );
@@ -209,7 +205,6 @@ void main() {
 
       await keys.select();
       await keys.harness.pumpUntil(
-        tester,
         () => _searchSuggestions.evaluate().isEmpty,
         description: 'labels sheet to cover the suggestions',
       );
@@ -233,7 +228,7 @@ void main() {
       expect(keys.isFocusWithin(_searchField), isTrue);
 
       await keys.press(LogicalKeyboardKey.enter);
-      await keys.harness.settle(tester);
+      await keys.harness.settle();
 
       expect(_selectedTags(tester), ['cat_ears']);
       expect(keys.isFocusWithin(_searchField), isTrue);
@@ -252,8 +247,8 @@ void main() {
       );
       tester.state<EditableTextState>(field).widget.focusNode.requestFocus();
       await tester.enterText(field, 'cat');
-      await keys.harness.pumpUntilFound(tester, _tagSuggestions);
-      await keys.harness.settle(tester);
+      await keys.harness.pumpUntilFound(_tagSuggestions);
+      await keys.harness.settle();
 
       await keys.arrow(TraversalDirection.down);
       expect(_highlightedSuggestion(tester), 'cat');
@@ -311,7 +306,7 @@ void main() {
           widget is Scrollable && widget.axisDirection == AxisDirection.down,
     );
     tester.state<ScrollableState>(list.last).position.jumpTo(300);
-    await keys.harness.settle(tester);
+    await keys.harness.settle();
 
     await keys.arrow(TraversalDirection.left);
 
@@ -327,11 +322,10 @@ void main() {
 
         await keys.navigateTo(_sidebarTile(Symbols.settings));
         await keys.select();
-        await keys.harness.pumpUntilFound(tester, find.byType(SettingsPage));
+        await keys.harness.pumpUntilFound(find.byType(SettingsPage));
 
         await k.close(keys);
         await keys.harness.pumpUntil(
-          tester,
           () => find.byType(SettingsPage).evaluate().isEmpty,
           description: 'settings to close',
         );
@@ -445,11 +439,10 @@ void main() {
       await (c.direct ? keys.focusOn(c.button) : keys.navigateTo(c.button));
       await keys.select();
       await keys.harness.pumpUntil(
-        tester,
         () => opener?.isCurrent == false,
         description: '${c.name} to open',
       );
-      await keys.harness.settle(tester);
+      await keys.harness.settle();
       return keys;
     }
 
@@ -460,7 +453,7 @@ void main() {
         final keys = await openPopup(tester);
 
         await k.close(keys);
-        await keys.harness.settle(tester);
+        await keys.harness.settle();
 
         expect(keys.isFocusWithin(c.returnsTo), isTrue);
       });
@@ -577,11 +570,11 @@ void main() {
     );
     await mouse.moveTo(tester.getCenter(infoBadge));
     await tester.pump(const Duration(seconds: 1));
-    await keys.harness.settle(tester);
+    await keys.harness.settle();
     expect(find.byType(PostTagPreviewContainer), findsOneWidget);
 
     await keys.arrow(TraversalDirection.right);
-    await keys.harness.settle(tester);
+    await keys.harness.settle();
 
     expect(find.byType(PostTagPreviewContainer), findsNothing);
   });
@@ -698,18 +691,16 @@ void main() {
       await tester.tapAt(tester.getCenter(find.byType(OriginalImagePage)));
       // A single tap only counts once a double tap can no longer follow.
       await keys.harness.pumpUntil(
-        tester,
         () => close.evaluate().isEmpty,
         description: 'original image viewer controls to hide',
       );
 
       await keys.arrow(TraversalDirection.down);
-      await keys.harness.settle(tester);
+      await keys.harness.settle();
       expect(keys.isFocusWithin(close), isTrue);
 
       await keys.select();
       await keys.harness.pumpUntil(
-        tester,
         () => find.byType(OriginalImagePage).evaluate().isEmpty,
         description: 'original image viewer to close',
       );
@@ -864,17 +855,17 @@ List<String> _selectedTags(WidgetTester tester) => tester
 Future<void> _typeSearch(KeyboardFlowDriver keys, String query) async {
   final tester = keys.tester;
   tester.state<EditableTextState>(_searchField).widget.focusNode.requestFocus();
-  await keys.harness.settle(tester);
+  await keys.harness.settle();
   await tester.enterText(_searchField, query);
-  await keys.harness.pumpUntilFound(tester, _tagSuggestions);
-  await keys.harness.settle(tester);
+  await keys.harness.pumpUntilFound(_tagSuggestions);
+  await keys.harness.settle();
 }
 
 /// Starts typing in the search bar and moves down into its suggestions.
 Future<void> _openSearchSuggestions(KeyboardFlowDriver keys) async {
   final tester = keys.tester;
   tester.state<EditableTextState>(_searchField).widget.focusNode.requestFocus();
-  await keys.harness.settle(tester);
+  await keys.harness.settle();
   await keys.arrow(TraversalDirection.down);
   expect(keys.isFocusWithin(_searchSuggestions), isTrue);
 }
@@ -884,16 +875,16 @@ Future<void> _openRoute(KeyboardFlowDriver keys, String path) async {
   unawaited(
     GoRouter.of(tester.element(find.byType(Navigator).first)).push(path),
   );
-  await keys.harness.settle(tester);
+  await keys.harness.settle();
   await tester.pump(const Duration(milliseconds: 500));
-  await keys.harness.settle(tester);
+  await keys.harness.settle();
 }
 
 Future<void> _openPostWithRemote(KeyboardFlowDriver keys) async {
   await keys.navigateTo(postTile(101));
   await keys.select();
-  await keys.harness.pumpUntilFound(keys.tester, postDetailsScaffold());
-  await keys.harness.settle(keys.tester);
+  await keys.harness.pumpUntilFound(postDetailsScaffold());
+  await keys.harness.settle();
 }
 
 final _postMenuButton = find
@@ -917,13 +908,12 @@ Future<void> _openMenuWithRemote(
 }) async {
   if (_openMenu.evaluate().isNotEmpty) await keys.back();
   await keys.harness.pumpUntil(
-    keys.tester,
     () => _openMenu.evaluate().isEmpty,
     description: 'menu to close',
   );
   await (direct ? keys.focusOn(button) : keys.navigateTo(button));
   await keys.select();
-  await keys.harness.pumpUntilFound(keys.tester, _openMenu);
+  await keys.harness.pumpUntilFound(_openMenu);
   expect(keys.isFocusWithin(_openMenu), isTrue);
 }
 
@@ -950,8 +940,8 @@ Future<KeyboardFlowDriver> _openOriginalImageViewer(
   await _openMenuWithRemote(keys, _postMenuButton);
   await keys.focusOn(_menuItem('View original'));
   await keys.select();
-  await keys.harness.pumpUntilFound(tester, find.byType(OriginalImagePage));
-  await keys.harness.settle(tester);
+  await keys.harness.pumpUntilFound(find.byType(OriginalImagePage));
+  await keys.harness.settle();
   return keys;
 }
 
@@ -971,11 +961,8 @@ Future<void> _openDetailsLayoutManager(KeyboardFlowDriver keys) async {
   await _openPostInfoWithRemote(keys);
   await keys.navigateTo(find.byType(AddCustomDetailsButton));
   await keys.select();
-  await keys.harness.pumpUntilFound(
-    keys.tester,
-    find.byType(DetailsLayoutManagerPage),
-  );
-  await keys.harness.settle(keys.tester);
+  await keys.harness.pumpUntilFound(find.byType(DetailsLayoutManagerPage));
+  await keys.harness.settle();
 }
 
 Future<void> _openPostInfoWithRemote(KeyboardFlowDriver keys) async {
@@ -987,18 +974,15 @@ Future<void> _openPostInfoWithRemote(KeyboardFlowDriver keys) async {
     ),
   );
   await keys.select();
-  await keys.harness.settle(keys.tester);
+  await keys.harness.settle();
 }
 
 Future<void> _openAddFavoriteTagForm(KeyboardFlowDriver keys) async {
   await _openRoute(keys, '/favorite_tags');
   await keys.navigateTo(find.byType(km.FloatingActionButton));
   await keys.select();
-  await keys.harness.pumpUntilFound(
-    keys.tester,
-    find.byType(FavoritePickerSheet),
-  );
-  await keys.harness.settle(keys.tester);
+  await keys.harness.pumpUntilFound(find.byType(FavoritePickerSheet));
+  await keys.harness.settle();
   // Lets an autofocused field finish opening the keyboard.
   await keys.tester.pump(const Duration(seconds: 1));
 }
@@ -1035,9 +1019,9 @@ Future<void> _openExplore(KeyboardFlowDriver keys) async {
       ),
     ),
   );
-  await keys.harness.settle(tester);
+  await keys.harness.settle();
   await tester.pump(const Duration(milliseconds: 500));
-  await keys.harness.settle(tester);
+  await keys.harness.settle();
 }
 
 Future<KeyboardFlowDriver> _mountOnTv(
@@ -1099,8 +1083,7 @@ Future<KeyboardFlowDriver> _mountOnTv(
     );
     await tester.pump();
   }
-  await harness.pumpUntilFound(tester, postTile(101));
-  await harness.settle(tester);
+  await harness.waitForListing(postId: 101);
 
   return KeyboardFlowDriver(tester: tester, harness: harness);
 }

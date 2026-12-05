@@ -48,7 +48,6 @@ void main() {
     await flow.setProfileName('Profile B');
     await tester.tap(find.byType(CreateBooruSubmitButton));
     await flow.harness.pumpUntil(
-      tester,
       () => store.configs.length == 2,
       description: 'new profile B to be written',
     );
@@ -60,7 +59,6 @@ void main() {
 
     await flow.driver.selectProfile(profileB);
     await flow.harness.pumpUntilFound(
-      tester,
       listingPostWithTag('profile_b_marker'),
     );
     expect(store.settings.currentBooruConfigId, profileB.id);
@@ -71,7 +69,6 @@ void main() {
     await flow.toggleProfileSpecificListing();
     await tester.tap(find.byType(CreateBooruSubmitButton));
     await flow.harness.pumpUntil(
-      tester,
       () => store.configWithId(profileB.id).name == 'Edited B',
       description: 'edited profile B to update in place',
     );
@@ -81,7 +78,6 @@ void main() {
     final requestsBeforeRemount = flow.postRequests.length;
     final remounted = await flow.remount();
     await remounted.harness.pumpUntil(
-      tester,
       () => remounted.postRequests.length > requestsBeforeRemount,
       description: 'remounted listing to reload from persisted selection',
     );
@@ -121,7 +117,6 @@ void main() {
     await flow.setProfileName('Corrected profile');
     await tester.tap(find.byType(CreateBooruSubmitButton));
     await flow.harness.pumpUntil(
-      tester,
       () => store.configs.length == 2,
       description: 'corrected URL profile to be saved',
     );
@@ -151,7 +146,6 @@ void main() {
         await flow.setProfileName('Unsaved B');
         await tester.binding.handlePopRoute();
         await flow.harness.pumpUntilFound(
-          tester,
           find.byType(UnsavedAlertDialog),
         );
         await tester.pump(const Duration(milliseconds: 500));
@@ -167,7 +161,6 @@ void main() {
           ),
         );
         await flow.harness.pumpUntil(
-          tester,
           () =>
               find.byType(BooruConfigNameField).evaluate().isEmpty &&
               store.configWithId(profileB.id).name == c.storedName,
@@ -204,7 +197,6 @@ void main() {
       await flow.requestDeletion(profileB);
       await tester.tap(find.text(appStrings(tester).generic.action.cancel));
       await flow.harness.pumpUntil(
-        tester,
         () => find.byType(RemoveBooruConfigAlertDialog).evaluate().isEmpty,
         description: 'deletion dialog to close after cancel',
       );
@@ -215,14 +207,12 @@ void main() {
       final requestsBeforeConfirm = flow.postRequests.length;
       await flow.confirmDeletion();
       await flow.harness.pumpUntil(
-        tester,
         () =>
             store.configs.length == 1 &&
             store.settings.currentBooruConfigId == backend.config.id,
         description: 'deleting active profile B to select profile A',
       );
       await flow.harness.pumpUntil(
-        tester,
         () => flow.postRequests
             .skip(requestsBeforeConfirm)
             .any((request) => request.siteUrl == backend.config.url),
@@ -250,7 +240,6 @@ void main() {
     await flow.requestDeletion(backend.config);
     await flow.confirmDeletion();
     await flow.harness.pumpUntil(
-      tester,
       () => store.configs.isEmpty,
       description: 'last profile to be removed from persisted configs',
     );
@@ -283,7 +272,6 @@ void main() {
       await flow.tapUnknownSiteSubmit();
       final strings = appStrings(tester);
       await flow.harness.pumpUntilFound(
-        tester,
         find.text(strings.booru.invalid_booru_warning),
       );
       expect(backend.siteValidations.map((v) => v.siteUrl), [_unknownSite]);
@@ -292,7 +280,6 @@ void main() {
 
       await flow.tapUnknownSiteSubmit();
       await flow.harness.pumpUntil(
-        tester,
         () => flow.unknownSiteSubmitLabel == strings.booru.config_booru_confirm,
         description: 'successful recheck to offer confirmation',
       );
@@ -301,7 +288,6 @@ void main() {
 
       await flow.tapUnknownSiteSubmit();
       await flow.harness.pumpUntil(
-        tester,
         () => store.configs.length == 2,
         description: 'confirmed unknown-site profile to be saved',
       );
@@ -322,13 +308,12 @@ void main() {
 
       await flow.startUnknownSiteProfile('Empty site');
       await flow.tapUnknownSiteSubmit();
-      await flow.harness.pumpUntilFound(tester, find.text('Empty results'));
+      await flow.harness.pumpUntilFound(find.text('Empty results'));
       expect(backend.siteValidations.map((v) => v.siteUrl), [_unknownSite]);
       expect(store.configs, [backend.config]);
 
       await flow.tapUnknownSiteSubmit();
       await flow.harness.pumpUntil(
-        tester,
         () => store.configs.length == 2,
         description: 'profile to be saved despite empty check results',
       );
@@ -339,8 +324,7 @@ void main() {
 }
 
 final class _ConfigFlow {
-  _ConfigFlow._(this.tester, this.store, this.harness)
-    : driver = AppFlowDriver(tester: tester, harness: harness);
+  _ConfigFlow._(this.tester, this.store, this.harness);
 
   static Future<_ConfigFlow> mount(
     WidgetTester tester,
@@ -358,10 +342,11 @@ final class _ConfigFlow {
   final WidgetTester tester;
   final ApplicationTestStore store;
   final HeadlessAppHarness harness;
-  final AppFlowDriver driver;
+
+  AppFlowDriver get driver => harness.driver;
 
   List<FakeBooruPostRequest> get postRequests =>
-      harness.booruBackend.requests.whereType<FakeBooruPostRequest>().toList();
+      harness.booruBackend.postRequests;
 
   Finder get urlInput => find.descendant(
     of: find.byType(AddBooruPageInternal),
@@ -390,10 +375,8 @@ final class _ConfigFlow {
     return _ConfigFlow._(tester, store, next);
   }
 
-  Future<void> waitForListing() => harness.pumpUntilFound(
-    tester,
-    find.byType(SliverPostGridImageGridItem),
-  );
+  Future<void> waitForListing() =>
+      harness.pumpUntilFound(find.byType(SliverPostGridImageGridItem));
 
   Future<void> submitUrl(String url) async {
     await tester.enterText(urlInput, url);
@@ -404,7 +387,7 @@ final class _ConfigFlow {
   }
 
   Future<void> setProfileName(String value) async {
-    await harness.pumpUntilFound(tester, _profileNameInput);
+    await harness.pumpUntilFound(_profileNameInput);
     await tester.pump(const Duration(milliseconds: 500));
     await tester.enterText(_profileNameInput, value);
     await tester.pump();
@@ -414,7 +397,7 @@ final class _ConfigFlow {
     await driver.openProfileMenu(config);
     await tester.tap(find.text(appStrings(tester).generic.action.edit));
     await tester.pump();
-    await harness.pumpUntilFound(tester, find.byType(BooruConfigNameField));
+    await harness.pumpUntilFound(find.byType(BooruConfigNameField));
     await tester.pump(const Duration(milliseconds: 500));
   }
 
@@ -425,7 +408,7 @@ final class _ConfigFlow {
     final setting = find.text(
       strings.booru.listing.enable_profile_specific_settings,
     );
-    await harness.pumpUntilFound(tester, setting);
+    await harness.pumpUntilFound(setting);
     await tester.tap(setting);
     await tester.pump();
   }
@@ -434,10 +417,7 @@ final class _ConfigFlow {
     await driver.openProfileMenu(config);
     await tester.tap(find.text(appStrings(tester).generic.action.delete));
     await tester.pump();
-    await harness.pumpUntilFound(
-      tester,
-      find.byType(RemoveBooruConfigAlertDialog),
-    );
+    await harness.pumpUntilFound(find.byType(RemoveBooruConfigAlertDialog));
     await tester.pump(const Duration(milliseconds: 500));
   }
 
@@ -454,7 +434,7 @@ final class _ConfigFlow {
   Future<void> startUnknownSiteProfile(String name) async {
     await driver.openAddProfile();
     await submitUrl(_unknownSite);
-    await harness.pumpUntilFound(tester, find.byType(AddUnknownBooruPage));
+    await harness.pumpUntilFound(find.byType(AddUnknownBooruPage));
 
     await tester.tap(find.byType(KurumiOptionDropDownButton<BooruType?>));
     await tester.pump();

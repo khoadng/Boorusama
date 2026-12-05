@@ -7,10 +7,8 @@ import 'package:flutter/services.dart';
 
 // Package imports:
 import 'package:archive/archive.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:shelf/shelf.dart' as shelf;
 
@@ -99,26 +97,23 @@ void main() {
       ),
     );
 
-    final runtime = backend.createRuntime(
-      appFilePicker: picker,
-      fileSystem: fileSystem,
-    );
-    final harness = HeadlessAppHarness(
+    final harness = await HeadlessAppHarness.mount(
+      tester,
       booruBackend: backend,
-      runtime: runtime,
+      createRuntime: (backend) => backend.createRuntime(
+        appFilePicker: picker,
+        fileSystem: fileSystem,
+      ),
     );
-    addTearDown(() => harness.teardown(tester));
+    await harness.settle();
 
-    await harness.pump(tester);
-    await harness.settle(tester);
+    await harness.driver.openSettings(section: 'Backup and Restore');
+    expect(find.byType(BackupAndRestorePage), findsOneWidget);
 
-    await _openBackupAndRestore(tester, harness);
-
-    final advancedBackup = find.textContaining('Advanced');
-    await tester.ensureVisible(advancedBackup);
-    await tester.tap(advancedBackup);
-    await tester.pump();
-    await harness.settle(tester);
+    await harness.driver.tapAndSettle(
+      find.textContaining('Advanced'),
+      ensureVisible: true,
+    );
 
     expect(find.byType(ManualBackupPage), findsOneWidget);
     final settingsTile = find.ancestor(
@@ -132,13 +127,14 @@ void main() {
       ),
     );
     await tester.pump();
-    await harness.pumpUntilFound(tester, find.text('Import'));
+    await harness.pumpUntilFound(find.text('Import'));
     await tester.tap(find.text('Import').last);
-    await harness.settle(tester);
+    await harness.settle();
 
     expect(picker.pickedFiles, ['/memory/settings.json']);
     final saved =
-        (runtime.dependencies.settingsRepository as MemorySettingsRepository)
+        (harness.runtime.dependencies.settingsRepository
+                as MemorySettingsRepository)
             .savedSettings
             .last;
     expect(saved.appLockType, AppLockType.none);
@@ -183,23 +179,22 @@ void main() {
         () => messenger.setMockMethodCallHandler(permissionChannel, null),
       );
 
-      final backend = FakeBooruBackend();
       final harness = await HeadlessAppHarness.mount(
         tester,
-        booruBackend: backend,
         additionalOverrides: [
           deterministicFaviconDioOverride(),
           deterministicImageDioOverride(),
         ],
-        runtime: backend.createRuntime(
+        createRuntime: (backend) => backend.createRuntime(
           platform: AppPlatform.android,
           favoriteTagRepository: repository,
           appFilePicker: picker,
           fileSystem: _BackupFlowFileSystem(directory.path),
         ),
       );
-      await harness.settle(tester);
-      await _openBackupAndRestore(tester, harness);
+      await harness.settle();
+      await harness.driver.openSettings(section: 'Backup and Restore');
+      expect(find.byType(BackupAndRestorePage), findsOneWidget);
 
       final exportCard = find.ancestor(
         of: find.text('Export'),
@@ -208,20 +203,17 @@ void main() {
       expect(exportCard, findsOneWidget);
       await tester.ensureVisible(exportCard);
 
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(BackupAndRestorePage)),
-      );
       await tester.tap(exportCard);
       // Let disk I/O and the ZIP isolate progress between widget pumps.
-      for (var i = 0; i < 200 && container.read(backupProvider).isActive; i++) {
+      for (var i = 0; i < 200 && harness.read(backupProvider).isActive; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
         await tester.pump();
       }
-      await harness.settle(tester);
+      await harness.settle();
 
-      final state = container.read(backupProvider);
+      final state = harness.read(backupProvider);
       expect(state.status, BackupStatus.completed, reason: state.error);
       expect(picker.pickedDirectories, [directory.path]);
       final archive = ZipDecoder().decodeBytes(
@@ -261,10 +253,8 @@ void main() {
     'sending data broadcasts this device and stops when leaving the page',
     (tester) async {
       final server = _FakeTransferServer();
-      final backend = FakeBooruBackend();
       final harness = await HeadlessAppHarness.mount(
         tester,
-        booruBackend: backend,
         additionalOverrides: [
           deterministicFaviconDioOverride(),
           deterministicImageDioOverride(),
@@ -272,49 +262,27 @@ void main() {
           connectedToWifiProvider.overrideWithValue(true),
           localIPAddressProvider.overrideWith((_) => '192.168.1.24'),
         ],
-        runtime: backend.createRuntime(platform: AppPlatform.android),
+        createRuntime: (backend) =>
+            backend.createRuntime(platform: AppPlatform.android),
       );
-      await harness.settle(tester);
-      await _openBackupAndRestore(tester, harness);
+      await harness.settle();
+      await harness.driver.openSettings(section: 'Backup and Restore');
+      expect(find.byType(BackupAndRestorePage), findsOneWidget);
 
       await tester.tap(find.text('Send'));
       await tester.pump();
-      await harness.pumpUntilFound(tester, find.text('Broadcasting'));
+      await harness.pumpUntilFound(find.text('Broadcasting'));
       expect(find.text('http://192.168.1.24:8765'), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pump();
-      await harness.settle(tester);
+      await harness.settle();
 
       expect(find.byType(ExportDataPage), findsNothing);
       expect(find.byType(BackupAndRestorePage), findsOneWidget);
       expect(server.isRunning, isFalse);
     },
   );
-}
-
-Future<void> _openBackupAndRestore(
-  WidgetTester tester,
-  HeadlessAppHarness harness,
-) async {
-  final settingsIcon = find.byIcon(Symbols.settings);
-  if (settingsIcon.evaluate().isNotEmpty) {
-    await tester.tap(settingsIcon.last);
-  } else {
-    await tester.tap(find.byIcon(Symbols.menu).first);
-    await tester.pump();
-    await harness.settle(tester);
-    await tester.tap(find.text('Settings').last);
-  }
-  await tester.pump();
-  await harness.settle(tester);
-
-  final backupCategory = find.text('Backup and Restore');
-  await tester.ensureVisible(backupCategory);
-  await tester.tap(backupCategory);
-  await tester.pump();
-  await harness.settle(tester);
-  expect(find.byType(BackupAndRestorePage), findsOneWidget);
 }
 
 final class _BackupFlowFileSystem extends IoFileSystem {

@@ -1,5 +1,4 @@
 import 'package:background_downloader/background_downloader.dart' as bg;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,12 +12,10 @@ import 'package:boorusama/core/download_manager/src/widgets/download_filter_opti
 import 'package:boorusama/core/download_manager/src/widgets/simple_download_tile.dart';
 import 'package:boorusama/core/download_manager/types.dart';
 import 'package:boorusama/core/downloads/downloader/providers.dart';
-import 'package:boorusama/core/home/src/widgets/home_search_bar.dart';
 import 'package:boorusama/core/http/client/providers.dart';
 import 'package:boorusama/core/posts/details/widgets.dart';
 import 'package:boorusama/core/posts/details_parts/widgets.dart';
 
-import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
 import 'support/controlled_download_service.dart';
 import 'support/download_event_driver.dart';
@@ -55,15 +52,14 @@ void main() {
     flow.events
       ..status(task, bg.TaskStatus.running)
       ..progress(task, 0.25);
-    await flow.harness.pumpUntilFound(tester, flow.inRow(task, '25%'));
+    await flow.harness.pumpUntilFound(flow.inRow(task, '25%'));
     flow.events.progress(task, 0.75);
-    await flow.harness.pumpUntilFound(tester, flow.inRow(task, '75%'));
+    await flow.harness.pumpUntilFound(flow.inRow(task, '75%'));
 
     flow.client.filePaths[task.taskId] = '/virtual/downloads/post-101.jpg';
     flow.events.status(task, bg.TaskStatus.complete);
     await flow.selectFilter(DownloadFilter.completed);
     await flow.harness.pumpUntil(
-      tester,
       () => flow.client.actions.any(
         (action) =>
             action.taskId == task.taskId &&
@@ -79,7 +75,7 @@ void main() {
       findsOneWidget,
     );
 
-    await flow.driver.goBack();
+    await flow.harness.driver.goBack();
     await flow.openManager();
     await flow.selectFilter(DownloadFilter.completed);
     await flow.expectTaskVisible(task.taskId);
@@ -101,13 +97,12 @@ void main() {
       of: flow.taskRow(task.taskId),
       matching: find.byIcon(Symbols.refresh),
     );
-    await flow.harness.pumpUntilFound(tester, retryButton);
+    await flow.harness.pumpUntilFound(retryButton);
     expect(flow.client.resumableTaskIds, isNot(contains(task.taskId)));
 
     final readsBeforeRetry = flow.bypassReads[task.url] ?? 0;
     await tester.tap(retryButton);
     await flow.harness.pumpUntil(
-      tester,
       () => flow.client.controlsFor(task.taskId).isNotEmpty,
       description: 'native retry for ${task.taskId}',
     );
@@ -147,10 +142,9 @@ void main() {
       of: flow.taskRow(task.taskId),
       matching: find.byIcon(Symbols.refresh),
     );
-    await flow.harness.pumpUntilFound(tester, retryButton);
+    await flow.harness.pumpUntilFound(retryButton);
     await tester.tap(retryButton);
     await flow.harness.pumpUntil(
-      tester,
       () => flow.client.controlsFor(task.taskId).isNotEmpty,
       description: 'resume for resumable task ${task.taskId}',
     );
@@ -238,9 +232,9 @@ void main() {
     final flow = await _DownloadFlow.mount(tester);
 
     await flow.enqueuePost(101);
-    await flow.driver.goBack();
+    await flow.harness.driver.goBack();
     await flow.enqueuePost(102);
-    await flow.driver.goBack();
+    await flow.harness.driver.goBack();
     await flow.enqueuePost(101);
     expect(flow.downloads.taskIds.toSet(), hasLength(3));
 
@@ -284,11 +278,24 @@ void main() {
 }
 
 final class _DownloadFlow {
-  _DownloadFlow._(this.tester)
-    : backend = FakeBooruBackend(),
-      downloads = ControlledDownloadService(),
-      client = FakeDownloadTaskClient() {
-    harness = HeadlessAppHarness(
+  _DownloadFlow._({
+    required this.tester,
+    required this.backend,
+    required this.downloads,
+    required this.client,
+    required this.bypassReads,
+    required this.lastBypassHeaders,
+    required this.harness,
+  });
+
+  static Future<_DownloadFlow> mount(WidgetTester tester) async {
+    final backend = FakeBooruBackend();
+    final downloads = ControlledDownloadService();
+    final client = FakeDownloadTaskClient();
+    final bypassReads = <String, int>{};
+    final lastBypassHeaders = <String, String>{};
+    final harness = await HeadlessAppHarness.mount(
+      tester,
       booruBackend: backend,
       runtime: backend.createRuntime(downloadService: downloads),
       viewportSize: kMobileViewport,
@@ -306,46 +313,37 @@ final class _DownloadFlow {
         }),
       ],
     );
-    driver = AppFlowDriver(tester: tester, harness: harness);
-  }
-
-  static Future<_DownloadFlow> mount(WidgetTester tester) async {
-    final flow = _DownloadFlow._(tester);
-    addTearDown(() => flow.harness.teardown(tester));
-    await flow.harness.pump(tester);
-    return flow;
+    return _DownloadFlow._(
+      tester: tester,
+      backend: backend,
+      downloads: downloads,
+      client: client,
+      bypassReads: bypassReads,
+      lastBypassHeaders: lastBypassHeaders,
+      harness: harness,
+    );
   }
 
   final WidgetTester tester;
   final FakeBooruBackend backend;
   final ControlledDownloadService downloads;
   final FakeDownloadTaskClient client;
-  final bypassReads = <String, int>{};
-  final lastBypassHeaders = <String, String>{};
-  late final HeadlessAppHarness harness;
-  late final AppFlowDriver driver;
+  final Map<String, int> bypassReads;
+  final Map<String, String> lastBypassHeaders;
+  final HeadlessAppHarness harness;
   DownloadEventDriver? _events;
 
-  DownloadEventDriver get events => _events ??= DownloadEventDriver(
-    ProviderScope.containerOf(
-      tester.element(
-        switch (find.byType(DownloadManagerPage)) {
-          final page when page.evaluate().isNotEmpty => page.first,
-          _ => find.byType(HomeSearchBar).first,
-        },
-      ),
-    ),
-  );
+  DownloadEventDriver get events =>
+      _events ??= DownloadEventDriver(harness.container);
 
   Future<void> enqueuePost(int postId) async {
-    await driver.openPost(postId);
-    await harness.pumpUntilFound(tester, find.byType(DownloadPostButton));
+    await harness.driver.openPost(postId);
+    await harness.pumpUntilFound(find.byType(DownloadPostButton));
     final button = find.byType(DownloadPostButton).first;
     await tester.ensureVisible(button);
     final expectedCount = downloads.requests.length + 1;
     await tester.tap(button);
     await harness.pumpUntil(
-      tester,
       () => downloads.requests.length == expectedCount,
       description: 'download service to enqueue post $postId',
     );
@@ -353,11 +351,10 @@ final class _DownloadFlow {
 
   Future<void> openManager() async {
     if (find.byType(PostDetailsPageScaffold).evaluate().isNotEmpty) {
-      await driver.goBack();
+      await harness.driver.goBack();
     }
-    await driver.openDownloadManager();
+    await harness.driver.openDownloadManager();
     await harness.pumpUntil(
-      tester,
       () {
         final page = find.byType(DownloadManagerPage);
         if (page.evaluate().isEmpty) return false;
@@ -379,9 +376,8 @@ final class _DownloadFlow {
   Future<void> failTask(bg.DownloadTask task) async {
     events.status(task, bg.TaskStatus.failed);
     final toast = find.text('Download failed: ${task.filename}');
-    await harness.pumpUntilFound(tester, toast);
+    await harness.pumpUntilFound(toast);
     await harness.pumpUntil(
-      tester,
       () => toast.evaluate().isEmpty,
       description: 'failure toast for ${task.taskId} to expire',
       maxPumps: 120,
@@ -398,11 +394,10 @@ final class _DownloadFlow {
       find.descendant(of: taskRow(task.taskId), matching: find.text(text));
 
   Future<void> expectTaskVisible(String taskId) =>
-      harness.pumpUntilFound(tester, taskRow(taskId));
+      harness.pumpUntilFound(taskRow(taskId));
 
   Future<void> expectOnlyTasks(List<String> taskIds) async {
     await harness.pumpUntil(
-      tester,
       () => downloads.taskIds.every(
         (id) => taskRow(id).evaluate().isNotEmpty == taskIds.contains(id),
       ),
@@ -414,14 +409,13 @@ final class _DownloadFlow {
     bg.DownloadTask task,
     DownloadTaskOperation operation,
   ) => harness.pumpUntil(
-    tester,
     () => client.controlsFor(task.taskId).lastOrNull == operation,
     description: '${operation.name} for ${task.taskId}',
   );
 
   Future<void> selectFilter(DownloadFilter filter) async {
     final options = find.byType(DownloadFilterOptions);
-    await harness.pumpUntilFound(tester, options);
+    await harness.pumpUntilFound(options);
     final label = filter.localize(tester.element(options));
     final chip = find.descendant(
       of: options,
@@ -440,12 +434,9 @@ final class _DownloadFlow {
     await tester.tap(chip.hitTestable());
 
     final optionsWidget = tester.widget<DownloadFilterOptions>(options);
-    final container = ProviderScope.containerOf(tester.element(options));
     await harness.pumpUntil(
-      tester,
       () =>
-          container.read(downloadFilterProvider(optionsWidget.filter)) ==
-          filter,
+          harness.read(downloadFilterProvider(optionsWidget.filter)) == filter,
       description: 'download filter $filter to be selected',
     );
   }

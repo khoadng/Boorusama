@@ -80,16 +80,15 @@ void main() {
       final strings = appStrings(tester);
 
       await harness.pumpUntilFound(
-        tester,
         find.text(strings.booru.welcome_title),
       );
-      await harness.settle(tester);
+      await harness.settle();
       expect(find.byType(ChangelogDialog), findsNothing);
       expect(find.byType(AddBooruPageInternal), findsNothing);
 
       await tester.tap(find.text(strings.booru.add_a_site));
-      await harness.pumpUntilFound(tester, find.byType(AddBooruPageInternal));
-      await harness.settle(tester);
+      await harness.pumpUntilFound(find.byType(AddBooruPageInternal));
+      await harness.settle();
 
       expect(find.text(strings.booru.site_url_hint), findsOneWidget);
       expect(find.text(strings.booru.validation_empty_url), findsNothing);
@@ -108,7 +107,6 @@ void main() {
       final strings = appStrings(tester);
 
       await harness.pumpUntilFound(
-        tester,
         find.text(strings.booru.welcome_title),
       );
       await tester.enterText(
@@ -121,7 +119,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
 
-      await harness.pumpUntilFound(tester, find.byType(BooruConfigNameField));
+      await harness.pumpUntilFound(find.byType(BooruConfigNameField));
       expect(find.byType(AddBooruPageInternal), findsNothing);
     },
   );
@@ -140,11 +138,10 @@ void main() {
       final strings = appStrings(tester);
 
       await harness.pumpUntilFound(
-        tester,
         find.text(strings.booru.welcome_title),
       );
       await tester.tap(find.text(strings.booru.transfer_or_restore_data));
-      await harness.pumpUntilFound(tester, find.byType(BackupAndRestorePage));
+      await harness.pumpUntilFound(find.byType(BackupAndRestorePage));
     },
   );
 }

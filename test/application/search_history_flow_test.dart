@@ -23,9 +23,7 @@ import 'package:boorusama/core/search/search/src/widgets/search_button.dart';
 import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart';
 
 import '../support/fakes/memory_repositories.dart';
-import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
-import 'support/fake_booru_backend.dart';
 import 'support/headless_app_harness.dart';
 import 'support/keyboard_flow_driver.dart' show kDesktopViewport;
 
@@ -114,19 +112,19 @@ void main() {
           tester,
           viewport: kDesktopViewport,
         );
-        await app.harness.pumpUntilFound(tester, find.byType(DesktopSearchbar));
+        await app.harness.pumpUntilFound(find.byType(DesktopSearchbar));
         await tester.tap(
           find.descendant(
             of: find.byType(DesktopSearchbar),
             matching: find.byType(EditableText),
           ),
         );
-        await app.harness.settle(tester);
+        await app.harness.settle();
 
         await app.tapText(appStrings(tester).search.raw_query);
         await tester.enterText(find.byType(EditableText).last, 'cat -dog');
         await c.confirm(tester);
-        await app.harness.settle(tester);
+        await app.harness.settle();
 
         expect(app.selectedTags(), ['cat -dog']);
       },
@@ -250,7 +248,7 @@ void main() {
     final db = _openHistoryDb();
     final first = await _SearchHistoryApp.mount(tester, db: db);
     await first.search(['cat', 'blue_hair']);
-    await first.harness.teardown(tester);
+    await first.harness.teardown();
 
     final second = await _SearchHistoryApp.mount(tester, db: db);
     await second.openSearch();
@@ -272,7 +270,7 @@ void main() {
       await first.toggleSection(LandingSection.favorites);
       expect(first.history(), isEmpty);
       expect(find.byType(ImportTagButton), findsNothing);
-      await first.harness.teardown(tester);
+      await first.harness.teardown();
 
       final second = await _SearchHistoryApp.mount(
         tester,
@@ -322,16 +320,10 @@ Database _openHistoryDb() {
   return db;
 }
 
-final _searchField = find.descendant(
-  of: find.byType(SearchAppBar),
-  matching: find.byType(EditableText),
-);
-
 /// Drives search history through the real SQLite store, which orders entries
 /// by last use and merges repeats, unlike the in-memory fake.
 final class _SearchHistoryApp {
-  _SearchHistoryApp._(this.tester, this.harness)
-    : driver = AppFlowDriver(tester: tester, harness: harness);
+  _SearchHistoryApp._(this.tester, this.harness);
 
   static Future<_SearchHistoryApp> mount(
     WidgetTester tester, {
@@ -339,11 +331,9 @@ final class _SearchHistoryApp {
     MiscDataStore? misc,
     Size viewport = kMobileViewport,
   }) async {
-    final backend = FakeBooruBackend();
     final harness = await HeadlessAppHarness.mount(
       tester,
-      booruBackend: backend,
-      runtime: backend.createRuntime(
+      createRuntime: (backend) => backend.createRuntime(
         searchHistoryRepository: SearchHistoryRepositorySqlite(
           db: db ?? _openHistoryDb(),
         )..initialize(),
@@ -351,19 +341,14 @@ final class _SearchHistoryApp {
       ),
       viewportSize: viewport,
     );
-    await harness.pumpUntilFound(tester, postTile(101));
-    await harness.settle(tester);
+    await harness.waitForListing(postId: 101);
     return _SearchHistoryApp._(tester, harness);
   }
 
   final WidgetTester tester;
   final HeadlessAppHarness harness;
-  final AppFlowDriver driver;
 
-  List<String> get postQueries => harness.booruBackend.requests
-      .whereType<FakeBooruPostRequest>()
-      .map((request) => request.query)
-      .toList();
+  List<String> get postQueries => harness.booruBackend.postQueries;
 
   /// Searches [tags] from the home screen and returns home.
   Future<void> search(List<String> tags) async {
@@ -376,31 +361,26 @@ final class _SearchHistoryApp {
   }
 
   Future<void> openSearch() async {
-    await driver.openSearch();
-    await harness.pumpUntilFound(tester, find.byType(SearchHistorySection));
+    await harness.driver.openSearch();
+    await harness.pumpUntilFound(find.byType(SearchHistorySection));
   }
 
   Future<void> goHome() async {
     await tester.binding.handlePopRoute();
     await harness.pumpUntil(
-      tester,
       () => find.byType(SearchAppBar).evaluate().isEmpty,
       description: 'search to close',
     );
-    await harness.settle(tester);
+    await harness.settle();
   }
 
-  Future<void> addTag(String tag) async {
-    await tester.enterText(_searchField, tag);
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await harness.settle(tester);
-  }
+  Future<void> addTag(String tag) => harness.driver.addSearchTag(tag);
 
   Future<void> addRawQuery(String query) async {
     await tapText(appStrings(tester).search.raw_query);
     await tester.enterText(find.byType(EditableText).last, query);
     await tester.testTextInput.receiveAction(TextInputAction.done);
-    await harness.settle(tester);
+    await harness.settle();
   }
 
   Future<void> runSearch() async {
@@ -409,46 +389,40 @@ final class _SearchHistoryApp {
     // History is ordered by a millisecond timestamp, so keep searches from
     // landing on the same one.
     await tester.runAsync(() => Future<void>.delayed(_timestampGap));
-    await harness.pumpUntilFound(tester, find.byType(SearchButton2));
+    await harness.pumpUntilFound(find.byType(SearchButton2));
     await tester.tap(find.byType(SearchButton2));
     await tester.pump();
     await harness.pumpUntil(
-      tester,
       () => postQueries.where((q) => q == query).length > before,
       description: 'search request for "$query"',
     );
-    await harness.settle(tester);
+    await harness.settle();
   }
 
   Future<void> openDesktopSuggestions() async {
-    await harness.pumpUntilFound(tester, find.byType(DesktopSearchbar));
+    await harness.pumpUntilFound(find.byType(DesktopSearchbar));
     await tester.tap(
       find.descendant(
         of: find.byType(DesktopSearchbar),
         matching: find.byType(EditableText),
       ),
     );
-    await harness.settle(tester);
+    await harness.settle();
   }
 
-  Future<void> toggleSection(LandingSection section) async {
-    final title = find.byWidgetPredicate(
-      (widget) => widget is LandingSectionTitle && widget.section == section,
-    );
-    await tester.ensureVisible(title);
-    await tester.tap(title);
-    await harness.settle(tester);
-  }
+  Future<void> toggleSection(LandingSection section) =>
+      harness.driver.tapAndSettle(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is LandingSectionTitle && widget.section == section,
+        ),
+        ensureVisible: true,
+      );
 
-  Future<void> tapIcon(IconData icon) async {
-    await tester.tap(find.byIcon(icon).first);
-    await harness.settle(tester);
-  }
+  Future<void> tapIcon(IconData icon) =>
+      harness.driver.tapAndSettle(find.byIcon(icon).first);
 
-  Future<void> tapText(String text) async {
-    await tester.tap(find.text(text).last);
-    await harness.settle(tester);
-  }
+  Future<void> tapText(String text) => harness.driver.tapText(text);
 
   List<String> selectedTags() => tester
       .widgetList<SelectedTagChip>(find.byType(SelectedTagChip))
@@ -458,27 +432,24 @@ final class _SearchHistoryApp {
   /// History entries on the search page, newest first.
   List<String> history() => _labels(find.byType(SearchHistorySection));
 
-  Future<void> tapHistory(String label) async {
-    final entry = _entry(find.byType(SearchHistorySection), label);
-    await tester.ensureVisible(entry);
-    await tester.tap(entry);
-    await harness.settle(tester);
-  }
+  Future<void> tapHistory(String label) => harness.driver.tapAndSettle(
+    _entry(find.byType(SearchHistorySection), label),
+    ensureVisible: true,
+  );
 
   Future<void> openFullHistory() async {
     await tester.tap(find.text(appStrings(tester).generic.action.view_all));
-    await harness.pumpUntilFound(tester, find.byType(FullHistoryView));
-    await harness.settle(tester);
+    await harness.pumpUntilFound(find.byType(FullHistoryView));
+    await harness.settle();
   }
 
   Future<void> closeFullHistory() async {
     await tester.binding.handlePopRoute();
     await harness.pumpUntil(
-      tester,
       () => find.byType(FullHistoryView).evaluate().isEmpty,
       description: 'full history to close',
     );
-    await harness.settle(tester);
+    await harness.settle();
   }
 
   List<String> fullHistory() => _labels(find.byType(FullHistoryView));
@@ -491,23 +462,19 @@ final class _SearchHistoryApp {
       ),
       text,
     );
-    await harness.settle(tester);
+    await harness.settle();
   }
 
-  Future<void> tapFullHistory(String label) async {
-    await tester.tap(_entry(find.byType(FullHistoryView), label));
-    await harness.settle(tester);
-  }
+  Future<void> tapFullHistory(String label) =>
+      harness.driver.tapAndSettle(_entry(find.byType(FullHistoryView), label));
 
-  Future<void> removeFromFullHistory(String label) async {
-    await tester.tap(
-      find.descendant(
-        of: _entry(find.byType(FullHistoryView), label),
-        matching: find.byIcon(Symbols.close),
-      ),
-    );
-    await harness.settle(tester);
-  }
+  Future<void> removeFromFullHistory(String label) =>
+      harness.driver.tapAndSettle(
+        find.descendant(
+          of: _entry(find.byType(FullHistoryView), label),
+          matching: find.byIcon(Symbols.close),
+        ),
+      );
 
   Finder _entries(Finder list) =>
       find.descendant(of: list, matching: find.byType(ListTile));

@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 
 // Package imports:
 import 'package:background_downloader/background_downloader.dart' as bg;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -101,7 +100,7 @@ void main() {
       flow.openSearch(
         const SearchParams(query: 'test_tags sort:score:desc', page: 18),
       );
-      await flow.harness.pumpUntilFound(tester, find.text('410'));
+      await flow.harness.pumpUntilFound(find.text('410'));
       expect(server.requests.last['tags'], contains('sort:score:desc'));
       expect(server.requests.last['tags'], isNot(contains('id:<')));
     },
@@ -116,7 +115,6 @@ void main() {
       final discoveryStart = server.requests.length;
       final start = flow.startBulk();
       await flow.harness.pumpUntil(
-        tester,
         () => flow.downloads.requests.length == 2505,
         maxPumps: 400,
         description: 'all Gelbooru posts to be discovered and enqueued',
@@ -131,16 +129,12 @@ void main() {
         isTrue,
       );
       expect((await flow.repository.getSession(sessionId))?.totalPages, 42);
-      await flow.harness.pumpUntilFound(
-        tester,
-        find.byType(BulkDownloadTaskTile),
-      );
+      await flow.harness.pumpUntilFound(find.byType(BulkDownloadTaskTile));
 
       // Exercise the actual manager buttons after discovering past the API cap.
       await tester.tap(_taskActions().at(1));
       await flow.harness.pumpUntil(
-        tester,
-        () => flow.container
+        () => flow.harness
             .read(bulkDownloadProvider)
             .sessions
             .any(
@@ -156,8 +150,7 @@ void main() {
       final requestsBeforeResume = server.requests.length;
       await tester.tap(_taskActions().at(1));
       await flow.harness.pumpUntil(
-        tester,
-        () => flow.container
+        () => flow.harness
             .read(bulkDownloadProvider)
             .sessions
             .any(
@@ -168,9 +161,8 @@ void main() {
       );
       expect(server.requests, hasLength(requestsBeforeResume));
       await flow.harness.pumpUntil(
-        tester,
         () =>
-            flow.container
+            flow.harness
                 .read(bulkDownloadProvider)
                 .sessions
                 .single
@@ -181,16 +173,13 @@ void main() {
         description: 'resume to finish walking the saved download records',
       );
       await tester.pump(const Duration(milliseconds: 250));
-      DownloadEventDriver(flow.container).status(
+      DownloadEventDriver(flow.harness.container).status(
         flow.downloads.taskAt(0, group: sessionId),
         bg.TaskStatus.running,
       );
-      await flow.harness.settle(tester);
+      await flow.harness.settle();
       await tester.tap(find.text('test_tags'));
-      await flow.harness.pumpUntilFound(
-        tester,
-        find.byType(DownloadManagerPage),
-      );
+      await flow.harness.pumpUntilFound(find.byType(DownloadManagerPage));
     },
   );
 
@@ -211,7 +200,6 @@ void main() {
         existChecker: _SkipFirstExistingFile(),
       );
       await flow.harness.pumpUntil(
-        tester,
         () => flow.downloads.requests.length == 2,
       );
       await start;
@@ -223,10 +211,7 @@ void main() {
         (await flow.repository.getSession(sessionId))?.status,
         DownloadSessionStatus.running,
       );
-      await flow.harness.pumpUntilFound(
-        tester,
-        find.byType(BulkDownloadTaskTile),
-      );
+      await flow.harness.pumpUntilFound(find.byType(BulkDownloadTaskTile));
     },
   );
 
@@ -239,8 +224,7 @@ void main() {
       server.failOnRequest = server.requests.length + 1;
       final start = flow.startBulk(perPage: 3);
       await flow.harness.pumpUntil(
-        tester,
-        () => flow.container
+        () => flow.harness
             .read(bulkDownloadProvider)
             .sessions
             .any(
@@ -267,7 +251,6 @@ void main() {
       server.failOnRequest = server.requests.length + 2;
       final start = flow.startBulk(perPage: 3);
       await flow.harness.pumpUntil(
-        tester,
         () => flow.downloads.requests.length == 3,
       );
       await start;
@@ -290,7 +273,6 @@ void main() {
       flow.startBulk(query: 'test_tags id:>=5 sort:id:asc', perPage: 3),
     ]);
     await flow.harness.pumpUntil(
-      tester,
       () => flow.downloads.requests.length == 9,
     );
     await starts;
@@ -312,7 +294,6 @@ void main() {
       ]),
     );
     await flow.harness.pumpUntil(
-      tester,
       () => find.byType(BulkDownloadTaskTile).evaluate().length == 2,
     );
   });
@@ -377,7 +358,12 @@ class _GelbooruFlow {
       booruRegistry: registry,
       downloadService: downloads,
     );
-    final harness = HeadlessAppHarness(
+    addTearDown(() {
+      server.dio.close();
+      database.close();
+    });
+    final harness = await HeadlessAppHarness.mount(
+      tester,
       runtime: runtime,
       viewportSize: kMobileViewport,
       additionalOverrides: [
@@ -390,14 +376,8 @@ class _GelbooruFlow {
         hasPremiumProvider.overrideWithValue(true),
       ],
     );
-    addTearDown(() async {
-      await harness.teardown(tester);
-      server.dio.close();
-      database.close();
-    });
-    await harness.pump(tester);
     final flow = _GelbooruFlow(tester, server, harness, repository, downloads);
-    await flow.harness.pumpUntil(tester, () => flow.grid.evaluate().isNotEmpty);
+    await flow.harness.pumpUntil(() => flow.grid.evaluate().isNotEmpty);
     return flow;
   }
 
@@ -411,12 +391,8 @@ class _GelbooruFlow {
   PostGridController<Post> get controller =>
       tester.widget<PostGrid<Post>>(grid.first).controller;
   List<int> get ids => controller.allItems.map((post) => post.id).toList();
-  ProviderContainer get container => ProviderScope.containerOf(
-    tester.element(find.byType(BulkDownloadPage).first),
-  );
 
   Future<void> waitForPosts(int count, {int? firstId}) => harness.pumpUntil(
-    tester,
     () =>
         grid.evaluate().isNotEmpty &&
         ids.length == count &&
@@ -445,18 +421,16 @@ class _GelbooruFlow {
 
   Future<void> openBulk() async {
     await harness.pumpUntil(
-      tester,
       () => server.requests.isNotEmpty && !controller.refreshing,
     );
-    harness.setViewport(tester, const Size(600, 900));
+    harness.setViewport(const Size(600, 900));
     unawaited(
       GoRouter.of(tester.element(find.byType(Navigator).first))
           .push('/bulk_downloads'),
     );
-    await harness.pumpUntilFound(tester, find.byType(BulkDownloadPage));
+    await harness.pumpUntilFound(find.byType(BulkDownloadPage));
     await harness.pumpUntil(
-      tester,
-      () => container.read(bulkDownloadProvider).ready,
+      () => harness.read(bulkDownloadProvider).ready,
     );
   }
 
@@ -466,7 +440,7 @@ class _GelbooruFlow {
     Set<String> blacklistedTags = const {},
     bool skipIfExists = false,
     DownloadExistChecker? existChecker,
-  }) => container
+  }) => harness
       .read(bulkDownloadProvider.notifier)
       .downloadFromOptions(
         DownloadOptions(

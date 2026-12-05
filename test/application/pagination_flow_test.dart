@@ -88,7 +88,6 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.f5);
     await flow.harness.pumpUntil(
-      tester,
       () =>
           flow.listingPages.where((page) => page == 1).length == 2 &&
           loadedPostIds(tester).firstOrNull == 201,
@@ -156,29 +155,20 @@ Future<_PaginationFlow> _mount(
 }
 
 final class _PaginationFlow {
-  _PaginationFlow(this.tester, this.harness)
-    : driver = AppFlowDriver(tester: tester, harness: harness);
+  _PaginationFlow(this.tester, this.harness);
 
   final WidgetTester tester;
   final HeadlessAppHarness harness;
-  final AppFlowDriver driver;
 
-  List<FakeBooruPostRequest> get listingRequests => harness
-      .booruBackend
-      .requests
-      .whereType<FakeBooruPostRequest>()
-      .where(
-        (request) =>
-            request.siteUrl == FakeBooruBackend.siteUrl &&
-            request.query.isEmpty,
-      )
-      .toList();
+  AppFlowDriver get driver => harness.driver;
+
+  List<FakeBooruPostRequest> get listingRequests => harness.booruBackend
+      .postRequestsFor(siteUrl: FakeBooruBackend.siteUrl, query: '');
 
   List<int> get listingPages =>
       listingRequests.map((request) => request.page).toList();
 
   Future<void> waitForPage(int page, {required int count}) => harness.pumpUntil(
-    tester,
     () =>
         postController(tester).allItems.length == count &&
         listingRequests.any((r) => r.page == page && r.completed),
@@ -186,13 +176,11 @@ final class _PaginationFlow {
   );
 
   Future<void> waitForCount(int count, String description) => harness.pumpUntil(
-    tester,
     () => postController(tester).allItems.length == count,
     description: description,
   );
 
   Future<void> waitForExhausted(String description) => harness.pumpUntil(
-    tester,
     () {
       final controller = postController(tester);
       return !controller.hasMore && !controller.loading;

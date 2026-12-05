@@ -43,8 +43,7 @@ final class AppFlowDriver {
 
   FakeBooruBackend get backend => harness.booruBackend;
 
-  Iterable<FakeBooruPostRequest> get _postRequests =>
-      backend.requests.whereType<FakeBooruPostRequest>();
+  Iterable<FakeBooruPostRequest> get _postRequests => backend.postRequests;
 
   Future<void> scrollToLoadPage(int page) async {
     final before = _postRequests.where((r) => r.page == page).length;
@@ -70,7 +69,6 @@ final class AppFlowDriver {
     await tester.tap(tile);
     await tester.pump();
     await harness.pumpUntil(
-      tester,
       () =>
           postDetailsScaffold().evaluate().isNotEmpty &&
           currentDetailPost(tester).id == id,
@@ -94,7 +92,7 @@ final class AppFlowDriver {
         );
     }
     await tester.pump();
-    await harness.pumpUntilFound(tester, find.byType(KurumiContextMenuTile));
+    await harness.pumpUntilFound(find.byType(KurumiContextMenuTile));
   }
 
   Future<void> choosePostMenuAction(String label) async {
@@ -105,28 +103,96 @@ final class AppFlowDriver {
       ),
     );
     await tester.pump();
-    await harness.settle(tester);
+    await harness.settle();
+  }
+
+  Future<void> tapAndSettle(
+    Finder finder, {
+    bool ensureVisible = false,
+  }) async {
+    if (ensureVisible) {
+      await tester.ensureVisible(finder);
+      await tester.pump();
+    }
+    await tester.tap(finder);
+    await tester.pump();
+    await harness.settle();
+  }
+
+  Future<void> tapText(
+    String text, {
+    bool ensureVisible = false,
+  }) => tapAndSettle(
+    find.text(text).last,
+    ensureVisible: ensureVisible,
+  );
+
+  Future<void> openSettings({String? section}) async {
+    final settingsIcon = find.byIcon(Symbols.settings);
+    if (settingsIcon.evaluate().isNotEmpty) {
+      await tester.tap(settingsIcon.last);
+    } else {
+      await tester.tap(find.byIcon(Symbols.menu).first);
+      await tester.pump();
+      await harness.settle();
+      await tester.tap(find.text('Settings').last);
+    }
+    await tester.pump();
+    await harness.settle();
+
+    if (section != null) {
+      final target = find.text(section);
+      if (target.evaluate().isEmpty) {
+        final navigationList = find.byKey(
+          const ValueKey('settings-compact-index-list'),
+        );
+        if (navigationList.evaluate().isNotEmpty) {
+          await tester.scrollUntilVisible(
+            target,
+            200,
+            scrollable: find.descendant(
+              of: navigationList,
+              matching: find.byType(Scrollable),
+            ),
+          );
+        }
+      }
+      await tapAndSettle(target, ensureVisible: true);
+    }
+  }
+
+  Future<void> swipeViewer({required bool next}) async {
+    final pages = find
+        .descendant(of: postDetailsScaffold(), matching: find.byType(PageView))
+        .first;
+    await tester.fling(pages, Offset(next ? -300.0 : 300.0, 0), 1500);
+    await tester.pump();
+    await harness.settle();
   }
 
   Future<void> openSearch() async {
     await tester.tap(find.byType(HomeSearchBar));
     await tester.pump();
-    await harness.pumpUntilFound(tester, find.byType(SearchPageScaffold));
-    await harness.settle(tester);
+    await harness.pumpUntilFound(find.byType(SearchPageScaffold));
+    await harness.settle();
+  }
+
+  Future<void> addSearchTag(String tag) async {
+    final field = find.descendant(
+      of: find.byType(SearchAppBar),
+      matching: find.byType(EditableText),
+    );
+    await tester.enterText(field, tag);
+    await tester.tap(field);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await harness.settle();
   }
 
   Future<void> submitSearch(
     String query, {
     bool waitForRequest = true,
   }) async {
-    final field = find.descendant(
-      of: find.byType(SearchAppBar),
-      matching: find.byType(EditableText),
-    );
-    await tester.enterText(field, query);
-    await tester.tap(field);
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await harness.settle(tester);
+    await addSearchTag(query);
     await tester.pump(const Duration(milliseconds: 300));
     final searchButton = find.byType(SearchButton2);
     await tester.ensureVisible(searchButton);
@@ -134,7 +200,6 @@ final class AppFlowDriver {
     await tester.pump();
     if (waitForRequest) {
       await harness.pumpUntil(
-        tester,
         () => _postRequests.any((request) => request.query == query),
         description: 'search request for "$query" to start',
       );
@@ -151,7 +216,7 @@ final class AppFlowDriver {
 
   Future<void> openBookmarks() async {
     await _tapDrawerAction(appStrings(tester).sideMenu.your_bookmarks);
-    await harness.pumpUntilFound(tester, find.byType(BookmarkPage));
+    await harness.pumpUntilFound(find.byType(BookmarkPage));
   }
 
   Future<void> openBookmarkDetails({
@@ -164,12 +229,11 @@ final class AppFlowDriver {
       booruId: booruId,
       sourceUrl: sourceUrl,
     );
-    await harness.pumpUntilFound(tester, tile);
+    await harness.pumpUntilFound(tile);
     await tester.ensureVisible(tile);
     await tester.tap(tile);
-    await harness.pumpUntilFound(tester, find.byType(BookmarkDetailsPage));
+    await harness.pumpUntilFound(find.byType(BookmarkDetailsPage));
     await harness.pumpUntil(
-      tester,
       () =>
           postDetailsScaffold().evaluate().isNotEmpty &&
           switch (currentDetailPost(tester)) {
@@ -185,7 +249,7 @@ final class AppFlowDriver {
 
   Future<void> openDownloadManager() async {
     await _tapDrawerAction(appStrings(tester).sideMenu.download_manager);
-    await harness.pumpUntilFound(tester, find.byType(DownloadManagerPage));
+    await harness.pumpUntilFound(find.byType(DownloadManagerPage));
   }
 
   Future<void> goBack() async {
@@ -203,7 +267,6 @@ final class AppFlowDriver {
     switch (activeRouteType) {
       case final routeType?:
         await harness.pumpUntil(
-          tester,
           () => find.byType(routeType).evaluate().isEmpty,
           description: '$routeType route to pop',
         );
@@ -220,7 +283,6 @@ final class AppFlowDriver {
     await tester.tap(selector);
     await tester.pump();
     await harness.pumpUntil(
-      tester,
       () => _postRequests.any((request) => request.siteUrl == config.url),
       description: 'listing request for ${config.name}',
     );
@@ -244,7 +306,7 @@ final class AppFlowDriver {
     );
     await tester.tap(add);
     await tester.pump();
-    await harness.pumpUntilFound(tester, find.byType(AddBooruPageInternal));
+    await harness.pumpUntilFound(find.byType(AddBooruPageInternal));
     await tester.pump(const Duration(milliseconds: 500));
   }
 
@@ -290,7 +352,6 @@ final class AppFlowDriver {
     }
 
     await harness.pumpUntil(
-      tester,
       () => _firstOnScreen(finder) != null,
       description: '$description to become visible',
     );

@@ -14,7 +14,6 @@ import 'package:boorusama/core/posts/sources/types.dart';
 
 import '../support/boorusama_test_runtime.dart';
 
-import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
 import 'support/application_test_store.dart';
 import 'support/fake_booru_backend.dart';
@@ -35,12 +34,11 @@ void main() {
       final store = ApplicationTestStore.withProfiles(backend.config);
       final harness = await _mount(tester, backend, store);
 
-      await _waitForSourcePost(harness, tester, 101);
-      final driver = AppFlowDriver(tester: tester, harness: harness);
+      await _waitForSourcePost(harness, 101);
+      final driver = harness.driver;
       await driver.openPost(101);
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.length == 1,
         description: 'post 101 bookmark to persist',
       );
@@ -54,10 +52,9 @@ void main() {
       expect(saved.sourceUrl, contains('101'));
 
       await driver.goBack();
-      await harness.pumpUntilFound(tester, find.byType(PostGrid<Post>));
+      await harness.pumpUntilFound(find.byType(PostGrid<Post>));
       await driver.openBookmarks();
       await harness.pumpUntilFound(
-        tester,
         bookmarkTile(postId: 101, booruId: saved.booruId),
       );
       await driver.openBookmarkDetails(
@@ -72,13 +69,11 @@ void main() {
 
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.isEmpty,
         description: 'removal from bookmark details to reach the repository',
       );
       await driver.goBack();
       await harness.pumpUntil(
-        tester,
         () => bookmarkTile(
           postId: 101,
           booruId: saved.booruId,
@@ -88,7 +83,7 @@ void main() {
       expect(find.byType(BookmarkPage), findsOneWidget);
 
       await driver.goBack();
-      await harness.pumpUntilFound(tester, find.byType(PostGrid<Post>));
+      await harness.pumpUntilFound(find.byType(PostGrid<Post>));
       await driver.openPost(101);
       expect(_bookmarkIcon(tester).fill, isNot(1));
     },
@@ -130,27 +125,25 @@ void main() {
         downloadService: downloads,
       );
 
-      final driver = AppFlowDriver(tester: tester, harness: harness);
-      await _waitForSourcePost(harness, tester, 101);
+      final driver = harness.driver;
+      await _waitForSourcePost(harness, 101);
       await driver.openPost(101);
       await _tapBookmark(tester);
       await driver.goBack();
-      await harness.pumpUntilFound(tester, find.byType(PostGrid<Post>));
+      await harness.pumpUntilFound(find.byType(PostGrid<Post>));
       await driver.selectProfile(profileB);
-      await harness.pumpUntilFound(tester, listingPostWithTag('site_b_marker'));
+      await harness.pumpUntilFound(listingPostWithTag('site_b_marker'));
       await driver.openPost(202);
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.length == 2,
         description: 'bookmarks from both sites to persist',
       );
       await driver.goBack();
-      await harness.pumpUntilFound(tester, find.byType(PostGrid<Post>));
+      await harness.pumpUntilFound(find.byType(PostGrid<Post>));
       await driver.openBookmarks();
       for (final bookmark in store.bookmarkRepository.bookmarks) {
         await harness.pumpUntilFound(
-          tester,
           bookmarkTile(
             postId: bookmark.postId!,
             booruId: bookmark.booruId,
@@ -158,7 +151,7 @@ void main() {
           ),
         );
       }
-      await harness.settle(tester);
+      await harness.settle();
       await tester.tap(
         find.descendant(
           of: find.byType(BookmarkAppBar),
@@ -166,10 +159,9 @@ void main() {
         ),
       );
       final downloadAll = find.text('Download 2 bookmarks');
-      await harness.pumpUntilFound(tester, downloadAll);
+      await harness.pumpUntilFound(downloadAll);
       await tester.tap(downloadAll);
       await harness.pumpUntil(
-        tester,
         () => downloads.requests.length == 2,
         description: 'both bookmark downloads to start',
       );
@@ -197,11 +189,10 @@ void main() {
     final store = ApplicationTestStore.withProfiles(backend.config);
     final harness = await _mount(tester, backend, store);
 
-    await _waitForSourcePost(harness, tester, 101);
-    await AppFlowDriver(tester: tester, harness: harness).openPost(101);
+    await _waitForSourcePost(harness, 101);
+    await harness.driver.openPost(101);
     await _tapBookmark(tester);
     await harness.pumpUntil(
-      tester,
       () => store.bookmarkRepository.bookmarks.length == 1,
       description: 'bookmark to be stored before remount',
     );
@@ -209,8 +200,8 @@ void main() {
     _queueHome(backend, backend.config.url, post);
 
     final remounted = await store.remount(tester, previous: harness);
-    await _waitForSourcePost(remounted, tester, 101);
-    final driver = AppFlowDriver(tester: tester, harness: remounted);
+    await _waitForSourcePost(remounted, 101);
+    final driver = remounted.driver;
     await driver.openBookmarks();
     await driver.openBookmarkDetails(
       postId: 101,
@@ -238,23 +229,21 @@ void main() {
       final store = ApplicationTestStore.withProfiles(backend.config);
       final harness = await _mount(tester, backend, store);
 
-      await _waitForSourcePost(harness, tester, 101);
-      final driver = AppFlowDriver(tester: tester, harness: harness);
+      await _waitForSourcePost(harness, 101);
+      final driver = harness.driver;
       await driver.openPost(101);
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.length == 1,
         description: 'first visit bookmark to persist',
       );
 
       await driver.goBack();
-      await harness.pumpUntilFound(tester, find.byType(PostGrid<Post>));
+      await harness.pumpUntilFound(find.byType(PostGrid<Post>));
       await driver.openPost(101);
       expect(_bookmarkIcon(tester).fill, 1);
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.isEmpty,
         description: 'removal from reopened details to persist',
       );
@@ -262,7 +251,6 @@ void main() {
 
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.length == 1,
         description: 're-added bookmark to persist',
       );
@@ -298,24 +286,22 @@ void main() {
       );
       final harness = await _mount(tester, backend, store);
 
-      await _waitForSourcePost(harness, tester, 101);
-      final driver = AppFlowDriver(tester: tester, harness: harness);
+      await _waitForSourcePost(harness, 101);
+      final driver = harness.driver;
       await driver.openPost(101);
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.length == 1,
         description: 'site A post 101 bookmark to persist',
       );
       final bookmarkA = store.bookmarkRepository.bookmarks.single;
       await driver.goBack();
-      await harness.pumpUntilFound(tester, find.byType(PostGrid<Post>));
+      await harness.pumpUntilFound(find.byType(PostGrid<Post>));
       await driver.selectProfile(profileB);
-      await harness.pumpUntilFound(tester, listingPostWithTag('site_b_marker'));
+      await harness.pumpUntilFound(listingPostWithTag('site_b_marker'));
       await driver.openPost(101);
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.length == 2,
         description: 'site B post 101 bookmark to persist separately',
       );
@@ -329,10 +315,9 @@ void main() {
       expect(bookmarkA.sourceUrl, isNot(bookmarkB.sourceUrl));
 
       await driver.goBack();
-      await harness.pumpUntilFound(tester, find.byType(PostGrid<Post>));
+      await harness.pumpUntilFound(find.byType(PostGrid<Post>));
       await driver.openBookmarks();
       await harness.pumpUntilFound(
-        tester,
         bookmarkTile(
           postId: 101,
           booruId: bookmarkA.booruId,
@@ -340,7 +325,6 @@ void main() {
         ),
       );
       await harness.pumpUntilFound(
-        tester,
         bookmarkTile(
           postId: 101,
           booruId: bookmarkB.booruId,
@@ -358,7 +342,6 @@ void main() {
       expect(selectedB.bookmark.tags, contains('site_b_marker'));
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.length == 1,
         description: 'site B bookmark to be removed independently',
       );
@@ -369,7 +352,6 @@ void main() {
 
       await driver.goBack();
       await harness.pumpUntil(
-        tester,
         () => bookmarkTile(
           postId: 101,
           booruId: bookmarkB.booruId,
@@ -387,9 +369,9 @@ void main() {
       );
 
       await driver.goBack();
-      await harness.pumpUntilFound(tester, find.byType(PostGrid<Post>));
+      await harness.pumpUntilFound(find.byType(PostGrid<Post>));
       await driver.selectProfile(backend.config);
-      await harness.pumpUntilFound(tester, listingPostWithTag('site_a_marker'));
+      await harness.pumpUntilFound(listingPostWithTag('site_a_marker'));
       await driver.openPost(101);
       expect(
         (currentDetailPost(tester) as TestPost).tags,
@@ -425,27 +407,25 @@ void main() {
         ..enqueuePosts(siteUrl: backend.config.url, page: 2, posts: const []);
       final store = ApplicationTestStore.withProfiles(backend.config);
       final harness = await _mount(tester, backend, store);
-      final driver = AppFlowDriver(tester: tester, harness: harness);
+      final driver = harness.driver;
 
-      await _waitForSourcePost(harness, tester, 101);
+      await _waitForSourcePost(harness, 101);
       await driver.openPost(101);
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.length == 1,
         description: 'bookmark 101 to persist',
       );
-      await _swipeViewer(tester, harness, next: true);
+      await driver.swipeViewer(next: true);
       expect(currentDetailPost(tester).id, 102);
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.length == 2,
         description: 'both bookmarks to persist',
       );
 
       await driver.goBack();
-      await harness.pumpUntilFound(tester, find.byType(PostGrid<Post>));
+      await harness.pumpUntilFound(find.byType(PostGrid<Post>));
       await driver.openBookmarks();
       final opened = store.bookmarkRepository.bookmarks.firstWhere(
         (b) => b.postId == 102,
@@ -455,31 +435,29 @@ void main() {
         booruId: opened.booruId,
         sourceUrl: opened.sourceUrl,
       );
-      await harness.settle(tester);
+      await harness.settle();
 
       var towardOther = true;
-      await _swipeViewer(tester, harness, next: towardOther);
+      await driver.swipeViewer(next: towardOther);
       if (_bookmarkedPostId(tester) != 101) {
         towardOther = false;
-        await _swipeViewer(tester, harness, next: towardOther);
+        await driver.swipeViewer(next: towardOther);
       }
       expect(_bookmarkedPostId(tester), 101);
 
       await _tapBookmark(tester);
       await harness.pumpUntil(
-        tester,
         () => store.bookmarkRepository.bookmarks.length == 1,
         description: 'bookmark 101 to be removed from the viewer',
       );
-      await harness.settle(tester);
+      await harness.settle();
       expect(_bookmarkedPostId(tester), 101);
 
-      await _swipeViewer(tester, harness, next: !towardOther);
+      await driver.swipeViewer(next: !towardOther);
       expect(_bookmarkedPostId(tester), 102);
 
       await driver.goBack();
       await harness.pumpUntil(
-        tester,
         () => bookmarkTile(
           postId: 101,
           booruId: opened.booruId,
@@ -496,19 +474,6 @@ void main() {
 
 int _bookmarkedPostId(WidgetTester tester) =>
     (currentDetailPost(tester) as BookmarkPost).bookmark.postId ?? -1;
-
-Future<void> _swipeViewer(
-  WidgetTester tester,
-  HeadlessAppHarness harness, {
-  required bool next,
-}) async {
-  final pages = find
-      .descendant(of: postDetailsScaffold(), matching: find.byType(PageView))
-      .first;
-  await tester.fling(pages, Offset(next ? -300 : 300, 0), 1500);
-  await tester.pump();
-  await harness.settle(tester);
-}
 
 Future<HeadlessAppHarness> _mount(
   WidgetTester tester,
@@ -552,10 +517,8 @@ void _queueHome(FakeBooruBackend backend, String siteUrl, TestPost post) =>
 
 Future<void> _waitForSourcePost(
   HeadlessAppHarness harness,
-  WidgetTester tester,
   int id,
 ) => harness.pumpUntil(
-  tester,
   () => find
       .byWidgetPredicate(
         (widget) =>

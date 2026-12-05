@@ -13,53 +13,43 @@ import 'package:boorusama/core/posts/post/types.dart';
 import '../support/boorusama_test_runtime.dart';
 import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
-import 'support/fake_booru_backend.dart';
 import 'support/headless_app_harness.dart';
 
 void main() {
   testWidgets(
     'sends a post download request to the injected service',
     (tester) async {
-      final backend = FakeBooruBackend();
       final service = MemoryDownloadService();
-      final harness = HeadlessAppHarness(
-        booruBackend: backend,
-        runtime: backend.createRuntime(downloadService: service),
+      final harness = await HeadlessAppHarness.mount(
+        tester,
+        createRuntime: (backend) =>
+            backend.createRuntime(downloadService: service),
       );
 
-      try {
-        await harness.pump(tester);
-        await harness.openFirstPost(tester);
+      await harness.openFirstPost();
 
-        final infoButtons = find.byType(KurumiInfoCircleIcon);
-        await tester.tap(infoButtons.first);
-        await harness.settle(tester);
-        await tester.pump(const Duration(milliseconds: 500));
-        final downloadButtons = find.byType(DownloadPostButton);
-        final downloadButton = downloadButtons.last;
-        await tester.ensureVisible(downloadButton);
-        await tester.tap(downloadButton);
-        await harness.pumpUntil(
-          tester,
-          () => service.requests.isNotEmpty,
-        );
+      final infoButtons = find.byType(KurumiInfoCircleIcon);
+      await tester.tap(infoButtons.first);
+      await harness.settle();
+      await tester.pump(const Duration(milliseconds: 500));
+      final downloadButtons = find.byType(DownloadPostButton);
+      final downloadButton = downloadButtons.last;
+      await tester.ensureVisible(downloadButton);
+      await tester.tap(downloadButton);
+      await harness.pumpUntil(() => service.requests.isNotEmpty);
 
-        expect(service.requests, hasLength(1));
-        expect(
-          service.requests.single.url,
-          'https://headless.booru.test/posts/101.jpg',
-        );
-        expect(service.requests.single.filename, endsWith('.jpg'));
-      } finally {
-        await harness.teardown(tester);
-      }
+      expect(service.requests, hasLength(1));
+      expect(
+        service.requests.single.url,
+        'https://headless.booru.test/posts/101.jpg',
+      );
+      expect(service.requests.single.filename, endsWith('.jpg'));
     },
   );
 
   testWidgets(
     'routes quality menu choices through the extractor and preserves direct URLs',
     (tester) async {
-      final backend = FakeBooruBackend();
       final service = MemoryDownloadService();
       final extractor = _RecordingDownloadExtractor();
       final sources = [
@@ -76,9 +66,10 @@ void main() {
           name: 'Direct',
         ),
       ];
-      final harness = HeadlessAppHarness(
-        booruBackend: backend,
-        runtime: backend.createRuntime(downloadService: service),
+      final harness = await HeadlessAppHarness.mount(
+        tester,
+        createRuntime: (backend) =>
+            backend.createRuntime(downloadService: service),
         additionalOverrides: [
           downloadSourceProvider.overrideWith(
             (ref, config) => _TestDownloadSourceProvider(sources),
@@ -89,56 +80,49 @@ void main() {
         ],
       );
 
-      try {
-        await harness.pump(tester);
-        await harness.openFirstPost(tester);
+      await harness.openFirstPost();
 
-        final infoButtons = find.byType(KurumiInfoCircleIcon);
-        await tester.tap(infoButtons.first);
-        await harness.settle(tester);
-        await tester.pump(const Duration(milliseconds: 500));
-        final downloadControl = find
-            .byWidgetPredicate(
-              (widget) =>
-                  widget is material_ui.IconButton &&
-                  widget.onLongPress != null,
-            )
-            .first;
+      final infoButtons = find.byType(KurumiInfoCircleIcon);
+      await tester.tap(infoButtons.first);
+      await harness.settle();
+      await tester.pump(const Duration(milliseconds: 500));
+      final downloadControl = find
+          .byWidgetPredicate(
+            (widget) =>
+                widget is material_ui.IconButton && widget.onLongPress != null,
+          )
+          .first;
 
-        Future<void> selectSource(int index) async {
-          final expectedRequestCount = service.requests.length + 1;
-          await tester.ensureVisible(downloadControl);
-          tester
-              .widget<material_ui.IconButton>(downloadControl)
-              .onLongPress!
-              .call();
-          await tester.pump();
-          await harness.settle(tester);
-          final items = find.byType(KurumiPopupMenuItem);
-          expect(items, findsNWidgets(3));
-          await tester.tap(items.at(index));
-          await harness.pumpUntil(
-            tester,
-            () => service.requests.length >= expectedRequestCount,
-          );
-        }
-
-        await selectSource(1);
-        await selectSource(0);
-        await selectSource(2);
-
-        expect(extractor.qualities, ['original', 'sample']);
-        expect(
-          service.requests.map((request) => request.url),
-          [
-            'https://authoritative.test/posts/101/original.jpg',
-            'https://authoritative.test/posts/101/sample.jpg',
-            'https://listing.invalid/guessed.jpg',
-          ],
+      Future<void> selectSource(int index) async {
+        final expectedRequestCount = service.requests.length + 1;
+        await tester.ensureVisible(downloadControl);
+        tester
+            .widget<material_ui.IconButton>(downloadControl)
+            .onLongPress!
+            .call();
+        await tester.pump();
+        await harness.settle();
+        final items = find.byType(KurumiPopupMenuItem);
+        expect(items, findsNWidgets(3));
+        await tester.tap(items.at(index));
+        await harness.pumpUntil(
+          () => service.requests.length >= expectedRequestCount,
         );
-      } finally {
-        await harness.teardown(tester);
       }
+
+      await selectSource(1);
+      await selectSource(0);
+      await selectSource(2);
+
+      expect(extractor.qualities, ['original', 'sample']);
+      expect(
+        service.requests.map((request) => request.url),
+        [
+          'https://authoritative.test/posts/101/original.jpg',
+          'https://authoritative.test/posts/101/sample.jpg',
+          'https://listing.invalid/guessed.jpg',
+        ],
+      );
     },
   );
 
@@ -146,32 +130,25 @@ void main() {
     testWidgets(
       'downloads a post from its grid menu by ${via.label}',
       (tester) async {
-        final backend = FakeBooruBackend();
         final service = MemoryDownloadService();
-        final harness = HeadlessAppHarness(
-          booruBackend: backend,
-          runtime: backend.createRuntime(downloadService: service),
+        final harness = await HeadlessAppHarness.mount(
+          tester,
+          createRuntime: (backend) =>
+              backend.createRuntime(downloadService: service),
         );
-        final driver = AppFlowDriver(tester: tester, harness: harness);
 
-        try {
-          await harness.pump(tester);
-          await harness.pumpUntilFound(tester, postTile(101));
-          await harness.settle(tester);
+        await harness.waitForListing(postId: 101);
 
-          await driver.openPostMenu(101, via: via);
-          await driver.choosePostMenuAction(
-            appStrings(tester).download.download,
-          );
-          await harness.pumpUntil(tester, () => service.requests.isNotEmpty);
+        await harness.driver.openPostMenu(101, via: via);
+        await harness.driver.choosePostMenuAction(
+          appStrings(tester).download.download,
+        );
+        await harness.pumpUntil(() => service.requests.isNotEmpty);
 
-          expect(
-            service.requests.single.url,
-            'https://headless.booru.test/posts/101.jpg',
-          );
-        } finally {
-          await harness.teardown(tester);
-        }
+        expect(
+          service.requests.single.url,
+          'https://headless.booru.test/posts/101.jpg',
+        );
       },
     );
   }

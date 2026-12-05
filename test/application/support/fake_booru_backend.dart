@@ -230,6 +230,23 @@ final class FakeBooruBackend {
   late final List<TestPost> postsB;
   final requests = <Object>[];
 
+  List<FakeBooruPostRequest> get postRequests =>
+      requests.whereType<FakeBooruPostRequest>().toList();
+
+  List<String> get postQueries => [
+    for (final request in postRequests) request.query,
+  ];
+
+  List<FakeBooruPostRequest> postRequestsFor({
+    String? siteUrl,
+    String? query,
+  }) => [
+    for (final request in postRequests)
+      if ((siteUrl == null || request.siteUrl == siteUrl) &&
+          (query == null || request.query == query))
+        request,
+  ];
+
   /// Tags offered as search suggestions when they start with the typed text.
   final autocompleteTags = <String>[];
 

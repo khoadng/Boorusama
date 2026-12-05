@@ -16,7 +16,6 @@ import 'package:boorusama/core/posts/listing/widgets.dart';
 import 'package:boorusama/foundation/networking/local_address.dart';
 import 'package:boorusama/foundation/permissions/local_network.dart';
 
-import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
 import 'support/application_test_store.dart';
 import 'support/fake_booru_backend.dart';
@@ -37,23 +36,38 @@ void main() {
         localNetworkAccess: access,
       );
       final t = appStrings(tester);
-      await harness.settle(tester);
+      await harness.settle();
 
-      await _tapText(tester, harness, t.booru.transfer_or_restore_data);
-      await _tapText(tester, harness, t.settings.backup_and_restore.receive);
+      await harness.driver.tapText(
+        t.booru.transfer_or_restore_data,
+        ensureVisible: true,
+      );
+      await harness.driver.tapText(
+        t.settings.backup_and_restore.receive,
+        ensureVisible: true,
+      );
       expect(find.text(t.local_network.allow_title), findsOneWidget);
       expect(
         find.text(t.settings.backup_and_restore.receive_data.nearby_devices),
         findsNothing,
       );
 
-      await _tapText(tester, harness, t.local_network.continue_action);
+      await harness.driver.tapText(
+        t.local_network.continue_action,
+        ensureVisible: true,
+      );
       expect(find.text(t.local_network.denied_title), findsOneWidget);
 
-      await _tapText(tester, harness, t.generic.action.retry);
+      await harness.driver.tapText(
+        t.generic.action.retry,
+        ensureVisible: true,
+      );
       expect(find.text(t.local_network.blocked_title), findsOneWidget);
 
-      await _tapText(tester, harness, t.settings.open_app_settings);
+      await harness.driver.tapText(
+        t.settings.open_app_settings,
+        ensureVisible: true,
+      );
       expect(access.settingsOpened, 1);
 
       access.current = LocalNetworkStatus.granted;
@@ -156,13 +170,11 @@ void main() {
 
         if (c.gated) {
           await harness.pumpUntilFound(
-            tester,
             find.text(t.local_network.allow_title),
           );
           expect(find.byType(SliverPostGridImageGridItem), findsNothing);
         } else {
           await harness.pumpUntilFound(
-            tester,
             find.byType(SliverPostGridImageGridItem),
           );
           expect(find.text(t.local_network.allow_title), findsNothing);
@@ -189,15 +201,19 @@ void main() {
       );
       final t = appStrings(tester);
       await harness.pumpUntilFound(
-        tester,
         find.text(t.local_network.blocked_title),
       );
 
-      await _tapText(tester, harness, t.local_network.switch_profile);
-      await _tapText(tester, harness, backend.configB.name);
+      await harness.driver.tapText(
+        t.local_network.switch_profile,
+        ensureVisible: true,
+      );
+      await harness.driver.tapText(
+        backend.configB.name,
+        ensureVisible: true,
+      );
 
       await harness.pumpUntilFound(
-        tester,
         find.byType(SliverPostGridImageGridItem),
       );
       expect(find.text(t.local_network.blocked_title), findsNothing);
@@ -217,9 +233,9 @@ void main() {
         backend.config,
       ).mount(tester, backend: backend, localNetworkAccess: access);
       final t = appStrings(tester);
-      await harness.settle(tester);
+      await harness.settle();
 
-      await AppFlowDriver(tester: tester, harness: harness).openAddProfile();
+      await harness.driver.openAddProfile();
       await tester.enterText(
         find.descendant(
           of: find.byType(AddBooruPageInternal),
@@ -228,40 +244,44 @@ void main() {
         localSite,
       );
       await tester.pump();
-      await _tapText(tester, harness, t.booru.next_step);
-      await harness.pumpUntilFound(tester, find.byType(AddUnknownBooruPage));
+      await harness.driver.tapText(t.booru.next_step, ensureVisible: true);
+      await harness.pumpUntilFound(find.byType(AddUnknownBooruPage));
       await tester.tap(find.byType(KurumiOptionDropDownButton<BooruType?>));
-      await harness.settle(tester);
-      await _tapText(tester, harness, BooruType.danbooru.displayName);
-      await harness.pumpUntilFound(tester, find.byType(BooruConfigNameField));
+      await harness.settle();
+      await harness.driver.tapText(
+        BooruType.danbooru.displayName,
+        ensureVisible: true,
+      );
+      await harness.pumpUntilFound(find.byType(BooruConfigNameField));
       expect(find.text(t.local_network.local_address_note), findsOneWidget);
 
       final verify = find.descendant(
         of: find.byType(UnknownBooruSubmitButton),
         matching: find.byType(CreateBooruSubmitButton),
       );
-      Future<void> tapVerify() async {
-        await tester.ensureVisible(verify);
-        await tester.tap(verify);
-        await tester.pump();
-        await harness.settle(tester);
-      }
+      Future<void> tapVerify() =>
+          harness.driver.tapAndSettle(verify, ensureVisible: true);
 
       await tapVerify();
       expect(find.text(t.local_network.allow_title), findsOneWidget);
 
-      await _tapText(tester, harness, t.local_network.continue_action);
+      await harness.driver.tapText(
+        t.local_network.continue_action,
+        ensureVisible: true,
+      );
       expect(find.text(t.local_network.allow_title), findsNothing);
       expect(find.text(t.local_network.denied_description), findsOneWidget);
       expect(backend.siteValidations, isEmpty);
 
-      await _tapText(tester, harness, t.generic.action.retry);
+      await harness.driver.tapText(
+        t.generic.action.retry,
+        ensureVisible: true,
+      );
       expect(find.text(t.local_network.denied_description), findsNothing);
       expect(find.text(t.local_network.local_address_note), findsNothing);
 
       await tapVerify();
       await harness.pumpUntilFound(
-        tester,
         find.text(t.booru.config_booru_confirm),
       );
       expect(backend.siteValidations.map((v) => v.siteUrl), [localSite]);
@@ -287,18 +307,6 @@ Future<List<InternetAddress>> _lookup(String host) async => switch (host) {
   _ => [InternetAddress('93.184.216.34')],
 };
 
-Future<void> _tapText(
-  WidgetTester tester,
-  HeadlessAppHarness harness,
-  String text,
-) async {
-  final finder = find.text(text).last;
-  await tester.ensureVisible(finder);
-  await tester.tap(finder);
-  await tester.pump();
-  await harness.settle(tester);
-}
-
 Future<void> _returnToApp(
   WidgetTester tester,
   HeadlessAppHarness harness,
@@ -312,7 +320,7 @@ Future<void> _returnToApp(
     AppLifecycleState.resumed,
   ].forEach(tester.binding.handleAppLifecycleStateChanged);
   await tester.pump();
-  await harness.settle(tester);
+  await harness.settle();
 }
 
 void _stubDeviceDiscovery(WidgetTester tester) {

@@ -33,10 +33,10 @@ void main() {
         final harness = await _mountSearch(tester, c.phone, c.position);
         final keyboard = harness.keyboard;
 
-        await _focusSearchField(tester, harness);
+        await _focusSearchField(harness);
         await tester.enterText(_searchField, 'ca');
-        await harness.pumpUntilFound(tester, _suggestion('cat'));
-        await harness.settle(tester);
+        await harness.pumpUntilFound(_suggestion('cat'));
+        await harness.settle();
         expect(keyboard.isShown, isTrue);
         expect(
           keyboard.coveredTargets({
@@ -49,8 +49,8 @@ void main() {
         );
 
         await tester.tap(_suggestion('cat'));
-        await harness.pumpUntilFound(tester, find.byType(SelectedTagChip));
-        await harness.settle(tester);
+        await harness.pumpUntilFound(find.byType(SelectedTagChip));
+        await harness.settle();
         expect(
           keyboard.coveredTargets({
             'the search field': _searchField,
@@ -62,8 +62,7 @@ void main() {
         );
 
         await tester.tap(find.byType(SearchButton2));
-        await harness.pumpUntilFound(tester, postTile(101));
-        await harness.settle(tester);
+        await harness.waitForListing(postId: 101);
         expect(keyboard.isShown, isFalse);
         expect(
           keyboard.coveredTargets({
@@ -95,13 +94,12 @@ void main() {
 
       await tester.tap(field);
       await harness.pumpUntil(
-        tester,
         () => keyboard.isShown,
         description: 'keyboard to open',
       );
       await tester.enterText(field, 'ca');
-      await harness.pumpUntilFound(tester, _suggestion('cat'));
-      await harness.settle(tester);
+      await harness.pumpUntilFound(_suggestion('cat'));
+      await harness.settle();
       expect(
         keyboard.coveredTargets({
           'the search field': field,
@@ -113,8 +111,8 @@ void main() {
       );
 
       await tester.tap(_suggestion('cat'));
-      await harness.pumpUntilFound(tester, find.byType(SelectedTagChip));
-      await harness.settle(tester);
+      await harness.pumpUntilFound(find.byType(SelectedTagChip));
+      await harness.settle();
       expect(
         keyboard.coveredTargets({
           'the search field': field,
@@ -137,15 +135,15 @@ void main() {
           position,
         );
         final keyboard = harness.keyboard;
-        await _focusSearchField(tester, harness);
+        await _focusSearchField(harness);
         await tester.enterText(_searchField, 'ca');
-        await harness.pumpUntilFound(tester, _suggestion('cat'));
+        await harness.pumpUntilFound(_suggestion('cat'));
 
         for (final phone in [TestPhone.landscape, TestPhone.portrait]) {
           keyboard
             ..phone = phone
             ..apply();
-          await harness.settle(tester);
+          await harness.settle();
 
           expect(
             tester.widget<EditableText>(_searchField).controller.text,
@@ -190,8 +188,8 @@ Future<HeadlessAppHarness> _mountSearch(
   final harness = await _mountHome(tester, phone, position: position);
 
   await tester.tap(find.byType(HomeSearchBar));
-  await harness.pumpUntilFound(tester, _searchField);
-  await harness.settle(tester);
+  await harness.pumpUntilFound(_searchField);
+  await harness.settle();
 
   return harness;
 }
@@ -216,22 +214,17 @@ Future<HeadlessAppHarness> _mountHome(
       ),
     ),
   );
-  await harness.pumpUntilFound(tester, postTile(101));
-  await harness.settle(tester);
+  await harness.waitForListing(postId: 101);
   return harness;
 }
 
-Future<void> _focusSearchField(
-  WidgetTester tester,
-  HeadlessAppHarness harness,
-) async {
-  if (!tester.testTextInput.isVisible) {
-    await tester.tap(_searchField);
+Future<void> _focusSearchField(HeadlessAppHarness harness) async {
+  if (!harness.tester.testTextInput.isVisible) {
+    await harness.tester.tap(_searchField);
   }
   await harness.pumpUntil(
-    tester,
     () => harness.keyboard.isShown,
     description: 'keyboard to open',
   );
-  await harness.settle(tester);
+  await harness.settle();
 }
