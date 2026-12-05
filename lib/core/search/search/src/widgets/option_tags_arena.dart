@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/platform.dart';
+import '../../../landing/landing.dart';
 
 class OptionTagsArenaController extends ChangeNotifier {
   final ValueNotifier<bool> editMode = ValueNotifier(false);
@@ -24,9 +25,11 @@ class OptionTagsArena extends ConsumerStatefulWidget {
     this.titleTrailing,
     this.editable = true,
     this.controller,
+    this.section,
   });
 
   final String title;
+  final LandingSection? section;
   final Widget? titleTrailing;
   final List<Widget> children;
   final bool editable;
@@ -49,15 +52,19 @@ class _OptionTagsArenaState extends ConsumerState<OptionTagsArena> {
 
   @override
   Widget build(BuildContext context) {
+    final section = widget.section;
+    final folded = section != null && ref.watchFolded(section);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildHeader(),
-        Wrap(
-          spacing: 4,
-          runSpacing: ref.watch(appPlatformProvider).isDesktop ? 4 : 0,
-          children: widget.children,
-        ),
+        if (!folded)
+          Wrap(
+            spacing: 4,
+            runSpacing: ref.watch(appPlatformProvider).isDesktop ? 4 : 0,
+            children: widget.children,
+          ),
       ],
     );
   }
@@ -68,12 +75,18 @@ class _OptionTagsArenaState extends ConsumerState<OptionTagsArena> {
       children: [
         Row(
           children: [
-            Text(
-              widget.title.toUpperCase(),
-              style: Kurumi.themeOf(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+            switch (widget.section) {
+              final section? => LandingSectionTitle(
+                section: section,
+                title: widget.title,
               ),
-            ),
+              null => Text(
+                widget.title.toUpperCase(),
+                style: Kurumi.themeOf(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            },
             if (widget.editable)
               ValueListenableBuilder(
                 valueListenable: controller.editMode,
@@ -90,7 +103,12 @@ class _OptionTagsArenaState extends ConsumerState<OptionTagsArena> {
                               context,
                             ).colorScheme.surfaceContainerHighest,
                     ),
-                    onPressed: () => controller.toggleEditMode(),
+                    onPressed: () {
+                      if (widget.section case final section?) {
+                        ref.landingFolds.unfold(section);
+                      }
+                      controller.toggleEditMode();
+                    },
                     child: Icon(
                       editMode ? Symbols.check : Symbols.edit,
                       size: 16,

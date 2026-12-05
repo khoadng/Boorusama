@@ -2,6 +2,7 @@
 import 'package:package_info_plus/package_info_plus.dart';
 
 // Project imports:
+import 'package:boorusama/core/cache/misc_data_store.dart';
 import 'package:boorusama/core/cache/persistent_cache_store.dart';
 import 'package:boorusama/core/blacklists/types.dart';
 import 'package:boorusama/core/bookmarks/types.dart';
@@ -74,6 +75,7 @@ BoorusamaRuntime createTestBoorusamaRuntime({
   SettingsRepository? settingsRepository,
   BooruConfigRepository? booruConfigRepository,
   PersistentCacheStore? persistentCacheStore,
+  MiscDataStore? miscDataStore,
 }) {
   final appLogger = AppLogger();
   final state =
@@ -147,7 +149,7 @@ BoorusamaRuntime createTestBoorusamaRuntime({
       appLogger: appLogger,
       logger: appLogger,
       logOptionsRepository: MemoryLogOptionsRepository(),
-      miscDataStore: MemoryMiscDataStore(),
+      miscDataStore: miscDataStore ?? MemoryMiscDataStore(),
       persistentCacheStore:
           persistentCacheStore ??
           MemoryPersistentCacheStore(suppressChangelog: true),

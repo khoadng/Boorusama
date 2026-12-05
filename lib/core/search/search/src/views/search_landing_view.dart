@@ -195,6 +195,7 @@ class DefaultSearchHistorySection extends ConsumerWidget {
           data: (histories) => Column(
             children: [
               SearchHistorySection(
+                foldable: true,
                 reverseScheme: reverseScheme,
                 histories: histories.histories,
                 onHistoryTap: (history) {

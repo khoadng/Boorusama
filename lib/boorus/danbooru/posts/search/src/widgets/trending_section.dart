@@ -1,11 +1,11 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
-import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../../../../core/configs/config/providers.dart';
+import '../../../../../../core/search/landing/landing.dart';
 import '../../../../../../core/tags/tag/providers.dart';
 import '../local_providers.dart';
 import 'trending_tags.dart';
@@ -21,6 +21,7 @@ class TrendingSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watchConfigFilter;
+    final folded = ref.watchFolded(LandingSection.trending);
 
     return Padding(
       padding: const EdgeInsets.only(
@@ -35,12 +36,13 @@ class TrendingSection extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildHeader(context),
-                TrendingTags(
-                  onTagTap: onTagTap,
-                  colorBuilder: (context, name) =>
-                      ref.watch(tagColorProvider((config.auth, name))),
-                  tags: tags,
-                ),
+                if (!folded)
+                  TrendingTags(
+                    onTagTap: onTagTap,
+                    colorBuilder: (context, name) =>
+                        ref.watch(tagColorProvider((config.auth, name))),
+                    tags: tags,
+                  ),
               ],
             ),
             error: (error, stackTrace) => const SizedBox.shrink(),
@@ -48,9 +50,10 @@ class TrendingSection extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildHeader(context),
-                TrendingTagsPlaceholder(
-                  tags: ref.watch(top15PlaceholderTagsProvider),
-                ),
+                if (!folded)
+                  TrendingTagsPlaceholder(
+                    tags: ref.watch(top15PlaceholderTagsProvider),
+                  ),
               ],
             ),
           ),
@@ -58,13 +61,11 @@ class TrendingSection extends ConsumerWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(
-        context.t.search.trending.toUpperCase(),
-        style: Kurumi.themeOf(context).textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-        ),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: LandingSectionTitle(
+        section: LandingSection.trending,
+        title: context.t.search.trending,
       ),
     );
   }

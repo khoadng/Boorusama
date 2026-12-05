@@ -9,6 +9,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../tags/metatag/routes.dart';
 import '../../../../tags/metatag/types.dart';
 import '../../../../themes/colors/providers.dart';
+import '../../../landing/landing.dart';
 import 'add_tag_button.dart';
 import 'option_tags_arena.dart';
 
@@ -56,6 +57,7 @@ class _MetatagsSectionState extends ConsumerState<MetatagsSection> {
       child: OptionTagsArena(
         controller: controller,
         title: 'Metatags',
+        section: LandingSection.metatags,
         titleTrailing: widget.onHelpRequest != null
             ? IconButton(
                 onPressed: widget.onHelpRequest,

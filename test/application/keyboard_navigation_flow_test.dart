@@ -26,7 +26,9 @@ import 'package:boorusama/core/posts/post/src/pages/original_image_page.dart';
 import 'package:boorusama/core/premiums/providers.dart';
 import 'package:boorusama/core/tags/favorites/src/pages/favorite_picker_sheet.dart';
 import 'package:boorusama/core/tags/favorites/src/widgets/favorite_tag_label_selector_field.dart';
+import 'package:boorusama/core/search/landing/landing.dart';
 import 'package:boorusama/core/search/search/src/views/search_landing_view.dart';
+import 'package:boorusama/core/search/search/src/widgets/add_tag_button.dart';
 import 'package:boorusama/core/search/search/src/widgets/desktop_search_bar.dart';
 import 'package:boorusama/core/search/suggestions/tag_suggestion_item.dart';
 import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart';
@@ -261,6 +263,29 @@ void main() {
         await keys.tab();
         expect(keys.isFocusWithin(find.byType(SearchLandingView)), isFalse);
       }
+    },
+  );
+
+  testWidgets(
+    'remote folds a search suggestion section and keeps focus on its header',
+    (tester) async {
+      final keys = await _mountOnTv(tester);
+      await _openSearchSuggestions(keys);
+      final metatags = find.descendant(
+        of: _searchSuggestions,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is LandingSectionTitle &&
+              widget.section == LandingSection.metatags,
+        ),
+      );
+      await keys.focusOn(metatags);
+
+      await keys.select();
+
+      expect(find.byType(AddTagButton), findsNothing);
+      expect(keys.isFocusWithin(metatags), isTrue);
+      expect(_searchSuggestions, findsOneWidget);
     },
   );
 

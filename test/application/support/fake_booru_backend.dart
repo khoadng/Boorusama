@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:foundation/foundation.dart';
 
 // Project imports:
+import 'package:boorusama/core/cache/misc_data_store.dart';
 import 'package:boorusama/core/cache/persistent_cache_store.dart';
 import 'package:boorusama/boorus/danbooru/danbooru.dart';
 import 'package:boorusama/core/artists/widgets.dart';
@@ -263,6 +264,7 @@ final class FakeBooruBackend {
     SettingsRepository? settingsRepository,
     BooruConfigRepository? booruConfigRepository,
     PersistentCacheStore? persistentCacheStore,
+    MiscDataStore? miscDataStore,
     DownloadService? downloadService,
     FavoriteTagRepository? favoriteTagRepository,
     PinCredentialRepositoryFactory? pinCredentialRepositoryFactory,
@@ -298,6 +300,7 @@ final class FakeBooruBackend {
       settingsRepository: settingsRepository,
       booruConfigRepository: booruConfigRepository,
       persistentCacheStore: persistentCacheStore,
+      miscDataStore: miscDataStore,
       downloadService: downloadService,
       favoriteTagRepository: favoriteTagRepository,
       searchHistoryRepository: searchHistoryRepository,

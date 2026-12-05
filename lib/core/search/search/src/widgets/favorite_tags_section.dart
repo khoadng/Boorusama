@@ -13,6 +13,7 @@ import '../../../../router.dart';
 import '../../../../tags/favorites/types.dart';
 import '../../../../tags/favorites/widgets.dart';
 import '../../../../themes/colors/providers.dart';
+import '../../../landing/landing.dart';
 import '../../../selected_tags/types.dart';
 import 'constants.dart';
 
@@ -48,7 +49,10 @@ class FavoriteTagsSection extends ConsumerWidget {
               : FavoriteTagLabelSelectorField(
                   selected: selected,
                   labels: labels,
-                  onSelect: (value) => notifier.put(value),
+                  onSelect: (value) {
+                    ref.landingFolds.unfold(LandingSection.favorites);
+                    notifier.put(value);
+                  },
                 ),
           children: _buildFavoriteTags(ref, tags),
         ),
@@ -118,6 +122,8 @@ class OptionTagsArenaNoEdit extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final folded = ref.watchFolded(LandingSection.favorites);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -126,11 +132,9 @@ class OptionTagsArenaNoEdit extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text(
-                  title.toUpperCase(),
-                  style: Kurumi.themeOf(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                LandingSectionTitle(
+                  section: LandingSection.favorites,
+                  title: title,
                 ),
                 FilledButton(
                   style: FilledButton.styleFrom(
@@ -157,12 +161,14 @@ class OptionTagsArenaNoEdit extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 2),
-        Wrap(
-          spacing: 4,
-          runSpacing: ref.watch(appPlatformProvider).isDesktop ? 4 : 0,
-          children: children,
-        ),
+        if (!folded) ...[
+          const SizedBox(height: 2),
+          Wrap(
+            spacing: 4,
+            runSpacing: ref.watch(appPlatformProvider).isDesktop ? 4 : 0,
+            children: children,
+          ),
+        ],
       ],
     );
   }

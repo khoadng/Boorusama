@@ -10,6 +10,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../../../core/widgets/widgets.dart';
 import '../../../../../foundation/display/media_query_utils.dart';
 import '../../../../../foundation/platform.dart';
+import '../../../landing/landing.dart';
 import '../../../selected_tags/types.dart';
 import '../types/search_history.dart';
 
@@ -22,6 +23,7 @@ class SearchHistorySection extends ConsumerWidget {
     this.maxHistory = 5,
     this.showTime = false,
     this.reverseScheme,
+    this.foldable = false,
   });
 
   final ValueChanged<SearchHistory> onHistoryTap;
@@ -30,63 +32,76 @@ class SearchHistorySection extends ConsumerWidget {
   final int maxHistory;
   final bool showTime;
   final bool? reverseScheme;
+  final bool foldable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final title = context.t.search.history.history;
+    final folded = foldable && ref.watchFolded(LandingSection.history);
+
     return histories.isNotEmpty
         ? RemoveLeftPaddingOnLargeScreen(
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(left: 10),
+                  padding: EdgeInsets.only(left: foldable ? 8 : 10),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        context.t.search.history.history.toUpperCase(),
-                        style: Kurumi.themeOf(context).textTheme.titleSmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                      if (onFullHistoryRequested != null)
-                        IconButton(
-                          onPressed: onFullHistoryRequested,
-                          icon: const Icon(Symbols.manage_history),
+                      if (foldable)
+                        LandingSectionTitle(
+                          section: LandingSection.history,
+                          title: title,
+                        )
+                      else
+                        Text(
+                          title.toUpperCase(),
+                          style: Kurumi.themeOf(context).textTheme.titleSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      if (onFullHistoryRequested case final onPressed?)
+                        TextButton.icon(
+                          onPressed: onPressed,
+                          iconAlignment: IconAlignment.end,
+                          icon: const Icon(Symbols.chevron_right, size: 18),
+                          label: Text(context.t.generic.action.view_all),
                         ),
                     ],
                   ),
                 ),
-                ...histories
-                    .take(maxHistory)
-                    .map(
-                      (item) => Material(
-                        color: Colors.transparent,
-                        child: ListTile(
-                          visualDensity: VisualDensity.compact,
-                          title: SearchHistoryQueryWidget(
-                            history: item,
-                            reverseScheme: reverseScheme,
-                          ),
-                          contentPadding: const EdgeInsets.only(left: 8),
-                          onTap: () => onHistoryTap(item),
-                          minTileHeight:
-                              ref.watch(appPlatformProvider).isDesktop
-                              ? 0
-                              : null,
-                          subtitle: showTime
-                              ? DateTooltip(
-                                  date: item.createdAt,
-                                  child: Text(
-                                    item.createdAt.fuzzify(
-                                      locale: Localizations.localeOf(context),
+                if (!folded)
+                  ...histories
+                      .take(maxHistory)
+                      .map(
+                        (item) => Material(
+                          color: Colors.transparent,
+                          child: ListTile(
+                            visualDensity: VisualDensity.compact,
+                            title: SearchHistoryQueryWidget(
+                              history: item,
+                              reverseScheme: reverseScheme,
+                            ),
+                            contentPadding: const EdgeInsets.only(left: 8),
+                            onTap: () => onHistoryTap(item),
+                            minTileHeight:
+                                ref.watch(appPlatformProvider).isDesktop
+                                ? 0
+                                : null,
+                            subtitle: showTime
+                                ? DateTooltip(
+                                    date: item.createdAt,
+                                    child: Text(
+                                      item.createdAt.fuzzify(
+                                        locale: Localizations.localeOf(context),
+                                      ),
                                     ),
-                                  ),
-                                )
-                              : null,
+                                  )
+                                : null,
+                          ),
                         ),
                       ),
-                    ),
               ],
             ),
           )

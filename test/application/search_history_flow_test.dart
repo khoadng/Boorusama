@@ -10,14 +10,19 @@ import 'package:material_ui/material_ui.dart' show ListTile;
 import 'package:sqlite3/sqlite3.dart';
 
 // Project imports:
+import 'package:boorusama/core/cache/misc_data_store.dart';
 import 'package:boorusama/core/search/histories/src/data/repo_sqlite.dart';
+import 'package:boorusama/core/search/landing/landing.dart';
 import 'package:boorusama/core/search/histories/src/widgets/full_history_view.dart';
 import 'package:boorusama/core/search/histories/src/widgets/search_history_section.dart';
 import 'package:boorusama/core/search/search/src/widgets/desktop_search_bar.dart';
+import 'package:boorusama/core/search/search/src/widgets/add_tag_button.dart';
+import 'package:boorusama/core/search/search/src/widgets/favorite_tags_section.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_app_bar.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_button.dart';
 import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart';
 
+import '../support/fakes/memory_repositories.dart';
 import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
 import 'support/fake_booru_backend.dart';
@@ -252,6 +257,63 @@ void main() {
 
     expect(second.history(), ['cat blue_hair']);
   });
+
+  testWidgets(
+    'folded landing sections hide their content and stay folded after '
+    'restarting the app',
+    (tester) async {
+      final db = _openHistoryDb();
+      final misc = MemoryMiscDataStore();
+      final first = await _SearchHistoryApp.mount(tester, db: db, misc: misc);
+      await first.search(['cat']);
+      await first.openSearch();
+
+      await first.toggleSection(LandingSection.history);
+      await first.toggleSection(LandingSection.favorites);
+      expect(first.history(), isEmpty);
+      expect(find.byType(ImportTagButton), findsNothing);
+      await first.harness.teardown(tester);
+
+      final second = await _SearchHistoryApp.mount(
+        tester,
+        db: db,
+        misc: misc,
+      );
+      await second.openSearch();
+      expect(second.history(), isEmpty);
+      expect(find.byType(ImportTagButton), findsNothing);
+
+      await second.toggleSection(LandingSection.history);
+      expect(second.history(), ['cat']);
+    },
+  );
+
+  testWidgets('see all opens the full history while history is folded', (
+    tester,
+  ) async {
+    final app = await _SearchHistoryApp.mount(tester);
+    await app.search(['cat']);
+    await app.openSearch();
+    await app.toggleSection(LandingSection.history);
+
+    await app.openFullHistory();
+
+    expect(app.fullHistory(), ['cat']);
+  });
+
+  testWidgets('editing folded metatags unfolds them first', (tester) async {
+    final app = await _SearchHistoryApp.mount(
+      tester,
+      viewport: kDesktopViewport,
+    );
+    await app.openDesktopSuggestions();
+    await app.toggleSection(LandingSection.metatags);
+    expect(find.byType(AddTagButton), findsNothing);
+
+    await app.tapIcon(Symbols.edit);
+
+    expect(find.byType(AddTagButton), findsOneWidget);
+  });
 }
 
 Database _openHistoryDb() {
@@ -274,6 +336,7 @@ final class _SearchHistoryApp {
   static Future<_SearchHistoryApp> mount(
     WidgetTester tester, {
     Database? db,
+    MiscDataStore? misc,
     Size viewport = kMobileViewport,
   }) async {
     final backend = FakeBooruBackend();
@@ -284,6 +347,7 @@ final class _SearchHistoryApp {
         searchHistoryRepository: SearchHistoryRepositorySqlite(
           db: db ?? _openHistoryDb(),
         )..initialize(),
+        miscDataStore: misc,
       ),
       viewportSize: viewport,
     );
@@ -356,6 +420,31 @@ final class _SearchHistoryApp {
     await harness.settle(tester);
   }
 
+  Future<void> openDesktopSuggestions() async {
+    await harness.pumpUntilFound(tester, find.byType(DesktopSearchbar));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DesktopSearchbar),
+        matching: find.byType(EditableText),
+      ),
+    );
+    await harness.settle(tester);
+  }
+
+  Future<void> toggleSection(LandingSection section) async {
+    final title = find.byWidgetPredicate(
+      (widget) => widget is LandingSectionTitle && widget.section == section,
+    );
+    await tester.ensureVisible(title);
+    await tester.tap(title);
+    await harness.settle(tester);
+  }
+
+  Future<void> tapIcon(IconData icon) async {
+    await tester.tap(find.byIcon(icon).first);
+    await harness.settle(tester);
+  }
+
   Future<void> tapText(String text) async {
     await tester.tap(find.text(text).last);
     await harness.settle(tester);
@@ -377,7 +466,7 @@ final class _SearchHistoryApp {
   }
 
   Future<void> openFullHistory() async {
-    await tester.tap(find.byIcon(Symbols.manage_history));
+    await tester.tap(find.text(appStrings(tester).generic.action.view_all));
     await harness.pumpUntilFound(tester, find.byType(FullHistoryView));
     await harness.settle(tester);
   }
