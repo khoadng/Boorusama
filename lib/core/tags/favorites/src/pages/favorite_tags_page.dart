@@ -640,6 +640,7 @@ class _FavoriteTagTile extends ConsumerWidget {
       routeName: 'edit_favorite_tag',
       builder: (context) => EditFavoriteTagSheet(
         initialValue: tag,
+        isEditing: true,
         availableLabels: ref.read(favoriteTagLabelsProvider),
         onSubmit: (updated) async {
           final success = await ref

@@ -5,10 +5,14 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Project imports:
+import 'package:boorusama/core/search/search/src/widgets/search_app_bar.dart';
+import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart';
 import 'package:boorusama/core/tags/favorites/src/pages/edit_favorite_tag_sheet.dart';
 import 'package:boorusama/core/tags/favorites/widgets.dart';
 
 import '../support/boorusama_test_runtime.dart';
+import 'support/app_flow_driver.dart';
+import 'support/app_flow_finders.dart';
 import 'support/fake_booru_backend.dart';
 import 'support/headless_app_harness.dart';
 
@@ -89,4 +93,117 @@ void main() {
       expect(find.text('cat'), findsNothing);
     },
   );
+
+  testWidgets(
+    'a label typed but not added is still saved with the favorite',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(tester);
+      await flow.openFavoritesPage();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(FavoriteTagsPage),
+          matching: find.byIcon(Symbols.add),
+        ),
+      );
+      await tester.pump();
+      await flow.harness.settle(tester);
+
+      final fields = find.descendant(
+        of: find.byType(EditFavoriteTagSheet),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(fields.first, 'cat');
+      await tester.pump();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(EditFavoriteTagSheet),
+          matching: find.byType(KurumiSwitchListTile),
+        ),
+      );
+      await flow.harness.settle(tester);
+      await tester.enterText(fields.last, 'animals');
+      await tester.pump();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(EditFavoriteTagSheet),
+          matching: find.byTooltip('Save'),
+        ),
+      );
+      await flow.harness.pumpUntil(
+        tester,
+        () => flow.repository.tags.isNotEmpty,
+      );
+
+      expect(flow.repository.tags.single.labels, ['animals']);
+    },
+  );
+
+  final operatorCases = ['-dog', '~dog'];
+  for (final tag in operatorCases) {
+    testWidgets(
+      'favoriting the selected search tag $tag saves it as typed',
+      (tester) async {
+        final flow = await _FavoriteFlow.mount(tester);
+        await flow.driver.openSearch();
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(SearchAppBar),
+            matching: find.byType(EditableText),
+          ),
+          tag,
+        );
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await flow.harness.settle(tester);
+
+        await tester.longPress(find.byType(SelectedTagChip));
+        await tester.pump();
+        await flow.harness.pumpUntilFound(
+          tester,
+          find.byType(KurumiContextMenuTile),
+        );
+        await tester.tap(
+          find.text(appStrings(tester).post.detail.add_to_favorites),
+        );
+        await flow.harness.pumpUntil(
+          tester,
+          () => flow.repository.tags.isNotEmpty,
+        );
+
+        expect(flow.repository.tags.single.name, tag);
+      },
+    );
+  }
+}
+
+final class _FavoriteFlow {
+  _FavoriteFlow._(this.tester, this.harness, this.repository)
+    : driver = AppFlowDriver(tester: tester, harness: harness);
+
+  static Future<_FavoriteFlow> mount(WidgetTester tester) async {
+    final backend = FakeBooruBackend();
+    final repository = MemoryFavoriteTagRepository();
+    final harness = await HeadlessAppHarness.mount(
+      tester,
+      booruBackend: backend,
+      runtime: backend.createRuntime(favoriteTagRepository: repository),
+    );
+    await harness.pumpUntilFound(tester, postTile(101));
+    await harness.settle(tester);
+    return _FavoriteFlow._(tester, harness, repository);
+  }
+
+  final WidgetTester tester;
+  final HeadlessAppHarness harness;
+  final MemoryFavoriteTagRepository repository;
+  final AppFlowDriver driver;
+
+  Future<void> openFavoritesPage() async {
+    await tester.tap(find.byIcon(Symbols.menu).first);
+    await tester.pump();
+    await harness.settle(tester);
+    await tester.tap(find.byIcon(Symbols.tag).last);
+    await tester.pump();
+    await harness.pumpUntilFound(tester, find.byType(FavoriteTagsPage));
+    await harness.settle(tester);
+  }
 }

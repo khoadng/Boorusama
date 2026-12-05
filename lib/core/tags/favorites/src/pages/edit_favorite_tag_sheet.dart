@@ -51,9 +51,11 @@ class EditFavoriteTagSheet extends ConsumerStatefulWidget {
     required this.initialValue,
     required this.availableLabels,
     super.key,
+    this.isEditing = false,
   });
 
   final FavoriteTag initialValue;
+  final bool isEditing;
   final List<String> availableLabels;
   final Future<String?> Function(FavoriteTag tag) onSubmit;
 
@@ -105,9 +107,15 @@ class _EditFavoriteTagSheetState extends ConsumerState<EditFavoriteTagSheet> {
       return;
     }
 
+    final pendingLabel = labelController.text.trim();
+
     setState(() {
       errorText = null;
       isSubmitting = true;
+      if (pendingLabel.isNotEmpty) {
+        selectedLabels.add(pendingLabel);
+        labelController.clear();
+      }
     });
 
     final updated = widget.initialValue.copyWith(
@@ -143,7 +151,6 @@ class _EditFavoriteTagSheetState extends ConsumerState<EditFavoriteTagSheet> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Kurumi.themeOf(context).colorScheme;
-    final isEditing = widget.initialValue.name.isNotEmpty;
     final suggestions = widget.availableLabels
         .where((label) => !selectedLabels.contains(label))
         .toList();
@@ -153,7 +160,7 @@ class _EditFavoriteTagSheetState extends ConsumerState<EditFavoriteTagSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         KurumiBottomSheetHeader(
-          title: isEditing
+          title: widget.isEditing
               ? context.t.favorite_tags.editor.edit_title
               : context.t.favorite_tags.add_favorite,
           closeTooltip: context.t.generic.action.cancel,
