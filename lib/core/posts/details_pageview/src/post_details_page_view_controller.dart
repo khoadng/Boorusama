@@ -721,9 +721,6 @@ class PostDetailsPageViewController extends ChangeNotifier {
   }
 }
 
-const kEdgeTurnFraction = 0.3;
-const kEdgeTurnMaxFraction = 0.35;
-
 enum PageEdge { start, end }
 
 typedef EdgePull = ({PageEdge edge, double progress, bool byKey});

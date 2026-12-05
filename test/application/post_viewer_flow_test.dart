@@ -1107,7 +1107,7 @@ void main() {
       }
 
       expect(_viewerPageChip, findsOneWidget);
-      expect(find.text(t.release_to_load), findsOneWidget);
+      expect(find.text(t.page_label(page: 2)), findsOneWidget);
       expect(turnButton, findsNothing);
 
       await gesture.up();

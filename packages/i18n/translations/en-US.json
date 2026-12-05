@@ -1475,8 +1475,6 @@
     "page_label": "Page $page",
     "loading_page": "Loading page $page…",
     "page_failed": "Couldn't load page $page",
-    "pull_to_load": "Pull to load",
-    "release_to_load": "Release to load",
     "click_to_load": "Click to load",
     "press_again_to_load": "Press again to load",
     "next_page": "Next page",

@@ -15,6 +15,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../foundation/mobile.dart';
 import '../../../../foundation/platform.dart';
 import '../../../settings/providers.dart';
+import '../../../widgets/page_turn_pull.dart';
 import '../../slideshow/widgets.dart';
 import 'constants.dart';
 import 'drag_sheet.dart';
@@ -645,7 +646,7 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
   var _edgeDragStartedAtEdge = false;
   var _edgeDragging = false;
   var _edgeDragDistance = 0.0;
-  var _edgeWidth = 0.0;
+  var _edgePull = PageTurnPull.of(0);
 
   bool _onOverscrollIndicator(OverscrollIndicatorNotification notification) {
     final edge = notification.leading ? PageEdge.start : PageEdge.end;
@@ -666,7 +667,13 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
         )) {
           _controller.cancelEdgePull();
         }
-        _edgeWidth = context.size?.width ?? metrics.viewportDimension;
+        _edgePull = PageTurnPull.of(
+          switch ((context.size, useVerticalLayout)) {
+            (final size?, true) => size.height,
+            (final size?, false) => size.width,
+            (null, _) => metrics.viewportDimension,
+          },
+        );
         _edgeDragStartedAtEdge = _isAtStart(metrics) || _isAtEnd(metrics);
         _edgeDragging = true;
       // Both arrive when a drag ends, so release only once.
@@ -720,7 +727,7 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
   );
 
   void _releaseEdgeDrag() {
-    final reach = kEdgeTurnMaxFraction * _edgeWidth;
+    final reach = _edgePull.reach;
     final distance = _edgeDragDistance.clamp(-reach, reach);
     final shift = _edgeShift.value;
     final turning = (_controller.edgePull.value?.progress ?? 0) >= 1;
@@ -761,17 +768,17 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
       return;
     }
 
-    final width = _edgeWidth;
-    if (width == 0) return;
+    final pull = _edgePull;
+    if (pull.trigger == 0) return;
 
     final edge = distance > 0 ? PageEdge.end : PageEdge.start;
-    final fraction = (distance.abs() / width).clamp(0.0, kEdgeTurnMaxFraction);
+    final progress = pull.progressOf(distance);
     final previous = _controller.edgePull.value?.progress ?? 0;
-    _edgeShift.value = fraction * width * distance.sign;
-    _controller.pullPastEdge(edge, fraction / kEdgeTurnFraction);
+    _edgeShift.value = progress * pull.trigger * distance.sign;
+    _controller.pullPastEdge(edge, progress);
 
     if (previous < 1 &&
-        fraction >= kEdgeTurnFraction &&
+        progress >= 1 &&
         ref.read(hapticFeedbackLevelProvider).isBalanceAndAbove) {
       HapticFeedback.selectionClick();
     }
