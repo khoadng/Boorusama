@@ -28,7 +28,6 @@ import 'package:boorusama/core/tags/favorites/src/pages/edit_favorite_tag_sheet.
 import 'package:boorusama/core/tags/favorites/src/widgets/favorite_tag_label_selector_field.dart';
 import 'package:boorusama/core/search/search/src/views/search_landing_view.dart';
 import 'package:boorusama/core/search/search/src/widgets/desktop_search_bar.dart';
-import 'package:boorusama/core/search/suggestions/tag_suggestion_items.dart';
 import 'package:boorusama/core/search/suggestions/tag_suggestion_item.dart';
 import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_app_bar.dart';
@@ -251,7 +250,7 @@ void main() {
       );
       tester.state<EditableTextState>(field).widget.focusNode.requestFocus();
       await tester.enterText(field, 'cat');
-      await keys.harness.pumpUntilFound(tester, find.byType(TagSuggestionItem));
+      await keys.harness.pumpUntilFound(tester, _tagSuggestions);
       await keys.harness.settle(tester);
 
       await keys.arrow(TraversalDirection.down);
@@ -678,8 +677,12 @@ void main() {
       final close = _iconButton(Symbols.close);
 
       await tester.tapAt(tester.getCenter(find.byType(OriginalImagePage)));
-      await keys.harness.settle(tester);
-      expect(close, findsNothing);
+      // A single tap only counts once a double tap can no longer follow.
+      await keys.harness.pumpUntil(
+        tester,
+        () => close.evaluate().isEmpty,
+        description: 'original image viewer controls to hide',
+      );
 
       await keys.arrow(TraversalDirection.down);
       await keys.harness.settle(tester);
@@ -816,7 +819,7 @@ final _searchField = find.descendant(
   matching: find.byType(EditableText),
 );
 
-Finder get _tagSuggestions => find.byType(TagSuggestionItems);
+Finder get _tagSuggestions => find.byType(TagSuggestionItem);
 
 String? _highlightedSuggestion(WidgetTester tester) => tester
     .widgetList<KurumiListboxItem>(find.byType(KurumiListboxItem))
@@ -1048,6 +1051,7 @@ Future<KeyboardFlowDriver> _mountOnTv(
     booruBackend: backend,
     runtime: backend.createRuntime(globalBlacklistedTagRepository: blacklist),
     viewportSize: viewport,
+    loadImages: true,
     additionalOverrides: [
       changelogRepositoryProvider.overrideWith(
         (ref) => _FakeChangelogRepository(showChangelog: showChangelog),

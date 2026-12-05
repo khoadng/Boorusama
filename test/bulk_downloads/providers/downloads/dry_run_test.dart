@@ -414,6 +414,7 @@ void main() {
         CancelToken(),
         DownloadTestConstants.defaultConfigs.copyWith(
           fileNameBuilder: mockBuilder,
+          asyncTokenDelay: Duration.zero,
         ),
         shouldContinue: () async => true,
         onPageProgress: (_) async {},

@@ -27,6 +27,7 @@ import 'package:boorusama/core/posts/details/widgets.dart';
 import 'package:boorusama/core/posts/listing/widgets.dart';
 
 import 'fake_booru_backend.dart';
+import 'memory_image_cache_manager.dart';
 import 'soft_keyboard.dart';
 
 export 'soft_keyboard.dart';
@@ -41,6 +42,7 @@ final class HeadlessAppHarness {
     List<Override> additionalOverrides = const [],
     Size? viewportSize,
     TestPhone? phone,
+    bool loadImages = false,
   }) {
     final backend = booruBackend ?? FakeBooruBackend();
     return HeadlessAppHarness._(
@@ -49,6 +51,7 @@ final class HeadlessAppHarness {
       additionalOverrides,
       viewportSize,
       phone,
+      loadImages,
     );
   }
 
@@ -58,6 +61,7 @@ final class HeadlessAppHarness {
     this.additionalOverrides,
     this.viewportSize,
     this.phone,
+    this.loadImages,
   );
 
   /// Creates a harness, registers its teardown, and mounts the app.
@@ -68,6 +72,7 @@ final class HeadlessAppHarness {
     List<Override> additionalOverrides = const [],
     Size? viewportSize,
     TestPhone? phone,
+    bool loadImages = false,
   }) async {
     final harness = HeadlessAppHarness(
       runtime: runtime,
@@ -75,6 +80,7 @@ final class HeadlessAppHarness {
       additionalOverrides: additionalOverrides,
       viewportSize: viewportSize,
       phone: phone,
+      loadImages: loadImages,
     );
     addTearDown(() => harness.teardown(tester));
     _stubDownloaderChannel(tester);
@@ -98,6 +104,13 @@ final class HeadlessAppHarness {
 
   /// Phone whose on-screen keyboard follows the app's text input.
   final TestPhone? phone;
+
+  /// Lets images finish loading: they are cached in memory instead of on
+  /// disk, and real time passes while settling for them to decode, since
+  /// both disk writes and decoding happen outside the fake clock. Without
+  /// it, an image keeps its placeholder, and any spinner in it, forever.
+  /// Only for tests that serve every image from a fake client.
+  final bool loadImages;
   SoftKeyboard? _keyboard;
   var _didTearDown = false;
 
@@ -133,10 +146,12 @@ final class HeadlessAppHarness {
             (ref) => Future.value(const []),
           ),
           defaultImageCacheManagerProvider.overrideWith((ref) {
-            final manager = DefaultImageCacheManager(
-              cacheRootPathProvider: () =>
-                  Future.value(_imageCacheDirectory.path),
-            );
+            final manager = loadImages
+                ? MemoryImageCacheManager()
+                : DefaultImageCacheManager(
+                    cacheRootPathProvider: () =>
+                        Future.value(_imageCacheDirectory.path),
+                  );
             ref.onDispose(manager.dispose);
             return manager;
           }),
@@ -156,6 +171,7 @@ final class HeadlessAppHarness {
   }) async {
     for (var i = 0; i < maxPumps; i++) {
       _keyboard?.sync();
+      if (loadImages) await _decodePendingImages(tester);
       await tester.pump(step);
       final keyboardSettled = switch (_keyboard) {
         final keyboard? => keyboard.isShown == tester.testTextInput.isVisible,
@@ -163,6 +179,13 @@ final class HeadlessAppHarness {
       };
       if (!tester.binding.hasScheduledFrame && keyboardSettled) return;
     }
+  }
+
+  static Future<void> _decodePendingImages(WidgetTester tester) async {
+    if (PaintingBinding.instance.imageCache.pendingImageCount == 0) return;
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
   }
 
   Future<void> pumpUntilFound(
