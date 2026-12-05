@@ -17,6 +17,9 @@ import 'package:shelf/shelf.dart' as shelf;
 // Project imports:
 import 'package:boorusama/core/app_scope.dart';
 import 'package:boorusama/core/backups/preparation/version_checking.dart';
+import 'package:boorusama/core/backups/servers/server.dart';
+import 'package:boorusama/core/backups/transfer/export/export_data_page.dart';
+import 'package:boorusama/core/backups/types.dart';
 import 'package:boorusama/core/backups/types/backup_data_source.dart';
 import 'package:boorusama/core/backups/widgets/backup_restore_tile.dart';
 import 'package:boorusama/core/backups/widgets/data_transfer_card.dart';
@@ -28,6 +31,7 @@ import 'package:boorusama/core/settings/types.dart';
 import 'package:boorusama/core/tags/favorites/types.dart';
 import 'package:boorusama/foundation/applock/types.dart';
 import 'package:boorusama/foundation/filesystem.dart';
+import 'package:boorusama/foundation/networking.dart';
 import 'package:boorusama/foundation/platform.dart';
 
 import '../support/boorusama_test_runtime.dart';
@@ -253,6 +257,40 @@ void main() {
       );
     },
   );
+  testWidgets(
+    'sending data broadcasts this device and stops when leaving the page',
+    (tester) async {
+      final server = _FakeTransferServer();
+      final backend = FakeBooruBackend();
+      final harness = await HeadlessAppHarness.mount(
+        tester,
+        booruBackend: backend,
+        additionalOverrides: [
+          deterministicFaviconDioOverride(),
+          deterministicImageDioOverride(),
+          dataSyncServerProvider.overrideWithValue(server),
+          connectedToWifiProvider.overrideWithValue(true),
+          localIPAddressProvider.overrideWith((_) => '192.168.1.24'),
+        ],
+        runtime: backend.createRuntime(platform: AppPlatform.android),
+      );
+      await harness.settle(tester);
+      await _openBackupAndRestore(tester, harness);
+
+      await tester.tap(find.text('Send'));
+      await tester.pump();
+      await harness.pumpUntilFound(tester, find.text('Broadcasting'));
+      expect(find.text('http://192.168.1.24:8765'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await harness.settle(tester);
+
+      expect(find.byType(ExportDataPage), findsNothing);
+      expect(find.byType(BackupAndRestorePage), findsOneWidget);
+      expect(server.isRunning, isFalse);
+    },
+  );
 }
 
 Future<void> _openBackupAndRestore(
@@ -329,4 +367,37 @@ final class _RecordingBackupSource implements BackupDataSource {
   );
 
   static Future<void> _completeImport() async {}
+}
+
+final class _FakeTransferServer implements AppServerInterface {
+  @override
+  var isRunning = false;
+  @override
+  var isBroadcasting = false;
+  @override
+  ServerInfo? serverInfo;
+
+  @override
+  String get serverName => 'Test phone';
+  @override
+  String get appVersion => '4.7.0';
+
+  @override
+  Future<ServerInfo?> startServer(String address) async {
+    isRunning = true;
+    return serverInfo = ServerInfo(host: address, port: 8765);
+  }
+
+  @override
+  Future<void> startBroadcast() async => isBroadcasting = true;
+
+  @override
+  Future<void> stopServer() async {
+    isRunning = false;
+    isBroadcasting = false;
+    serverInfo = null;
+  }
+
+  @override
+  Future<void> dispose() => stopServer();
 }

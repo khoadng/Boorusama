@@ -8,7 +8,7 @@ void goToSyncDataPage(
   BuildContext context, {
   required TransferMode mode,
 }) {
-  Navigator.of(context).push(
+  Navigator.of(context, rootNavigator: true).push(
     CupertinoPageRoute(
       builder: (context) => SyncDataPage(
         mode: mode,

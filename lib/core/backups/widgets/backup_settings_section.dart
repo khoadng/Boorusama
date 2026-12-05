@@ -98,7 +98,7 @@ class BackupSettingsSection extends ConsumerWidget {
         ),
         Center(
           child: TextButton.icon(
-            onPressed: () => Navigator.of(context).push(
+            onPressed: () => Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute(
                 builder: (context) => const ManualBackupPage(),
               ),
