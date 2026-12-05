@@ -164,7 +164,9 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(EditFavoriteTagSheet),
-            matching: find.byTooltip('Add label'),
+            matching: find.byTooltip(
+              appStrings(tester).favorite_tags.editor.add_label,
+            ),
           ),
           c.shown ? findsOneWidget : findsNothing,
         );
