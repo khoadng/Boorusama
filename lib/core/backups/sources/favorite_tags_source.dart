@@ -1,7 +1,7 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../foundation/info/package_info.dart';
@@ -43,7 +43,7 @@ class FavoriteTagsBackupSource extends JsonBackupSource<List<FavoriteTag>> {
     return DefaultBackupTile(
       source: this,
       title: 'Favorite tags',
-      icon: Symbols.favorite,
+      icon: KurumiIcons.favorite.data,
       customActions: const {
         'export_simple': Text('Export (simple)'),
         'import_simple': Text('Import (simple)'),

@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
@@ -109,7 +108,7 @@ class _SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         onTap: controller.disable,
         excludeSemantics: true,
         child: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const KurumiIcon(KurumiIcons.exitSelection),
           onPressed: () => controller.disable(),
         ),
       ),
@@ -125,8 +124,8 @@ class _SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                 onPressed: () {
                   controller.deselectAll();
                 },
-                icon: Icon(
-                  Symbols.select_all,
+                icon: KurumiIcon(
+                  KurumiIcons.selectAll,
                   color: Kurumi.themeOf(context).colorScheme.primary,
                 ),
               ),
@@ -145,7 +144,7 @@ class _SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
                     List.generate(count, (index) => index),
                   );
                 },
-                icon: const Icon(Symbols.select_all),
+                icon: const KurumiIcon(KurumiIcons.selectAll),
               ),
             ),
       ],

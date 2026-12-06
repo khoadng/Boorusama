@@ -4,7 +4,6 @@ import 'package:foundation/widgets.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:reorderables/reorderables.dart';
 
 // Project imports:
@@ -326,6 +325,6 @@ mixin BooruSelectorActionMixin<T extends ConsumerStatefulWidget>
   Widget get addButton => IconButton(
     splashRadius: 20,
     onPressed: () => goToAddBooruConfigPage(ref),
-    icon: const Icon(Symbols.add),
+    icon: const KurumiIcon(KurumiIcons.add),
   );
 }

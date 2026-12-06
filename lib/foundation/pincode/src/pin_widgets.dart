@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import 'pin_controller.dart';
@@ -358,8 +358,8 @@ class _PinPadSurface extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (showLockIcon) ...[
-          Icon(
-            Symbols.lock,
+          KurumiIcon(
+            KurumiIcons.lock,
             size: 64,
             color: accentColor,
           ),
@@ -586,7 +586,7 @@ class _PinKeypad extends StatelessWidget {
                 Expanded(
                   child: IconButton(
                     onPressed: enabled ? onDelete : null,
-                    icon: const Icon(Icons.backspace_outlined),
+                    icon: const KurumiIcon(KurumiIcons.pinBackspace),
                   ),
                 ),
               ],

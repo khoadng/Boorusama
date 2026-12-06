@@ -4,7 +4,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:readmore/readmore.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -90,16 +89,16 @@ class SimpleDownloadTile extends ConsumerWidget {
                     data: (value) => value
                         ? IconButton(
                             onPressed: () => onResumeFailed.call(),
-                            icon: const Icon(
-                              Symbols.refresh,
-                              fill: 1,
+                            icon: const KurumiIcon(
+                              KurumiIcons.refresh,
+                              filled: true,
                             ),
                           )
                         : IconButton(
                             onPressed: () => onRestart.call(),
-                            icon: const Icon(
-                              Symbols.refresh,
-                              fill: 1,
+                            icon: const KurumiIcon(
+                              KurumiIcons.refresh,
+                              filled: true,
                             ),
                           ),
                     loading: () => const Center(
@@ -113,20 +112,20 @@ class SimpleDownloadTile extends ConsumerWidget {
                   ),
             TaskStatus.paused => IconButton(
               onPressed: () => onResume.call(),
-              icon: const Icon(
-                Symbols.play_arrow,
-                fill: 1,
+              icon: const KurumiIcon(
+                KurumiIcons.play,
+                filled: true,
               ),
             ),
             TaskStatus.running => IconButton(
               onPressed: () => onPause(),
-              icon: const Icon(
-                Symbols.pause,
-                fill: 1,
+              icon: const KurumiIcon(
+                KurumiIcons.pause,
+                filled: true,
               ),
             ),
-            TaskStatus.complete => const Icon(
-              Symbols.download_done,
+            TaskStatus.complete => const KurumiIcon(
+              KurumiIcons.downloaded,
               color: Colors.green,
             ),
             TaskStatus.enqueued => const SizedBox.shrink(),
@@ -138,9 +137,9 @@ class SimpleDownloadTile extends ConsumerWidget {
           },
           TaskProgressUpdate _ => IconButton(
             onPressed: () => onPause(),
-            icon: const Icon(
-              Symbols.pause,
-              fill: 1,
+            icon: const KurumiIcon(
+              KurumiIcons.pause,
+              filled: true,
             ),
           ),
         },

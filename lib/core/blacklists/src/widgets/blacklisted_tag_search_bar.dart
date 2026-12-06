@@ -1,6 +1,6 @@
 // Package imports:
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../search/search/widgets.dart';
@@ -50,7 +50,7 @@ class _BlacklistedTagSearchBarState extends State<BlacklistedTagSearchBar> {
                 controller: widget.controller,
                 leading: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Icon(Symbols.search),
+                  child: KurumiIcon(KurumiIcons.search),
                 ),
                 trailing: controller.text.isNotEmpty
                     ? Padding(
@@ -59,7 +59,7 @@ class _BlacklistedTagSearchBarState extends State<BlacklistedTagSearchBar> {
                           customBorder: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Icon(Symbols.clear),
+                          child: const KurumiIcon(KurumiIcons.clear),
                           onTap: () {
                             widget.controller.clear();
                             widget.onSearch();

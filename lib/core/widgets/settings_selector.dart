@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class SettingsSelector<T> extends StatelessWidget {
   const SettingsSelector({
@@ -61,8 +60,8 @@ class SettingsSelector<T> extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(selectedLabel),
-                Icon(
-                  Symbols.keyboard_arrow_down,
+                KurumiIcon(
+                  KurumiIcons.chevronDown,
                   size: 20,
                   color: Kurumi.themeOf(context).iconTheme.color,
                 ),
@@ -246,8 +245,8 @@ class SettingsNavigationTile<T> extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Icon(
-            Symbols.chevron_right,
+          KurumiIcon(
+            KurumiIcons.chevronRight,
             size: 20,
             color: theme.iconTheme.color,
           ),

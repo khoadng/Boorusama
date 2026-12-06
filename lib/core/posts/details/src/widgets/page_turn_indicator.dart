@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/platform.dart';
@@ -111,7 +110,11 @@ class _TurningMessage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: switch (feed.loadState) {
           PostFeedLoadState.failed => [
-            Icon(Symbols.error, color: theme.colorScheme.error, size: 32),
+            KurumiIcon(
+              KurumiIcons.error,
+              color: theme.colorScheme.error,
+              size: 32,
+            ),
             const SizedBox(height: 12),
             Text(t.infinite_scroll.page_failed(page: page), style: textStyle),
             const SizedBox(height: 16),
@@ -275,8 +278,8 @@ class _PullBadge extends StatelessWidget {
 }
 
 IconData _swipeIcon(Axis axis, PageEdge edge) => switch ((axis, edge)) {
-  (Axis.horizontal, PageEdge.start) => Symbols.arrow_back,
-  (Axis.horizontal, PageEdge.end) => Symbols.arrow_forward,
-  (Axis.vertical, PageEdge.start) => Symbols.arrow_downward,
-  (Axis.vertical, PageEdge.end) => Symbols.arrow_upward,
+  (Axis.horizontal, PageEdge.start) => KurumiIcons.back.data,
+  (Axis.horizontal, PageEdge.end) => KurumiIcons.forward.data,
+  (Axis.vertical, PageEdge.start) => KurumiIcons.arrowDown.data,
+  (Axis.vertical, PageEdge.end) => KurumiIcons.arrowUp.data,
 };

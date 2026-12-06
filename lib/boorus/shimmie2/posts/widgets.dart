@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
@@ -119,8 +118,8 @@ class Shimmie2MultiSelectionActions extends ConsumerWidget {
                           controller.disable();
                         }
                       },
-                icon: const FaIcon(
-                  FontAwesomeIcons.heartCirclePlus,
+                icon: const KurumiIcon(
+                  KurumiIcons.bulkFavoriteAdd,
                   size: 20,
                 ),
                 name: context.t.post.action.favorite,
@@ -143,8 +142,8 @@ class Shimmie2MultiSelectionActions extends ConsumerWidget {
                           controller.disable();
                         }
                       },
-                icon: const FaIcon(
-                  FontAwesomeIcons.heartCircleMinus,
+                icon: const KurumiIcon(
+                  KurumiIcons.bulkFavoriteRemove,
                   size: 20,
                 ),
                 name: context.t.post.action.unfavorite,

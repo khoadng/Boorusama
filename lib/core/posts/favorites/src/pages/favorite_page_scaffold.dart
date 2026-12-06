@@ -4,7 +4,6 @@ import 'package:foundation/widgets.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 
 // Project imports:
@@ -59,7 +58,7 @@ class FavoritesPageScaffold<T extends Post> extends ConsumerWidget {
             actions: [
               if (favQueryBuilder != null)
                 IconButton(
-                  icon: const Icon(Symbols.search),
+                  icon: const KurumiIcon(KurumiIcons.search),
                   onPressed: () {
                     goToSearchPage(
                       ref,

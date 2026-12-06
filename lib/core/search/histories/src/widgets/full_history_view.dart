@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../../core/widgets/widgets.dart';
@@ -78,8 +77,8 @@ class FullHistoryView extends ConsumerWidget {
                           minTileHeight: kPreferredLayout.isDesktop ? 0 : null,
                           trailing: IconButton(
                             onPressed: () => notifier.removeHistory(history),
-                            icon: Icon(
-                              Symbols.close,
+                            icon: KurumiIcon(
+                              KurumiIcons.close,
                               color: Kurumi.themeOf(
                                 context,
                               ).colorScheme.hintColor,

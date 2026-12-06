@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../search/search/widgets.dart';
@@ -37,7 +36,7 @@ class MetatagPageScaffold extends StatelessWidget {
             child: BooruSearchBar(
               dense: true,
               backgroundColor: colorScheme.surfaceContainerHighest,
-              leading: const Icon(Symbols.search, size: 20),
+              leading: const KurumiIcon(KurumiIcons.search, size: 20),
               hintText: context.t.search.metatags.search_hint,
               onChanged: onQueryChanged,
             ),
@@ -67,7 +66,7 @@ class _Header extends StatelessWidget {
         children: [
           _HeaderButton(
             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-            icon: Symbols.close,
+            icon: KurumiIcons.close.data,
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           Expanded(
@@ -82,7 +81,7 @@ class _Header extends StatelessWidget {
           switch (onHelp) {
             final help? => _HeaderButton(
               tooltip: context.t.search.metatags.cheatsheet,
-              icon: Symbols.help,
+              icon: KurumiIcons.help.data,
               onPressed: help,
             ),
             null => const SizedBox.square(dimension: 40),

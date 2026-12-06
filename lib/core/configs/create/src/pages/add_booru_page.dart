@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../analytics/providers.dart';
@@ -204,7 +203,7 @@ class _AddBooruPageInternalState extends ConsumerState<AddBooruPageInternal> {
                   ),
                   IconButton(
                     onPressed: Navigator.of(context).pop,
-                    icon: const Icon(Symbols.close),
+                    icon: const KurumiIcon(KurumiIcons.close),
                   ),
                 ],
               ),

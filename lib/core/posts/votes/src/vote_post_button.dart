@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../themes/theme/types.dart';
@@ -25,8 +24,8 @@ class UpvotePostButton extends StatelessWidget {
     return KurumiTooltip(
       message: context.t.post.action.upvote,
       child: IconButton(
-        icon: Icon(
-          Symbols.arrow_upward,
+        icon: KurumiIcon(
+          KurumiIcons.arrowUp,
           color: voteState.isUpvoted ? context.colors.upvoteColor : null,
         ),
         splashRadius: 16,
@@ -56,8 +55,8 @@ class DownvotePostButton extends StatelessWidget {
     return KurumiTooltip(
       message: context.t.post.action.downvote,
       child: IconButton(
-        icon: Icon(
-          Symbols.arrow_downward,
+        icon: KurumiIcon(
+          KurumiIcons.arrowDown,
           color: voteState.isDownvoted ? context.colors.downvoteColor : null,
         ),
         splashRadius: 16,

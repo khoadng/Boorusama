@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
@@ -51,7 +50,7 @@ class DanbooruMultiSelectionActions extends ConsumerWidget {
                     }
                   }
                 : null,
-            icon: const Icon(Symbols.add),
+            icon: const KurumiIcon(KurumiIcons.add),
             name: 'Add to Group'.hc,
           ),
         if (ref.watch(isDevEnvironmentProvider))
@@ -74,7 +73,7 @@ class DanbooruMultiSelectionActions extends ConsumerWidget {
                                   }
                                 }
                               : null,
-                          icon: const Icon(Symbols.edit_square),
+                          icon: const KurumiIcon(KurumiIcons.editRating),
                           name: 'Edit Rating'.hc,
                         )
                       : MultiSelectButton.shrink(),

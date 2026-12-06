@@ -5,7 +5,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/utils/flutter_utils.dart';
@@ -87,8 +86,8 @@ class DownloadTileBuilder extends StatelessWidget {
                     color: Kurumi.themeOf(
                       context,
                     ).colorScheme.tertiaryContainer,
-                    child: const Icon(
-                      Symbols.image,
+                    child: const KurumiIcon(
+                      KurumiIcons.image,
                       color: Colors.white,
                     ),
                   ),

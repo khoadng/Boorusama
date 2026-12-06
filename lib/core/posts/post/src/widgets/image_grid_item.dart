@@ -3,7 +3,6 @@ import 'package:foundation/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 
 // Project imports:
@@ -139,14 +138,14 @@ class ImageGridItem extends StatelessWidget {
           children: [
             ...?leadingIcons,
             if (isGif)
-              const ImageOverlayIcon(
-                icon: Symbols.gif,
+              ImageOverlayIcon(
+                icon: KurumiIcons.gif.data,
                 size: 24,
               )
             else if (isAnimated ?? false)
               if (duration == null || duration < 0)
-                const ImageOverlayIcon(
-                  icon: Symbols.play_circle,
+                ImageOverlayIcon(
+                  icon: KurumiIcons.video.data,
                 )
               else
                 VideoPlayDurationIcon(
@@ -154,11 +153,11 @@ class ImageGridItem extends StatelessWidget {
                   hasSound: hasSound,
                 ),
             if (isTranslated ?? false)
-              const ImageOverlayIcon(icon: Symbols.g_translate),
+              ImageOverlayIcon(icon: KurumiIcons.translated.data),
             if (hasComments ?? false)
-              const ImageOverlayIcon(icon: Symbols.comment),
+              ImageOverlayIcon(icon: KurumiIcons.comment.data),
             if (hasParentOrChildren ?? false)
-              const ImageOverlayIcon(icon: Symbols.photo_library),
+              ImageOverlayIcon(icon: KurumiIcons.multiImage.data),
             if (isAI)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6),

@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:kurumi/kurumi.dart';
 
 // Project imports:
 import '../../../../../../core/comments/widgets.dart';
@@ -26,7 +26,7 @@ class CommentCreatePage extends ConsumerWidget {
 
     return CommentEditorPage(
       initialContent: initialContent,
-      submitIcon: Symbols.send,
+      submitIcon: KurumiIcons.send.data,
       onSubmit: (content) => ref
           .read(danbooruCommentsProvider(config).notifier)
           .send(

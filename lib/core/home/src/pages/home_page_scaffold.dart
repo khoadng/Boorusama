@@ -4,7 +4,6 @@ import 'package:foundation/widgets.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/boot/providers.dart';
@@ -191,8 +190,8 @@ class HomeSideMenu extends ConsumerWidget {
                               HomeNavigationTile(
                                 value: 0,
                                 constraints: constraints,
-                                selectedIcon: Symbols.dashboard,
-                                icon: Symbols.dashboard,
+                                selectedIcon: KurumiIcons.dashboard.data,
+                                icon: KurumiIcons.dashboard.data,
                                 title: context.t.sideMenu.home,
                               ),
                               if (desktopMenuBuilder != null)
@@ -281,43 +280,43 @@ List<Widget> coreDesktopTabBuilder(
       HomeNavigationTile(
         value: _v(1),
         constraints: constraints,
-        selectedIcon: Symbols.search,
-        icon: Symbols.search,
+        selectedIcon: KurumiIcons.search.data,
+        icon: KurumiIcons.search.data,
         title: 'Search',
       ),
     HomeNavigationTile(
       value: _v(2),
       constraints: constraints,
-      selectedIcon: Symbols.bookmark,
-      icon: Symbols.bookmark,
+      selectedIcon: KurumiIcons.bookmark.data,
+      icon: KurumiIcons.bookmark.data,
       title: context.t.sideMenu.your_bookmarks,
     ),
     HomeNavigationTile(
       value: _v(3),
       constraints: constraints,
-      selectedIcon: Symbols.list_alt,
-      icon: Symbols.list_alt,
+      selectedIcon: KurumiIcons.blacklist.data,
+      icon: KurumiIcons.blacklist.data,
       title: context.t.sideMenu.your_blacklist,
     ),
     HomeNavigationTile(
       value: _v(4),
       constraints: constraints,
-      selectedIcon: Symbols.tag,
-      icon: Symbols.tag,
+      selectedIcon: KurumiIcons.tag.data,
+      icon: KurumiIcons.tag.data,
       title: context.t.favorite_tags.title,
     ),
     HomeNavigationTile(
       value: _v(5),
       constraints: constraints,
-      selectedIcon: Symbols.sim_card_download,
-      icon: Symbols.sim_card_download,
+      selectedIcon: KurumiIcons.bulkDownload.data,
+      icon: KurumiIcons.bulkDownload.data,
       title: context.t.sideMenu.bulk_download,
     ),
     HomeNavigationTile(
       value: _v(6),
       constraints: constraints,
-      selectedIcon: Symbols.download,
-      icon: Symbols.download,
+      selectedIcon: KurumiIcons.download.data,
+      icon: KurumiIcons.download.data,
       title: context.t.sideMenu.download_manager,
     ),
     const Divider(),
@@ -325,8 +324,8 @@ List<Widget> coreDesktopTabBuilder(
       HomeNavigationTile(
         value: 99998,
         constraints: constraints,
-        selectedIcon: Symbols.favorite,
-        icon: Symbols.favorite,
+        selectedIcon: KurumiIcons.favorite.data,
+        icon: KurumiIcons.favorite.data,
         title: context.t.donation.donate,
         onTap: () => goToDonationPage(ref),
         forceFillIcon: true,
@@ -336,8 +335,8 @@ List<Widget> coreDesktopTabBuilder(
       HomeNavigationTile(
         value: 99998,
         constraints: constraints,
-        selectedIcon: Symbols.favorite,
-        icon: Symbols.favorite,
+        selectedIcon: KurumiIcons.favorite.data,
+        icon: KurumiIcons.favorite.data,
         title: context.t.premium.get_premium(brand: kPremiumBrandName),
         onTap: () => goToPremiumPage(ref),
         forceFillIcon: true,
@@ -346,8 +345,8 @@ List<Widget> coreDesktopTabBuilder(
     HomeNavigationTile(
       value: 99999,
       constraints: constraints,
-      selectedIcon: Symbols.settings,
-      icon: Symbols.settings,
+      selectedIcon: KurumiIcons.settings.data,
+      icon: KurumiIcons.settings.data,
       title: context.t.sideMenu.settings,
       onTap: () => goToSettingsPage(ref),
     ),

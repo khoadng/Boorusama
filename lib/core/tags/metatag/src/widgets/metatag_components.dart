@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../types/metatag.dart';
@@ -99,7 +98,7 @@ class MetatagFreeNotice extends StatelessWidget {
       child: Row(
         spacing: 8,
         children: [
-          Icon(Symbols.info, size: 16, color: colorScheme.primary),
+          KurumiIcon(KurumiIcons.info, size: 16, color: colorScheme.primary),
           Expanded(
             child: Text(
               context.t.search.metatags_notice,
@@ -296,8 +295,8 @@ class MetatagTile extends StatelessWidget {
                 ),
               ),
               if (selected)
-                Icon(
-                  Symbols.check,
+                KurumiIcon(
+                  KurumiIcons.check,
                   size: 20,
                   color: colorScheme.primary,
                 ),

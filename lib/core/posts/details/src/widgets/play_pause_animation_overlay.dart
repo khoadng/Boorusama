@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../videos/player/widgets.dart';
@@ -26,8 +25,8 @@ class PlayPauseAnimationOverlay extends StatelessWidget {
         return Center(
           child: VideoActionIcon(
             icon: switch (action) {
-              PlayPauseAction.play => Symbols.play_arrow,
-              PlayPauseAction.pause => Symbols.pause,
+              PlayPauseAction.play => KurumiIcons.play.data,
+              PlayPauseAction.pause => KurumiIcons.pause.data,
             },
             progress: progress,
           ),

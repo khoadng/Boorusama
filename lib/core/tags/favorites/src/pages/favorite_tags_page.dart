@@ -4,7 +4,6 @@ import 'package:i18n/i18n.dart';
 import 'package:kurumi/cupertino.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../providers/folded_favorite_groups_notifier.dart';
@@ -41,19 +40,19 @@ class FavoriteTagsPage extends ConsumerWidget {
           IconButton(
             tooltip: context.t.favorite_tags.manage_labels,
             onPressed: () => _goToLabelsPage(context),
-            icon: const Icon(Symbols.format_list_bulleted, size: 20),
+            icon: const KurumiIcon(KurumiIcons.bulletedList, size: 20),
           ),
           KurumiPopupMenuButton(
             items: [
               KurumiPopupMenuItem(
                 title: Text(context.t.settings.backup_and_restore.import),
-                icon: const Icon(Symbols.upload),
+                icon: const KurumiIcon(KurumiIcons.upload),
                 onTap: () => showFavoriteImport(context, ref),
               ),
               if (allTags.isNotEmpty)
                 KurumiPopupMenuItem(
                   title: Text(context.t.settings.backup_and_restore.export),
-                  icon: const Icon(Symbols.download),
+                  icon: const KurumiIcon(KurumiIcons.download),
                   onTap: () => showFavoriteExport(context, ref),
                 ),
             ],
@@ -63,7 +62,7 @@ class FavoriteTagsPage extends ConsumerWidget {
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddSheet(context, ref),
         tooltip: context.t.favorite_tags.add_favorite,
-        child: const Icon(Symbols.add),
+        child: const KurumiIcon(KurumiIcons.add),
       ),
       body: FavoriteTagsFilterScope(
         initialValue: ref.watch(selectedFavoriteTagLabelProvider),
@@ -183,7 +182,7 @@ class _SearchAndFilterControls extends StatelessWidget {
             hintText: context.t.favorite_tags.search_hint,
             leading: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Icon(Symbols.search),
+              child: KurumiIcon(KurumiIcons.search),
             ),
             onChanged: onQueryChanged,
           ),
@@ -479,8 +478,8 @@ class _FavoriteTagGroup extends ConsumerWidget {
               height: 48,
               child: Row(
                 children: [
-                  Icon(
-                    folded ? Symbols.chevron_right : Symbols.expand_more,
+                  KurumiIcon(
+                    folded ? KurumiIcons.chevronRight : KurumiIcons.expand,
                     size: 20,
                     color: colorScheme.outline,
                   ),
@@ -591,17 +590,17 @@ class _FavoriteTagTile extends ConsumerWidget {
           items: [
             KurumiPopupMenuItem(
               title: Text(context.t.generic.action.edit),
-              icon: const Icon(Symbols.edit),
+              icon: const KurumiIcon(KurumiIcons.edit),
               onTap: () => _edit(context, ref),
             ),
             KurumiPopupMenuItem(
               title: Text(context.t.favorite_tags.copy_exact_value),
-              icon: const Icon(Symbols.content_copy),
+              icon: const KurumiIcon(KurumiIcons.copy),
               onTap: () => AppClipboard.copyWithDefaultToast(context, tag.name),
             ),
             KurumiPopupMenuItem(
               title: Text(context.t.generic.action.delete),
-              icon: const Icon(Symbols.delete),
+              icon: const KurumiIcon(KurumiIcons.delete),
               onTap: () => _delete(context, ref),
             ),
           ],

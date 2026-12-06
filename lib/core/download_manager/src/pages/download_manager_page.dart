@@ -4,7 +4,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:selection_mode/selection_mode.dart';
 import 'package:share_plus/share_plus.dart';
@@ -119,7 +118,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage> {
             actions: [
               if (isDefaultGroup)
                 IconButton(
-                  icon: const Icon(Icons.settings),
+                  icon: const KurumiIcon(KurumiIcons.downloadManagerSettings),
                   onPressed: () {
                     openDownloadSettingsPage(ref);
                   },
@@ -249,7 +248,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage> {
                                   );
                                 }
                               : null,
-                          icon: const Icon(Symbols.share),
+                          icon: const KurumiIcon(KurumiIcons.share),
                           name: context.t.post.action.share,
                         ),
                       ],

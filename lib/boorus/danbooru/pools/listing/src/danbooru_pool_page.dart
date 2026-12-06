@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 // Project imports:
@@ -42,7 +41,7 @@ class DanbooruPoolPage extends ConsumerWidget {
                       onPressed: () {
                         goToPoolSearchPage(ref);
                       },
-                      icon: const Icon(Symbols.search),
+                      icon: const KurumiIcon(KurumiIcons.search),
                     ),
                   ],
                 ),

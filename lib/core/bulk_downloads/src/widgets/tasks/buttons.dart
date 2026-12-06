@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
@@ -67,8 +66,8 @@ class _StopDryRunButton extends ConsumerWidget {
     final sessionId = session.id;
 
     return _ActionButton(
-      icon: const FaIcon(
-        FontAwesomeIcons.forward,
+      icon: const KurumiIcon(
+        KurumiIcons.taskSkipDryRun,
       ),
       onPressed: () {
         ref.read(bulkDownloadProvider.notifier).stopDryRun(sessionId);
@@ -90,8 +89,8 @@ class _StartPendingButton extends ConsumerWidget {
     final notifier = ref.watch(bulkDownloadProvider.notifier);
 
     return _ActionButton(
-      icon: const FaIcon(
-        FontAwesomeIcons.play,
+      icon: const KurumiIcon(
+        KurumiIcons.taskStart,
       ),
       onPressed: () {
         notifier.startPendingSession(sessionId);
@@ -147,8 +146,8 @@ class _CancelAllButton extends ConsumerWidget {
     final sessionId = session.id;
 
     return _ActionButton(
-      icon: const FaIcon(
-        FontAwesomeIcons.stop,
+      icon: const KurumiIcon(
+        KurumiIcons.taskCancel,
       ),
       onPressed: () {
         ref.read(bulkDownloadProvider.notifier).cancelSession(sessionId);
@@ -169,8 +168,8 @@ class _PauseAllButton extends ConsumerWidget {
     final sessionId = session.id;
 
     return _ActionButton(
-      icon: const FaIcon(
-        FontAwesomeIcons.pause,
+      icon: const KurumiIcon(
+        KurumiIcons.taskPause,
       ),
       onPressed: () {
         ref.read(bulkDownloadProvider.notifier).pauseSession(sessionId);
@@ -191,8 +190,8 @@ class _SuspendButton extends ConsumerWidget {
     final sessionId = session.id;
 
     return _ActionButton(
-      icon: const FaIcon(
-        FontAwesomeIcons.solidFloppyDisk,
+      icon: const KurumiIcon(
+        KurumiIcons.taskSuspend,
       ),
       onPressed: () {
         ref.read(bulkDownloadProvider.notifier).suspendSession(sessionId);
@@ -213,8 +212,8 @@ class _ResumeSuspensionButton extends ConsumerWidget {
     final sessionId = session.id;
 
     return _ActionButton(
-      icon: const FaIcon(
-        FontAwesomeIcons.play,
+      icon: const KurumiIcon(
+        KurumiIcons.taskStart,
       ),
       onPressed: () {
         ref
@@ -250,8 +249,8 @@ class _ResumeAllButton extends ConsumerWidget {
     final sessionId = session.id;
 
     return _ActionButton(
-      icon: const FaIcon(
-        FontAwesomeIcons.play,
+      icon: const KurumiIcon(
+        KurumiIcons.taskStart,
       ),
       onPressed: () {
         ref

@@ -4,7 +4,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../../core/widgets/widgets.dart';
@@ -42,14 +41,14 @@ class ForumCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (isSticky)
-                    Icon(
-                      Symbols.push_pin,
+                    KurumiIcon(
+                      KurumiIcons.pin,
                       size: 20,
                       color: Kurumi.themeOf(context).colorScheme.hintColor,
                     ),
                   if (isLocked)
-                    Icon(
-                      Symbols.lock_outline,
+                    KurumiIcon(
+                      KurumiIcons.locked,
                       size: 20,
                       color: Kurumi.themeOf(context).colorScheme.hintColor,
                     ),

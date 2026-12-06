@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../providers/sound_provider.dart';
@@ -25,9 +24,9 @@ class SoundControlButton extends ConsumerWidget {
       padding: padding ?? EdgeInsets.zero,
       backgroundColor: Colors.transparent,
       onPressed: notifier.toggle,
-      icon: Icon(
-        soundOn ? Symbols.volume_up : Symbols.volume_off,
-        fill: 1,
+      icon: KurumiIcon(
+        soundOn ? KurumiIcons.sound : KurumiIcons.mute,
+        filled: true,
       ),
     );
   }

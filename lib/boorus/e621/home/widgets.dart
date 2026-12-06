@@ -2,8 +2,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/cupertino.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../core/configs/config/providers.dart';
@@ -31,7 +31,7 @@ class _E621HomePageState extends ConsumerState<E621HomePage> {
     return HomePageScaffold(
       mobileMenu: [
         SideMenuTile(
-          icon: const Icon(Symbols.explore),
+          icon: const KurumiIcon(KurumiIcons.explore),
           title: Text(context.t.explore.popular),
           onTap: () => Navigator.of(context).push(
             CupertinoPageRoute(
@@ -47,7 +47,7 @@ class _E621HomePageState extends ConsumerState<E621HomePage> {
         ),
         if (loginDetails.hasLogin()) ...[
           SideMenuTile(
-            icon: const Icon(Symbols.favorite),
+            icon: const KurumiIcon(KurumiIcons.favorite),
             title: Text(context.t.profile.favorites),
             onTap: () => goToFavoritesPage(ref),
           ),
@@ -57,16 +57,16 @@ class _E621HomePageState extends ConsumerState<E621HomePage> {
         HomeNavigationTile(
           value: 1,
           constraints: constraints,
-          selectedIcon: Symbols.explore,
-          icon: Symbols.explore,
+          selectedIcon: KurumiIcons.explore.data,
+          icon: KurumiIcons.explore.data,
           title: context.t.explore.popular,
         ),
         if (loginDetails.hasLogin()) ...[
           HomeNavigationTile(
             value: 2,
             constraints: constraints,
-            selectedIcon: Symbols.favorite,
-            icon: Symbols.favorite,
+            selectedIcon: KurumiIcons.favorite.data,
+            icon: KurumiIcons.favorite.data,
             title: context.t.profile.favorites,
           ),
         ],

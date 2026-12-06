@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 // Package imports:
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 class ProtectionOverlay extends StatefulWidget {
@@ -74,7 +75,7 @@ class _ProtectionOverlayState extends State<ProtectionOverlay> {
   Widget _buildHeader() {
     return Row(
       children: [
-        const Icon(Icons.security, color: Colors.white),
+        const KurumiIcon(KurumiIcons.protectionActive, color: Colors.white),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -87,7 +88,10 @@ class _ProtectionOverlayState extends State<ProtectionOverlay> {
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.close, color: Colors.white),
+          icon: const KurumiIcon(
+            KurumiIcons.protectionClose,
+            color: Colors.white,
+          ),
           onPressed: widget.onCancel,
         ),
       ],
@@ -99,7 +103,7 @@ class _ProtectionOverlayState extends State<ProtectionOverlay> {
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         children: [
-          const Icon(Icons.block, color: Colors.orange),
+          const KurumiIcon(KurumiIcons.protectionBlocked, color: Colors.orange),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

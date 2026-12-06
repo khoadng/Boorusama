@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 enum PageTurn { previous, next }
 
@@ -31,10 +30,10 @@ class PageTurnChip extends StatelessWidget {
           )
         : Icon(
             switch ((turn, axis)) {
-              (PageTurn.previous, Axis.horizontal) => Symbols.arrow_back,
-              (PageTurn.next, Axis.horizontal) => Symbols.arrow_forward,
-              (PageTurn.previous, Axis.vertical) => Symbols.arrow_upward,
-              (PageTurn.next, Axis.vertical) => Symbols.arrow_downward,
+              (PageTurn.previous, Axis.horizontal) => KurumiIcons.back.data,
+              (PageTurn.next, Axis.horizontal) => KurumiIcons.forward.data,
+              (PageTurn.previous, Axis.vertical) => KurumiIcons.arrowUp.data,
+              (PageTurn.next, Axis.vertical) => KurumiIcons.arrowDown.data,
             },
             color: colorScheme.onSurface,
             size: 16,

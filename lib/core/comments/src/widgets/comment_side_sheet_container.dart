@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class CommentSideSheetContainer extends StatelessWidget {
   const CommentSideSheetContainer({
@@ -41,7 +40,7 @@ class CommentSideSheetContainer extends StatelessWidget {
                   child: InkWell(
                     borderRadius: const BorderRadius.all(Radius.circular(20)),
                     onTap: Navigator.of(context).pop,
-                    child: const Icon(Symbols.close),
+                    child: const KurumiIcon(KurumiIcons.close),
                   ),
                 ),
                 const SizedBox(width: 8),

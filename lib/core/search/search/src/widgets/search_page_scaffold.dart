@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 import 'package:selection_mode/selection_mode.dart';
 
@@ -403,7 +402,7 @@ class DefaultTrailingSearchButton extends StatelessWidget {
                               controller.changeState(SearchState.initial);
                             }
                           },
-                          icon: const Icon(Symbols.add),
+                          icon: const KurumiIcon(KurumiIcons.add),
                         ),
                       )
                     : const SizedBox.shrink(),

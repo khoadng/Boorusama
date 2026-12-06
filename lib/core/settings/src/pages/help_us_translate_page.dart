@@ -3,8 +3,8 @@ import 'package:extended_image/extended_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/info/app_info.dart';
@@ -35,8 +35,8 @@ class HelpUseTranslatePage extends ConsumerWidget {
         actions: [
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(
-              Symbols.close,
+            icon: const KurumiIcon(
+              KurumiIcons.close,
               size: 24,
             ),
           ),

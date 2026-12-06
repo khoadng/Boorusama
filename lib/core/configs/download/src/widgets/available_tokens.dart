@@ -38,8 +38,8 @@ class AvailableTokens extends ConsumerWidget {
             visualDensity: VisualDensity.compact,
             label: Text(token.name),
             avatar: token.type == TokenType.async
-                ? const Icon(
-                    Icons.access_time,
+                ? const KurumiIcon(
+                    KurumiIcons.asyncToken,
                   )
                 : null,
             onPressed: () {

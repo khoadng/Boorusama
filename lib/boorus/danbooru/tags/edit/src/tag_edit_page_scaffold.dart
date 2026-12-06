@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../core/configs/config/providers.dart';
@@ -134,7 +133,7 @@ class _TagEditPageScaffoldState extends ConsumerState<TagEditPageScaffold> {
         appBar: AppBar(
           leading: IconButton(
             onPressed: () => _pop(params),
-            icon: const Icon(Symbols.arrow_back),
+            icon: const KurumiIcon(KurumiIcons.back),
           ),
           actions: [
             widget.submitButton,

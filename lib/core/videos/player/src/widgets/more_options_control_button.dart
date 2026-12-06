@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/platform.dart';
@@ -121,9 +120,9 @@ class DesktopVideoOptionButton extends StatelessWidget {
             ),
           );
         },
-        child: const Icon(
-          Symbols.settings,
-          fill: 1,
+        child: const KurumiIcon(
+          KurumiIcons.settings,
+          filled: true,
         ),
       ),
     );
@@ -184,9 +183,9 @@ class MobileVideoOptionsButton extends ConsumerWidget {
             ),
           ),
           child: const KurumiHoverAwareContainer(
-            child: Icon(
-              Symbols.settings,
-              fill: 1,
+            child: KurumiIcon(
+              KurumiIcons.settings,
+              filled: true,
             ),
           ),
         ),

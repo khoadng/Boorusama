@@ -1,6 +1,6 @@
 // Package imports:
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class CenterPlayButton extends StatelessWidget {
   const CenterPlayButton({
@@ -46,7 +46,7 @@ class CenterPlayButton extends StatelessWidget {
                   iconSize: 32,
                   padding: const EdgeInsets.all(12),
                   icon: isFinished
-                      ? Icon(Symbols.replay, color: iconColor)
+                      ? KurumiIcon(KurumiIcons.replay, color: iconColor)
                       : AnimatedPlayPause(
                           color: iconColor,
                           playing: isPlaying,

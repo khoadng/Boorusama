@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../core/widgets/widgets.dart';
@@ -28,7 +27,7 @@ class PoolOptionsHeader extends ConsumerWidget {
         vertical: 12,
       ),
       child: ChoiceOptionSelectorList(
-        icon: const Icon(Symbols.sort),
+        icon: const KurumiIcon(KurumiIcons.sort),
         options: DanbooruPoolOrder.values,
         hasNullOption: false,
         optionLabelBuilder: (value) =>

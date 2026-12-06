@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../boorus/engine/providers.dart';
@@ -52,7 +51,7 @@ class DefaultImagePreviewQuickActions extends ConsumerWidget {
                     padding: const EdgeInsets.all(4),
                     tooltip: '${context.t.post.action.view_artist}: $artist',
                     onPressed: () => goToArtistPage(ref, artist),
-                    icon: const Icon(Symbols.person),
+                    icon: const KurumiIcon(KurumiIcons.person),
                   ),
                 ),
       };
@@ -86,7 +85,7 @@ class _ThumbnailDownloadButton extends ConsumerWidget {
       padding: const EdgeInsets.all(4),
       tooltip: context.t.download.download,
       onPressed: () => notifier.download(post),
-      icon: const Icon(Symbols.download),
+      icon: const KurumiIcon(KurumiIcons.download),
     );
   }
 }

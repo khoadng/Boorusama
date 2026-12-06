@@ -2,6 +2,7 @@
 import 'package:flutter/foundation.dart';
 
 // Package imports:
+import 'package:kurumi/kurumi.dart';
 import 'package:material_ui/material_ui.dart';
 
 void initializeRuntimeErrorWidget() {
@@ -32,8 +33,8 @@ class _RuntimeErrorWidget extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.error_outline,
+                  const KurumiIcon(
+                    KurumiIcons.runtimeError,
                     color: Color(0xFFFFB4AB),
                     size: 40,
                   ),

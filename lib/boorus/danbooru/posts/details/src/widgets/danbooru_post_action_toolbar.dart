@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
@@ -137,13 +138,13 @@ class DanbooruPostActionToolbar extends ConsumerWidget {
               ),
               if (hasLogin)
                 SimpleButtonData(
-                  icon: Icons.folder_special,
+                  icon: KurumiIcons.postFavoriteGroup.data,
                   title: context.t.post.action.add_to_favorite_group,
                   onPressed: () =>
                       goToAddToFavoriteGroupSelectionPage(context, [post]),
                 ),
               SimpleButtonData(
-                icon: Icons.history,
+                icon: KurumiIcons.postHistory.data,
                 title: context.t.post.action.view_tag_history,
                 onPressed: () => goToPostVersionPage(ref, post),
               ),

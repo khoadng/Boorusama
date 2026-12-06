@@ -97,7 +97,7 @@ class PremiumPage extends ConsumerWidget {
                 top: 4,
                 right: 8,
                 child: IconButton(
-                  icon: const Icon(Icons.close),
+                  icon: const KurumiIcon(KurumiIcons.closePremium),
                   onPressed: () {
                     Navigator.of(context).pop();
                   },

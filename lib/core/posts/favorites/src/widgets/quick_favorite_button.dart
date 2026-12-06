@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../configs/config/providers.dart';
@@ -54,7 +53,7 @@ class QuickFavoriteButton extends ConsumerWidget {
           },
           builder: (isLiked) {
             return Icon(
-              isLiked ? Symbols.favorite : Symbols.favorite,
+              isLiked ? KurumiIcons.favorite.data : KurumiIcons.favorite.data,
               color: isLiked
                   ? context.colors.upvoteColor
                   : context.extendedColorScheme.onSurfaceContainerOverlay,

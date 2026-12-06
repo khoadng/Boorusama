@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/widgets.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -316,18 +315,18 @@ class _PostDetailPageScaffoldState<T extends Post>
         itemCount: posts.length,
         leftActions: [
           KurumiCircularIconButton(
-            icon: const Icon(
-              Symbols.home,
-              fill: 1,
+            icon: const KurumiIcon(
+              KurumiIcons.home,
+              filled: true,
             ),
             onPressed: () => goToHomePage(ref),
           ),
           const SizedBox(width: 8),
           if (widget.controller.dislclaimer != null)
             KurumiCircularIconButton(
-              icon: const Icon(
-                Symbols.warning,
-                fill: 1,
+              icon: const KurumiIcon(
+                KurumiIcons.warning,
+                filled: true,
               ),
               onPressed: () => Kurumi.showAppModalBarBottomSheet(
                 context: context,

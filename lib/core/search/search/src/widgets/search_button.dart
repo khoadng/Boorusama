@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class SearchButton extends ConsumerWidget {
   const SearchButton({
@@ -20,7 +19,7 @@ class SearchButton extends ConsumerWidget {
         ? FloatingActionButton(
             onPressed: onSearch,
             heroTag: null,
-            child: const Icon(Symbols.search),
+            child: const KurumiIcon(KurumiIcons.search),
           )
         : const SizedBox.shrink();
   }
@@ -52,8 +51,8 @@ class SearchButton2 extends StatelessWidget {
           onTap: onTap,
           child: Container(
             margin: const EdgeInsets.all(4),
-            child: Icon(
-              Symbols.search,
+            child: KurumiIcon(
+              KurumiIcons.search,
               color: Kurumi.themeOf(context).colorScheme.onPrimary,
             ),
           ),

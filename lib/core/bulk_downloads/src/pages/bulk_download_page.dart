@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../providers/bulk_download_notifier.dart';
@@ -56,7 +55,7 @@ class BulkDownloadPageInternal extends StatelessWidget {
                 icon: Badge(
                   isLabelVisible: hasUnseen,
                   smallSize: 8,
-                  child: const Icon(Symbols.history),
+                  child: const KurumiIcon(KurumiIcons.history),
                 ),
                 onPressed: () {
                   goToBulkDownloadCompletedPage(ref);
@@ -68,7 +67,7 @@ class BulkDownloadPageInternal extends StatelessWidget {
           Consumer(
             builder: (_, ref, _) {
               return IconButton(
-                icon: const Icon(Symbols.bookmark),
+                icon: const KurumiIcon(KurumiIcons.bookmark),
                 onPressed: () {
                   goToBulkDownloadSavedTasksPage(ref);
                 },

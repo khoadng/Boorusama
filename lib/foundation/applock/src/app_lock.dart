@@ -5,8 +5,8 @@ import 'dart:ui';
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../loggers.dart';
@@ -353,8 +353,8 @@ class _BiometricLockSurface extends ConsumerWidget {
                 const SizedBox(height: 16),
                 IconButton(
                   onPressed: authenticating ? null : onUnlock,
-                  icon: Icon(
-                    Symbols.fingerprint,
+                  icon: KurumiIcon(
+                    KurumiIcons.biometrics,
                     size: 72,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -407,7 +407,7 @@ class _UnverifiableLock extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _LockMessage(
-          icon: Symbols.lock,
+          icon: KurumiIcons.lock.data,
           title: appLock.biometric_unavailable,
           message: appLock.unverifiable_description,
         ),

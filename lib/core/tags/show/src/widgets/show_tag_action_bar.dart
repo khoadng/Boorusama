@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
@@ -63,7 +62,7 @@ class ShowTagActionBar extends ConsumerWidget {
                             controller.disable();
                           }
                         : null,
-                    icon: const Icon(Symbols.search),
+                    icon: const KurumiIcon(KurumiIcons.search),
                     name: context.t.tags.actions.search,
                   ),
                   MultiSelectButton(
@@ -74,7 +73,7 @@ class ShowTagActionBar extends ConsumerWidget {
                             controller,
                           )
                         : null,
-                    icon: const Icon(Symbols.content_copy),
+                    icon: const KurumiIcon(KurumiIcons.copy),
                     name: context.t.tags.actions.copy,
                   ),
                   if (onAddToBlacklist != null)
@@ -85,7 +84,7 @@ class ShowTagActionBar extends ConsumerWidget {
                               controller,
                             )
                           : null,
-                      icon: const Icon(Symbols.block),
+                      icon: const KurumiIcon(KurumiIcons.block),
                       name: context.t.tags.actions.blacklist,
                     ),
                   MultiSelectButton(
@@ -95,14 +94,14 @@ class ShowTagActionBar extends ConsumerWidget {
                             controller,
                           )
                         : null,
-                    icon: const Icon(Symbols.block),
+                    icon: const KurumiIcon(KurumiIcons.block),
                     name: context.t.tags.actions.blacklist_global,
                   ),
                   MultiSelectButton(
                     onPressed: tags.isNotEmpty
                         ? () => _addSelectedToFavorites(tags, controller)
                         : null,
-                    icon: const Icon(Symbols.favorite),
+                    icon: const KurumiIcon(KurumiIcons.favorite),
                     name: context.t.post.action.favorite,
                   ),
                 ],

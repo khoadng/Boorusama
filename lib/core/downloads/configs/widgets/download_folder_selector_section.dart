@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/html.dart';
@@ -110,11 +109,11 @@ class _DownloadFolderSelectorSectionState
                   child: !showPath()
                       ? IconButton(
                           onPressed: () => _pickFolder(),
-                          icon: const Icon(Symbols.folder),
+                          icon: const KurumiIcon(KurumiIcons.folder),
                         )
                       : IconButton(
                           onPressed: () => widget.onPathChanged(''),
-                          icon: const Icon(Symbols.clear),
+                          icon: const KurumiIcon(KurumiIcons.clear),
                         ),
                 ),
               ],

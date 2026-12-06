@@ -8,7 +8,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../premiums/providers.dart';
@@ -220,8 +219,8 @@ class _HolidayBanner extends StatelessWidget {
       color: colorScheme.primaryContainer,
       child: Row(
         children: [
-          Icon(
-            Symbols.celebration,
+          KurumiIcon(
+            KurumiIcons.whatsNew,
             size: 20,
             color: colorScheme.onPrimaryContainer,
           ),
@@ -286,7 +285,7 @@ class _Header extends StatelessWidget {
             splashRadius: 18,
             autofocus: true,
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.close),
+            icon: const KurumiIcon(KurumiIcons.closeChangelog),
           ),
         ],
       ),
@@ -314,10 +313,10 @@ class _ThanksBanner extends ConsumerWidget {
               onPressed: () {
                 goToPremiumPage(ref);
               },
-              icon: const Icon(
+              icon: const KurumiIcon(
                 color: Colors.red,
-                Symbols.favorite,
-                fill: 1,
+                KurumiIcons.favorite,
+                filled: true,
               ),
             ),
             Expanded(
@@ -369,10 +368,10 @@ class _SupportBanner extends ConsumerWidget {
                   onPressed: () {
                     goToPremiumPage(ref);
                   },
-                  icon: const Icon(
+                  icon: const KurumiIcon(
                     color: Colors.red,
-                    Symbols.favorite,
-                    fill: 1,
+                    KurumiIcons.favorite,
+                    filled: true,
                   ),
                 ),
                 Expanded(
@@ -390,8 +389,8 @@ class _SupportBanner extends ConsumerWidget {
                   padding: EdgeInsets.symmetric(
                     horizontal: 4,
                   ),
-                  child: Icon(
-                    Icons.arrow_forward,
+                  child: KurumiIcon(
+                    KurumiIcons.changelogVersionArrow,
                   ),
                 ),
               ],

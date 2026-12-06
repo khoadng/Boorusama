@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
@@ -284,7 +283,9 @@ class _DanbooruUploadGridState extends ConsumerState<DanbooruUploadGrid> {
                                       onPressed: () {
                                         _changeVisibility(post.id, true);
                                       },
-                                      icon: const Icon(Icons.visibility),
+                                      icon: const KurumiIcon(
+                                        KurumiIcons.uploadMakeVisible,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -383,8 +384,8 @@ class _DanbooruUploadGridState extends ConsumerState<DanbooruUploadGrid> {
         ),
         child: Row(
           children: [
-            const FaIcon(
-              FontAwesomeIcons.images,
+            const KurumiIcon(
+              KurumiIcons.uploadMultiImage,
               color: Colors.white70,
               size: 16,
             ),

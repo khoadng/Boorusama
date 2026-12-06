@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../providers/bulk_download_notifier.dart';
@@ -68,7 +67,7 @@ class _AddButton extends ConsumerWidget {
         .valueOrNull;
 
     return IconButton(
-      icon: const Icon(Symbols.add),
+      icon: const KurumiIcon(KurumiIcons.add),
       onPressed: () {
         if (hasSavedTaskLocked != true) {
           Kurumi.showAppModalBottomSheet(

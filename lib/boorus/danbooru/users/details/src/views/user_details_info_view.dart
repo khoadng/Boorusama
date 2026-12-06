@@ -4,7 +4,6 @@ import 'package:i18n/i18n.dart';
 import 'package:intl/intl.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../feedbacks/routes.dart';
@@ -76,8 +75,8 @@ class UserDetailsInfoView extends ConsumerWidget {
             ),
             if (hasFeedback) ...[
               const SizedBox(width: 4),
-              const Icon(
-                Symbols.arrow_forward_ios,
+              const KurumiIcon(
+                KurumiIcons.navigateForward,
                 size: 14,
               ),
             ],

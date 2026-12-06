@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 
@@ -21,8 +20,8 @@ class CommentPostButton extends StatelessWidget {
       child: IconButton(
         splashRadius: 16,
         onPressed: onPressed,
-        icon: const Icon(
-          Symbols.mode_comment,
+        icon: const KurumiIcon(
+          KurumiIcons.postComments,
         ),
       ),
     );

@@ -3,7 +3,6 @@ import 'package:collection/collection.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/utils/statistics.dart';
@@ -217,7 +216,7 @@ class _StatisticsFromMapPageState extends State<StatisticsFromMapPage> {
                     : _convertToNumber(widget.data);
               });
             },
-            icon: const Icon(Symbols.change_circle),
+            icon: const KurumiIcon(KurumiIcons.swap),
           ),
         ],
       ),

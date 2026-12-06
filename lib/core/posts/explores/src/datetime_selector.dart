@@ -3,7 +3,6 @@ import 'package:foundation/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import 'types.dart';
@@ -33,7 +32,7 @@ class DateTimeSelector extends StatelessWidget {
           Material(
             color: Colors.transparent,
             child: IconButton(
-              icon: const Icon(Symbols.keyboard_arrow_left),
+              icon: const KurumiIcon(KurumiIcons.previousDate),
               onPressed: () => onDateChanged(
                 Jiffy.parseFromDateTime(date).dateTime.subtractTimeScale(scale),
               ),
@@ -65,14 +64,14 @@ class DateTimeSelector extends StatelessWidget {
             child: Row(
               children: [
                 Text(DateFormat('MMM d, yyyy').format(date)),
-                const Icon(Symbols.arrow_drop_down),
+                const KurumiIcon(KurumiIcons.dropdown),
               ],
             ),
           ),
           Material(
             color: Colors.transparent,
             child: IconButton(
-              icon: const Icon(Symbols.keyboard_arrow_right),
+              icon: const KurumiIcon(KurumiIcons.nextDate),
               onPressed: () => onDateChanged(
                 Jiffy.parseFromDateTime(date).dateTime.addTimeScale(scale),
               ),

@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
@@ -256,8 +255,8 @@ class _TagTileState extends State<_TagTile> {
   }
 
   Widget _buildTrailing(BuildContext context) {
-    return Icon(
-      Symbols.chevron_right,
+    return KurumiIcon(
+      KurumiIcons.chevronRight,
       color: Kurumi.themeOf(context).colorScheme.outline,
     );
   }

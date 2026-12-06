@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class AddTagButton extends StatelessWidget {
   const AddTagButton({
@@ -20,8 +19,8 @@ class AddTagButton extends StatelessWidget {
         padding: EdgeInsets.zero,
         backgroundColor: Colors.transparent,
         onPressed: onPressed,
-        icon: const Icon(
-          Symbols.add,
+        icon: const KurumiIcon(
+          KurumiIcons.add,
           size: 28,
         ),
       ),

@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:coreutils/coreutils.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
@@ -78,8 +77,8 @@ class FileDetailsSection extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
               child: Transform.scale(
                 scale: 0.8,
-                child: const FaIcon(
-                  FontAwesomeIcons.copy,
+                child: const KurumiIcon(
+                  KurumiIcons.copyFileDetail,
                   size: 20,
                 ),
               ),
@@ -215,8 +214,8 @@ class FileDetailsActionIconButton extends StatelessWidget {
         onTap: onTap,
         child: Transform.scale(
           scale: 0.8,
-          child: const Icon(
-            Icons.arrow_forward_ios,
+          child: const KurumiIcon(
+            KurumiIcons.fileDetailsChevron,
             size: 20,
           ),
         ),

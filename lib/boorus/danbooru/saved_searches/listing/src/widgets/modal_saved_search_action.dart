@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class ModalSavedSearchAction extends StatelessWidget {
   const ModalSavedSearchAction({
@@ -25,9 +24,9 @@ class ModalSavedSearchAction extends StatelessWidget {
           children: [
             ListTile(
               title: Text(context.t.generic.action.edit),
-              leading: const Icon(
-                Symbols.edit,
-                fill: 1,
+              leading: const KurumiIcon(
+                KurumiIcons.edit,
+                filled: true,
               ),
               onTap: () {
                 Navigator.of(context).pop();
@@ -36,7 +35,7 @@ class ModalSavedSearchAction extends StatelessWidget {
             ),
             ListTile(
               title: Text(context.t.generic.action.delete),
-              leading: const Icon(Symbols.clear),
+              leading: const KurumiIcon(KurumiIcons.deleteFromActionSheet),
               onTap: () {
                 Navigator.of(context).pop();
                 onDelete?.call();

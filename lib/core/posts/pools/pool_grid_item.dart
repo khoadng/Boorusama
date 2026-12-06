@@ -1,11 +1,10 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/widgets.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
-import '../../themes/theme/types.dart';
 
 class PoolGridItem extends ConsumerWidget {
   const PoolGridItem({
@@ -87,12 +86,12 @@ class PoolGridItem extends ConsumerWidget {
                         ),
                       ),
                     ),
-                  Icon(
-                    Symbols.photo_library,
+                  KurumiIcon(
+                    KurumiIcons.multiImage,
                     color: context
                         .extendedColorScheme
                         .onSurfaceContainerOverlayDim,
-                    fill: 1,
+                    filled: true,
                     size: 18,
                   ),
                 ],

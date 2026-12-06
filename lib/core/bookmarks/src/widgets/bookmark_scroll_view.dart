@@ -5,7 +5,6 @@ import 'package:foundation/widgets.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:selection_mode/selection_mode.dart';
 import 'package:sliver_tools/sliver_tools.dart';
@@ -179,7 +178,7 @@ class _BookmarkScrollViewState extends ConsumerState<BookmarkScrollView> {
                           _selectionModeController.disable();
                         }
                       : null,
-                  icon: const Icon(Symbols.bookmark_remove),
+                  icon: const KurumiIcon(KurumiIcons.bookmarkRemove),
                   name: 'Remove',
                 ),
               ],
@@ -316,7 +315,7 @@ class _BookmarkScrollViewState extends ConsumerState<BookmarkScrollView> {
                 right: 5,
                 child: KurumiCircularIconButton(
                   padding: const EdgeInsets.all(4),
-                  icon: const Icon(Symbols.close),
+                  icon: const KurumiIcon(KurumiIcons.close),
                   onPressed: () => ref.bookmarks.removeBookmark(
                     post.bookmark,
                     onSuccess: () {

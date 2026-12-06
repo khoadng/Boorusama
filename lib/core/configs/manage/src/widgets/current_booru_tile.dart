@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../config_widgets/website_logo.dart';
@@ -135,9 +134,9 @@ class _EditConfigButton extends ConsumerWidget {
         ),
         child: Container(
           margin: const EdgeInsets.all(4),
-          child: const Icon(
-            Symbols.more_vert,
-            fill: 1,
+          child: const KurumiIcon(
+            KurumiIcons.more,
+            filled: true,
           ),
         ),
       ),

@@ -1,8 +1,8 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../core/configs/config/providers.dart';
@@ -22,7 +22,7 @@ class SankakuHomePage extends ConsumerWidget {
       mobileMenu: [
         if (login != null)
           SideMenuTile(
-            icon: const Icon(Symbols.favorite),
+            icon: const KurumiIcon(KurumiIcons.favorite),
             title: Text(context.t.profile.favorites),
             onTap: () {
               goToFavoritesPage(ref);
@@ -34,8 +34,8 @@ class SankakuHomePage extends ConsumerWidget {
           HomeNavigationTile(
             value: 1,
             constraints: constraints,
-            selectedIcon: Symbols.favorite,
-            icon: Symbols.favorite,
+            selectedIcon: KurumiIcons.favorite.data,
+            icon: KurumiIcons.favorite.data,
             title: 'Favorites',
           ),
       ],

@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../widgets/widgets.dart';
@@ -82,8 +81,8 @@ class PostDetailsOverlay extends StatelessWidget {
                 KurumiCircularIconButton(
                   icon: const Padding(
                     padding: EdgeInsets.only(left: 8),
-                    child: Icon(
-                      Symbols.arrow_back_ios,
+                    child: KurumiIcon(
+                      KurumiIcons.navigateBack,
                     ),
                   ),
                   onPressed: Navigator.of(context).maybePop,

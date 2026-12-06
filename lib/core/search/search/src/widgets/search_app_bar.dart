@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../types/constants.dart';
@@ -61,7 +60,7 @@ class SearchAppBar extends ConsumerWidget {
           return value.text.isNotEmpty
               ? IconButton(
                   splashRadius: 16,
-                  icon: const Icon(Symbols.close),
+                  icon: const KurumiIcon(KurumiIcons.close),
                   onPressed: () {
                     controller.clear();
                     onClear?.call();
@@ -113,7 +112,7 @@ class SearchAppBarBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       splashRadius: 16,
-      icon: const Icon(Symbols.arrow_back),
+      icon: const KurumiIcon(KurumiIcons.back),
       onPressed: () => Navigator.of(context).pop(),
     );
   }

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../core/posts/details_parts/widgets.dart';
@@ -46,7 +45,7 @@ class DanbooruWikiPage extends ConsumerWidget {
           if (wikiValue?.type case TagWiki(:final tag))
             IconButton(
               onPressed: () => goToSearchPage(ref, tag: tag),
-              icon: const Icon(Symbols.search),
+              icon: const KurumiIcon(KurumiIcons.search),
             ),
           IconButton(
             tooltip: context.t.post.action.view_in_browser,
@@ -54,7 +53,7 @@ class DanbooruWikiPage extends ConsumerWidget {
               ref,
               wikiPageName,
             ),
-            icon: const Icon(Icons.open_in_browser),
+            icon: const KurumiIcon(KurumiIcons.wikiOpenInBrowser),
           ),
         ],
       ),

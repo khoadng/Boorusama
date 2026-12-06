@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class PlayPauseButton extends StatelessWidget {
   const PlayPauseButton({
@@ -32,9 +31,9 @@ class PlayPauseButton extends StatelessWidget {
           backgroundColor: Colors.transparent,
           semanticLabel: semanticLabel,
           onPressed: () => onPlayingChanged(playing),
-          icon: Icon(
-            playing ? Symbols.pause : Symbols.play_arrow,
-            fill: 1,
+          icon: KurumiIcon(
+            playing ? KurumiIcons.pause : KurumiIcons.play,
+            filled: true,
           ),
         ),
       ),

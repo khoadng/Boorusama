@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 
@@ -11,11 +10,11 @@ class CommentEditorPage extends StatefulWidget {
     required this.onSubmit,
     super.key,
     this.initialContent,
-    this.submitIcon = Symbols.save,
+    this.submitIcon,
   });
 
   final String? initialContent;
-  final IconData submitIcon;
+  final IconData? submitIcon;
   final void Function(String content) onSubmit;
 
   @override
@@ -59,14 +58,16 @@ class _CommentEditorPageState extends State<CommentEditorPage> {
                         children: [
                           IconButton(
                             onPressed: _closeWithDraft,
-                            icon: const Icon(Symbols.close),
+                            icon: const KurumiIcon(KurumiIcons.close),
                           ),
                           const Expanded(
                             child: Center(),
                           ),
                           IconButton(
                             onPressed: _submit,
-                            icon: Icon(widget.submitIcon),
+                            icon: Icon(
+                              widget.submitIcon ?? KurumiIcons.save.data,
+                            ),
                           ),
                         ],
                       ),

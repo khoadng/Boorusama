@@ -4,7 +4,6 @@ import 'package:i18n/i18n.dart';
 import 'package:kurumi/cupertino.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
@@ -77,8 +76,8 @@ class PostGridConfigIconButton<T> extends ConsumerWidget {
                     items: [
                       KurumiPopupMenuItem(
                         title: Text(context.t.generic.action.select),
-                        icon: const Icon(
-                          Symbols.select_all,
+                        icon: const KurumiIcon(
+                          KurumiIcons.selectAll,
                           size: 18,
                         ),
                         onTap: () => selectionModeController.enable(),
@@ -99,8 +98,8 @@ class PostGridConfigIconButton<T> extends ConsumerWidget {
                             );
                           },
                           title: Text(context.t.posts.actions.stats),
-                          icon: const Icon(
-                            Symbols.bar_chart,
+                          icon: const KurumiIcon(
+                            KurumiIcons.statistics,
                             size: 18,
                           ),
                         ),
@@ -131,8 +130,8 @@ class PostGridConfigIconButton<T> extends ConsumerWidget {
                           title: Text(
                             context.t.posts.actions.edit_blacklist,
                           ),
-                          icon: const Icon(
-                            Symbols.block,
+                          icon: const KurumiIcon(
+                            KurumiIcons.block,
                             size: 18,
                           ),
                         ),
@@ -142,8 +141,8 @@ class PostGridConfigIconButton<T> extends ConsumerWidget {
                         title: Text(
                           context.t.posts.actions.view_options,
                         ),
-                        icon: const Icon(
-                          Symbols.settings,
+                        icon: const KurumiIcon(
+                          KurumiIcons.settings,
                           size: 18,
                         ),
                       ),
@@ -229,8 +228,8 @@ class EditBlacklistActionSheet extends ConsumerWidget {
                                   width: 24,
                                   height: 24,
                                 ),
-                              BlacklistSource.config => Icon(
-                                Icons.settings,
+                              BlacklistSource.config => KurumiIcon(
+                                KurumiIcons.blacklistFromConfig,
                                 color: colorScheme.onSurfaceVariant,
                               ),
                             },

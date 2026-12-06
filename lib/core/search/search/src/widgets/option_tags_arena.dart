@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/platform.dart';
@@ -109,15 +108,15 @@ class _OptionTagsArenaState extends ConsumerState<OptionTagsArena> {
                       }
                       controller.toggleEditMode();
                     },
-                    child: Icon(
-                      editMode ? Symbols.check : Symbols.edit,
+                    child: KurumiIcon(
+                      editMode ? KurumiIcons.check : KurumiIcons.edit,
                       size: 16,
                       color: editMode
                           ? Kurumi.themeOf(context).colorScheme.onPrimary
                           : Kurumi.themeOf(
                               context,
                             ).colorScheme.onSurfaceVariant,
-                      fill: 1,
+                      filled: true,
                     ),
                   );
                 },

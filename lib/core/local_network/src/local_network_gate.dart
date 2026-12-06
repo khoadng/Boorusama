@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../foundation/permissions/local_network.dart';
@@ -131,8 +130,8 @@ class LocalNetworkGateView extends ConsumerWidget {
               color: accent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(
-              isError ? Symbols.wifi_off : Symbols.wifi,
+            child: KurumiIcon(
+              isError ? KurumiIcons.offline : KurumiIcons.network,
               color: accent,
               size: 28,
             ),

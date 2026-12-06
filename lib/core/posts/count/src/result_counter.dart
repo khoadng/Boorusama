@@ -2,7 +2,6 @@
 import 'dart:async';
 
 // Package imports:
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
@@ -120,8 +119,8 @@ class _RotatingIconState extends State<_RotatingIcon>
         child: RotationTransition(
           // ignore: prefer_int_literals
           turns: Tween(begin: 0.0, end: 1.0).animate(_controller),
-          child: const FaIcon(
-            FontAwesomeIcons.rotate,
+          child: const KurumiIcon(
+            KurumiIcons.countRefreshing,
             size: 14,
           ),
         ),

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../configs/config/providers.dart';
@@ -33,8 +32,8 @@ class BookmarkAppBar extends ConsumerWidget {
           ? IconButton(
               onPressed: () =>
                   ref.read(bookmarkEditProvider.notifier).state = false,
-              icon: Icon(
-                Symbols.check,
+              icon: KurumiIcon(
+                KurumiIcons.check,
                 color: Kurumi.themeOf(context).colorScheme.primary,
               ),
             )

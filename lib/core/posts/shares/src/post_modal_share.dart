@@ -3,8 +3,8 @@ import 'package:cache_manager/cache_manager.dart';
 import 'package:coreutils/coreutils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:share_plus/share_plus.dart';
 
 // Project imports:
@@ -122,9 +122,9 @@ class PostModalShare extends ConsumerWidget {
             if (isVideo)
               ListTile(
                 title: Text(context.t.post.detail.share.file),
-                leading: const Icon(
-                  Symbols.play_circle,
-                  fill: 1,
+                leading: const KurumiIcon(
+                  KurumiIcons.video,
+                  filled: true,
                 ),
                 onTap: () {
                   Navigator.of(context).pop();
@@ -148,9 +148,9 @@ class PostModalShare extends ConsumerWidget {
                       return file != null
                           ? ListTile(
                               title: Text(context.t.post.detail.share.image),
-                              leading: const Icon(
-                                Symbols.image,
-                                fill: 1,
+                              leading: const KurumiIcon(
+                                KurumiIcons.image,
+                                filled: true,
                               ),
                               onTap: () {
                                 Navigator.of(context).pop();
@@ -170,9 +170,9 @@ class PostModalShare extends ConsumerWidget {
                   ),
               ListTile(
                 title: Text(context.t.post.detail.share.file),
-                leading: const Icon(
-                  Symbols.download,
-                  fill: 1,
+                leading: const KurumiIcon(
+                  KurumiIcons.download,
+                  filled: true,
                 ),
                 onTap: () {
                   Navigator.of(context).pop();

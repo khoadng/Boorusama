@@ -4,6 +4,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
@@ -145,7 +146,7 @@ class AppFailedToInitialize extends ConsumerWidget {
             OverflowBar(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.download),
+                  icon: const KurumiIcon(KurumiIcons.failsafeDownload),
                   onPressed: () {
                     final data = composeError(errorString, deviceInfo);
                     crashReportWriter.save(context, data);

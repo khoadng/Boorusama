@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../search/search/routes.dart';
@@ -155,8 +154,8 @@ class BooruConfigSearchView extends ConsumerWidget {
       message: context.t.booru.search.include_exclude_tooltip,
       triggerMode: TooltipTriggerMode.tap,
       showDuration: const Duration(seconds: 5),
-      child: const Icon(
-        Symbols.info,
+      child: const KurumiIcon(
+        KurumiIcons.info,
         size: 14,
       ),
     );
@@ -179,8 +178,8 @@ class BooruConfigSearchView extends ConsumerWidget {
           (e) => KurumiMaterialChip(
             backgroundColor: colorScheme.secondaryContainer,
             label: Text(e.replaceAll('_', ' ')),
-            deleteIcon: Icon(
-              Symbols.close,
+            deleteIcon: KurumiIcon(
+              KurumiIcons.close,
               size: 16,
               color: colorScheme.error,
             ),
@@ -204,7 +203,7 @@ class BooruConfigSearchView extends ConsumerWidget {
               },
             );
           },
-          icon: const Icon(Symbols.add),
+          icon: const KurumiIcon(KurumiIcons.add),
         ),
       ],
     );

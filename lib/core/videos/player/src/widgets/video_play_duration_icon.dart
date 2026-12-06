@@ -2,7 +2,6 @@
 import 'package:foundation/foundation.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class VideoPlayDurationIcon extends StatelessWidget {
   const VideoPlayDurationIcon({
@@ -49,13 +48,11 @@ class VideoPlayDurationIcon extends StatelessWidget {
             if (hasSound case final sound?)
               Padding(
                 padding: const EdgeInsets.only(left: 1),
-                child: Icon(
-                  sound
-                      ? Symbols.volume_up_rounded
-                      : Symbols.volume_off_rounded,
+                child: KurumiIcon(
+                  sound ? KurumiIcons.soundBadge : KurumiIcons.muteBadge,
                   color: foreground,
                   size: 18,
-                  fill: 1,
+                  filled: true,
                 ),
               ),
           ],

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../../core/configs/config/providers.dart';
@@ -31,7 +30,7 @@ class SavedSearchPage extends ConsumerWidget {
         actions: [
           IconButton(
             onPressed: () => goToSavedSearchCreatePage(context),
-            icon: const Icon(Symbols.add),
+            icon: const KurumiIcon(KurumiIcons.add),
           ),
         ],
       ),
@@ -105,7 +104,7 @@ class _SuccessView extends ConsumerWidget {
                             context,
                             savedSearch,
                           ),
-                          icon: const Icon(Symbols.more_vert),
+                          icon: const KurumiIcon(KurumiIcons.more),
                         ),
                   onTap: savedSearch.labels.isNotEmpty
                       ? () => goToSearchPage(

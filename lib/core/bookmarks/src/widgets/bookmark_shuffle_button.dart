@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
@@ -25,7 +26,7 @@ class BookmarkShuffleButton extends ConsumerWidget {
       onPressed: () {
         shuffleNotifier.shuffle();
       },
-      icon: const Icon(Icons.shuffle),
+      icon: const KurumiIcon(KurumiIcons.bookmarkShuffle),
       tooltip: context.t.bookmark.shuffle_tooltip,
     );
   }

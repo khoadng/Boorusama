@@ -5,7 +5,6 @@ import 'package:foundation/widgets.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../config_widgets/website_logo.dart';
@@ -42,8 +41,8 @@ class SliverRelatedPostsSection<T extends Post> extends ConsumerWidget {
       visualDensity: VisualDensity.compact,
       minVerticalPadding: 0,
       trailing: onViewAll != null
-          ? const Icon(
-              Symbols.arrow_right_alt,
+          ? const KurumiIcon(
+              KurumiIcons.viewAll,
             )
           : null,
       title: Text(

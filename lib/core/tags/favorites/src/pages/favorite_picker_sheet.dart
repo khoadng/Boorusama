@@ -4,7 +4,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
@@ -168,8 +167,8 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
                     showDuration: const Duration(seconds: 5),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Icon(
-                        Symbols.info,
+                      child: KurumiIcon(
+                        KurumiIcons.info,
                         size: 16,
                         color: theme.colorScheme.hintColor,
                       ),
@@ -184,7 +183,7 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
                 child: BooruSearchBar(
                   dense: true,
                   backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  leading: const Icon(Symbols.search, size: 20),
+                  leading: const KurumiIcon(KurumiIcons.search, size: 20),
                   hintText: context.t.favorite_tags.labels.search_hint,
                   onChanged: (value) =>
                       setState(() => picker = picker.withFilter(value)),
@@ -199,8 +198,8 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
                     visualDensity: VisualDensity.compact,
                     leading: SizedBox(
                       width: _kLeadingWidth,
-                      child: Icon(
-                        Symbols.add,
+                      child: KurumiIcon(
+                        KurumiIcons.add,
                         color: theme.colorScheme.primary,
                       ),
                     ),
@@ -328,7 +327,11 @@ class _DraftChip extends StatelessWidget {
           spacing: 6,
           children: [
             if (draft.isRaw)
-              Icon(Symbols.code, size: 16, color: colorScheme.outline),
+              KurumiIcon(
+                KurumiIcons.code,
+                size: 16,
+                color: colorScheme.outline,
+              ),
             Text(
               draft.name,
               style: theme.textTheme.bodyLarge?.copyWith(

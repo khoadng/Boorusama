@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 // Project imports:
 import '../../../../boorus/engine/providers.dart';
@@ -118,7 +117,7 @@ class _DesktopVideoOptionSheetState
             onPopPage: _popPage,
           ),
         DesktopVideoOptionTile(
-          icon: Symbols.speed,
+          icon: KurumiIcons.speed.data,
           title: context.t.video_player.playback_speed,
           value: buildSpeedText(widget.speed, context),
           onTap: () => _pushPage(
@@ -133,7 +132,7 @@ class _DesktopVideoOptionSheetState
           ),
         ),
         DesktopVideoOptionTile(
-          icon: Symbols.lock,
+          icon: KurumiIcons.lock.data,
           title: context.t.video_player.lock_screen,
           onTap: widget.onLock,
         ),
@@ -141,7 +140,7 @@ class _DesktopVideoOptionSheetState
         const Divider(height: 1),
         const SizedBox(height: 4),
         DesktopVideoOptionTile(
-          icon: Symbols.settings,
+          icon: KurumiIcons.settings.data,
           title: context.t.generic.action.more,
           onTap: widget.onOpenSettings,
         ),
@@ -236,7 +235,7 @@ class _DesktopPlaybackSpeedSelector extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DesktopVideoOptionTile(
-          icon: Symbols.arrow_back,
+          icon: KurumiIcons.back.data,
           title: context.t.video_player.playback_speed,
           onTap: onBack,
         ),

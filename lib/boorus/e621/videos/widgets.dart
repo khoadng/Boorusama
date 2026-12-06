@@ -5,7 +5,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../core/configs/config/providers.dart';
@@ -110,7 +109,7 @@ class _DesktopE621VideoQualitySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DesktopVideoOptionTile(
-      icon: Symbols.video_settings,
+      icon: KurumiIcons.videoSettings.data,
       title: context.t.video_player.video_quality,
       value: qualityLabel,
       onTap: () => onPushPage(
@@ -181,7 +180,7 @@ class _DesktopE621VideoQualitySheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DesktopVideoOptionTile(
-          icon: Symbols.arrow_back,
+          icon: KurumiIcons.back.data,
           title: context.t.video_player.video_quality,
           onTap: onBack,
         ),
@@ -258,7 +257,7 @@ class E621VideoQualitySheet extends StatelessWidget {
                   title: Text(e.type.getLabel(context)),
                   subtitle: Text(_buildSubtitle(e)),
                   trailing: currentQuality == e.type
-                      ? const Icon(Icons.check)
+                      ? const KurumiIcon(KurumiIcons.qualitySelected)
                       : null,
                   onTap: () {
                     Navigator.of(context).pop();

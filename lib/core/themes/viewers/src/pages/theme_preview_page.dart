@@ -4,7 +4,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../configs/appearance/types.dart';
@@ -119,8 +118,8 @@ class _ThemePreviewPageState extends State<ThemePreviewPage> {
                   return KurumiCircularIconButton(
                     icon: const Padding(
                       padding: EdgeInsets.only(left: 8),
-                      child: Icon(
-                        Symbols.arrow_back_ios,
+                      child: KurumiIcon(
+                        KurumiIcons.navigateBack,
                         color: Colors.white,
                       ),
                     ),

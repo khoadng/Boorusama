@@ -3,7 +3,6 @@ import 'package:filename_generator/filename_generator.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/clipboard.dart';
@@ -34,7 +33,7 @@ class TokenOptionHelpModal extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: Navigator.of(context).pop,
-            icon: const Icon(Symbols.close),
+            icon: const KurumiIcon(KurumiIcons.close),
           ),
         ],
       ),
@@ -104,7 +103,7 @@ class TokenOptionHelpModal extends StatelessWidget {
                           onPressed: () {
                             AppClipboard.copyWithDefaultToast(context, option);
                           },
-                          icon: const Icon(Symbols.copy_all),
+                          icon: const KurumiIcon(KurumiIcons.copyAll),
                         ),
                       );
                     },

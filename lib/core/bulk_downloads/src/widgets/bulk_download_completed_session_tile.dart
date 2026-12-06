@@ -1,12 +1,10 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/cupertino.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:readmore/readmore.dart';
 
 // Project imports:
@@ -44,8 +42,8 @@ class BulkDownloadCompletedSessionTile extends ConsumerWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         color: colorScheme.error,
-        child: Icon(
-          Icons.delete,
+        child: KurumiIcon(
+          KurumiIcons.swipeDelete,
           color: colorScheme.onError,
         ),
       ),
@@ -152,8 +150,8 @@ class _CreateSavedTaskButton extends ConsumerWidget {
         minWidth: 32,
         minHeight: 32,
       ),
-      icon: FaIcon(
-        FontAwesomeIcons.clone,
+      icon: KurumiIcon(
+        KurumiIcons.cloneSession,
         size: 18,
         color: colorScheme.onSurfaceVariant,
       ),
@@ -199,8 +197,8 @@ class _CoverImage extends ConsumerWidget {
               height: 72,
               child: Card(
                 color: Kurumi.themeOf(context).colorScheme.tertiaryContainer,
-                child: const Icon(
-                  Symbols.image,
+                child: const KurumiIcon(
+                  KurumiIcons.image,
                   color: Colors.white,
                 ),
               ),

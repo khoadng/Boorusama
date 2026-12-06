@@ -67,7 +67,7 @@ class _VideoCacheLimitDialogState extends State<VideoCacheLimitDialog> {
                     VideoCacheLimitOptions.canDecrease(_selectedGigabytes)
                     ? _decrement
                     : null,
-                icon: const Icon(Icons.remove),
+                icon: const KurumiIcon(KurumiIcons.cacheSizeDecrease),
               ),
               Expanded(
                 child: KurumiSlider(
@@ -82,7 +82,7 @@ class _VideoCacheLimitDialogState extends State<VideoCacheLimitDialog> {
                     VideoCacheLimitOptions.canIncrease(_selectedGigabytes)
                     ? _increment
                     : null,
-                icon: const Icon(Icons.add),
+                icon: const KurumiIcon(KurumiIcons.cacheSizeIncrease),
               ),
             ],
           ),

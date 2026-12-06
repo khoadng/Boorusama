@@ -37,8 +37,8 @@ class DanbooruFavoriterListPage extends ConsumerWidget {
               message: context.t.post.favorites.user_list.disclaimer,
               triggerMode: TooltipTriggerMode.tap,
               showDuration: const Duration(seconds: 3),
-              child: Icon(
-                Icons.info,
+              child: KurumiIcon(
+                KurumiIcons.userListInfo,
                 size: 18,
                 color: Kurumi.themeOf(context).colorScheme.hintColor,
               ),

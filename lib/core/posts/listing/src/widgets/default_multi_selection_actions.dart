@@ -4,8 +4,8 @@ import 'dart:async';
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
@@ -66,7 +66,7 @@ class DefaultMultiSelectionActions<T extends Post> extends ConsumerWidget {
                       controller.disable();
                     }
                   : null,
-              icon: const Icon(Symbols.download),
+              icon: const KurumiIcon(KurumiIcons.download),
               name: context.t.download.download,
             ),
             if (bookmark)
@@ -84,7 +84,7 @@ class DefaultMultiSelectionActions<T extends Post> extends ConsumerWidget {
                         controller.disable();
                       }
                     : null,
-                icon: const Icon(Symbols.bookmark_add),
+                icon: const KurumiIcon(KurumiIcons.bookmarkAdd),
               ),
             if (extraActions != null) ...extraActions!(selectedPosts),
           ],

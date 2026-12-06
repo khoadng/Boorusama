@@ -30,7 +30,7 @@ class PrivacyPage extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           title: Text(appLock.title),
           subtitle: Text(appLockSummary(context, settings)),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const KurumiIcon(KurumiIcons.privacyRowChevron),
           onTap: () => SettingsPageNavigationScope.of(
             context,
           ).openDestination('app_lock'),

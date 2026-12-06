@@ -3,11 +3,10 @@ import 'dart:async';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
-import '../../themes/theme/types.dart';
 import 'providers.dart';
 
 const kLockIconFadeDuration = Duration(milliseconds: 300);
@@ -159,10 +158,10 @@ class _UnlockIcon extends ConsumerWidget {
         onTap: () => lockNotifier.unlock(),
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Icon(
-            Symbols.lock_open,
+          child: KurumiIcon(
+            KurumiIcons.unlock,
             color: context.extendedColorScheme.onSurfaceContainerOverlay,
-            fill: 1,
+            filled: true,
           ),
         ),
       ),

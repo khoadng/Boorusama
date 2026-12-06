@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/platform.dart';
@@ -76,8 +75,8 @@ class FavoriteTagsSection extends ConsumerWidget {
           visualDensity: VisualDensity.compact,
           onPressed: () => onTagTap?.call(tag),
           avatar: tag.queryType == QueryType.simple
-              ? Icon(
-                  Symbols.code,
+              ? KurumiIcon(
+                  KurumiIcons.code,
                   size: 16,
                   color: colors?.foregroundColor,
                 )
@@ -94,8 +93,8 @@ class FavoriteTagsSection extends ConsumerWidget {
                   color: colors.borderColor,
                 )
               : null,
-          deleteIcon: Icon(
-            Symbols.close,
+          deleteIcon: KurumiIcon(
+            KurumiIcons.close,
             size: 18,
             color: colors?.foregroundColor,
           ),
@@ -147,11 +146,11 @@ class OptionTagsArenaNoEdit extends ConsumerWidget {
                     ).colorScheme.surfaceContainerHighest,
                   ),
                   onPressed: () => ref.router.push('/favorite_tags'),
-                  child: Icon(
-                    Symbols.settings,
+                  child: KurumiIcon(
+                    KurumiIcons.settings,
                     size: 16,
                     color: Kurumi.themeOf(context).colorScheme.onSurfaceVariant,
-                    fill: 1,
+                    filled: true,
                   ),
                 ),
               ],

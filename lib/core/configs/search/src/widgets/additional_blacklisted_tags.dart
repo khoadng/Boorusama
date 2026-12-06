@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/cupertino.dart';
 import 'package:kurumi/kurumi.dart';
@@ -125,8 +124,8 @@ class AdditionalBlacklistedTags extends ConsumerWidget {
                       foregroundColor: colorScheme.onSurface,
                     ),
                     label: Text(context.t.generic.action.edit),
-                    icon: const FaIcon(
-                      FontAwesomeIcons.pen,
+                    icon: const KurumiIcon(
+                      KurumiIcons.editBlacklist,
                       size: 16,
                     ),
                     onPressed: () {
@@ -140,8 +139,8 @@ class AdditionalBlacklistedTags extends ConsumerWidget {
                         foregroundColor: colorScheme.onSurface,
                       ),
                       label: Text(context.t.generic.action.clear),
-                      icon: const FaIcon(
-                        FontAwesomeIcons.xmark,
+                      icon: const KurumiIcon(
+                        KurumiIcons.clearBlacklist,
                         size: 16,
                       ),
                       onPressed: () {

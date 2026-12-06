@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../bulk_downloads/routes.dart';
@@ -30,7 +29,7 @@ class TagDetailsSlilverAppBar extends ConsumerWidget {
               ref: ref,
             );
           },
-          icon: const Icon(Symbols.download),
+          icon: const KurumiIcon(KurumiIcons.download),
         ),
       ],
     );

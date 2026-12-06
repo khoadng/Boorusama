@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 // Project imports:
@@ -56,8 +55,8 @@ class SliverDetailsPostList extends ConsumerWidget {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                       visualDensity: VisualDensity.compact,
                       minVerticalPadding: 0,
-                      trailing: const Icon(
-                        Symbols.arrow_right_alt,
+                      trailing: const KurumiIcon(
+                        KurumiIcons.viewAll,
                       ),
                       title: Text(
                         tag.replaceAll('_', ' '),

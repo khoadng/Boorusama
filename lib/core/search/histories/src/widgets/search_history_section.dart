@@ -4,7 +4,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../../core/widgets/widgets.dart';
@@ -65,7 +64,10 @@ class SearchHistorySection extends ConsumerWidget {
                         TextButton.icon(
                           onPressed: onPressed,
                           iconAlignment: IconAlignment.end,
-                          icon: const Icon(Symbols.chevron_right, size: 18),
+                          icon: const KurumiIcon(
+                            KurumiIcons.chevronRight,
+                            size: 18,
+                          ),
                           label: Text(context.t.generic.action.view_all),
                         ),
                     ],

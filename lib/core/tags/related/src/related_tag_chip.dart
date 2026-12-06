@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../themes/colors/providers.dart';
@@ -54,8 +53,8 @@ class RelatedTagButton extends ConsumerWidget {
             children: [
               const SizedBox(width: 2),
               SimpleIconButton(
-                icon: const Icon(
-                  Symbols.add,
+                icon: const KurumiIcon(
+                  KurumiIcons.add,
                   size: 20,
                 ),
                 onPressed: onAdd,
@@ -64,8 +63,8 @@ class RelatedTagButton extends ConsumerWidget {
               label,
               const SizedBox(width: 4),
               SimpleIconButton(
-                icon: const Icon(
-                  Symbols.remove,
+                icon: const KurumiIcon(
+                  KurumiIcons.remove,
                   size: 20,
                 ),
                 onPressed: onRemove,

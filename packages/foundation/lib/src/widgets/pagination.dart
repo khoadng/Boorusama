@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 // Package imports:
 import 'package:equatable/equatable.dart';
+import 'package:kurumi/kurumi.dart';
 
 class PaginationContext {
   const PaginationContext({
@@ -374,8 +375,8 @@ class _PageSelectorState extends State<PageSelector> {
               onPressed: !enablePreviousButton ? null : widget.onPrevious,
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
-              icon: const Icon(
-                Icons.chevron_left,
+              icon: const KurumiIcon(
+                KurumiIcons.pagePrevious,
                 size: 32,
               ),
             ),
@@ -402,8 +403,8 @@ class _PageSelectorState extends State<PageSelector> {
               onPressed: !enableNextButton ? null : widget.onNext,
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
-              icon: const Icon(
-                Icons.chevron_right,
+              icon: const KurumiIcon(
+                KurumiIcons.pageNext,
                 size: 32,
               ),
             ),
@@ -535,7 +536,7 @@ class __PageInputBoxState extends State<_PageInputBox> {
               _controller.showInput();
               focus.requestFocus();
             },
-            icon: const Icon(Icons.more_horiz),
+            icon: const KurumiIcon(KurumiIcons.pageJump),
           )
         : SizedBox(
             width: 40,

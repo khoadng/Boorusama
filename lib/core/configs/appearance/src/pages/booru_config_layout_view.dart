@@ -2,8 +2,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/cupertino.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../boorus/engine/providers.dart';
@@ -48,7 +48,7 @@ class BooruConfigLayoutView extends ConsumerWidget {
               children: [
                 Expanded(
                   child: AppearanceConfigCard(
-                    icon: const Icon(Symbols.color_lens),
+                    icon: const KurumiIcon(KurumiIcons.appearanceTheme),
                     title: context.t.settings.theme.theme,
                     onPressed: () {
                       Navigator.of(context).push(
@@ -70,7 +70,7 @@ class BooruConfigLayoutView extends ConsumerWidget {
                 if (uiBuilder != null)
                   Expanded(
                     child: AppearanceConfigCard(
-                      icon: const Icon(Symbols.info_rounded),
+                      icon: const KurumiIcon(KurumiIcons.imageViewerLayout),
                       title:
                           context.t.booru.appearance.image_viewer_layout.title,
                       onPressed: () {

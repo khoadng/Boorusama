@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../tags/favorites/providers.dart';
@@ -101,8 +100,8 @@ class SelectedTagList extends StatelessWidget {
                             ),
                             child: Row(
                               children: [
-                                Icon(
-                                  Symbols.add,
+                                KurumiIcon(
+                                  KurumiIcons.add,
                                   size: 14,
                                   color: Kurumi.themeOf(
                                     context,
@@ -171,7 +170,7 @@ class _QueryActionsMenu extends ConsumerWidget {
       items: [
         KurumiPopupMenuItem(
           title: Text(context.t.search.remove_all_selected),
-          icon: const Icon(Symbols.clear_all),
+          icon: const KurumiIcon(KurumiIcons.clearAll),
           onTap: onClear,
         ),
         KurumiPopupMenuItem(
@@ -180,12 +179,12 @@ class _QueryActionsMenu extends ConsumerWidget {
                 ? context.t.favorite_tags.picker.remove
                 : context.t.post.detail.add_to_favorites,
           ),
-          icon: Icon(Symbols.star, fill: isSaved ? 1 : 0),
+          icon: Icon(KurumiIcons.star.data, fill: isSaved ? 1 : 0),
           onTap: () => addOrRemoveFavorite(context, ref, draft),
         ),
         KurumiPopupMenuItem(
           title: Text(context.t.sideMenu.bulk_download),
-          icon: const Icon(Symbols.download),
+          icon: const KurumiIcon(KurumiIcons.download),
           onTap: () => onBulkDownload(tags),
         ),
       ],

@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../foundation/clipboard.dart';
@@ -49,7 +48,7 @@ class BlacklistedTagsBackupSource
     return DefaultBackupTile(
       source: this,
       title: 'Blacklisted tags',
-      icon: Symbols.block,
+      icon: KurumiIcons.block.data,
       customActions: const {
         'export_simple': Text('Export (simple)'),
         'import_simple': Text('Import (simple)'),

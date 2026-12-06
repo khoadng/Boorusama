@@ -5,7 +5,6 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../providers/tag_edit_notifier.dart';
@@ -64,8 +63,8 @@ class TagEditContainer extends ConsumerWidget {
                     }
                   },
                   child: !viewExpanded
-                      ? const Icon(Symbols.arrow_drop_up)
-                      : const Icon(Symbols.arrow_drop_down),
+                      ? const KurumiIcon(KurumiIcons.dropup)
+                      : const KurumiIcon(KurumiIcons.dropdown),
                 ),
                 const SizedBox(width: 8),
                 _CircularButton(
@@ -73,7 +72,7 @@ class TagEditContainer extends ConsumerWidget {
                     notifier.setExpandMode(null);
                     viewController.setDefaultSplit();
                   },
-                  child: const Icon(Symbols.close),
+                  child: const KurumiIcon(KurumiIcons.close),
                 ),
               ],
             ),

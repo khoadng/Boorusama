@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/permissions/local_network.dart';
@@ -77,8 +76,8 @@ class LocalNetworkNote extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            isError ? Symbols.wifi_off : Symbols.info,
+          KurumiIcon(
+            isError ? KurumiIcons.offline : KurumiIcons.info,
             size: 18,
             color: accent,
           ),

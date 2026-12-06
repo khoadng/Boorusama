@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../widgets/confirm_remove_dialog.dart';
@@ -46,7 +45,7 @@ class _FavoriteTagLabelsPageState extends ConsumerState<FavoriteTagLabelsPage> {
                     hintText: context.t.favorite_tags.labels.search_hint,
                     leading: const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 8),
-                      child: Icon(Symbols.search),
+                      child: KurumiIcon(KurumiIcons.search),
                     ),
                     onChanged: (value) => setState(() => query = value),
                   ),
@@ -116,18 +115,18 @@ class _LabelTile extends ConsumerWidget {
         items: [
           KurumiPopupMenuItem(
             title: Text(context.t.favorite_tags.labels.rename),
-            icon: const Icon(Symbols.edit),
+            icon: const KurumiIcon(KurumiIcons.edit),
             onTap: () => _rename(context, ref),
           ),
           if (allLabels.length > 1)
             KurumiPopupMenuItem(
               title: Text(context.t.favorite_tags.labels.merge_into),
-              icon: const Icon(Symbols.merge),
+              icon: const KurumiIcon(KurumiIcons.merge),
               onTap: () => _merge(context, ref),
             ),
           KurumiPopupMenuItem(
             title: Text(context.t.favorite_tags.labels.remove_from_all),
-            icon: const Icon(Symbols.label_off),
+            icon: const KurumiIcon(KurumiIcons.labelOff),
             onTap: () => _remove(context, ref),
           ),
         ],
@@ -320,8 +319,8 @@ class _MergeLabelSheetState extends State<_MergeLabelSheet> {
                 ListTile(
                   title: Text(widget.candidates[index]),
                   trailing: selectedLabel == widget.candidates[index]
-                      ? Icon(
-                          Icons.check_rounded,
+                      ? KurumiIcon(
+                          KurumiIcons.labelSelected,
                           color: Kurumi.themeOf(context).colorScheme.primary,
                         )
                       : null,

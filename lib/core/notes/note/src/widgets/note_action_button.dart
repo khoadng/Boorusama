@@ -1,10 +1,8 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:foundation/foundation.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../configs/config/types.dart';
@@ -72,8 +70,8 @@ class NoteActionButton<T extends Post> extends StatelessWidget {
 
     if (showDownload) {
       return KurumiCircularIconButton(
-        icon: const Icon(
-          Symbols.translate,
+        icon: const KurumiIcon(
+          KurumiIcons.translate,
         ),
         onPressed: onDownload,
       );
@@ -81,12 +79,12 @@ class NoteActionButton<T extends Post> extends StatelessWidget {
 
     return KurumiCircularIconButton(
       icon: enableNotes
-          ? const FaIcon(
-              FontAwesomeIcons.eyeSlash,
+          ? const KurumiIcon(
+              KurumiIcons.hideNotes,
               size: 20,
             )
-          : const FaIcon(
-              FontAwesomeIcons.eye,
+          : const KurumiIcon(
+              KurumiIcons.showNotes,
               size: 20,
             ),
       onPressed: onToggleNotes,

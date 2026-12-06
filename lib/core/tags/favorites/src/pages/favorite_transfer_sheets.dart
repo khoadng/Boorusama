@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/clipboard.dart';
@@ -205,7 +204,10 @@ class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
                       suffixIcon: value.text.isEmpty
                           ? TextButton.icon(
                               onPressed: _paste,
-                              icon: const Icon(Symbols.content_paste, size: 16),
+                              icon: const KurumiIcon(
+                                KurumiIcons.paste,
+                                size: 16,
+                              ),
                               label: Text(strings.paste),
                             )
                           : null,
@@ -220,8 +222,8 @@ class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
                       children: [
                         Icon(
                           switch (parsed) {
-                            FavoriteImportFull() => Symbols.check_circle,
-                            _ => Symbols.info,
+                            FavoriteImportFull() => KurumiIcons.success.data,
+                            _ => KurumiIcons.info.data,
                           },
                           size: 16,
                           color: theme.colorScheme.primary,
@@ -287,8 +289,8 @@ class _ImportRow extends StatelessWidget {
 
     return ListTile(
       visualDensity: VisualDensity.compact,
-      leading: Icon(
-        tag.queryType == QueryType.simple ? Symbols.code : Symbols.tag,
+      leading: KurumiIcon(
+        tag.queryType == QueryType.simple ? KurumiIcons.code : KurumiIcons.tag,
         size: 18,
         color: muted,
       ),

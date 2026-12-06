@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/utils/flutter_utils.dart';
@@ -68,8 +67,8 @@ class _PostListConfigurationHeaderState
             ? ExpansionTile(
                 initiallyExpanded: expanded,
                 leading: !expanded
-                    ? const Icon(Symbols.keyboard_arrow_right)
-                    : const Icon(Symbols.keyboard_arrow_down),
+                    ? const KurumiIcon(KurumiIcons.configHeaderCollapsed)
+                    : const KurumiIcon(KurumiIcons.chevronDown),
                 controlAffinity: ListTileControlAffinity.leading,
                 onExpansionChanged: (value) => {
                   setState(() {

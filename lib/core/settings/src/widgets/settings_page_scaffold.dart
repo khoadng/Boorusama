@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:equatable/equatable.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
@@ -125,7 +124,7 @@ class SettingEntryIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (icon) {
-      final FaIconData faIcon => FaIcon(faIcon),
+      final KurumiIconGlyph glyph => KurumiIcon(glyph),
       final IconData iconData => Icon(iconData),
       _ => const SizedBox.shrink(),
     };

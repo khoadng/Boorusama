@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:multi_split_view/multi_split_view.dart';
 
 // Project imports:
@@ -93,7 +92,7 @@ class _DanbooruPostVersionsPageState
           child: KurumiCircularIconButton(
             icon: const Padding(
               padding: EdgeInsets.only(left: 4),
-              child: Icon(Symbols.arrow_back_ios),
+              child: KurumiIcon(KurumiIcons.navigateBack),
             ),
             onPressed: () => Navigator.of(context).pop(),
           ),

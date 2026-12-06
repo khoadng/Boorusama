@@ -1,5 +1,4 @@
 // Package imports:
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
@@ -21,8 +20,8 @@ class FilenamePreview extends StatelessWidget {
       padding: padding ?? const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          FaIcon(
-            FontAwesomeIcons.hashtag,
+          KurumiIcon(
+            KurumiIcons.filenameFormat,
             size: 16,
             color: Kurumi.themeOf(context).colorScheme.primary,
           ),

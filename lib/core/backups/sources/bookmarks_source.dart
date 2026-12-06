@@ -1,8 +1,8 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../foundation/info/package_info.dart';
@@ -76,7 +76,7 @@ class BookmarksBackupSource extends JsonBackupSource<List<Bookmark>> {
         return DefaultBackupTile(
           source: this,
           title: context.t.bookmark.title,
-          icon: Symbols.bookmark,
+          icon: KurumiIcons.bookmark.data,
           subtitle: ref
               .watch(bookmarkProvider)
               .when(

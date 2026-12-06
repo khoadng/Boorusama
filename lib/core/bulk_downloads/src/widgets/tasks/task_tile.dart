@@ -4,7 +4,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:readmore/readmore.dart';
 
 // Project imports:
@@ -47,8 +46,8 @@ class BulkDownloadTaskTile extends ConsumerWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         color: colorScheme.error,
-        child: Icon(
-          Icons.delete,
+        child: KurumiIcon(
+          KurumiIcons.swipeDelete,
           color: colorScheme.onError,
         ),
       ),
@@ -177,8 +176,8 @@ class _MoreIndicator extends StatelessWidget {
           ),
           SizedBox(
             height: double.infinity,
-            child: Icon(
-              Symbols.chevron_forward,
+            child: KurumiIcon(
+              KurumiIcons.downloadTaskChevron,
               color: colorScheme.hintColor,
               size: 18,
             ),
@@ -279,10 +278,10 @@ class _CoverImage extends ConsumerWidget {
               height: 72,
               child: Card(
                 color: colorScheme.tertiaryContainer,
-                child: Icon(
+                child: KurumiIcon(
                   status == DownloadSessionStatus.allSkipped
-                      ? Symbols.check
-                      : Symbols.image,
+                      ? KurumiIcons.check
+                      : KurumiIcons.image,
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),

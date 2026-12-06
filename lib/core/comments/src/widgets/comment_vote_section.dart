@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../themes/theme/types.dart';
@@ -42,8 +41,8 @@ class CommentVoteSection extends StatelessWidget {
             }
             onVote?.call(event);
           },
-          icon: Icon(
-            Symbols.arrow_upward_alt,
+          icon: KurumiIcon(
+            KurumiIcons.upvote,
             color: voteState == CommentVoteState.upvoted
                 ? context.colors.upvoteColor
                 : Kurumi.themeOf(context).iconTheme.color,
@@ -66,8 +65,8 @@ class CommentVoteSection extends StatelessWidget {
             }
             onVote?.call(event);
           },
-          icon: Icon(
-            Symbols.arrow_downward_alt,
+          icon: KurumiIcon(
+            KurumiIcons.downvote,
             color: voteState == CommentVoteState.downvoted
                 ? context.colors.downvoteColor
                 : Kurumi.themeOf(context).iconTheme.color,

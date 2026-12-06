@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 
 // Lower this whenever a migration to KurumiIcon removes direct uses. It must
 // never go up: add a meaning to the Kurumi icon catalog instead.
-const _baseline = 221;
+const _baseline = 0;
 
 final _directIconUse = RegExp(
   r'''package:material_symbols_icons/|package:font_awesome_flutter/|\bIcons\.''',

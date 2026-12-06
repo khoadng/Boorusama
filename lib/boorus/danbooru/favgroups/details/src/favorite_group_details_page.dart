@@ -8,7 +8,6 @@ import 'package:i18n/i18n.dart';
 import 'package:kurumi/cupertino.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../core/bulk_downloads/routes.dart';
@@ -105,7 +104,7 @@ class _FavoriteGroupDetailsPageState
           ref: ref,
         );
       },
-      icon: const Icon(Symbols.download),
+      icon: const KurumiIcon(KurumiIcons.download),
     );
   }
 
@@ -117,7 +116,7 @@ class _FavoriteGroupDetailsPageState
           tag: widget.group.getQueryString(),
         );
       },
-      icon: const Icon(Symbols.search),
+      icon: const KurumiIcon(KurumiIcons.search),
     );
   }
 
@@ -161,9 +160,9 @@ class _FavoriteGroupDetailsPageState
           ),
         );
       },
-      icon: const Icon(
-        Symbols.edit,
-        fill: 1,
+      icon: const KurumiIcon(
+        KurumiIcons.edit,
+        filled: true,
       ),
     );
   }
@@ -199,7 +198,7 @@ class _FavoriteGroupEditPageState extends State<FavoriteGroupEditPage> {
         title: Text(context.t.generic.action.edit),
         actions: [
           IconButton(
-            icon: const Icon(Icons.save),
+            icon: const KurumiIcon(KurumiIcons.saveGroupOrder),
             onPressed: () {
               widget.onSave(posts);
               Navigator.of(context).pop();
@@ -249,7 +248,7 @@ class _FavoriteGroupEditPageState extends State<FavoriteGroupEditPage> {
                     Text(post.id.toString()),
                     const Spacer(),
                     IconButton(
-                      icon: const Icon(Icons.keyboard_arrow_up),
+                      icon: const KurumiIcon(KurumiIcons.moveUp),
                       onPressed: () {
                         if (index > 0) {
                           setState(() {
@@ -260,7 +259,7 @@ class _FavoriteGroupEditPageState extends State<FavoriteGroupEditPage> {
                       },
                     ),
                     IconButton(
-                      icon: const Icon(Icons.keyboard_arrow_down),
+                      icon: const KurumiIcon(KurumiIcons.moveDown),
                       onPressed: () {
                         if (index < posts.length - 1) {
                           setState(() {
@@ -272,8 +271,8 @@ class _FavoriteGroupEditPageState extends State<FavoriteGroupEditPage> {
                     ),
                     //delete button
                     IconButton(
-                      icon: Icon(
-                        Icons.close,
+                      icon: KurumiIcon(
+                        KurumiIcons.removeFromGroup,
                         color: Kurumi.themeOf(context).colorScheme.error,
                       ),
                       onPressed: () {

@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
@@ -42,8 +41,8 @@ class RawAppUpdateButton extends StatelessWidget {
           color: colorScheme.error,
           shape: BoxShape.circle,
         ),
-        child: FaIcon(
-          FontAwesomeIcons.arrowUp,
+        child: KurumiIcon(
+          KurumiIcons.appUpdate,
           size: 14,
           color: colorScheme.onError,
         ),

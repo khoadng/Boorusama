@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../post/types.dart';
@@ -35,7 +34,7 @@ class PostFeedLoadStatus<T extends Post> extends StatelessWidget {
         final status = switch (feed.loadState) {
           PostFeedLoadState.loading => const _Loading(),
           PostFeedLoadState.failed => _Action(
-            icon: Symbols.refresh,
+            icon: KurumiIcons.refresh.data,
             label: context.t.generic.action.retry,
             onPressed: feed.retryLoadMore,
           ),

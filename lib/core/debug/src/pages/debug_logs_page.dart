@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:readmore/readmore.dart';
 
 // Project imports:
@@ -56,11 +55,11 @@ class _DebugLogsPageState extends ConsumerState<DebugLogsPage> {
         title: Text(context.t.settings.debug_logs.debug_logs),
         actions: [
           IconButton(
-            icon: const Icon(Symbols.content_copy),
+            icon: const KurumiIcon(KurumiIcons.copy),
             onPressed: copyLogsToClipboard,
           ),
           IconButton(
-            icon: const Icon(Symbols.download),
+            icon: const KurumiIcon(KurumiIcons.download),
             onPressed: () async {
               final fs = ref.read(appFileSystemProvider);
               await writeLogsToFile(

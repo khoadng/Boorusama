@@ -4,7 +4,6 @@ import 'package:i18n/i18n.dart';
 import 'package:intl/intl.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../core/search/search/widgets.dart';
@@ -66,7 +65,7 @@ class _SzurubooruPoolSearchBar extends ConsumerWidget {
       leading: IconButton(
         splashRadius: 16,
         onPressed: () => Navigator.of(context).pop(),
-        icon: const Icon(Symbols.arrow_back),
+        icon: const KurumiIcon(KurumiIcons.back),
       ),
       controller: controller,
       autofocus: true,
@@ -76,7 +75,7 @@ class _SzurubooruPoolSearchBar extends ConsumerWidget {
                 controller.clear();
                 ref.read(szurubooruPoolQueryProvider.notifier).state = '';
               },
-              icon: const Icon(Symbols.close),
+              icon: const KurumiIcon(KurumiIcons.close),
             )
           : const SizedBox.shrink(),
       onChanged: (value) =>

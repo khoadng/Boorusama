@@ -6,7 +6,6 @@ import 'package:anchor_ui/anchor_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
@@ -128,8 +127,8 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
         onPressed: widget.onSearch,
         child: const Padding(
           padding: EdgeInsets.all(8),
-          child: Icon(
-            Symbols.search,
+          child: KurumiIcon(
+            KurumiIcons.search,
             size: 20,
           ),
         ),

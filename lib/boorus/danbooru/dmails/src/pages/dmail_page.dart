@@ -5,7 +5,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../core/configs/config/providers.dart';
@@ -52,7 +51,7 @@ class _DanbooruDmailPageState extends ConsumerState<DanbooruDmailPage> {
         title: Text(context.t.profile.messages.title),
         actions: [
           IconButton(
-            icon: const Icon(Symbols.refresh),
+            icon: const KurumiIcon(KurumiIcons.refresh),
             onPressed: () =>
                 ref.read(danbooruDmailsProvider(config).notifier).refresh(),
           ),

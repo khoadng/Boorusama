@@ -1,8 +1,8 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../core/home/widgets.dart';
@@ -19,7 +19,7 @@ class HydrusHomePage extends ConsumerWidget {
     return HomePageScaffold(
       mobileMenu: [
         SideMenuTile(
-          icon: const Icon(Symbols.favorite),
+          icon: const KurumiIcon(KurumiIcons.favorite),
           title: Text(context.t.profile.favorites),
           onTap: () => goToFavoritesPage(ref),
         ),
@@ -28,8 +28,8 @@ class HydrusHomePage extends ConsumerWidget {
         HomeNavigationTile(
           value: 1,
           constraints: constraints,
-          selectedIcon: Symbols.favorite,
-          icon: Symbols.favorite,
+          selectedIcon: KurumiIcons.favorite.data,
+          icon: KurumiIcons.favorite.data,
           title: context.t.profile.favorites,
         ),
       ],

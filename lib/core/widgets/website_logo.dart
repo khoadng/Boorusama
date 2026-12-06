@@ -3,7 +3,7 @@ import 'package:cache_manager/cache_manager.dart';
 import 'package:dio/dio.dart';
 import 'package:extended_image/extended_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
@@ -83,8 +83,8 @@ class WebsiteLogo extends ConsumerWidget {
 
   Widget _buildFallback() {
     return Card(
-      child: FaIcon(
-        FontAwesomeIcons.globe,
+      child: KurumiIcon(
+        KurumiIcons.websiteFallback,
         size: _calcFailedIconSize(size),
         color: Colors.blue,
       ),

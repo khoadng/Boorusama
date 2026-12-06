@@ -1,6 +1,6 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:path/path.dart';
 
@@ -32,8 +32,8 @@ class TagHowToRateButton extends ConsumerWidget {
         url,
         launcher: ref.read(externalUrlLauncherProvider),
       ),
-      icon: const FaIcon(
-        FontAwesomeIcons.circleQuestion,
+      icon: const KurumiIcon(
+        KurumiIcons.ratingHelp,
         size: 16,
       ),
     );

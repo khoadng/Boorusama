@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../core/configs/config/providers.dart';
@@ -62,8 +61,8 @@ class _DanbooruHomePageContent extends ConsumerWidget {
       mobileMenu: [
         if (loginDetails.hasLogin() && userId != null)
           SideMenuTile(
-            icon: const _Icon(
-              Symbols.account_box,
+            icon: _Icon(
+              KurumiIcons.profile.data,
             ),
             title: Text(context.t.profile.profile),
             onTap: () {
@@ -71,15 +70,15 @@ class _DanbooruHomePageContent extends ConsumerWidget {
             },
           ),
         SideMenuTile(
-          icon: const _Icon(
-            Symbols.explore,
+          icon: _Icon(
+            KurumiIcons.explore.data,
           ),
           title: Text(context.t.explore.explore),
           onTap: () => goToExplorePage(ref),
         ),
         SideMenuTile(
-          icon: const _Icon(
-            Symbols.photo_album,
+          icon: _Icon(
+            KurumiIcons.album.data,
           ),
           title: Text(context.t.pool.pools),
           onTap: () {
@@ -87,8 +86,8 @@ class _DanbooruHomePageContent extends ConsumerWidget {
           },
         ),
         SideMenuTile(
-          icon: const _Icon(
-            Symbols.forum,
+          icon: _Icon(
+            KurumiIcons.forum.data,
           ),
           title: Text(context.t.forum.forum),
           onTap: () {
@@ -96,8 +95,8 @@ class _DanbooruHomePageContent extends ConsumerWidget {
           },
         ),
         SideMenuTile(
-          icon: const _Icon(
-            Symbols.search,
+          icon: _Icon(
+            KurumiIcons.search.data,
           ),
           title: Text(context.t.artists.title),
           onTap: () {
@@ -106,8 +105,8 @@ class _DanbooruHomePageContent extends ConsumerWidget {
         ),
         if (loginDetails.hasLogin()) ...[
           SideMenuTile(
-            icon: const _Icon(
-              Symbols.favorite,
+            icon: _Icon(
+              KurumiIcons.favorite.data,
             ),
             title: Text(context.t.profile.favorites),
             onTap: () {
@@ -115,8 +114,8 @@ class _DanbooruHomePageContent extends ConsumerWidget {
             },
           ),
           SideMenuTile(
-            icon: const _Icon(
-              Symbols.collections,
+            icon: _Icon(
+              KurumiIcons.favoriteGroups.data,
             ),
             title: Text(context.t.favorite_groups.favorite_groups),
             onTap: () {
@@ -124,8 +123,8 @@ class _DanbooruHomePageContent extends ConsumerWidget {
             },
           ),
           SideMenuTile(
-            icon: const _Icon(
-              Symbols.search,
+            icon: _Icon(
+              KurumiIcons.search.data,
             ),
             title: Text(context.t.saved_search.saved_search),
             onTap: () {
@@ -133,8 +132,8 @@ class _DanbooruHomePageContent extends ConsumerWidget {
             },
           ),
           SideMenuTile(
-            icon: const _Icon(
-              Symbols.tag,
+            icon: _Icon(
+              KurumiIcons.tag.data,
             ),
             title: Text(
               context.t.blacklisted_tags.blacklisted_tags,
@@ -149,29 +148,29 @@ class _DanbooruHomePageContent extends ConsumerWidget {
         HomeNavigationTile(
           value: 1,
           constraints: constraints,
-          selectedIcon: Symbols.explore,
-          icon: Symbols.explore,
+          selectedIcon: KurumiIcons.explore.data,
+          icon: KurumiIcons.explore.data,
           title: context.t.explore.explore,
         ),
         HomeNavigationTile(
           value: 2,
           constraints: constraints,
-          selectedIcon: Symbols.photo_album,
-          icon: Symbols.photo_album,
+          selectedIcon: KurumiIcons.album.data,
+          icon: KurumiIcons.album.data,
           title: context.t.pool.pools,
         ),
         HomeNavigationTile(
           value: 3,
           constraints: constraints,
-          selectedIcon: Symbols.forum,
-          icon: Symbols.forum,
+          selectedIcon: KurumiIcons.forum.data,
+          icon: KurumiIcons.forum.data,
           title: context.t.forum.forum,
         ),
         HomeNavigationTile(
           value: 4,
           constraints: constraints,
-          selectedIcon: Symbols.search,
-          icon: Symbols.search,
+          selectedIcon: KurumiIcons.search.data,
+          icon: KurumiIcons.search.data,
           title: context.t.artists.title,
         ),
         if (loginDetails.hasLogin()) ...[
@@ -179,36 +178,36 @@ class _DanbooruHomePageContent extends ConsumerWidget {
             HomeNavigationTile(
               value: 5,
               constraints: constraints,
-              selectedIcon: Symbols.account_box,
-              icon: Symbols.account_box,
+              selectedIcon: KurumiIcons.profile.data,
+              icon: KurumiIcons.profile.data,
               title: context.t.profile.profile,
             ),
           HomeNavigationTile(
             value: 6,
             constraints: constraints,
-            selectedIcon: Symbols.favorite,
-            icon: Symbols.favorite,
+            selectedIcon: KurumiIcons.favorite.data,
+            icon: KurumiIcons.favorite.data,
             title: context.t.profile.favorites,
           ),
           HomeNavigationTile(
             value: 7,
             constraints: constraints,
-            selectedIcon: Symbols.collections,
-            icon: Symbols.collections,
+            selectedIcon: KurumiIcons.favoriteGroups.data,
+            icon: KurumiIcons.favoriteGroups.data,
             title: context.t.favorite_groups.favorite_groups,
           ),
           HomeNavigationTile(
             value: 8,
             constraints: constraints,
-            selectedIcon: Symbols.saved_search,
-            icon: Symbols.saved_search,
+            selectedIcon: KurumiIcons.savedSearch.data,
+            icon: KurumiIcons.savedSearch.data,
             title: context.t.saved_search.saved_search,
           ),
           HomeNavigationTile(
             value: 9,
             constraints: constraints,
-            selectedIcon: Symbols.tag,
-            icon: Symbols.tag,
+            selectedIcon: KurumiIcons.tag.data,
+            icon: KurumiIcons.tag.data,
             title: context.t.blacklisted_tags.blacklisted_tags,
           ),
         ],

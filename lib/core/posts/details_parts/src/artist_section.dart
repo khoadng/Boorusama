@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/html.dart';
@@ -156,7 +155,7 @@ class _Link extends StatelessWidget {
       url: url,
       actionBuilder: () => commentary.isTranslated
           ? KurumiPopupMenuButton(
-              icon: const Icon(Symbols.keyboard_arrow_down),
+              icon: const KurumiIcon(KurumiIcons.chevronDown),
               iconPadding: EdgeInsets.zero,
               items: [
                 switch (display) {

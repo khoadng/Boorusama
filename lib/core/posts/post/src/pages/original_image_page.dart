@@ -9,7 +9,6 @@ import 'package:extended_image/extended_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/mobile.dart';
@@ -131,7 +130,10 @@ class _OriginalImagePageState extends ConsumerState<OriginalImagePage> {
                 ? IconButton(
                     focusNode: _closeNode,
                     autofocus: true,
-                    icon: const Icon(Symbols.close, color: Colors.white),
+                    icon: const KurumiIcon(
+                      KurumiIcons.close,
+                      color: Colors.white,
+                    ),
                     onPressed: () => _pop(false),
                   )
                 : null,
@@ -158,8 +160,8 @@ class _OriginalImagePageState extends ConsumerState<OriginalImagePage> {
                         },
                         color: Colors.white,
                         icon: currentRotation == Orientation.portrait
-                            ? const Icon(Symbols.rotate_left)
-                            : const Icon(Symbols.rotate_right),
+                            ? const KurumiIcon(KurumiIcons.rotateLeft)
+                            : const KurumiIcon(KurumiIcons.rotateRight),
                       )
                     : null,
               ),
@@ -173,7 +175,7 @@ class _OriginalImagePageState extends ConsumerState<OriginalImagePage> {
                         child: IconButton(
                           onPressed: () => turn.value = (turn.value - 0.25) % 1,
                           color: Colors.white,
-                          icon: const Icon(Symbols.rotate_left),
+                          icon: const KurumiIcon(KurumiIcons.rotateLeft),
                         ),
                       )
                     : null,

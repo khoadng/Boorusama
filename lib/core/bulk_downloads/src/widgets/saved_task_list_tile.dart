@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
@@ -53,8 +52,8 @@ class SavedTaskListTile extends ConsumerWidget {
       stackOverlay: const [
         Positioned.fill(
           child: Align(
-            child: FaIcon(
-              FontAwesomeIcons.lock,
+            child: KurumiIcon(
+              KurumiIcons.savedTaskLocked,
               color: Colors.white,
             ),
           ),
@@ -132,7 +131,7 @@ class SavedTaskListTile extends ConsumerWidget {
                     ),
                   ),
                   _ActionButton(
-                    icon: const FaIcon(FontAwesomeIcons.play),
+                    icon: const KurumiIcon(KurumiIcons.taskStart),
                     onPressed: () {
                       notifier.run(
                         savedTask,

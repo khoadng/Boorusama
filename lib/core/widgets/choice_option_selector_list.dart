@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 
@@ -216,7 +215,7 @@ class _ChoiceOptionSelectorListState<T>
       child: IconButton(
         iconSize: 20,
         onPressed: showSearch,
-        icon: widget.icon ?? const Icon(Symbols.tune),
+        icon: widget.icon ?? const KurumiIcon(KurumiIcons.options),
       ),
     );
   }

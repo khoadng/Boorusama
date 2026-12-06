@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
@@ -70,7 +71,7 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
       if (postLinkGenerator != null && config != null)
         if (!hasStrictSFW)
           SimpleButtonData(
-            icon: Icons.open_in_browser,
+            icon: KurumiIcons.postOpenInBrowser.data,
             title: context.t.post.action.view_in_browser,
             onPressed: () => launchExternalUrlString(
               postLinkGenerator.getLink(post),
@@ -80,7 +81,7 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
       if (config != null)
         if (post.tags.isNotEmpty)
           SimpleButtonData(
-            icon: Icons.label,
+            icon: KurumiIcons.postTags.data,
             title: context.t.post.action.view_tags,
             onPressed: () => goToShowTaglistPage(
               ref,
@@ -90,18 +91,18 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
           ),
       if (post.hasFullView)
         SimpleButtonData(
-          icon: Icons.fullscreen,
+          icon: KurumiIcons.postViewOriginal.data,
           title: context.t.post.action.view_original,
           onPressed: () => goToOriginalImagePage(ref, post),
         ),
       SimpleButtonData(
-        icon: Icons.slideshow,
+        icon: KurumiIcons.postSlideshow.data,
         title: context.t.post.action.slideshow,
         onPressed: onStartSlideshow,
       ),
       if (ref.watch(showPremiumFeatsProvider))
         SimpleButtonData(
-          icon: Icons.brush,
+          icon: KurumiIcons.postCustomize.data,
           title: context.t.settings.appearance.customize,
           placement: ButtonPlacement.menuOnly,
           onPressed: () {
@@ -109,7 +110,7 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
           },
         ),
       SimpleButtonData(
-        icon: Icons.settings,
+        icon: KurumiIcons.postSettings.data,
         title: context.t.settings.settings,
         placement: ButtonPlacement.menuOnly,
         onPressed: () => openImageViewerSettingsPage(ref),

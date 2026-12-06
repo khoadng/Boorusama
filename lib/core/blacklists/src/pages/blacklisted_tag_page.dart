@@ -57,9 +57,9 @@ class BlacklistedTagPage extends ConsumerWidget {
                       ),
                     );
                   },
-                  icon: const Icon(
-                    Icons.sort,
-                    fill: 1,
+                  icon: const KurumiIcon(
+                    KurumiIcons.blacklistSort,
+                    filled: true,
                     size: 20,
                   ),
                 ),

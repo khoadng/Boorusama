@@ -186,8 +186,8 @@ class _SelectLocationRequestBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.info_outline,
+          KurumiIcon(
+            KurumiIcons.autoBackupNote,
             color: colorScheme.primary,
             size: 20,
           ),

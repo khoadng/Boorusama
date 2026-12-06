@@ -1,10 +1,8 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../core/configs/auth/widgets.dart';
@@ -87,8 +85,8 @@ class MoebooruHashedPasswordField extends ConsumerWidget {
             padding: const EdgeInsets.all(8),
             child: Row(
               children: [
-                FaIcon(
-                  FontAwesomeIcons.hashtag,
+                KurumiIcon(
+                  KurumiIcons.filenameFormat,
                   size: 16,
                   color: Kurumi.themeOf(context).colorScheme.primary,
                 ),
@@ -108,7 +106,7 @@ class MoebooruHashedPasswordField extends ConsumerWidget {
                     ref.editNotifier.updateApiKey('');
                     passwordController.clear();
                   },
-                  icon: const Icon(Symbols.close),
+                  icon: const KurumiIcon(KurumiIcons.close),
                 ),
               ],
             ),

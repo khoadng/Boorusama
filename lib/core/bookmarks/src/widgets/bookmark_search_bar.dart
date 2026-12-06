@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/display.dart';
@@ -113,7 +112,7 @@ class _BookmarkSearchBarState extends ConsumerState<BookmarkSearchBar> {
       controller: widget.controller,
       leading: const Padding(
         padding: EdgeInsets.symmetric(horizontal: 8),
-        child: Icon(Symbols.search),
+        child: KurumiIcon(KurumiIcons.search),
       ),
       trailing: controller.text.isNotEmpty
           ? Padding(
@@ -122,7 +121,7 @@ class _BookmarkSearchBarState extends ConsumerState<BookmarkSearchBar> {
                 customBorder: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Symbols.clear),
+                child: const KurumiIcon(KurumiIcons.clear),
                 onTap: () {
                   widget.controller.clear();
                   _search();

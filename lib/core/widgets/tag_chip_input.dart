@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../foundation/platform.dart';
@@ -40,8 +39,8 @@ class TagChipInput extends StatelessWidget {
               label: Text(
                 displayValue?.call(value) ?? value.replaceAll('_', ' '),
               ),
-              deleteIcon: Icon(
-                Symbols.close,
+              deleteIcon: KurumiIcon(
+                KurumiIcons.close,
                 size: 16,
                 color: colorScheme.error,
               ),
@@ -56,7 +55,7 @@ class TagChipInput extends StatelessWidget {
               iconSize: 28,
               splashRadius: 20,
               onPressed: onAdd,
-              icon: const Icon(Symbols.add),
+              icon: const KurumiIcon(KurumiIcons.add),
             ),
           ),
         ],

@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 // Project imports:
@@ -282,8 +281,8 @@ class TagEditFilterHeader extends ConsumerWidget {
                         ref.read(tagEditCurrentFilterProvider.notifier).state =
                             '';
                       },
-                      child: Icon(
-                        Symbols.check,
+                      child: KurumiIcon(
+                        KurumiIcons.check,
                         size: 16,
                         color: Kurumi.themeOf(context).colorScheme.onPrimary,
                       ),
@@ -297,8 +296,8 @@ class TagEditFilterHeader extends ConsumerWidget {
               splashRadius: 20,
               onPressed: () =>
                   ref.read(tagEditTagFilterModeProvider.notifier).state = true,
-              icon: const Icon(
-                Symbols.filter_list,
+              icon: const KurumiIcon(
+                KurumiIcons.filter,
               ),
             ),
           if (!filterOn) const Spacer(),

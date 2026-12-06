@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../configs/config/providers.dart';
@@ -43,8 +42,8 @@ class LandingSectionTitle extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 6,
           children: [
-            Icon(
-              folded ? Symbols.chevron_right : Symbols.expand_more,
+            KurumiIcon(
+              folded ? KurumiIcons.chevronRight : KurumiIcons.expand,
               size: 20,
               color: theme.colorScheme.outline,
             ),

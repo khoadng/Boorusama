@@ -1,7 +1,7 @@
 // Package imports:
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 class ExpandableSliverGrid extends StatefulWidget {
@@ -65,7 +65,7 @@ class _ExpandableSliverGridState extends State<ExpandableSliverGrid> {
                             () => setState(() => _expandCount = 0),
                           ) ??
                           _ExpandCollapseButton(
-                            icon: Symbols.expand_less,
+                            icon: KurumiIcons.collapse.data,
                             text: context.t.post.detail.show_less,
                             onTap: () => setState(() => _expandCount = 0),
                           ),
@@ -78,7 +78,7 @@ class _ExpandableSliverGridState extends State<ExpandableSliverGrid> {
                       ),
                       IconButton(
                         onPressed: widget.onShowAll,
-                        icon: const Icon(Symbols.arrow_forward_ios),
+                        icon: const KurumiIcon(KurumiIcons.navigateForward),
                         tooltip: context.t.generic.action.view_all,
                       ),
                     ],
@@ -125,7 +125,7 @@ class _ExpandableSliverGridState extends State<ExpandableSliverGrid> {
                           () => setState(() => _expandCount++),
                         ) ??
                         _ExpandCollapseButton(
-                          icon: Symbols.expand_more,
+                          icon: KurumiIcons.expand.data,
                           text: context.t.post.detail.show_n_more(
                             n: nextStepItemCount,
                           ),
@@ -140,7 +140,7 @@ class _ExpandableSliverGridState extends State<ExpandableSliverGrid> {
                     ),
                     IconButton(
                       onPressed: widget.onShowAll,
-                      icon: const Icon(Symbols.arrow_forward_ios),
+                      icon: const KurumiIcon(KurumiIcons.navigateForward),
                       tooltip: context.t.generic.action.view_all,
                     ),
                   ],

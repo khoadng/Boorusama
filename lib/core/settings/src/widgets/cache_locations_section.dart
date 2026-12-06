@@ -42,7 +42,11 @@ class _CacheLocationsSectionState extends ConsumerState<CacheLocationsSection> {
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             title: Text(labels.title),
-            trailing: Icon(_expanded ? Icons.expand_less : Icons.expand_more),
+            trailing: KurumiIcon(
+              _expanded
+                  ? KurumiIcons.cacheLocationsCollapse
+                  : KurumiIcons.cacheLocationsExpand,
+            ),
             onTap: () => setState(() => _expanded = !_expanded),
           ),
           if (_expanded)
@@ -110,7 +114,7 @@ class _CacheLocation extends ConsumerWidget {
       title: Text(title),
       trailing: IconButton(
         tooltip: context.t.generic.action.copy_path,
-        icon: const Icon(Icons.copy),
+        icon: const KurumiIcon(KurumiIcons.copyPath),
         onPressed: () => AppClipboard.copyAndToast(
           context,
           path,
@@ -123,7 +127,7 @@ class _CacheLocation extends ConsumerWidget {
           SelectableText(path),
           if (platform.isAndroid || platform.isDesktop)
             TextButton.icon(
-              icon: const Icon(Icons.folder_open),
+              icon: const KurumiIcon(KurumiIcons.openFolder),
               label: Text(labels.open_folder),
               onPressed: () async {
                 try {

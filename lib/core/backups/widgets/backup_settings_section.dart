@@ -1,7 +1,7 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
@@ -36,8 +36,8 @@ class BackupSettingsSection extends ConsumerWidget {
             children: [
               Expanded(
                 child: DataTransferCard(
-                  icon: const FaIcon(
-                    FontAwesomeIcons.paperPlane,
+                  icon: const KurumiIcon(
+                    KurumiIcons.transferSend,
                   ),
                   title: context.t.settings.backup_and_restore.send,
                   onPressed: () {
@@ -47,8 +47,8 @@ class BackupSettingsSection extends ConsumerWidget {
               ),
               Expanded(
                 child: DataTransferCard(
-                  icon: const FaIcon(
-                    FontAwesomeIcons.download,
+                  icon: const KurumiIcon(
+                    KurumiIcons.transferReceive,
                   ),
                   title: context.t.settings.backup_and_restore.receive,
                   onPressed: () {
@@ -75,8 +75,8 @@ class BackupSettingsSection extends ConsumerWidget {
             children: [
               Expanded(
                 child: DataTransferCard(
-                  icon: const FaIcon(
-                    FontAwesomeIcons.fileExport,
+                  icon: const KurumiIcon(
+                    KurumiIcons.backupExport,
                   ),
                   title: context.t.settings.backup_and_restore.export,
                   onPressed: () =>
@@ -85,8 +85,8 @@ class BackupSettingsSection extends ConsumerWidget {
               ),
               Expanded(
                 child: DataTransferCard(
-                  icon: const FaIcon(
-                    FontAwesomeIcons.fileImport,
+                  icon: const KurumiIcon(
+                    KurumiIcons.backupImport,
                   ),
                   title: context.t.settings.backup_and_restore.import,
                   onPressed: () =>
@@ -103,7 +103,7 @@ class BackupSettingsSection extends ConsumerWidget {
                 builder: (context) => const ManualBackupPage(),
               ),
             ),
-            icon: const Icon(Icons.tune, size: 16),
+            icon: const KurumiIcon(KurumiIcons.advancedBackup, size: 16),
             label: Text(
               context.t.settings.backup_and_restore.advanced_export_import,
             ),
@@ -116,8 +116,8 @@ class BackupSettingsSection extends ConsumerWidget {
             message: context.t.settings.backup_and_restore.auto_backup_tooltip,
             triggerMode: TooltipTriggerMode.tap,
             showDuration: const Duration(seconds: 5),
-            child: const Icon(
-              Icons.info,
+            child: const KurumiIcon(
+              KurumiIcons.autoBackupInfo,
             ),
           ),
         ),

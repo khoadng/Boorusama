@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 
@@ -35,7 +34,7 @@ class MobileConfigTile extends StatelessWidget {
                 fontSize: 14,
               ),
             ),
-            const Icon(Symbols.chevron_right),
+            const KurumiIcon(KurumiIcons.chevronRight),
           ],
         ),
         onTap: onTap,

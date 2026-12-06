@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/mobile.dart';
@@ -797,8 +796,8 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
               : Alignment.centerRight,
           controller: _controller,
           edge: PageEdge.end,
-          icon: Icon(
-            isVertical ? Symbols.keyboard_arrow_down : Symbols.arrow_forward,
+          icon: KurumiIcon(
+            isVertical ? KurumiIcons.chevronDown : KurumiIcons.forward,
           ),
           onPressed: () => _controller.nextPage(duration: Duration.zero),
         ),
@@ -806,8 +805,8 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
           alignment: isVertical ? Alignment.topCenter : Alignment.centerLeft,
           controller: _controller,
           edge: PageEdge.start,
-          icon: Icon(
-            isVertical ? Symbols.keyboard_arrow_up : Symbols.arrow_back,
+          icon: KurumiIcon(
+            isVertical ? KurumiIcons.chevronUp : KurumiIcons.back,
           ),
           onPressed: () => _controller.previousPage(duration: Duration.zero),
         ),

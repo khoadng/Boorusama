@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/utils/flutter_utils.dart';
@@ -57,7 +56,7 @@ class SelectedTagChip extends StatelessWidget {
         ),
         backgroundColor: colorScheme.secondaryContainer,
         deleteIcon: Icon(
-          Symbols.close,
+          KurumiIcons.close.data,
           color: colorScheme.error,
           size: 18,
           weight: 600,

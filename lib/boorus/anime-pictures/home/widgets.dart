@@ -2,8 +2,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/cupertino.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../core/boorus/engine/providers.dart';
@@ -35,9 +35,9 @@ class _AnimePicturesHomePageState extends ConsumerState<AnimePicturesHomePage> {
     return HomePageScaffold(
       mobileMenu: [
         SideMenuTile(
-          icon: const Icon(
-            Symbols.explore,
-            fill: 1,
+          icon: const KurumiIcon(
+            KurumiIcons.explore,
+            filled: true,
           ),
           title: Text(context.t.explore.top),
           onTap: () => Navigator.of(context).push(
@@ -53,9 +53,9 @@ class _AnimePicturesHomePageState extends ConsumerState<AnimePicturesHomePage> {
         ),
         if (favoritePageBuilder != null && config.passHash != null)
           SideMenuTile(
-            icon: const Icon(
-              Symbols.favorite,
-              fill: 1,
+            icon: const KurumiIcon(
+              KurumiIcons.favorite,
+              filled: true,
             ),
             title: Text(context.t.profile.favorites),
             onTap: () {
@@ -67,16 +67,16 @@ class _AnimePicturesHomePageState extends ConsumerState<AnimePicturesHomePage> {
         HomeNavigationTile(
           value: 1,
           constraints: constraints,
-          selectedIcon: Symbols.explore,
-          icon: Symbols.explore,
+          selectedIcon: KurumiIcons.explore.data,
+          icon: KurumiIcons.explore.data,
           title: context.t.explore.top,
         ),
         if (favoritePageBuilder != null && config.passHash != null)
           HomeNavigationTile(
             value: 2,
             constraints: constraints,
-            selectedIcon: Symbols.favorite,
-            icon: Symbols.favorite,
+            selectedIcon: KurumiIcons.favorite.data,
+            icon: KurumiIcons.favorite.data,
             title: context.t.profile.favorites,
           ),
       ],

@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../boorus/booru/providers.dart';
@@ -74,11 +73,11 @@ class _EmptyBooruConfigHomePageState
                 child: context.isLargeScreen
                     ? IconButton(
                         tooltip: context.t.settings.settings,
-                        icon: const Icon(Symbols.settings),
+                        icon: const KurumiIcon(KurumiIcons.settings),
                         onPressed: () => goToSettingsPage(ref),
                       )
                     : IconButton(
-                        icon: const Icon(Icons.menu),
+                        icon: const KurumiIcon(KurumiIcons.homeMenu),
                         onPressed: () {
                           scaffoldKey.currentState?.openDrawer();
                         },

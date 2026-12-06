@@ -119,8 +119,8 @@ class __VotesState extends ConsumerState<_Votes> {
                   _ => ref.danbooruUpvote(postId),
                 }
               : null,
-          child: Icon(
-            Icons.arrow_upward,
+          child: KurumiIcon(
+            KurumiIcons.previewUpvote,
             size: 13,
             color: voteState.isUpvoted
                 ? context.colors.upvoteColor
@@ -141,8 +141,8 @@ class __VotesState extends ConsumerState<_Votes> {
                   _ => ref.danbooruDownvote(postId),
                 }
               : null,
-          child: Icon(
-            Icons.arrow_downward,
+          child: KurumiIcon(
+            KurumiIcons.previewDownvote,
             size: 13,
             color: voteState.isDownvoted
                 ? context.colors.downvoteColor

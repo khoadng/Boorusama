@@ -4,7 +4,6 @@ import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../core/bulk_downloads/routes.dart';
@@ -33,7 +32,7 @@ class PoolDetailPage extends ConsumerWidget {
           floating: true,
           actions: [
             IconButton(
-              icon: const Icon(Symbols.search),
+              icon: const KurumiIcon(KurumiIcons.search),
               onPressed: () {
                 goToSearchPage(
                   ref,
@@ -51,7 +50,7 @@ class PoolDetailPage extends ConsumerWidget {
                   ref: ref,
                 );
               },
-              icon: const Icon(Symbols.download),
+              icon: const KurumiIcon(KurumiIcons.download),
             ),
           ],
         ),

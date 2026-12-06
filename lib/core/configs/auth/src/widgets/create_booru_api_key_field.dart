@@ -1,5 +1,4 @@
 // Package imports:
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
@@ -62,12 +61,12 @@ class _CreateBooruApiKeyFieldState extends State<CreateBooruApiKeyField> {
           suffixIcon: IconButton(
             splashColor: Colors.transparent,
             icon: revealKey
-                ? const FaIcon(
-                    FontAwesomeIcons.solidEyeSlash,
+                ? const KurumiIcon(
+                    KurumiIcons.hideSecret,
                     size: 18,
                   )
-                : const FaIcon(
-                    FontAwesomeIcons.solidEye,
+                : const KurumiIcon(
+                    KurumiIcons.showSecret,
                     size: 18,
                   ),
             onPressed: () => setState(() => revealKey = !revealKey),

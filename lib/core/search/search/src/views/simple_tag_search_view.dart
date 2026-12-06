@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../configs/config/providers.dart';
@@ -259,8 +258,8 @@ class _AddButton extends StatelessWidget {
           onTap: onTap,
           child: Container(
             margin: const EdgeInsets.all(4),
-            child: Icon(
-              Symbols.add,
+            child: KurumiIcon(
+              KurumiIcons.add,
               color: colorScheme.onPrimary,
             ),
           ),

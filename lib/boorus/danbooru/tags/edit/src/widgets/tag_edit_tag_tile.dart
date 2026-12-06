@@ -1,6 +1,6 @@
 // Package imports:
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../../foundation/display.dart';
@@ -58,8 +58,8 @@ class _TagEditTagTileState extends State<TagEditTagTile> {
                   splashRadius: 20,
                   visualDensity: VisualDensity.compact,
                   onPressed: widget.onDeleted,
-                  icon: Icon(
-                    Symbols.close,
+                  icon: KurumiIcon(
+                    KurumiIcons.close,
                     size: kPreferredLayout.isDesktop ? 16 : 20,
                   ),
                 ),

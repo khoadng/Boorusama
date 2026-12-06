@@ -1,8 +1,8 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../core/boorus/engine/providers.dart';
@@ -32,7 +32,7 @@ class EshuushuuHomePage extends ConsumerWidget {
       mobileMenu: [
         if (isLoggedIn)
           SideMenuTile(
-            icon: const Icon(Symbols.account_box),
+            icon: const KurumiIcon(KurumiIcons.profile),
             title: Text(context.t.profile.profile),
             onTap: () => goToEshuushuuUserDetailsPage(
               ref,
@@ -42,9 +42,9 @@ class EshuushuuHomePage extends ConsumerWidget {
           ),
         if (favoritePageBuilder != null && isLoggedIn)
           SideMenuTile(
-            icon: const Icon(
-              Symbols.favorite,
-              fill: 1,
+            icon: const KurumiIcon(
+              KurumiIcons.favorite,
+              filled: true,
             ),
             title: Text(context.t.profile.favorites),
             onTap: () {
@@ -57,16 +57,16 @@ class EshuushuuHomePage extends ConsumerWidget {
           HomeNavigationTile(
             value: 1,
             constraints: constraints,
-            selectedIcon: Symbols.account_box,
-            icon: Symbols.account_box,
+            selectedIcon: KurumiIcons.profile.data,
+            icon: KurumiIcons.profile.data,
             title: context.t.profile.profile,
           ),
         if (favoritePageBuilder != null && isLoggedIn)
           HomeNavigationTile(
             value: 2,
             constraints: constraints,
-            selectedIcon: Symbols.favorite,
-            icon: Symbols.favorite,
+            selectedIcon: KurumiIcons.favorite.data,
+            icon: KurumiIcons.favorite.data,
             title: context.t.profile.favorites,
           ),
       ],

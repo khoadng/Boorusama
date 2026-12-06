@@ -1,7 +1,7 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../configs/config/types.dart';
@@ -77,7 +77,7 @@ void goToQuickSearchPage(
             backButton: IconButton(
               splashRadius: 16,
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Symbols.arrow_back),
+              icon: const KurumiIcon(KurumiIcons.back),
             ),
             ensureValidTag: ensureValidTag,
             onSelected: onSelected,

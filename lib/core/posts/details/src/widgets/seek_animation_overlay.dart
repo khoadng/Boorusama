@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../videos/player/widgets.dart';
@@ -26,13 +25,13 @@ class SeekAnimationOverlay extends StatelessWidget {
             if (direction == SeekDirection.backward)
               _PositionedSeekIcon(
                 isLeft: true,
-                icon: Symbols.fast_rewind,
+                icon: KurumiIcons.fastRewind.data,
                 progress: progress,
               ),
             if (direction == SeekDirection.forward)
               _PositionedSeekIcon(
                 isLeft: false,
-                icon: Symbols.fast_forward,
+                icon: KurumiIcons.fastForward.data,
                 progress: progress,
               ),
           ],

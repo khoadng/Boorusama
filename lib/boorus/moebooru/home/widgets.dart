@@ -2,8 +2,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/cupertino.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../core/boorus/engine/providers.dart';
@@ -34,9 +34,9 @@ class _MoebooruHomePageState extends ConsumerState<MoebooruHomePage> {
     return HomePageScaffold(
       mobileMenu: [
         SideMenuTile(
-          icon: const Icon(
-            Symbols.explore,
-            fill: 1,
+          icon: const KurumiIcon(
+            KurumiIcons.explore,
+            filled: true,
           ),
           title: Text(context.t.explore.popular),
           onTap: () => Navigator.of(context).push(
@@ -52,9 +52,9 @@ class _MoebooruHomePageState extends ConsumerState<MoebooruHomePage> {
           ),
         ),
         SideMenuTile(
-          icon: const Icon(
-            Symbols.local_fire_department,
-            fill: 1,
+          icon: const KurumiIcon(
+            KurumiIcons.popular,
+            filled: true,
           ),
           title: Text(context.t.explore.hot),
           onTap: () => Navigator.of(context).push(
@@ -71,9 +71,9 @@ class _MoebooruHomePageState extends ConsumerState<MoebooruHomePage> {
         ),
         if (loginDetails.hasLogin()) ...[
           SideMenuTile(
-            icon: const Icon(
-              Symbols.favorite,
-              fill: 1,
+            icon: const KurumiIcon(
+              KurumiIcons.favorite,
+              filled: true,
             ),
             title: Text(context.t.profile.favorites),
             onTap: () {
@@ -86,23 +86,23 @@ class _MoebooruHomePageState extends ConsumerState<MoebooruHomePage> {
         HomeNavigationTile(
           value: 1,
           constraints: constraints,
-          selectedIcon: Symbols.explore,
-          icon: Symbols.explore,
+          selectedIcon: KurumiIcons.explore.data,
+          icon: KurumiIcons.explore.data,
           title: 'Popular',
         ),
         HomeNavigationTile(
           value: 2,
           constraints: constraints,
-          selectedIcon: Symbols.local_fire_department,
-          icon: Symbols.local_fire_department,
+          selectedIcon: KurumiIcons.popular.data,
+          icon: KurumiIcons.popular.data,
           title: 'Hot',
         ),
         if (favoritesPageBuilder != null && loginDetails.hasLogin())
           HomeNavigationTile(
             value: 3,
             constraints: constraints,
-            selectedIcon: Symbols.favorite,
-            icon: Symbols.favorite,
+            selectedIcon: KurumiIcons.favorite.data,
+            icon: KurumiIcons.favorite.data,
             title: 'Favorites',
           ),
       ],

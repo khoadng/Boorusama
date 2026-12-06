@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 class PoolTileList<T> extends ConsumerWidget {
   const PoolTileList({
@@ -75,7 +74,7 @@ class PoolTileList<T> extends ConsumerWidget {
                     final count? => Text(context.t.posts.counter(n: count)),
                     _ => null,
                   },
-                  trailing: const Icon(Symbols.keyboard_arrow_right),
+                  trailing: const KurumiIcon(KurumiIcons.poolTileChevron),
                   onTap: () => onTap(ref, pool),
                 ),
               ),

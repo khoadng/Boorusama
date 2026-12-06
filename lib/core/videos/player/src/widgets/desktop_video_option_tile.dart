@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 class DesktopVideoOptionTile extends StatefulWidget {
   const DesktopVideoOptionTile({
@@ -84,8 +83,8 @@ class _DesktopVideoOptionTileState extends State<DesktopVideoOptionTile> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Icon(
-                      Symbols.chevron_right,
+                    KurumiIcon(
+                      KurumiIcons.chevronRight,
                       size: 20,
                       color: colorScheme.onSurface.withValues(alpha: 0.6),
                     ),

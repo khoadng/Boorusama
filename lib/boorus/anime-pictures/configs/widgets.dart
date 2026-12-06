@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../core/configs/auth/widgets.dart';
@@ -44,8 +43,8 @@ class CreateAnimePicturesConfigPage extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Symbols.info,
+                  KurumiIcon(
+                    KurumiIcons.info,
                     size: 16,
                     color: Kurumi.themeOf(context).colorScheme.error,
                   ),

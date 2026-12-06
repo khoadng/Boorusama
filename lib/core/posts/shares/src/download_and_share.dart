@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:share_plus/share_plus.dart';
 
 // Project imports:
@@ -186,8 +185,8 @@ class DownloadAndShareDialogInternal extends ConsumerWidget {
               builder: (url) => RawDownloadTile(
                 fileName: fileName,
                 trailing: isCompleted
-                    ? const Icon(
-                        Symbols.download_done,
+                    ? const KurumiIcon(
+                        KurumiIcons.downloaded,
                         color: Colors.green,
                       )
                     : const SizedBox(width: 48),

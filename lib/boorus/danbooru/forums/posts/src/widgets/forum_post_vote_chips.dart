@@ -1,8 +1,7 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../users/creator/providers.dart';
@@ -27,18 +26,18 @@ class DanbooruForumVoteChips extends ConsumerWidget {
           .map(
             (e) => ForumVoteChip(
               icon: switch (e.type) {
-                DanbooruForumPostVoteType.upvote => Icon(
-                  Symbols.arrow_upward,
+                DanbooruForumPostVoteType.upvote => KurumiIcon(
+                  KurumiIcons.arrowUp,
                   color: _iconColor(e.type),
                 ),
-                DanbooruForumPostVoteType.downvote => Icon(
-                  Symbols.arrow_downward,
+                DanbooruForumPostVoteType.downvote => KurumiIcon(
+                  KurumiIcons.arrowDown,
                   color: _iconColor(e.type),
                 ),
                 DanbooruForumPostVoteType.unsure => Container(
                   margin: const EdgeInsets.all(4),
-                  child: FaIcon(
-                    FontAwesomeIcons.faceMeh,
+                  child: KurumiIcon(
+                    KurumiIcons.forumVoteNeutral,
                     size: 16,
                     color: _iconColor(e.type),
                   ),

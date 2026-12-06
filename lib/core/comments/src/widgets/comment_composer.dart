@@ -2,7 +2,6 @@
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 
@@ -149,7 +148,7 @@ class _CommentComposerState extends State<CommentComposer> {
 
     if (widget.onOpenEditor case final onOpenEditor?) {
       return IconButton(
-        icon: const Icon(Symbols.fullscreen),
+        icon: const KurumiIcon(KurumiIcons.fullscreen),
         onPressed: () async {
           final result = await onOpenEditor(textEditingController.text);
           if (!mounted || result == null) return;

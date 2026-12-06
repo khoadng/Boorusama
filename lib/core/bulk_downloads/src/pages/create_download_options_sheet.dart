@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/info/device_info.dart';
@@ -314,8 +313,8 @@ class _ExcludedTagsSection extends ConsumerWidget {
               showDuration: const Duration(seconds: 5),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Icon(
-                  Symbols.info,
+                child: KurumiIcon(
+                  KurumiIcons.info,
                   size: 16,
                   color: colorScheme.hintColor,
                 ),
@@ -358,8 +357,8 @@ class _ExcludedTagsSection extends ConsumerWidget {
                             (e) => KurumiMaterialChip(
                               backgroundColor: colorScheme.surfaceContainer,
                               label: Text(e.replaceAll('_', ' ')),
-                              deleteIcon: Icon(
-                                Symbols.close,
+                              deleteIcon: KurumiIcon(
+                                KurumiIcons.close,
                                 size: 16,
                                 color: colorScheme.error,
                               ),
@@ -385,7 +384,7 @@ class _ExcludedTagsSection extends ConsumerWidget {
                                 },
                               );
                             },
-                            icon: const Icon(Symbols.add),
+                            icon: const KurumiIcon(KurumiIcons.add),
                           ),
                         ],
                       ),

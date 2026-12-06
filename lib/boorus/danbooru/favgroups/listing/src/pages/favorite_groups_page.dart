@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../../core/configs/auth/widgets.dart';
@@ -43,7 +42,7 @@ class FavoriteGroupsPageInternal extends ConsumerWidget {
         actions: [
           IconButton(
             onPressed: () => goToFavoriteGroupCreatePage(context),
-            icon: const Icon(Symbols.add),
+            icon: const KurumiIcon(KurumiIcons.add),
           ),
         ],
       ),
@@ -98,7 +97,7 @@ class FavoriteGroupsPageInternal extends ConsumerWidget {
                           group,
                           config,
                         ),
-                        icon: const Icon(Symbols.more_vert),
+                        icon: const KurumiIcon(KurumiIcons.more),
                       ),
                     );
                   },

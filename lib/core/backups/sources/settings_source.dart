@@ -1,7 +1,7 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../foundation/info/package_info.dart';
@@ -48,7 +48,7 @@ class SettingsBackupSource extends JsonBackupSource<Settings> {
     return DefaultBackupTile(
       source: this,
       title: 'Settings',
-      icon: Symbols.settings,
+      icon: KurumiIcons.settings.data,
     );
   }
 }

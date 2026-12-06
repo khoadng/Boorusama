@@ -1,10 +1,8 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../tags/metatag/routes.dart';
@@ -68,8 +66,8 @@ class _MetatagsSectionState extends ConsumerState<MetatagsSection> {
         titleTrailing: widget.onHelpRequest != null
             ? IconButton(
                 onPressed: widget.onHelpRequest,
-                icon: const FaIcon(
-                  FontAwesomeIcons.circleQuestion,
+                icon: const KurumiIcon(
+                  KurumiIcons.metatagsHelp,
                   size: 18,
                 ),
               )
@@ -104,8 +102,8 @@ class _MetatagsSectionState extends ConsumerState<MetatagsSection> {
       backgroundColor: colors?.backgroundColor,
       side: colors != null ? BorderSide(color: colors.borderColor) : null,
       onPressed: editMode ? null : () => widget.onOptionTap?.call(tag),
-      deleteIcon: Icon(
-        Symbols.close,
+      deleteIcon: KurumiIcon(
+        KurumiIcons.close,
         size: 18,
         color: colors?.foregroundColor,
       ),

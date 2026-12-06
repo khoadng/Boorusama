@@ -107,7 +107,7 @@ class _NearbyDevicesViewState extends ConsumerState<_NearbyDevicesView> {
                 style: Kurumi.themeOf(context).textTheme.titleLarge,
               ),
               IconButton(
-                icon: const Icon(Icons.add),
+                icon: const KurumiIcon(KurumiIcons.importAdd),
                 onPressed: () async {
                   final uri = await showGeneralDialog<Uri>(
                     context: context,
@@ -232,8 +232,8 @@ class _NearbyDevicesViewState extends ConsumerState<_NearbyDevicesView> {
                       .no_devices_found(
                         tapHere: (_) => const WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
-                          child: Icon(
-                            Icons.add,
+                          child: KurumiIcon(
+                            KurumiIcons.importAdd,
                           ),
                         ),
                       ),

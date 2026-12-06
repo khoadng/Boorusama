@@ -1,8 +1,8 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../core/boorus/engine/providers.dart';
@@ -41,9 +41,9 @@ class _Shimmie2HomePageState extends ConsumerState<Shimmie2HomePage> {
               )
               when canFavorite)
             SideMenuTile(
-              icon: const Icon(
-                Symbols.favorite,
-                fill: 1,
+              icon: const KurumiIcon(
+                KurumiIcons.favorite,
+                filled: true,
               ),
               title: Text(context.t.profile.favorites),
               onTap: () {
@@ -51,7 +51,7 @@ class _Shimmie2HomePageState extends ConsumerState<Shimmie2HomePage> {
               },
             ),
         SideMenuTile(
-          icon: const Icon(Symbols.extension),
+          icon: const KurumiIcon(KurumiIcons.extension),
           title: Text(context.t.shimmie2.extension.title),
           onTap: () {
             goToShimmie2ExtensionsPage(ref);
@@ -64,8 +64,8 @@ class _Shimmie2HomePageState extends ConsumerState<Shimmie2HomePage> {
             (AsyncData() || AsyncLoading()) && final s => HomeNavigationTile(
               value: 1,
               constraints: constraints,
-              selectedIcon: Symbols.favorite,
-              icon: Symbols.favorite,
+              selectedIcon: KurumiIcons.favorite.data,
+              icon: KurumiIcons.favorite.data,
               title: context.t.profile.favorites,
               enabled: switch (s) {
                 AsyncData(:final value) => value,
@@ -77,8 +77,8 @@ class _Shimmie2HomePageState extends ConsumerState<Shimmie2HomePage> {
         HomeNavigationTile(
           value: favoritePageBuilder != null ? 2 : 1,
           constraints: constraints,
-          selectedIcon: Symbols.extension,
-          icon: Symbols.extension,
+          selectedIcon: KurumiIcons.extension.data,
+          icon: KurumiIcons.extension.data,
           title: context.t.shimmie2.extension.title,
         ),
       ],

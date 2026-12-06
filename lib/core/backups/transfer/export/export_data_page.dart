@@ -139,8 +139,8 @@ class _ExportDataPageState extends ConsumerState<ExportDataPage> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.warning_rounded,
+                    KurumiIcon(
+                      KurumiIcons.exportWarning,
                       color: colorScheme.error,
                     ),
                     const SizedBox(width: 12),
