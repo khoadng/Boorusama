@@ -97,6 +97,7 @@ class BooruYamlConfig {
     this.globalUserParams,
     this.auth,
     this.features,
+    this.metatags,
   });
 
   final String name;
@@ -108,6 +109,7 @@ class BooruYamlConfig {
   final Map<String, String>? globalUserParams;
   final Map<String, dynamic>? auth;
   final Map<String, dynamic>? features;
+  final Map<String, dynamic>? metatags;
 }
 
 class BooruYamlConfigs {
@@ -141,6 +143,9 @@ class BooruYamlConfigs {
 {{#hasFeatures}}
     features: {{{featuresJson}}},
 {{/hasFeatures}}
+{{#hasMetatags}}
+    metatags: {{{metatagsJson}}},
+{{/hasMetatags}}
   );
 
 {{/configs}}

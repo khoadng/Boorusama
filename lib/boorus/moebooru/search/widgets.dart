@@ -9,7 +9,6 @@ import '../../../core/search/search/widgets.dart';
 import '../../../core/search/syntax/providers.dart';
 import '../../../core/tags/metatag/providers.dart';
 import '../../../core/tags/metatag/types.dart';
-import '../../../foundation/url_launcher.dart';
 import '../../../foundation/utils/flutter_utils.dart';
 import '../posts/providers.dart';
 import '../tags/metatags.dart';
@@ -54,7 +53,7 @@ class MoebooruSearchPage extends ConsumerWidget {
   }
 }
 
-const _moebooruUserMetatagStore = UserMetatagStore(
+final _moebooruUserMetatagStore = UserMetatagStore(
   boxName: 'moebooru_user_metatags',
   defaults: moebooruDefaultMetatags,
 );
@@ -71,14 +70,7 @@ class MoebooruMetatagsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = userMetatagsProvider(_moebooruUserMetatagStore);
     final notifier = ref.watch(provider.notifier);
-    final cheatsheetUrl = Uri.parse(
-      ref.watchConfigAuth.url,
-    ).resolve('help/cheatsheet');
-    void onHelp() => launchExternalUrl(
-      cheatsheetUrl,
-      mode: ExternalLaunchMode.platformDefault,
-      launcher: ref.read(externalUrlLauncherProvider),
-    );
+    final onHelp = ref.metatagCheatsheetLauncher(moebooruMetatagCatalog);
 
     return MetatagsSection(
       onOptionTap: onOptionTap,

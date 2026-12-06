@@ -9,7 +9,6 @@ import '../../../core/search/search/widgets.dart';
 import '../../../core/search/syntax/providers.dart';
 import '../../../core/tags/metatag/providers.dart';
 import '../../../core/tags/metatag/types.dart';
-import '../../../foundation/url_launcher.dart';
 import '../../../foundation/utils/flutter_utils.dart';
 import '../posts/providers.dart';
 import '../tags/metatags.dart';
@@ -55,7 +54,7 @@ class GelbooruV2SearchPage extends ConsumerWidget {
   }
 }
 
-const _gelbooruV2UserMetatagStore = UserMetatagStore(
+final _gelbooruV2UserMetatagStore = UserMetatagStore(
   boxName: 'gelbooru_v2_user_metatags',
   defaults: gelbooruV2DefaultMetatags,
 );
@@ -72,14 +71,7 @@ class GelbooruV2MetatagsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = userMetatagsProvider(_gelbooruV2UserMetatagStore);
     final notifier = ref.watch(provider.notifier);
-    final cheatsheetUrl = Uri.parse(
-      ref.watchConfigAuth.url,
-    ).resolve('index.php?page=help&topic=cheatsheet');
-    void onHelp() => launchExternalUrl(
-      cheatsheetUrl,
-      mode: ExternalLaunchMode.platformDefault,
-      launcher: ref.read(externalUrlLauncherProvider),
-    );
+    final onHelp = ref.metatagCheatsheetLauncher(gelbooruV2MetatagCatalog);
 
     return MetatagsSection(
       onOptionTap: onOptionTap,

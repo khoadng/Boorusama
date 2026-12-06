@@ -66,7 +66,7 @@ class SzurubooruSearchPage extends ConsumerWidget {
   }
 }
 
-const _szurubooruUserMetatagStore = UserMetatagStore(
+final _szurubooruUserMetatagStore = UserMetatagStore(
   boxName: 'szurubooru_user_metatags',
   defaults: szurubooruDefaultMetatags,
 );
@@ -83,14 +83,17 @@ class SzurubooruMetatagsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = userMetatagsProvider(_szurubooruUserMetatagStore);
     final notifier = ref.watch(provider.notifier);
+    final onHelp = ref.metatagCheatsheetLauncher(szurubooruMetatagCatalog);
 
     return MetatagsSection(
       onOptionTap: onOptionTap,
       pageBuilder: (context, selected, onSelected) => SzurubooruMetatagPage(
         selected: selected,
         onSelected: onSelected,
+        onHelp: onHelp,
       ),
       userMetatags: ref.watch(provider).valueOrNull,
+      onHelpRequest: onHelp,
       onUserMetatagDeleted: notifier.delete,
       onUserMetatagAdded: (tag) => notifier.add(tag.name),
     );

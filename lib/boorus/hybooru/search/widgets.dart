@@ -54,7 +54,7 @@ class HybooruSearchPage extends ConsumerWidget {
   }
 }
 
-const _hybooruUserMetatagStore = UserMetatagStore(
+final _hybooruUserMetatagStore = UserMetatagStore(
   boxName: 'hybooru_user_metatags',
   defaults: hybooruDefaultMetatags,
 );
@@ -71,14 +71,17 @@ class HybooruMetatagsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = userMetatagsProvider(_hybooruUserMetatagStore);
     final notifier = ref.watch(provider.notifier);
+    final onHelp = ref.metatagCheatsheetLauncher(hybooruMetatagCatalog);
 
     return MetatagsSection(
       onOptionTap: onOptionTap,
       pageBuilder: (context, selected, onSelected) => HybooruMetatagPage(
         selected: selected,
         onSelected: onSelected,
+        onHelp: onHelp,
       ),
       userMetatags: ref.watch(provider).valueOrNull,
+      onHelpRequest: onHelp,
       onUserMetatagDeleted: notifier.delete,
       onUserMetatagAdded: (tag) => notifier.add(tag.name),
     );

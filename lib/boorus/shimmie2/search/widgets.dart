@@ -55,7 +55,7 @@ class Shimmie2SearchPage extends ConsumerWidget {
   }
 }
 
-const _shimmie2UserMetatagStore = UserMetatagStore(
+final _shimmie2UserMetatagStore = UserMetatagStore(
   boxName: 'shimmie2_user_metatags',
   defaults: shimmie2DefaultMetatags,
 );
@@ -72,14 +72,17 @@ class Shimmie2MetatagsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = userMetatagsProvider(_shimmie2UserMetatagStore);
     final notifier = ref.watch(provider.notifier);
+    final onHelp = ref.metatagCheatsheetLauncher(shimmie2MetatagCatalog);
 
     return MetatagsSection(
       onOptionTap: onOptionTap,
       pageBuilder: (context, selected, onSelected) => Shimmie2MetatagPage(
         selected: selected,
         onSelected: onSelected,
+        onHelp: onHelp,
       ),
       userMetatags: ref.watch(provider).valueOrNull,
+      onHelpRequest: onHelp,
       onUserMetatagDeleted: notifier.delete,
       onUserMetatagAdded: (tag) => notifier.add(tag.name),
     );

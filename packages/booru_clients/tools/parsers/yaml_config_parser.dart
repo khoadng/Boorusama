@@ -44,6 +44,7 @@ class YamlConfigParser {
             globalUserParams: _parseMap(config['global-user-params']),
             auth: _parseRaw(config['auth']),
             features: _parseRaw(config['features']),
+            metatags: _parseRaw(config['metatags']),
           ),
         );
       }

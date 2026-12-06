@@ -49,10 +49,6 @@ final class Danbooru extends Booru {
   bool hasCensoredTagsBanned(String url) =>
       _sites.firstWhereOrNull((e) => url.contains(e.url))?.censoredTagsBanned ??
       false;
-
-  String cheetsheet(String url) {
-    return '$url/wiki_pages/help:cheatsheet';
-  }
 }
 
 class DanbooruParser extends BooruParser {

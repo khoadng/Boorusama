@@ -9,7 +9,6 @@ import '../../../core/search/search/widgets.dart';
 import '../../../core/search/syntax/providers.dart';
 import '../../../core/tags/metatag/providers.dart';
 import '../../../core/tags/metatag/types.dart';
-import '../../../foundation/url_launcher.dart';
 import '../../../foundation/utils/flutter_utils.dart';
 import '../posts/providers.dart';
 import '../tags/metatags.dart';
@@ -55,7 +54,7 @@ class E621SearchPage extends ConsumerWidget {
   }
 }
 
-const _e621UserMetatagStore = UserMetatagStore(
+final _e621UserMetatagStore = UserMetatagStore(
   boxName: 'e621_user_metatags',
   defaults: e621DefaultMetatags,
 );
@@ -72,11 +71,7 @@ class E621MetatagsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = userMetatagsProvider(_e621UserMetatagStore);
     final notifier = ref.watch(provider.notifier);
-    void onHelp() => launchExternalUrl(
-      Uri.parse(ref.watchConfigAuth.url).resolve('help/cheatsheet'),
-      mode: ExternalLaunchMode.platformDefault,
-      launcher: ref.read(externalUrlLauncherProvider),
-    );
+    final onHelp = ref.metatagCheatsheetLauncher(e621MetatagCatalog);
 
     return MetatagsSection(
       onOptionTap: onOptionTap,

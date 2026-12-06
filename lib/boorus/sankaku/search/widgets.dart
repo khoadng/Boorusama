@@ -10,7 +10,6 @@ import '../../../core/search/search/widgets.dart';
 import '../../../core/search/syntax/providers.dart';
 import '../../../core/tags/metatag/providers.dart';
 import '../../../core/tags/metatag/types.dart';
-import '../../../foundation/url_launcher.dart';
 import '../../../foundation/utils/flutter_utils.dart';
 import '../tags/metatags.dart';
 import '../tags/widgets.dart';
@@ -54,12 +53,10 @@ class SankakuSearchPage extends ConsumerWidget {
   }
 }
 
-const _sankakuUserMetatagStore = UserMetatagStore(
+final _sankakuUserMetatagStore = UserMetatagStore(
   boxName: 'sankaku_user_metatags',
   defaults: kSankakuDefaultMetatags,
 );
-
-const _cheatsheetUrl = 'https://chan.sankakucomplex.com/en/help/cheatsheet';
 
 class SankakuMetatagsSection extends ConsumerWidget {
   const SankakuMetatagsSection({
@@ -73,14 +70,7 @@ class SankakuMetatagsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = userMetatagsProvider(_sankakuUserMetatagStore);
     final notifier = ref.watch(provider.notifier);
-    final onHelp = switch (Uri.tryParse(ref.watchConfigAuth.url)?.host) {
-      final host? when !host.contains('idol') => () => launchExternalUrl(
-        Uri.parse(_cheatsheetUrl),
-        mode: ExternalLaunchMode.platformDefault,
-        launcher: ref.read(externalUrlLauncherProvider),
-      ),
-      _ => null,
-    };
+    final onHelp = ref.metatagCheatsheetLauncher(kSankakuMetatagCatalog);
 
     return MetatagsSection(
       onOptionTap: onOptionTap,

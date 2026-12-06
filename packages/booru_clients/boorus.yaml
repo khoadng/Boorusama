@@ -18,6 +18,97 @@
         ai-tag: true
       - url: https://testbooru.donmai.us/
 
+    # Mirrors METATAGS in danbooru's app/logical/post_query_builder.rb and
+    # UNLIMITED_METATAGS in app/logical/post_query.rb.
+    metatags:
+      cheatsheet: wiki_pages/help:cheatsheet
+      defaults: [age, rating, order, score, id, user]
+      groups:
+        filter:
+          - {name: rating, description: "Content rating", example: "rating:g,s", free: true}
+          - {name: status, description: "Post status", example: "status:deleted", free: true}
+          - {name: is, description: "Post kind", example: "is:child", free: true}
+          - {name: has, description: "Has a parent, children, source…", example: "has:source"}
+          - {name: id, description: "Post ID or range", example: "id:100..200", free: true}
+          - {name: date, description: "Upload date", example: "date:2024-01-01", free: true}
+          - {name: age, description: "Uploaded within", example: "age:<1w", free: true}
+          - {name: score, description: "Score", example: "score:>100", free: true}
+          - {name: upvotes, description: "Upvote count", example: "upvotes:>50"}
+          - {name: downvotes, description: "Downvote count", example: "downvotes:0", free: true}
+          - {name: favcount, description: "Favorite count", example: "favcount:>50", free: true}
+          - {name: width, description: "Image width", example: "width:>=1920", free: true}
+          - {name: height, description: "Image height", example: "height:>=1080", free: true}
+          - {name: mpixels, description: "Megapixels", example: "mpixels:>4", free: true}
+          - {name: ratio, description: "Aspect ratio", example: "ratio:16:9", free: true}
+          - {name: filesize, description: "File size", example: "filesize:<1mb", free: true}
+          - {name: filetype, description: "File type", example: "filetype:mp4", free: true}
+          - {name: duration, description: "Video length in seconds", example: "duration:>30", free: true}
+          - {name: source, description: "Source URL", example: "source:*pixiv*"}
+          - {name: pixiv, aliases: [pixiv_id], description: "Pixiv artwork ID", example: "pixiv:12345", free: true}
+          - {name: md5, description: "File MD5 hash", example: "md5:abc123…", free: true}
+          - {name: pixelhash, description: "Pixel hash", example: "pixelhash:abc123…"}
+          - {name: parent, description: "Child posts of a post", example: "parent:1234", free: true}
+          - {name: child, description: "Has children", example: "child:any", free: true}
+          - {name: embedded, description: "Has embedded notes", example: "embedded:true", free: true}
+          - {name: commentary, description: "Artist commentary", example: "commentary:true"}
+          - {name: note, description: "Note text contains", example: "note:hello"}
+          - {name: comment, description: "Comment text contains", example: "comment:hello"}
+          - {name: disapproved, description: "Disapproved for a reason", example: "disapproved:poor_quality"}
+          - {name: ai, description: "Tag predicted by the AI tagger", example: "ai:cat"}
+          - {name: unaliased, description: "Tag without following aliases", example: "unaliased:cat"}
+          - {name: exif, description: "File metadata", example: "exif:Exif:Make"}
+        people:
+          - {name: user, description: "Uploaded by", example: "user:name"}
+          - {name: approver, description: "Approved by", example: "approver:name"}
+          - {name: commenter, aliases: [comm], description: "Commented on by", example: "comm:name"}
+          - {name: noter, description: "Notes added by", example: "noter:name"}
+          - {name: noteupdater, description: "Notes edited by", example: "noteupdater:name"}
+          - {name: commentaryupdater, aliases: [artcomm], description: "Commentary edited by", example: "artcomm:name"}
+          - {name: flagger, description: "Flagged by", example: "flagger:name"}
+          - {name: appealer, description: "Appealed by", example: "appealer:name"}
+          - {name: upvote, description: "Upvoted by", example: "upvote:name", free: true}
+          - {name: downvote, description: "Downvoted by", example: "downvote:name"}
+          - {name: reacted, description: "Reacted to by", example: "reacted:name"}
+        collection:
+          - {name: fav, description: "Favorited by", example: "fav:name"}
+          - {name: ordfav, description: "Favorited by, newest first", example: "ordfav:name"}
+          - {name: ordvote, description: "Voted on by, newest first", example: "ordvote:name"}
+          - {name: favgroup, description: "In a favorite group", example: "favgroup:name"}
+          - {name: ordfavgroup, description: "In a favorite group, in its order", example: "ordfavgroup:name"}
+          - {name: pool, description: "In a pool", example: "pool:name"}
+          - {name: ordpool, description: "In a pool, in its order", example: "ordpool:name"}
+          - {name: search, description: "In your saved searches", example: "search:all"}
+        count:
+          - {name: tagcount, description: "Number of tags", example: "tagcount:<10", free: true}
+          - {name: gentags, description: "Number of general tags", example: "gentags:<5"}
+          - {name: arttags, description: "Number of artist tags", example: "arttags:0"}
+          - {name: copytags, description: "Number of copyright tags", example: "copytags:>1"}
+          - {name: chartags, description: "Number of character tags", example: "chartags:>3"}
+          - {name: metatags, description: "Number of meta tags", example: "metatags:0"}
+          - {name: comments, aliases: [comment_count], description: "Number of comments", example: "comments:>5"}
+          - {name: active_comments, aliases: [active_comment_count], description: "Number of visible comments", example: "active_comments:>0"}
+          - {name: deleted_comments, aliases: [deleted_comment_count], description: "Number of deleted comments", example: "deleted_comments:>0"}
+          - {name: notes, aliases: [note_count], description: "Number of notes", example: "notes:>0"}
+          - {name: active_notes, aliases: [active_note_count], description: "Number of visible notes", example: "active_notes:>0"}
+          - {name: deleted_notes, aliases: [deleted_note_count], description: "Number of deleted notes", example: "deleted_notes:>0"}
+          - {name: children, aliases: [child_count], description: "Number of child posts", example: "children:>1"}
+          - {name: active_children, aliases: [active_child_count], description: "Number of visible child posts", example: "active_children:>0"}
+          - {name: deleted_children, aliases: [deleted_child_count], description: "Number of deleted child posts", example: "deleted_children:>0"}
+          - {name: pools, aliases: [pool_count], description: "Number of pools", example: "pools:>1"}
+          - {name: active_pools, aliases: [active_pool_count], description: "Number of active pools", example: "active_pools:>0"}
+          - {name: deleted_pools, aliases: [deleted_pool_count], description: "Number of deleted pools", example: "deleted_pools:>0"}
+          - {name: series_pools, aliases: [series_pool_count], description: "Number of series pools", example: "series_pools:>0"}
+          - {name: collection_pools, aliases: [collection_pool_count], description: "Number of collection pools", example: "collection_pools:>0"}
+          - {name: flags, aliases: [flag_count], description: "Number of flags", example: "flags:>0"}
+          - {name: appeals, aliases: [appeal_count], description: "Number of appeals", example: "appeals:>0"}
+          - {name: approvals, aliases: [approval_count], description: "Number of approvals", example: "approvals:>0"}
+          - {name: disapprovals, aliases: [disapproval_count], description: "Number of disapprovals", example: "disapprovals:>0"}
+          - {name: replacements, aliases: [replacement_count], description: "Number of image replacements", example: "replacements:>0"}
+        result:
+          - {name: order, description: "Sort results", example: "order:score"}
+          - {name: limit, description: "Posts per page", example: "limit:100", free: true}
+          - {name: random, description: "Random order", example: "random:true"}
+
 - gelbooru:
     metadata:
       id: 21
@@ -29,6 +120,27 @@
     login-url: https://gelbooru.com/index.php?page=account&s=login&code=00
     sites:
       - https://gelbooru.com/
+
+    # Mirrors gelbooru's howto:cheatsheet wiki page.
+    metatags:
+      cheatsheet: https://gelbooru.com/index.php?page=wiki&s=view&id=26263
+      defaults: [sort, score, rating]
+      groups:
+        filter:
+          - {name: rating, description: "Content rating", example: "rating:general"}
+          - {name: score, description: "Score, updated daily", example: "score:>=10"}
+          - {name: width, description: "Image width", example: "width:>=1000"}
+          - {name: height, description: "Image height", example: "height:>1000"}
+          - {name: id, description: "Post ID", example: "id:>1000"}
+          - {name: parent, description: "Child posts of a post", example: "parent:1234"}
+          - {name: md5, description: "File MD5 hash, * for prefix", example: "md5:abc*"}
+        people:
+          - {name: user, description: "Uploaded by", example: "user:name"}
+        collection:
+          - {name: fav, description: "Favorited by user ID", example: "fav:1"}
+          - {name: pool, description: "In pool ID", example: "pool:2"}
+        result:
+          - {name: sort, description: "Sort results", example: "sort:score:desc"}
 
 - gelbooru_v1:
     metadata:
@@ -178,6 +290,23 @@
       - url: https://tbib.org/
       - url: https://safebooru.org/
 
+    # Mirrors the stock index.php?page=help&topic=cheatsheet page.
+    metatags:
+      cheatsheet: index.php?page=help&topic=cheatsheet
+      defaults: [sort, score]
+      groups:
+        filter:
+          - {name: rating, description: "Content rating", example: "rating:questionable"}
+          - {name: score, description: "Score, updated daily", example: "score:>=10"}
+          - {name: width, description: "Image width", example: "width:>=1000"}
+          - {name: height, description: "Image height", example: "height:>=1000"}
+          - {name: parent, description: "Child posts of a post", example: "parent:1234"}
+          - {name: md5, description: "File MD5 hash, * for prefix", example: "md5:abc*"}
+        people:
+          - {name: user, description: "Uploaded by", example: "user:name"}
+        result:
+          - {name: sort, description: "Sort results", example: "sort:updated:desc"}
+
 - moebooru:
     metadata:
       id: 24
@@ -204,6 +333,35 @@
         favorite-support: true
         protocol: https_2
 
+    # Mirrors moebooru's /help/cheatsheet page and Tag parse_methods.rb.
+    # Metatags never count toward the tag limit there, so none are marked free.
+    metatags:
+      cheatsheet: help/cheatsheet
+      defaults: [order, score, rating]
+      groups:
+        filter:
+          - {name: rating, description: "Content rating", example: "rating:safe"}
+          - {name: score, description: "Post score", example: "score:>=100"}
+          - {name: width, description: "Image width", example: "width:>=1920"}
+          - {name: height, description: "Image height", example: "height:>=1080"}
+          - {name: mpixels, description: "Image size in megapixels", example: "mpixels:2.5.."}
+          - {name: ratio, description: "Aspect ratio", example: "ratio:16:9"}
+          - {name: id, description: "Post ID", example: "id:>1000"}
+          - {name: date, description: "Upload date", example: "date:2020-01-01.."}
+          - {name: ext, description: "File extension", example: "ext:png"}
+          - {name: source, description: "Source URL prefix", example: "source:https://twitter.com"}
+          - {name: md5, description: "File MD5 hash", example: "md5:d41d8cd98f00b204e9800998ecf8427e"}
+          - {name: parent, description: "Child posts of a post", example: "parent:none"}
+        people:
+          - {name: user, description: "Uploaded by", example: "user:name"}
+          - {name: vote, description: "Voted by user with score", example: "vote:3:name"}
+        collection:
+          - {name: fav, description: "Favorited by user", example: "fav:name"}
+          - {name: pool, description: "In pool ID", example: "pool:1234"}
+        result:
+          - {name: order, description: "Sort results", example: "order:score"}
+          - {name: limit, description: "Posts per page", example: "limit:100"}
+
 - e621:
     metadata:
       id: 25
@@ -212,6 +370,56 @@
     sites:
       - https://e621.net/
       - https://e926.net/
+
+    # Mirrors e621's help/cheatsheet and e621ng's app/logical/tag_query.rb.
+    metatags:
+      cheatsheet: help/cheatsheet
+      defaults: [order, score, rating, fav]
+      groups:
+        filter:
+          - {name: rating, description: "Content rating", example: "rating:safe"}
+          - {name: type, aliases: [filetype], description: "File type", example: "type:webm"}
+          - {name: width, description: "Image width", example: "width:>=1920"}
+          - {name: height, description: "Image height", example: "height:>=1080"}
+          - {name: mpixels, description: "Image megapixels", example: "mpixels:>=4"}
+          - {name: ratio, description: "Aspect ratio", example: "ratio:16:9"}
+          - {name: filesize, description: "File size", example: "filesize:>2MB"}
+          - {name: duration, description: "Video length in seconds", example: "duration:>120"}
+          - {name: date, description: "Upload date", example: "date:week"}
+          - {name: age, description: "Uploaded within", example: "age:<1d"}
+          - {name: status, description: "Post status", example: "status:any"}
+          - {name: source, description: "Source URL", example: "source:*pixiv*"}
+          - {name: description, description: "Description text", example: "description:\"hello there\""}
+          - {name: note, description: "Note text", example: "note:hello"}
+          - {name: md5, description: "File MD5 hash", example: "md5:d41d8cd98f00b204e9800998ecf8427e"}
+          - {name: id, description: "Post ID", example: "id:>1000"}
+          - {name: score, description: "Score", example: "score:>=100"}
+          - {name: favcount, description: "Favorite count", example: "favcount:>=50"}
+          - {name: parent, description: "Child posts of a post", example: "parent:1234"}
+          - {name: child, description: "Has child posts", example: "child:any"}
+          - {name: ischild, aliases: [hasparent], description: "Is a child post", example: "ischild:true"}
+          - {name: isparent, aliases: [haschild, haschildren], description: "Is a parent post", example: "isparent:true"}
+          - {name: hassource, description: "Has a source", example: "hassource:true"}
+          - {name: hasdescription, description: "Has a description", example: "hasdescription:true"}
+          - {name: inpool, description: "Is in a pool", example: "inpool:true"}
+        people:
+          - {name: user, description: "Uploaded by", example: "user:name"}
+          - {name: approver, description: "Approved by", example: "approver:name"}
+          - {name: commenter, aliases: [comm], description: "Commented on by", example: "commenter:name"}
+          - {name: noter, description: "Noted by", example: "noter:name"}
+          - {name: votedup, aliases: [upvote, upvoted, voteup], description: "Upvoted by you", example: "votedup:me"}
+          - {name: voteddown, aliases: [downvote, downvoted, votedown], description: "Downvoted by you", example: "voteddown:me"}
+        collection:
+          - {name: fav, aliases: [favoritedby], description: "Favorited by", example: "fav:name"}
+          - {name: pool, description: "In a pool", example: "pool:4"}
+          - {name: set, description: "In a set", example: "set:cute_rabbits"}
+        count:
+          - {name: comment_count, description: "Comment count", example: "comment_count:>10"}
+          - {name: tagcount, description: "Tag count", example: "tagcount:>=50"}
+        result:
+          - {name: order, description: "Sort order, -order reverses", example: "order:score"}
+          - {name: limit, description: "Posts per page", example: "limit:100", free: true}
+          - {name: randseed, description: "Seed for random order", example: "randseed:42"}
 
 - zerochan:
     metadata:
@@ -236,9 +444,72 @@
       - https://beta.sankakucomplex.com/
       - https://sankakucomplex.com/
       - https://sankaku.app/
-      - https://idol.sankakucomplex.com/
-      - https://www.idolcomplex.com/
-      - https://idolcomplex.com/ 
+      - url: https://idol.sankakucomplex.com/
+        metatags-cheatsheet: null
+      - url: https://www.idolcomplex.com/
+        metatags-cheatsheet: null
+      - url: https://idolcomplex.com/
+        metatags-cheatsheet: null
+
+    metatags:
+      cheatsheet: https://chan.sankakucomplex.com/en/help/cheatsheet
+      defaults: [order, rating]
+      groups:
+        filter:
+          - {name: rating, description: "Content rating: s, q, e", example: "rating:s"}
+          - {name: id, description: "Post ID", example: "id:>1000"}
+          - {name: score, description: "Post score", example: "score:>=10"}
+          - {name: width, description: "Image width", example: "width:>=1920"}
+          - {name: height, description: "Image height", example: "height:>=1080"}
+          - {name: mpixels, description: "Image size in megapixels", example: "mpixels:>=2"}
+          - {name: filesize, description: "File size", example: "filesize:>1MB"}
+          - {name: duration, description: "Video length in seconds", example: "duration:>=30"}
+          - {name: date, description: "Upload date", example: "date:2024-01-01"}
+          - {name: md5, description: "File MD5 hash", example: "md5:d34e4cf0a437a5d65f8e82b7bcd02606"}
+          - {name: file_type, description: "File type", example: "file_type:video"}
+          - {name: parent, description: "Child posts of a post", example: "parent:1234"}
+          - {name: has_children, description: "Posts with child posts", example: "has_children:true"}
+          - {name: status, description: "Post status", example: "status:pending"}
+          - {name: locked, description: "Posts with a locked field", example: "locked:rating"}
+          - {name: unlocked, description: "Posts with an unlocked field", example: "unlocked:rating"}
+        people:
+          - {name: user, description: "Uploaded by", example: "user:name"}
+          - {name: user_level, description: "Uploader level", example: "user_level:member"}
+          - {name: approver, description: "Approved by", example: "approver:name"}
+          - {name: deleter, description: "Deleted by", example: "deleter:name"}
+          - {name: flagger, description: "Flagged by", example: "flagger:name"}
+          - {name: voted, description: "Voted on by", example: "voted:name"}
+        collection:
+          - {name: fav, description: "Favorited by", example: "fav:name"}
+          - {name: pool, description: "Posts in a pool", example: "pool:1234"}
+          - {name: in_visible_pool, description: "Posts in a visible pool", example: "in_visible_pool:true"}
+          - {name: collection, description: "Posts in a collection", example: "collection:1234"}
+          - {name: sub, description: "Tag subscriptions of a user", example: "sub:name"}
+        count:
+          - {name: note_count, description: "Number of notes", example: "note_count:>=1"}
+          - {name: total_tag_count, description: "Total number of tags", example: "total_tag_count:>=20"}
+          - {name: general_tag_count, description: "Number of general tags", example: "general_tag_count:>=2"}
+          - {name: artist_tag_count, description: "Number of artist tags", example: "artist_tag_count:>=2"}
+          - {name: character_tag_count, description: "Number of character tags", example: "character_tag_count:>=2"}
+          - {name: copyright_tag_count, description: "Number of copyright tags", example: "copyright_tag_count:>=2"}
+          - {name: anatomy_tag_count, description: "Number of anatomy tags", example: "anatomy_tag_count:>=2"}
+          - {name: pose_tag_count, description: "Number of pose tags", example: "pose_tag_count:>=2"}
+          - {name: activity_tag_count, description: "Number of activity tags", example: "activity_tag_count:>=2"}
+          - {name: role_tag_count, description: "Number of role tags", example: "role_tag_count:>=2"}
+          - {name: flora_tag_count, description: "Number of flora tags", example: "flora_tag_count:>=2"}
+          - {name: fauna_tag_count, description: "Number of fauna tags", example: "fauna_tag_count:>=2"}
+          - {name: entity_tag_count, description: "Number of entity tags", example: "entity_tag_count:>=2"}
+          - {name: object_tag_count, description: "Number of object tags", example: "object_tag_count:>=2"}
+          - {name: substance_tag_count, description: "Number of substance tags", example: "substance_tag_count:>=2"}
+          - {name: setting_tag_count, description: "Number of setting tags", example: "setting_tag_count:>=2"}
+          - {name: language_tag_count, description: "Number of language tags", example: "language_tag_count:>=2"}
+          - {name: medium_tag_count, description: "Number of medium tags", example: "medium_tag_count:>=2"}
+          - {name: meta_tag_count, description: "Number of meta tags", example: "meta_tag_count:>=2"}
+          - {name: automatic_tag_count, description: "Number of automatic tags", example: "automatic_tag_count:>=2"}
+        result:
+          - {name: order, description: "Sort results", example: "order:popularity"}
+          - {name: recommended_for, description: "Recommended for a user", example: "recommended_for:name"}
+          - {name: recommended_for_post, description: "Similar to a post", example: "recommended_for_post:1234"}
 
 - philomena:
     metadata:
@@ -248,6 +519,40 @@
       - https://derpibooru.org/
       - https://ponybooru.org/
 
+    # Numeric and date fields take .gt/.gte/.lt/.lte suffixes (score.gte:100).
+    metatags:
+      cheatsheet: /pages/search_syntax
+      defaults: [score, faves, my]
+      groups:
+        filter:
+          - {name: score, description: "Net score", example: "score.gte:100"}
+          - {name: wilson_score, description: "Lower bound of vote confidence", example: "wilson_score.gte:0.9"}
+          - {name: id, description: "Image ID", example: "id.lt:1000"}
+          - {name: width, description: "Image width", example: "width.gte:1920"}
+          - {name: height, description: "Image height", example: "height.gte:1080"}
+          - {name: aspect_ratio, description: "Width divided by height", example: "aspect_ratio:1"}
+          - {name: pixels, description: "Total pixel count", example: "pixels.gte:2000000"}
+          - {name: size, description: "File size in bytes", example: "size.lt:1000000"}
+          - {name: duration, description: "Video length in seconds", example: "duration.gte:30"}
+          - {name: created_at, description: "Upload date", example: "created_at.gte:2024-01-01"}
+          - {name: mime_type, description: "File MIME type", example: "mime_type:image/png"}
+          - {name: original_format, description: "Original file extension", example: "original_format:gif"}
+          - {name: animated, description: "Animated images only", example: "animated:true"}
+          - {name: source_url, description: "Source URL", example: "source_url:*pixiv*"}
+          - {name: description, description: "Text in the description", example: "description:commission"}
+        people:
+          - {name: uploader, description: "Uploaded by user", example: "uploader:username"}
+          - {name: faved_by, description: "Favorited by user", example: "faved_by:username"}
+          - {name: my, description: "Your own lists, login required", example: "my:faves"}
+        collection:
+          - {name: gallery_id, description: "Images in a gallery", example: "gallery_id:1234"}
+        count:
+          - {name: upvotes, description: "Upvote count", example: "upvotes.gte:100"}
+          - {name: downvotes, description: "Downvote count", example: "downvotes.lt:10"}
+          - {name: faves, description: "Favorite count", example: "faves.gte:50"}
+          - {name: comment_count, description: "Comment count", example: "comment_count.gte:5"}
+          - {name: tag_count, description: "Tag count", example: "tag_count.gte:20"}
+
 - shimmie2:
     metadata:
       id: 29
@@ -255,10 +560,72 @@
     sites:
       - https://rule34.paheal.net/
 
+    # Terms accept ':' or '='; numeric terms also take <, <=, >, >= (filesize>=1mb).
+    # Availability depends on the extensions a site enables.
+    metatags:
+      defaults: [order, score]
+      groups:
+        filter:
+          - {name: rating, description: "Content rating", example: "rating:s"}
+          - {name: score, description: "Vote score", example: "score>=5"}
+          - {name: id, description: "Post ID", example: "id>1000"}
+          - {name: md5, aliases: [hash], description: "File MD5 hash", example: "md5:d41d8cd98f00b204e9800998ecf8427e"}
+          - {name: filename, aliases: [name], description: "Original file name", example: "filename:image.png"}
+          - {name: filesize, description: "File size", example: "filesize>=1mb"}
+          - {name: posted, description: "Upload date", example: "posted>=2024-01-01"}
+          - {name: width, description: "Image width", example: "width>=1920"}
+          - {name: height, description: "Image height", example: "height>=1080"}
+          - {name: ratio, description: "Aspect ratio", example: "ratio=16:9"}
+          - {name: length, description: "Video length", example: "length>=1m"}
+          - {name: ext, description: "File extension", example: "ext:webm"}
+          - {name: source, description: "Source URL, or none", example: "source:none"}
+        people:
+          - {name: favorited_by, description: "Favorited by user", example: "favorited_by:username"}
+          - {name: commented_by, description: "Commented on by user", example: "commented_by:username"}
+        collection:
+          - {name: parent, description: "Children of a post", example: "parent:1234"}
+          - {name: child, description: "Posts with children", example: "child:any"}
+        count:
+          - {name: favorites, description: "Favorite count", example: "favorites>=10"}
+          - {name: comments, description: "Comment count", example: "comments>=5"}
+          - {name: tags, description: "Tag count", example: "tags>=20"}
+        result:
+          - {name: order, description: "Sort results", example: "order:score_desc"}
+
 - szurubooru:
     metadata:
       id: 30
     protocol: https_1
+
+    metatags:
+      defaults: [sort, score]
+      groups:
+        filter:
+          - {name: id, description: "Post ID", example: "id:1000.."}
+          - {name: score, description: "Post score", example: "score:10.."}
+          - {name: safety, aliases: [rating], description: "Rating: safe, sketchy, unsafe", example: "safety:safe"}
+          - {name: type, description: "Image, animation, video, flash", example: "type:video"}
+          - {name: md5, description: "File MD5 hash", example: "md5:d34e4cf0a437a5d65f8e82b7bcd02606"}
+          - {name: "file-size", description: "File size in bytes", example: "file-size:1000000.."}
+          - {name: "image-width", aliases: [width], description: "Image width", example: "image-width:1920.."}
+          - {name: "image-height", aliases: [height], description: "Image height", example: "image-height:1080.."}
+          - {name: "image-aspect-ratio", aliases: ["image-ar", "aspect-ratio", ar], description: "Width divided by height", example: "image-aspect-ratio:1.5.."}
+          - {name: "creation-date", aliases: ["creation-time", date, time], description: "Upload date", example: "creation-date:2024-01-01.."}
+          - {name: flag, description: "Post flag: loop, sound", example: "flag:sound"}
+          - {name: special, description: "fav, liked, disliked, tumbleweed", example: "special:tumbleweed"}
+        people:
+          - {name: uploader, aliases: [upload, submit], description: "Uploaded by", example: "uploader:name"}
+          - {name: comment, description: "Commented on by", example: "comment:name"}
+        collection:
+          - {name: fav, description: "Favorited by", example: "fav:name"}
+          - {name: pool, description: "Posts in a pool", example: "pool:12"}
+        count:
+          - {name: "tag-count", description: "Number of tags", example: "tag-count:20.."}
+          - {name: "comment-count", description: "Number of comments", example: "comment-count:1.."}
+          - {name: "fav-count", description: "Number of favorites", example: "fav-count:10.."}
+          - {name: "note-count", description: "Number of notes", example: "note-count:1.."}
+        result:
+          - {name: sort, description: "Sort results, -sort reverses", example: "sort:score"}
 
 - hydrus:
     metadata:
@@ -283,6 +650,16 @@
     protocol: https_2
     sites:
       - https://booru.funmaker.moe/
+
+    # Mirrors the "Searching Query Syntax" section of Hybooru's README.
+    metatags:
+      defaults: [order]
+      groups:
+        filter:
+          - {name: rating, description: "Numeric rating or range", example: "rating:2-4"}
+          - {name: system, description: "inbox, archive or trash", example: "system:inbox"}
+        result:
+          - {name: order, description: "Sort by date, id, score, size", example: "order:date_desc"}
 
 - eshuushuu:
     metadata:

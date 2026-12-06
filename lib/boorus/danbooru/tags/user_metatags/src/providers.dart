@@ -7,7 +7,7 @@ import '../../../../../core/tags/metatag/providers.dart';
 import '../../../../../core/tags/metatag/types.dart';
 import 'danbooru_metatags.dart';
 
-const _danbooruUserMetatagStore = UserMetatagStore(
+final _danbooruUserMetatagStore = UserMetatagStore(
   boxName: 'user_metatags',
   defaults: danbooruDefaultMetatags,
 );

@@ -10,6 +10,7 @@ class YamlConfigSpec {
     this.globalUserParams,
     this.auth,
     this.features,
+    this.metatags,
   });
 
   final String yamlName;
@@ -22,6 +23,7 @@ class YamlConfigSpec {
   final Map<String, String>? globalUserParams;
   final Map<String, dynamic>? auth;
   final Map<String, dynamic>? features;
+  final Map<String, dynamic>? metatags;
 }
 
 class SiteSpec {

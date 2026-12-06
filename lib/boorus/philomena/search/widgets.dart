@@ -9,7 +9,6 @@ import '../../../core/search/search/widgets.dart';
 import '../../../core/search/syntax/providers.dart';
 import '../../../core/tags/metatag/providers.dart';
 import '../../../core/tags/metatag/types.dart';
-import '../../../foundation/url_launcher.dart';
 import '../../../foundation/utils/flutter_utils.dart';
 import '../posts/providers.dart';
 import '../tags/metatags.dart';
@@ -56,7 +55,7 @@ class PhilomenaSearchPage extends ConsumerWidget {
   }
 }
 
-const _philomenaUserMetatagStore = UserMetatagStore(
+final _philomenaUserMetatagStore = UserMetatagStore(
   boxName: 'philomena_user_metatags',
   defaults: philomenaDefaultMetatags,
 );
@@ -73,14 +72,7 @@ class PhilomenaMetatagsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = userMetatagsProvider(_philomenaUserMetatagStore);
     final notifier = ref.watch(provider.notifier);
-    final helpUrl = Uri.parse(
-      ref.watchConfigAuth.url,
-    ).resolve('/pages/search_syntax');
-    void onHelp() => launchExternalUrl(
-      helpUrl,
-      mode: ExternalLaunchMode.platformDefault,
-      launcher: ref.read(externalUrlLauncherProvider),
-    );
+    final onHelp = ref.metatagCheatsheetLauncher(philomenaMetatagCatalog);
 
     return MetatagsSection(
       onOptionTap: onOptionTap,

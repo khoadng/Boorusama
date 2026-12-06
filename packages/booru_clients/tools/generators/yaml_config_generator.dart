@@ -33,6 +33,8 @@ class YamlConfigGenerator {
         'features': spec.features,
         'hasFeatures': spec.features != null,
         'featuresJson': spec.features != null ? _toJson(spec.features!) : null,
+        'hasMetatags': spec.metatags != null,
+        'metatagsJson': spec.metatags != null ? _toJson(spec.metatags!) : null,
       };
     }).toList();
 
