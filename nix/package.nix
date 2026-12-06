@@ -8,9 +8,6 @@
 
 let
   inherit (pkgs) lib stdenv;
-  # The wrapped SDK overlays Nix-provided engine artifacts onto Flutter's
-  # otherwise immutable source tree.
-  flutterRoot = flutter;
 
   workspaceDart = pkgs.writeShellScriptBin "boorusama-dart" ''
     if [[ "$PWD" != */dev/boorusama_cli && "''${1:-}" == run ]]; then
@@ -49,79 +46,6 @@ let
         "$package_root/bin/$executable.dart" "$@"
     fi
     exec ${flutter}/bin/dart "$@"
-  '';
-
-  flutterToolsSnapshot =
-    pkgs.runCommand "boorusama-flutter-tools.snapshot"
-      {
-        nativeBuildInputs = with pkgs; [
-          git
-          jq
-          which
-        ];
-      }
-      ''
-        package_config="$NIX_BUILD_TOP/package_config.json"
-        hooks_runner="$NIX_BUILD_TOP/hooks_runner"
-        # The app-jit training run needs a writable SDK root, like nixpkgs'
-        # own flutter-tools build.
-        export FLUTTER_ROOT="$NIX_BUILD_TOP/flutter"
-        flutter_tools="$FLUTTER_ROOT/packages/flutter_tools"
-        mkdir -p "$FLUTTER_ROOT/bin/cache" "$FLUTTER_ROOT/packages"
-        ln -s ${flutterRoot}/bin/cache/dart-sdk "$FLUTTER_ROOT/bin/cache/dart-sdk"
-        cp ${flutterRoot}/packages/flutter_tools/.dart_tool/package_config.json "$package_config"
-        cp -RL ${flutterRoot}/packages/flutter_tools "$flutter_tools"
-        chmod -R u+w "$flutter_tools"
-        hooks_runner_source="$(jq -r '.packages[] | select(.name == "hooks_runner") | .rootUri' "$package_config")"
-        hooks_runner_source="''${hooks_runner_source#file://}"
-        hooks_runner_source="''${hooks_runner_source%/.}"
-        cp -R "$hooks_runner_source" "$hooks_runner"
-        chmod -R u+w "$hooks_runner"
-
-        substituteInPlace "$hooks_runner/lib/src/dependencies_hash_file/dependencies_hash_file.dart" \
-          --replace-fail \
-            ".isAfter(fileSystemValidBeforeLastModified)) {" \
-            ".isAfter(fileSystemValidBeforeLastModified) &&
-              !uri.toFilePath(windows: false).startsWith('/nix/store/')) {"
-
-        # Match nixpkgs' flutter-tools build: the engine artifacts are already
-        # supplied by the wrapped SDK and must never be downloaded during a build.
-        substituteInPlace "$flutter_tools/lib/src/flutter_cache.dart" \
-          --replace-fail "registerArtifact(FlutterEngineStamp(this, logger));" ""
-
-        # Nixpkgs records flutter_tools' workspace sub-packages with absolute
-        # paths from its own build sandbox; point them at the copied sources.
-        jq \
-          --arg hooksRunner "file://$hooks_runner/." \
-          --arg flutterTools "file://$flutter_tools" \
-          '(.packages[] | select(.name == "hooks_runner") | .rootUri) = $hooksRunner
-           | (.packages[] | select(.name == "flutter_tools") | .rootUri) = $flutterTools
-           | (.packages[] | select(.rootUri | startswith("file:///build/source/packages/flutter_tools/")) | .rootUri)
-               |= ($flutterTools + ltrimstr("file:///build/source/packages/flutter_tools"))' \
-          "$package_config" > "$package_config.tmp"
-        mv "$package_config.tmp" "$package_config"
-
-        mkdir -p "$out"
-        export HOME="$NIX_BUILD_TOP/home"
-        export FLUTTER_ALREADY_LOCKED=true
-        mkdir -p "$HOME"
-        ${flutterRoot}/bin/cache/dart-sdk/bin/dart \
-          --snapshot="$out/flutter_tools.snapshot" \
-          --snapshot-kind=app-jit \
-          --packages="$package_config" \
-          --define=NIX_FLUTTER_HOST_PLATFORM=${stdenv.hostPlatform.system} \
-          --no-enable-mirrors \
-          "$flutter_tools/bin/flutter_tools.dart" \
-          > /dev/null
-      '';
-
-  workspaceFlutter = pkgs.writeShellScriptBin "boorusama-flutter" ''
-    export FLUTTER_ROOT=${flutterRoot}
-    export FLUTTER_ALREADY_LOCKED=true
-    exec ${flutterRoot}/bin/cache/dart-sdk/bin/dart \
-      --disable-dart-dev \
-      --packages=${flutterRoot}/packages/flutter_tools/.dart_tool/package_config.json \
-      ${flutterToolsSnapshot}/flutter_tools.snapshot "$@"
   '';
 
   versionLine =
@@ -377,7 +301,7 @@ flutter.buildFlutterApplication {
   # The Dart builders use structured attrs, so only `env` reaches the builder.
   env = {
     BOORUSAMA_USE_FVM = "false";
-    BOORUSAMA_FLUTTER = "${workspaceFlutter}/bin/boorusama-flutter";
+    BOORUSAMA_FLUTTER = "${flutter}/bin/flutter";
     BOORUSAMA_DART = "${workspaceDart}/bin/boorusama-dart";
     BOORUSAMA_I18N = "${i18nCli}/bin/booru_i18n";
     BOORUSAMA_GIT_COMMIT = gitCommit;
