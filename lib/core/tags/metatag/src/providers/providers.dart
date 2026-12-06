@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../boorus/engine/providers.dart';
 import '../../../../configs/config/types.dart';
 import '../types/metatag.dart';
+import '../types/metatag_catalog.dart';
 
 final metatagExtractorProvider =
     Provider.family<MetatagExtractor?, BooruConfigAuth>(
@@ -15,4 +16,12 @@ final metatagExtractorProvider =
 
         return repo?.getMetatagExtractor(config);
       },
+    );
+
+final metatagCatalogProvider =
+    Provider.family<MetatagCatalog?, BooruConfigAuth>(
+      (ref, config) => ref
+          .watch(booruEngineRegistryProvider)
+          .getRepository(config.booruType)
+          ?.metatagCatalog(config),
     );

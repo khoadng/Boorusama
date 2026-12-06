@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
+import 'tags/metatags.dart';
 import '../../core/boorus/defaults/types.dart';
 import '../../core/comments/types.dart';
 import '../../core/configs/config/types.dart';
@@ -91,6 +92,10 @@ class MoebooruRepository extends BooruRepositoryDefault {
   DownloadSourceProvider? downloadSource(BooruConfigAuth config) {
     return const MoebooruDownloadSource();
   }
+
+  @override
+  MetatagCatalog metatagCatalog(BooruConfigAuth config) =>
+      moebooruMetatagCatalog;
 
   @override
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) {

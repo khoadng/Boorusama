@@ -1,6 +1,9 @@
 // Package imports:
 import 'package:equatable/equatable.dart';
 
+// Project imports:
+import 'metatag_value.dart';
+
 enum MetatagGroup {
   filter,
   people,
@@ -18,6 +21,7 @@ class Metatag extends Equatable {
     this.isComparable = false,
     this.group,
     this.aliases = const [],
+    this.value,
   });
 
   const Metatag.simple({
@@ -27,7 +31,8 @@ class Metatag extends Equatable {
        example = '',
        isComparable = false,
        group = null,
-       aliases = const [];
+       aliases = const [],
+       value = null;
 
   final String name;
   final String description;
@@ -36,6 +41,9 @@ class Metatag extends Equatable {
   final bool isComparable;
   final MetatagGroup? group;
   final List<String> aliases;
+
+  /// What the value means, when the search screen can offer a picker for it.
+  final MetatagValueFormat? value;
 
   Iterable<String> get names => [name, ...aliases];
 
@@ -48,6 +56,7 @@ class Metatag extends Equatable {
     isComparable,
     group,
     aliases,
+    value,
   ];
 }
 

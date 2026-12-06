@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
+import 'tags/metatags.dart';
 import '../../core/boorus/defaults/types.dart';
 import '../../core/configs/config/types.dart';
 import '../../core/configs/create/create.dart';
@@ -45,6 +46,10 @@ class SankakuRepository extends BooruRepositoryDefault {
   AutocompleteRepository autocomplete(BooruConfigAuth config) {
     return ref.read(sankakuAutocompleteRepoProvider(config));
   }
+
+  @override
+  MetatagCatalog metatagCatalog(BooruConfigAuth config) =>
+      kSankakuMetatagCatalog;
 
   @override
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) =>

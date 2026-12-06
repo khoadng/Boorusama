@@ -1,6 +1,8 @@
 export 'src/types/metatag.dart';
 export 'src/types/metatag_catalog.dart';
 export 'src/types/metatag_comparison.dart';
+export 'src/types/metatag_value.dart';
+export 'src/types/metatag_value_syntax.dart';
 export 'src/types/metatag_picker.dart';
 export 'src/types/default_extractor.dart';
 export 'src/types/pattern_extractor.dart';

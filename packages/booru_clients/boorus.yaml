@@ -31,8 +31,8 @@
           - {name: is, description: "Post kind", example: "is:child", free: true}
           - {name: has, description: "Has a parent, children, source…", example: "has:source"}
           - {name: id, description: "Post ID or range", example: "id:100..200", free: true}
-          - {name: date, description: "Upload date", example: "date:2024-01-01", free: true}
-          - {name: age, description: "Uploaded within", example: "age:<1w", free: true}
+          - {name: date, description: "Upload date", example: "date:2024-01-01", free: true, value: {type: date, syntax: range}}
+          - {name: age, description: "Uploaded within", example: "age:<1w", free: true, value: {type: relative-time}}
           - {name: score, description: "Score", example: "score:>100", free: true}
           - {name: upvotes, description: "Upvote count", example: "upvotes:>50"}
           - {name: downvotes, description: "Downvote count", example: "downvotes:0", free: true}
@@ -348,7 +348,7 @@
           - {name: mpixels, description: "Image size in megapixels", example: "mpixels:2.5.."}
           - {name: ratio, description: "Aspect ratio", example: "ratio:16:9"}
           - {name: id, description: "Post ID", example: "id:>1000"}
-          - {name: date, description: "Upload date", example: "date:2020-01-01.."}
+          - {name: date, description: "Upload date", example: "date:2020-01-01..", value: {type: date, syntax: range}}
           - {name: ext, description: "File extension", example: "ext:png"}
           - {name: source, description: "Source URL prefix", example: "source:https://twitter.com"}
           - {name: md5, description: "File MD5 hash", example: "md5:d41d8cd98f00b204e9800998ecf8427e"}
@@ -386,8 +386,8 @@
           - {name: ratio, description: "Aspect ratio", example: "ratio:16:9"}
           - {name: filesize, description: "File size", example: "filesize:>2MB"}
           - {name: duration, description: "Video length in seconds", example: "duration:>120"}
-          - {name: date, description: "Upload date", example: "date:week"}
-          - {name: age, description: "Uploaded within", example: "age:<1d"}
+          - {name: date, description: "Upload date", example: "date:week", value: {type: date, syntax: range}}
+          - {name: age, description: "Uploaded within", example: "age:<1d", value: {type: relative-time}}
           - {name: status, description: "Post status", example: "status:any"}
           - {name: source, description: "Source URL", example: "source:*pixiv*"}
           - {name: description, description: "Description text", example: "description:\"hello there\""}
@@ -465,7 +465,7 @@
           - {name: mpixels, description: "Image size in megapixels", example: "mpixels:>=2"}
           - {name: filesize, description: "File size", example: "filesize:>1MB"}
           - {name: duration, description: "Video length in seconds", example: "duration:>=30"}
-          - {name: date, description: "Upload date", example: "date:2024-01-01"}
+          - {name: date, description: "Upload date", example: "date:2024-01-01", value: {type: date, syntax: exclusive-range, units: [day]}}
           - {name: md5, description: "File MD5 hash", example: "md5:d34e4cf0a437a5d65f8e82b7bcd02606"}
           - {name: file_type, description: "File type", example: "file_type:video"}
           - {name: parent, description: "Child posts of a post", example: "parent:1234"}
@@ -535,7 +535,7 @@
           - {name: pixels, description: "Total pixel count", example: "pixels.gte:2000000", compare: true}
           - {name: size, description: "File size in bytes", example: "size.lt:1000000", compare: true}
           - {name: duration, description: "Video length in seconds", example: "duration.gte:30", compare: true}
-          - {name: created_at, description: "Upload date", example: "created_at.gte:2024-01-01", compare: true}
+          - {name: created_at, description: "Upload date", example: "created_at.gte:2024-01-01", compare: true, value: {type: date, syntax: suffix, periods: true}}
           - {name: mime_type, description: "File MIME type", example: "mime_type:image/png"}
           - {name: original_format, description: "Original file extension", example: "original_format:gif"}
           - {name: animated, description: "Animated images only", example: "animated:true"}
@@ -573,7 +573,7 @@
           - {name: md5, aliases: [hash], description: "File MD5 hash", example: "md5:d41d8cd98f00b204e9800998ecf8427e"}
           - {name: filename, aliases: [name], description: "Original file name", example: "filename:image.png"}
           - {name: filesize, description: "File size", example: "filesize>=1mb", compare: true}
-          - {name: posted, description: "Upload date", example: "posted>=2024-01-01", compare: true}
+          - {name: posted, description: "Upload date", example: "posted>=2024-01-01", compare: true, value: {type: date, syntax: suffix}}
           - {name: width, description: "Image width", example: "width>=1920", compare: true}
           - {name: height, description: "Image height", example: "height>=1080", compare: true}
           - {name: ratio, description: "Aspect ratio", example: "ratio=16:9", compare: true}
@@ -611,7 +611,7 @@
           - {name: "image-width", aliases: [width], description: "Image width", example: "image-width:1920.."}
           - {name: "image-height", aliases: [height], description: "Image height", example: "image-height:1080.."}
           - {name: "image-aspect-ratio", aliases: ["image-ar", "aspect-ratio", ar], description: "Width divided by height", example: "image-aspect-ratio:1.5.."}
-          - {name: "creation-date", aliases: ["creation-time", date, time], description: "Upload date", example: "creation-date:2024-01-01.."}
+          - {name: "creation-date", aliases: ["creation-time", date, time], description: "Upload date", example: "creation-date:2024-01-01..", value: {type: date, syntax: open-range}}
           - {name: flag, description: "Post flag: loop, sound", example: "flag:sound"}
           - {name: special, description: "fav, liked, disliked, tumbleweed", example: "special:tumbleweed"}
         people:

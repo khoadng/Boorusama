@@ -47,6 +47,7 @@ abstract class BooruRepository {
   TextMatcher? queryMatcher(BooruConfigAuth config);
   TagExtractor tagExtractor(BooruConfigAuth config);
   MetatagExtractor? getMetatagExtractor(BooruConfigAuth config);
+  MetatagCatalog? metatagCatalog(BooruConfigAuth config);
   CommentRepository comment(BooruConfigAuth config);
   TextMarkupRepository? textMarkup(BooruConfigAuth config);
   Dio dio(BooruConfigAuth config);

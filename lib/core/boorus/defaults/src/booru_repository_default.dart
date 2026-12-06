@@ -137,6 +137,9 @@ abstract class BooruRepositoryDefault implements BooruRepository {
   }
 
   @override
+  MetatagCatalog? metatagCatalog(BooruConfigAuth config) => null;
+
+  @override
   CommentRepository comment(BooruConfigAuth config) {
     return ref.watch(emptyCommentRepoProvider);
   }

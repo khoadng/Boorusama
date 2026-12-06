@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
+import 'tags/metatags.dart';
 import '../../core/boorus/defaults/types.dart';
 import '../../core/comments/types.dart';
 import '../../core/configs/config/types.dart';
@@ -162,6 +163,10 @@ class GelbooruV2Repository extends BooruRepositoryDefault {
         defaultHandler: () =>
             const PostGestureHandler().handle(ref, action, post),
       );
+
+  @override
+  MetatagCatalog metatagCatalog(BooruConfigAuth config) =>
+      gelbooruV2MetatagCatalog;
 
   @override
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) {

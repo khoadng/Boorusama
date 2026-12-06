@@ -18,6 +18,28 @@ void main() {
         expect(catalog.metatags, isNotEmpty);
         expect(names, containsAll(catalog.defaults));
       });
+
+      test('${config.name} value entries are all understood', () {
+        final catalog = MetatagCatalog.fromConfig(config);
+        final groups = switch (config.metatags?['groups']) {
+          final Map groups => groups.values,
+          _ => const [],
+        };
+        final declared = {
+          for (final group in groups)
+            if (group is List)
+              for (final item in group)
+                if (item case {'name': final String name, 'value': _}) name,
+        };
+
+        expect(
+          {
+            for (final tag in catalog.metatags)
+              if (tag.value != null) tag.name,
+          },
+          declared,
+        );
+      });
     }
   });
 

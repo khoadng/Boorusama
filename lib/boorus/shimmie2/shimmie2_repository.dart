@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
+import 'tags/metatags.dart';
 import '../../core/boorus/defaults/types.dart';
 import '../../core/comments/types.dart';
 import '../../core/configs/config/types.dart';
@@ -92,6 +93,10 @@ class Shimmie2Repository extends BooruRepositoryDefault {
   @override
   TextMatcher queryMatcher(BooruConfigAuth config) =>
       ref.watch(shimmie2QueryMatcherProvider);
+
+  @override
+  MetatagCatalog metatagCatalog(BooruConfigAuth config) =>
+      shimmie2MetatagCatalog;
 
   @override
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) =>

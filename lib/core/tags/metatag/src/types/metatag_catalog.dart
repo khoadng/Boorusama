@@ -4,6 +4,8 @@ import 'package:equatable/equatable.dart';
 
 // Project imports:
 import 'metatag.dart';
+import 'metatag_comparison.dart';
+import 'metatag_value.dart';
 
 class MetatagCatalog extends Equatable {
   const MetatagCatalog({
@@ -12,25 +14,30 @@ class MetatagCatalog extends Equatable {
     this.cheatsheet,
     this.siteCheatsheets = const {},
     this.hasTagLimit = false,
+    this.comparison,
   });
 
-  factory MetatagCatalog.fromConfig(BooruYamlConfig config) =>
-      MetatagCatalog.fromYaml(
-        config.metatags,
-        siteCheatsheets: {
-          for (final site in config.sites)
-            if (Uri.tryParse(site.url)?.host case final host?
-                when site.metadata.containsKey(_siteCheatsheetKey))
-              host: switch (site.metadata[_siteCheatsheetKey]) {
-                final String s => s,
-                _ => null,
-              },
-        },
-      );
+  factory MetatagCatalog.fromConfig(
+    BooruYamlConfig config, {
+    MetatagComparison? comparison,
+  }) => MetatagCatalog.fromYaml(
+    config.metatags,
+    comparison: comparison,
+    siteCheatsheets: {
+      for (final site in config.sites)
+        if (Uri.tryParse(site.url)?.host case final host?
+            when site.metadata.containsKey(_siteCheatsheetKey))
+          host: switch (site.metadata[_siteCheatsheetKey]) {
+            final String s => s,
+            _ => null,
+          },
+    },
+  );
 
   factory MetatagCatalog.fromYaml(
     Map<String, dynamic>? data, {
     Map<String, String?> siteCheatsheets = const {},
+    MetatagComparison? comparison,
   }) {
     final hasTagLimit = data?['tag-limit'] == true;
     final groups = switch (data?['groups']) {
@@ -56,6 +63,7 @@ class MetatagCatalog extends Equatable {
       },
       siteCheatsheets: siteCheatsheets,
       hasTagLimit: hasTagLimit,
+      comparison: comparison,
     );
   }
 
@@ -69,10 +77,32 @@ class MetatagCatalog extends Equatable {
   final Map<String, String?> siteCheatsheets;
   final bool hasTagLimit;
 
+  /// How the site writes `>`, `>=` and friends, for metatags that put the
+  /// comparison into the name.
+  final MetatagComparison? comparison;
+
   List<Metatag> get freeMetatags => [
     for (final tag in metatags)
       if (tag.isFree) tag,
   ];
+
+  /// The metatag being typed in [text] when it has a known value, such as
+  /// `date:2024-05-10`. A leading `-` or `~` is left out.
+  MetatagValueInput? readValue(String text) {
+    for (final tag in metatags) {
+      if (tag.value?.read(text, tag, comparison: comparison)
+          case final input?) {
+        return input;
+      }
+    }
+
+    return null;
+  }
+
+  /// The first metatag that takes a date, offered as a way to pick exact
+  /// dates from a relative time.
+  Metatag? get dateMetatag =>
+      metatags.where((tag) => tag.value is MetatagDateFormat).firstOrNull;
 
   Uri? cheatsheetFor(String siteUrl) {
     final base = Uri.tryParse(siteUrl.endsWith('/') ? siteUrl : '$siteUrl/');
@@ -95,6 +125,7 @@ class MetatagCatalog extends Equatable {
     cheatsheet,
     siteCheatsheets,
     hasTagLimit,
+    comparison,
   ];
 }
 
@@ -124,6 +155,7 @@ Metatag? _parseMetatag(
     isComparable: map['compare'] == true,
     group: group,
     aliases: _parseStrings(map['aliases']),
+    value: MetatagValueFormat.fromYaml(map['value']),
   ),
   _ => null,
 };

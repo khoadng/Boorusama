@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
+import 'tags/metatags.dart';
 import '../../core/boorus/defaults/types.dart';
 import '../../core/configs/config/types.dart';
 import '../../core/configs/create/create.dart';
@@ -71,6 +72,10 @@ class HybooruRepository extends BooruRepositoryDefault {
   TagExtractor tagExtractor(BooruConfigAuth config) {
     return ref.watch(hybooruTagExtractorProvider(config));
   }
+
+  @override
+  MetatagCatalog metatagCatalog(BooruConfigAuth config) =>
+      hybooruMetatagCatalog;
 
   @override
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) {

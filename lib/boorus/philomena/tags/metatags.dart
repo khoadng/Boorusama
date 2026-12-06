@@ -6,6 +6,7 @@ import '../../../core/tags/metatag/types.dart';
 
 final philomenaMetatagCatalog = MetatagCatalog.fromConfig(
   BooruYamlConfigs.philomena,
+  comparison: philomenaComparison,
 );
 
 final philomenaMetatags = philomenaMetatagCatalog.metatags;

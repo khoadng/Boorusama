@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
+import 'tags/metatags.dart';
 import '../../core/boorus/defaults/types.dart';
 import '../../core/configs/config/types.dart';
 import '../../core/configs/create/create.dart';
@@ -94,6 +95,10 @@ class PhilomenaRepository extends BooruRepositoryDefault {
   @override
   TextMatcher queryMatcher(BooruConfigAuth config) =>
       ref.watch(philomenaQueryMatcherProvider);
+
+  @override
+  MetatagCatalog metatagCatalog(BooruConfigAuth config) =>
+      philomenaMetatagCatalog;
 
   @override
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) =>

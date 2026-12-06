@@ -199,6 +199,10 @@ class DanbooruRepository extends BooruRepositoryDefault {
   }
 
   @override
+  MetatagCatalog metatagCatalog(BooruConfigAuth config) =>
+      danbooruMetatagCatalog;
+
+  @override
   MetatagExtractor? getMetatagExtractor(BooruConfigAuth config) {
     return ref.watch(danbooruMetatagExtractorProvider(config));
   }

@@ -6,6 +6,7 @@ import '../../../core/tags/metatag/types.dart';
 
 final shimmie2MetatagCatalog = MetatagCatalog.fromConfig(
   BooruYamlConfigs.shimmie2,
+  comparison: shimmie2Comparison,
 );
 
 final shimmie2Metatags = shimmie2MetatagCatalog.metatags;
