@@ -96,7 +96,7 @@ bs_install_fvm() {
 }
 
 bs_run_cli() {
-  local cli_dir="$BOORUSAMA_ROOT/packages/boorusama_cli"
+  local cli_dir="$BOORUSAMA_ROOT/dev/boorusama_cli"
   if [[ "$BOORUSAMA_USE_FVM_RESOLVED" == true && -z "${BOORUSAMA_DART:-}" ]]; then
     local sdk_dart="$BOORUSAMA_ROOT/.fvm/flutter_sdk/bin/cache/dart-sdk/bin/dart"
     [[ -x "$sdk_dart" ]] || bs_die "Configured FVM SDK is missing. Run fvm install first."

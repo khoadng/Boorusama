@@ -40,7 +40,7 @@ input_directory: translations
 ''');
 
       repoFixtureDir = Directory(
-        p.join(_repoRoot(), 'packages', 'i18n_cli', 'test', '.tmp_apply'),
+        p.join(_repoRoot(), 'dev', 'i18n_cli', 'test', '.tmp_apply'),
       )..createSync(recursive: true);
     });
 
@@ -328,7 +328,11 @@ Here is the manifest:
 Future<ProcessResult> _runCli(List<String> arguments) {
   return Process.run(
     Platform.resolvedExecutable,
-    ['run', 'i18n_cli:booru_i18n', ...arguments],
+    [
+      'run',
+      p.join(_repoRoot(), 'dev', 'i18n_cli', 'bin', 'booru_i18n.dart'),
+      ...arguments,
+    ],
     workingDirectory: _repoRoot(),
   );
 }

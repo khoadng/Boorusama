@@ -4,6 +4,7 @@ final class Toolchain {
   const Toolchain({
     required this.flutter,
     required this.dart,
+    required this.i18n,
     required this.git,
     required this.pod,
     required this.zip,
@@ -16,6 +17,7 @@ final class Toolchain {
 
   final ToolCommand flutter;
   final ToolCommand dart;
+  final ToolCommand i18n;
   final ToolCommand git;
   final ToolCommand pod;
   final ToolCommand zip;

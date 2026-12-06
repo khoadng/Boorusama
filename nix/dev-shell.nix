@@ -6,8 +6,12 @@
 
 let
   workspaceDart = pkgs.writeShellScriptBin "boorusama-dart" ''
-    if [[ "$PWD" != */packages/boorusama_cli && "''${1:-}" == run ]]; then
+    if [[ "$PWD" != */dev/boorusama_cli && "''${1:-}" == run ]]; then
       package_config_root="$PWD"
+      if [[ "''${2:-}" == *.dart ]]; then
+        package_config_root="$(${pkgs.coreutils}/bin/dirname \
+          "$(${pkgs.coreutils}/bin/realpath -m "$2")")"
+      fi
       while [[ "$package_config_root" != / && ! -f "$package_config_root/.dart_tool/package_config.json" ]]; do
         package_config_root="$(${pkgs.coreutils}/bin/dirname "$package_config_root")"
       done
@@ -45,7 +49,7 @@ let
       root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
     fi
 
-    cli_dir="$root/packages/boorusama_cli"
+    cli_dir="$root/dev/boorusama_cli"
     if [[ ! -f "$cli_dir/pubspec.yaml" ]]; then
       echo "boorusama: run this command from the Boorusama repository" >&2
       exit 1

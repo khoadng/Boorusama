@@ -21,9 +21,12 @@ final class ToolResolver {
   Future<Toolchain> resolve() async {
     final useFvm = await _shouldUseFvm();
 
+    final dart = _dart(useFvm);
+
     return Toolchain(
       flutter: _flutter(useFvm),
-      dart: _dart(useFvm),
+      dart: dart,
+      i18n: _i18n(dart),
       git: const ToolCommand('git'),
       pod: const ToolCommand('pod'),
       zip: const ToolCommand('zip'),
@@ -66,5 +69,15 @@ final class ToolResolver {
     return useFvm
         ? const ToolCommand('fvm', ['dart'])
         : const ToolCommand('dart');
+  }
+
+  ToolCommand _i18n(ToolCommand dart) {
+    final custom = env['BOORUSAMA_I18N'];
+    if (custom != null && custom.isNotEmpty) return ToolCommand(custom);
+    return ToolCommand(dart.executable, [
+      ...dart.prefixArgs,
+      'run',
+      '${root.path}/dev/i18n_cli/bin/booru_i18n.dart',
+    ]);
   }
 }

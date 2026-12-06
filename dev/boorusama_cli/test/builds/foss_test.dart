@@ -137,6 +137,7 @@ ToolRunner _tools(Directory root, ProcessRunner processRunner) => ToolRunner(
   toolchain: const Toolchain(
     flutter: ToolCommand('flutter'),
     dart: ToolCommand('dart'),
+    i18n: ToolCommand('booru_i18n'),
     git: ToolCommand('git'),
     pod: ToolCommand('pod'),
     zip: ToolCommand('zip'),

@@ -9,21 +9,7 @@ environment:
   flutter: ^3.50.0
 
 workspace:
-  - packages/kurumi
-  - packages/foundation
-  - packages/booru_clients
-  - packages/filename_generator
-  - packages/sliver_masonry_grid
-  - packages/extended_image
-  - packages/flutter_sqlite3_migration
-  - packages/retriable
-  - packages/rich_text_controller
-  - packages/i18n
-  - packages/i18n_cli
-  - packages/codegen
-  - packages/cache_manager
-  - packages/coreutils
-  - packages/dtext
+  - packages/*
 
 dependencies:
   # local packages
@@ -148,8 +134,6 @@ dependencies:
 
 dev_dependencies:
   build_runner: ^2.4.13
-  i18n_cli:
-    path: packages/i18n_cli
   flutter_launcher_icons:
     git: https://github.com/fluttercommunity/flutter_launcher_icons.git
   flutter_lints: ^6.0.0

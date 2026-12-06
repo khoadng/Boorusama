@@ -82,7 +82,7 @@ final class BuildWorkspace {
       'android/.gradle',
       'ios/Pods',
       'macos/Pods',
-      'packages/boorusama_cli/.dart_tool',
+      'dev/boorusama_cli/.dart_tool',
     };
     return skippedNested.any(
       (path) => normalized == path || normalized.startsWith('$path/'),

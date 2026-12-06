@@ -7,17 +7,17 @@ Project CLI for maintaining Boorusama translation JSON files.
 From the repository root:
 
 ```sh
-dart run i18n_cli:booru_i18n get generic.done
-dart run i18n_cli:booru_i18n search "Done" --locale en-US
-dart run i18n_cli:booru_i18n tree post.detail --depth 2
-dart run i18n_cli:booru_i18n missing --locale vi-VN
-dart run i18n_cli:booru_i18n validate
+dart run dev/i18n_cli/bin/booru_i18n.dart get generic.done
+dart run dev/i18n_cli/bin/booru_i18n.dart search "Done" --locale en-US
+dart run dev/i18n_cli/bin/booru_i18n.dart tree post.detail --depth 2
+dart run dev/i18n_cli/bin/booru_i18n.dart missing --locale vi-VN
+dart run dev/i18n_cli/bin/booru_i18n.dart validate
 ```
 
 Add a new key:
 
 ```sh
-dart run i18n_cli:booru_i18n add post.detail.copy_link \
+dart run dev/i18n_cli/bin/booru_i18n.dart add post.detail.copy_link \
   --translation en-US="Copy link" \
   --translation vi-VN="Sao chep lien ket"
 ```
@@ -25,7 +25,7 @@ dart run i18n_cli:booru_i18n add post.detail.copy_link \
 Add several related base-locale keys under one parent:
 
 ```sh
-dart run i18n_cli:booru_i18n add-batch post.action \
+dart run dev/i18n_cli/bin/booru_i18n.dart add-batch post.action \
   copy="Copy" \
   media="Media" \
   links="Links" \
@@ -40,7 +40,7 @@ matches elsewhere. It only writes keys that are new.
 Preview a write without touching files:
 
 ```sh
-dart run i18n_cli:booru_i18n add post.detail.copy_link \
+dart run dev/i18n_cli/bin/booru_i18n.dart add post.detail.copy_link \
   --translation en-US="Copy link" \
   --dry-run
 ```
@@ -48,7 +48,7 @@ dart run i18n_cli:booru_i18n add post.detail.copy_link \
 Preview the exact patch:
 
 ```sh
-dart run i18n_cli:booru_i18n add post.detail.copy_link \
+dart run dev/i18n_cli/bin/booru_i18n.dart add post.detail.copy_link \
   --translation en-US="Copy link" \
   --dry-run \
   --diff
@@ -57,7 +57,7 @@ dart run i18n_cli:booru_i18n add post.detail.copy_link \
 Use JSON output for agents and automation:
 
 ```sh
-dart run i18n_cli:booru_i18n add post.detail.copy_link \
+dart run dev/i18n_cli/bin/booru_i18n.dart add post.detail.copy_link \
   --translation en-US="Copy link" \
   --dry-run \
   --json
@@ -67,9 +67,9 @@ Use a manifest when an agent wants to add keys and replace source text in one
 reviewable operation:
 
 ```sh
-dart run i18n_cli:booru_i18n manifest-template
-dart run i18n_cli:booru_i18n normalize-manifest /tmp/i18n_patch.json
-dart run i18n_cli:booru_i18n apply /tmp/i18n_patch.json --dry-run --diff
+dart run dev/i18n_cli/bin/booru_i18n.dart manifest-template
+dart run dev/i18n_cli/bin/booru_i18n.dart normalize-manifest /tmp/i18n_patch.json
+dart run dev/i18n_cli/bin/booru_i18n.dart apply /tmp/i18n_patch.json --dry-run --diff
 ```
 
 Manifest shape:
@@ -104,8 +104,8 @@ so dry-run output stays compact.
 Inspect the translation tree without printing values:
 
 ```sh
-dart run i18n_cli:booru_i18n tree --depth 2
-dart run i18n_cli:booru_i18n tree post.detail --depth 1
+dart run dev/i18n_cli/bin/booru_i18n.dart tree --depth 2
+dart run dev/i18n_cli/bin/booru_i18n.dart tree post.detail --depth 1
 ```
 
 ## Write Safety

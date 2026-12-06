@@ -35,6 +35,9 @@ final class ToolRunner {
   Future<String> dartOutput(List<String> args, {Directory? cwd}) =>
       _output(toolchain.dart, args, cwd: cwd);
 
+  Future<void> i18n(List<String> args, {Directory? cwd}) =>
+      _run(toolchain.i18n, args, cwd: cwd);
+
   Future<String> gitOutput(List<String> args, {Directory? cwd}) =>
       _output(toolchain.git, args, cwd: cwd);
 
@@ -68,6 +71,7 @@ final class ToolRunner {
   void logResolvedTools() {
     processRunner.logger.debug('Flutter: ${toolchain.flutter.displayName}');
     processRunner.logger.debug('Dart: ${toolchain.dart.displayName}');
+    processRunner.logger.debug('i18n: ${toolchain.i18n.displayName}');
     processRunner.logger.debug('Git: ${toolchain.git.displayName}');
     processRunner.logger.debug('pod: ${toolchain.pod.displayName}');
     processRunner.logger.debug('zip: ${toolchain.zip.displayName}');

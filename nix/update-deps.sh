@@ -12,13 +12,15 @@ done
 
 root_json="$(mktemp "${TMPDIR:-/tmp}/boorusama-pubspec-lock.XXXXXX")"
 cli_json="$(mktemp "${TMPDIR:-/tmp}/boorusama-cli-pubspec-lock.XXXXXX")"
+i18n_cli_json="$(mktemp "${TMPDIR:-/tmp}/boorusama-i18n-cli-pubspec-lock.XXXXXX")"
 hash_lines="$(mktemp "${TMPDIR:-/tmp}/boorusama-git-hashes.XXXXXX")"
 hash_json="$(mktemp "${TMPDIR:-/tmp}/boorusama-git-hashes-json.XXXXXX")"
 cargo_hash_json="$(mktemp "${TMPDIR:-/tmp}/boorusama-cargo-hashes-json.XXXXXX")"
-trap 'rm -f "$root_json" "$cli_json" "$hash_lines" "$hash_json" "$cargo_hash_json"' EXIT
+trap 'rm -f "$root_json" "$cli_json" "$i18n_cli_json" "$hash_lines" "$hash_json" "$cargo_hash_json"' EXIT
 
 yq . "$ROOT/pubspec.lock" >"$root_json"
-yq . "$ROOT/packages/boorusama_cli/pubspec.lock" >"$cli_json"
+yq . "$ROOT/dev/boorusama_cli/pubspec.lock" >"$cli_json"
+yq . "$ROOT/dev/i18n_cli/pubspec.lock" >"$i18n_cli_json"
 
 while IFS=$'\t' read -r name url revision; do
   printf 'Prefetching %s\n' "$name" >&2
@@ -94,6 +96,7 @@ jq -n --arg hash "$cargo_hash" '{libavif: $hash}' >"$cargo_hash_json"
 
 mv "$root_json" "$ROOT/nix/pubspec.lock.json"
 mv "$cli_json" "$ROOT/nix/cli-pubspec.lock.json"
+mv "$i18n_cli_json" "$ROOT/nix/i18n-cli-pubspec.lock.json"
 mv "$hash_json" "$ROOT/nix/git-hashes.json"
 mv "$cargo_hash_json" "$ROOT/nix/cargo-hashes.json"
 

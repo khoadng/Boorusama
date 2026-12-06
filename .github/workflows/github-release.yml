@@ -110,7 +110,7 @@ jobs:
       - name: Install Android SDK packages
         if: matrix.target == 'apk'
         shell: bash
-        working-directory: packages/boorusama_cli
+        working-directory: dev/boorusama_cli
         run: dart run boorusama_cli:boorusama setup android-sdk --ci
 
       # Without key.properties Gradle silently signs with a throwaway debug key,

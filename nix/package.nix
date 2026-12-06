@@ -13,8 +13,12 @@ let
   flutterRoot = flutter;
 
   workspaceDart = pkgs.writeShellScriptBin "boorusama-dart" ''
-    if [[ "$PWD" != */packages/boorusama_cli && "''${1:-}" == run ]]; then
+    if [[ "$PWD" != */dev/boorusama_cli && "''${1:-}" == run ]]; then
       package_config_root="$PWD"
+      if [[ "''${2:-}" == *.dart ]]; then
+        package_config_root="$(${pkgs.coreutils}/bin/dirname \
+          "$(${pkgs.coreutils}/bin/realpath -m "$2")")"
+      fi
       while [[ "$package_config_root" != / && ! -f "$package_config_root/.dart_tool/package_config.json" ]]; do
         package_config_root="$(${pkgs.coreutils}/bin/dirname "$package_config_root")"
       done
@@ -144,10 +148,20 @@ let
   cli = (pkgs.buildDartApplication.override { dart = flutter; }) {
     pname = "boorusama-cli";
     inherit version;
-    src = src + "/packages/boorusama_cli";
+    src = src + "/dev/boorusama_cli";
     pubspecLock = lib.importJSON ./cli-pubspec.lock.json;
     dartEntryPoints = {
       "bin/boorusama" = "bin/boorusama.dart";
+    };
+  };
+
+  i18nCli = (pkgs.buildDartApplication.override { dart = flutter; }) {
+    pname = "boorusama-i18n";
+    inherit version;
+    src = src + "/dev/i18n_cli";
+    pubspecLock = lib.importJSON ./i18n-cli-pubspec.lock.json;
+    dartEntryPoints = {
+      "bin/booru_i18n" = "bin/booru_i18n.dart";
     };
   };
 
@@ -367,6 +381,7 @@ flutter.buildFlutterApplication {
   BOORUSAMA_USE_FVM = "false";
   BOORUSAMA_FLUTTER = "${workspaceFlutter}/bin/boorusama-flutter";
   BOORUSAMA_DART = "${workspaceDart}/bin/boorusama-dart";
+  BOORUSAMA_I18N = "${i18nCli}/bin/booru_i18n";
   BOORUSAMA_GIT_COMMIT = gitCommit;
   BOORUSAMA_GIT_BRANCH = gitBranch;
   DART_SUPPRESS_ANALYTICS = "true";
