@@ -2,6 +2,7 @@
   pkgs,
   flutter,
   src,
+  i18nCliSource,
   gitCommit ? "unknown",
   gitBranch ? "unknown",
   sourceDateEpoch ? 315532800,
@@ -20,7 +21,7 @@ let
   i18nCli = (pkgs.buildDartApplication.override { dart = flutter; }) {
     pname = "boorusama-i18n";
     inherit version;
-    src = src + "/dev/i18n_cli";
+    src = i18nCliSource;
     pubspecLock = lib.importJSON ./i18n-cli-pubspec.lock.json;
     dartEntryPoints = {
       "bin/booru_i18n" = "bin/booru_i18n.dart";

@@ -11,7 +11,28 @@
         "aarch64-linux"
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
-      source = nixpkgs.lib.cleanSource ./.;
+      fs = nixpkgs.lib.fileset;
+      # Only what the Linux build reads, so unrelated edits keep the cache.
+      appSource = fs.toSource {
+        root = ./.;
+        fileset = fs.unions [
+          ./lib
+          ./packages
+          ./assets
+          ./linux
+          ./pubspec.yaml
+          ./pubspec.lock
+          ./pubspec_overrides.yaml
+          ./CHANGELOG.md
+          ./analysis_options.yaml
+          ./all_lint_rules.yaml
+          ./.metadata
+        ];
+      };
+      i18nCliSource = fs.toSource {
+        root = ./dev/i18n_cli;
+        fileset = ./dev/i18n_cli;
+      };
       fvmConfig = builtins.fromJSON (builtins.readFile ./.fvmrc);
       expectedFlutterVersion = fvmConfig.flutter;
       flutterSeries = version:
@@ -35,7 +56,8 @@
           flutter = pkgs.flutterPackages.v3_50;
           boorusama = assert nixpkgs.lib.assertMsg (supportsFlutter flutter) (unsupportedFlutterMessage flutter); import ./nix/package.nix {
             inherit pkgs flutter;
-            src = source;
+            src = appSource;
+            inherit i18nCliSource;
             gitCommit = self.rev or self.dirtyRev or "unknown";
             gitBranch = "nix";
             sourceDateEpoch = self.lastModified or 315532800;
