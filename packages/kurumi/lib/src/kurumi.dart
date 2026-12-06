@@ -13,6 +13,7 @@ import 'components/toast.dart' as toast;
 import 'foundation/platform.dart' as platform;
 import 'foundation/preferred_layout.dart' as preferred_layout;
 import 'theme/semantic_tokens.dart';
+import 'theme/text_styles.dart';
 import 'theme/theme.dart' as kurumi_theme;
 import 'theme/color_schemes.dart';
 import 'theme/material_theme.dart';
@@ -36,6 +37,10 @@ abstract final class Kurumi {
   /// Returns the semantic colors provided by the nearest [KurumiTheme].
   static KurumiSemanticColors semanticColorsOf(BuildContext context) =>
       kurumi_theme.KurumiTheme.of(context).semanticColors;
+
+  /// Returns the text roles provided by the nearest [KurumiTheme].
+  static KurumiTextStyles textStylesOf(BuildContext context) =>
+      kurumi_theme.KurumiTheme.of(context).textStyles;
 
   /// Material theme bridge for consumers that still need a complete
   /// [ThemeData] value during migration.

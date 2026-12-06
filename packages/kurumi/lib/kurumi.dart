@@ -108,14 +108,18 @@ export 'src/theme/color_tokens.dart';
 export 'src/theme/color_schemes.dart';
 export 'src/theme/color_harmonizer.dart';
 export 'src/theme/dynamic_color.dart';
+export 'src/theme/dimensions.dart';
 export 'src/theme/durations.dart';
 export 'src/theme/extensions.dart';
 export 'src/theme/grayscale_shades.dart';
 export 'src/theme/material_theme.dart';
 export 'src/theme/preset_color_schemes.dart';
 export 'src/theme/semantic_tokens.dart';
+export 'src/theme/color_derivation.dart' show kurumiContrastRatio;
 export 'src/theme/slider_shapes.dart';
+export 'src/theme/text_styles.dart';
 export 'src/foundation/preferred_layout.dart' hide kurumiPreferredLayout;
 export 'src/foundation/platform.dart'
     hide kurumiIsMobilePlatform, kurumiIsDesktopPlatform;
 export 'src/foundation/screen.dart';
+export 'src/foundation/window_class.dart';
