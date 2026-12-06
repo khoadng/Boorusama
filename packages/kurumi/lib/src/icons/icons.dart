@@ -8,8 +8,10 @@ import 'icon.dart';
 // Every glyph choice for the app lives in this file. To change the icon set,
 // change the glyphs here; call sites only know the meanings.
 //
-// Some meanings are still drawn with Material Icons or FontAwesome glyphs
-// under context-scoped names, which keeps today's look until they are unified.
+// Some meanings are still drawn with older glyphs as well, which keeps today's
+// look until they are unified: `Legacy` is the Material Icons glyph, `Fa` the
+// FontAwesome one, and other suffixes name an alternative Material Symbols
+// glyph.
 
 /// The app's icons, named by meaning. Draw them with `KurumiIcon`.
 ///
@@ -37,25 +39,22 @@ abstract final class KurumiIcons {
   static const dashboard = _Symbol(Symbols.dashboard);
   static const popular = _Symbol(Symbols.local_fire_department);
   static const dragHandle = _Symbol(Symbols.drag_indicator);
-  static const sourceLink = _Symbol(Symbols.arrow_outward);
-  static const downloadTaskChevron = _Symbol(Symbols.chevron_forward);
+  static const openExternalArrow = _Symbol(Symbols.arrow_outward);
+  static const chevronForward = _Symbol(Symbols.chevron_forward);
   static const collapse = _Symbol(Symbols.expand_less);
   static const expand = _Symbol(Symbols.expand_more);
-  static const previousDate = _Symbol(Symbols.keyboard_arrow_left);
-  static const nextDate = _Symbol(Symbols.keyboard_arrow_right);
-  static const poolTileChevron = _Symbol(Symbols.keyboard_arrow_right);
-  static const configHeaderCollapsed = _Symbol(Symbols.keyboard_arrow_right);
-  static const exploreBack = _MaterialIcon(Icons.arrow_back);
-  static const changelogVersionArrow = _MaterialIcon(Icons.arrow_forward);
-  static const fileDetailsChevron = _MaterialIcon(Icons.arrow_forward_ios);
-  static const pagePrevious = _MaterialIcon(Icons.chevron_left);
-  static const pageNext = _MaterialIcon(Icons.chevron_right);
-  static const pageJump = _MaterialIcon(Icons.more_horiz);
-  static const privacyRowChevron = _MaterialIcon(Icons.chevron_right);
-  static const layoutDragHandle = _MaterialIcon(Icons.drag_indicator);
-  static const cacheLocationsCollapse = _MaterialIcon(Icons.expand_less);
-  static const cacheLocationsExpand = _MaterialIcon(Icons.expand_more);
-  static const homeMenu = _MaterialIcon(Icons.menu);
+  static const chevronLeftAlt = _Symbol(Symbols.keyboard_arrow_left);
+  static const chevronRightAlt = _Symbol(Symbols.keyboard_arrow_right);
+  static const backLegacy = _MaterialIcon(Icons.arrow_back);
+  static const forwardLegacy = _MaterialIcon(Icons.arrow_forward);
+  static const navigateForwardLegacy = _MaterialIcon(Icons.arrow_forward_ios);
+  static const chevronLeftLegacy = _MaterialIcon(Icons.chevron_left);
+  static const chevronRightLegacy = _MaterialIcon(Icons.chevron_right);
+  static const moreHorizontalLegacy = _MaterialIcon(Icons.more_horiz);
+  static const dragHandleLegacy = _MaterialIcon(Icons.drag_indicator);
+  static const collapseLegacy = _MaterialIcon(Icons.expand_less);
+  static const expandLegacy = _MaterialIcon(Icons.expand_more);
+  static const menuLegacy = _MaterialIcon(Icons.menu);
 
   // Actions
   static const add = _Symbol(Symbols.add);
@@ -105,72 +104,57 @@ abstract final class KurumiIcons {
   static const backspace = _Symbol(Symbols.backspace);
   static const customize = _Symbol(Symbols.brush);
   static const clear = _Symbol(Symbols.clear);
-  static const deleteFromActionSheet = _Symbol(Symbols.clear);
   static const editRating = _Symbol(Symbols.edit_square);
-  static const cacheSizeIncrease = _MaterialIcon(Icons.add);
-  static const cacheSizeDecrease = _MaterialIcon(Icons.remove);
-  static const addHostOverride = _MaterialIcon(Icons.add);
-  static const removeHostOverride = _MaterialIcon(Icons.delete_outline);
-  static const importAdd = _MaterialIcon(Icons.add);
-  static const pinBackspace = _MaterialIcon(Icons.backspace_outlined);
-  static const protectionClose = _MaterialIcon(Icons.close);
-  static const postOpenInBrowser = _MaterialIcon(Icons.open_in_browser);
-  static const wikiOpenInBrowser = _MaterialIcon(Icons.open_in_browser);
-  static const postViewOriginal = _MaterialIcon(Icons.fullscreen);
-  static const postCustomize = _MaterialIcon(Icons.brush);
-  static const themeSelected = _MaterialIcon(Icons.check);
-  static const qualitySelected = _MaterialIcon(Icons.check);
-  static const labelSelected = _MaterialIcon(Icons.check_rounded);
-  static const closeSettings = _MaterialIcon(Icons.close);
-  static const closePremium = _MaterialIcon(Icons.close);
-  static const closeChangelog = _MaterialIcon(Icons.close);
-  static const exitSelection = _MaterialIcon(Icons.close);
-  static const galleryClose = _MaterialIcon(Icons.close);
-  static const removeFromGroup = _MaterialIcon(Icons.close);
-  static const copyPost = _MaterialIcon(Icons.content_copy);
-  static const copyPath = _MaterialIcon(Icons.copy);
-  static const swipeDelete = _MaterialIcon(Icons.delete);
-  static const copyOptionImage = _MaterialIcon(Icons.image);
-  static const copyOptionDescription = _MaterialIcon(Icons.description);
-  static const copyOptionSearch = _MaterialIcon(Icons.travel_explore);
-  static const copyOptionWebsite = _MaterialIcon(Icons.public);
-  static const copyOptionLink = _MaterialIcon(Icons.link);
-  static const copyOptionId = _MaterialIcon(Icons.numbers);
-  static const failsafeDownload = _MaterialIcon(Icons.download);
-  static const galleryDownload = _MaterialIcon(Icons.download);
-  static const importTags = _MaterialIcon(Icons.file_upload);
-  static const exportTags = _MaterialIcon(Icons.file_download);
-  static const openFolder = _MaterialIcon(Icons.folder_open);
-  static const moveUp = _MaterialIcon(Icons.keyboard_arrow_up);
-  static const moveDown = _MaterialIcon(Icons.keyboard_arrow_down);
-  static const userLinkExternal = _MaterialIcon(Icons.open_in_new);
-  static const pasteUrl = _MaterialIcon(Icons.paste);
-  static const windowPinned = _MaterialIcon(Icons.push_pin);
-  static const windowUnpinned = _MaterialIcon(Icons.push_pin_outlined);
-  static const uploadSourceRefresh = _MaterialIcon(Icons.refresh);
-  static const extensionsRefresh = _MaterialIcon(Icons.refresh);
-  static const saveGroupOrder = _MaterialIcon(Icons.save);
-  static const selectAllTags = _MaterialIcon(Icons.select_all);
-  static const bookmarkShuffle = _MaterialIcon(Icons.shuffle);
-  static const blacklistSort = _MaterialIcon(Icons.sort);
-  static const advancedBackup = _MaterialIcon(Icons.tune);
-  static const uploadMakeVisible = _MaterialIcon(Icons.visibility);
-  static const cloneSession = _FontAwesome(FontAwesomeIcons.clone);
-  static const copyFileDetail = _FontAwesome(FontAwesomeIcons.copy);
-  static const transferSend = _FontAwesome(FontAwesomeIcons.paperPlane);
-  static const transferReceive = _FontAwesome(FontAwesomeIcons.download);
-  static const backupExport = _FontAwesome(FontAwesomeIcons.fileExport);
-  static const backupImport = _FontAwesome(FontAwesomeIcons.fileImport);
-  static const showNotes = _FontAwesome(FontAwesomeIcons.eye);
-  static const hideNotes = _FontAwesome(FontAwesomeIcons.eyeSlash);
-  static const bulkFavoriteAdd = _FontAwesome(FontAwesomeIcons.heartCirclePlus);
-  static const bulkFavoriteRemove = _FontAwesome(
+  static const addLegacy = _MaterialIcon(Icons.add);
+  static const removeLegacy = _MaterialIcon(Icons.remove);
+  static const deleteLegacyOutlined = _MaterialIcon(Icons.delete_outline);
+  static const backspaceLegacy = _MaterialIcon(Icons.backspace_outlined);
+  static const closeLegacy = _MaterialIcon(Icons.close);
+  static const openInBrowserLegacy = _MaterialIcon(Icons.open_in_browser);
+  static const fullscreenLegacy = _MaterialIcon(Icons.fullscreen);
+  static const customizeLegacy = _MaterialIcon(Icons.brush);
+  static const checkLegacy = _MaterialIcon(Icons.check);
+  static const checkLegacyRounded = _MaterialIcon(Icons.check_rounded);
+  static const copyLegacy = _MaterialIcon(Icons.content_copy);
+  static const deleteLegacy = _MaterialIcon(Icons.delete);
+  static const imageLegacy = _MaterialIcon(Icons.image);
+  static const documentLegacy = _MaterialIcon(Icons.description);
+  static const searchWebLegacy = _MaterialIcon(Icons.travel_explore);
+  static const websiteLegacy = _MaterialIcon(Icons.public);
+  static const linkLegacy = _MaterialIcon(Icons.link);
+  static const number = _MaterialIcon(Icons.numbers);
+  static const downloadLegacy = _MaterialIcon(Icons.download);
+  static const importDataLegacy = _MaterialIcon(Icons.file_upload);
+  static const exportDataLegacy = _MaterialIcon(Icons.file_download);
+  static const folderLegacy = _MaterialIcon(Icons.folder_open);
+  static const chevronUpLegacy = _MaterialIcon(Icons.keyboard_arrow_up);
+  static const chevronDownLegacy = _MaterialIcon(Icons.keyboard_arrow_down);
+  static const openExternalLegacy = _MaterialIcon(Icons.open_in_new);
+  static const pasteLegacy = _MaterialIcon(Icons.paste);
+  static const pinLegacy = _MaterialIcon(Icons.push_pin);
+  static const pinLegacyOutlined = _MaterialIcon(Icons.push_pin_outlined);
+  static const refreshLegacy = _MaterialIcon(Icons.refresh);
+  static const saveLegacy = _MaterialIcon(Icons.save);
+  static const selectAllLegacy = _MaterialIcon(Icons.select_all);
+  static const shuffleLegacy = _MaterialIcon(Icons.shuffle);
+  static const sortLegacy = _MaterialIcon(Icons.sort);
+  static const optionsLegacy = _MaterialIcon(Icons.tune);
+  static const visibleLegacy = _MaterialIcon(Icons.visibility);
+  static const duplicateFa = _FontAwesome(FontAwesomeIcons.clone);
+  static const copyFa = _FontAwesome(FontAwesomeIcons.copy);
+  static const sendFa = _FontAwesome(FontAwesomeIcons.paperPlane);
+  static const exportDataFa = _FontAwesome(FontAwesomeIcons.fileExport);
+  static const importDataFa = _FontAwesome(FontAwesomeIcons.fileImport);
+  static const visibleFa = _FontAwesome(FontAwesomeIcons.eye);
+  static const hiddenFa = _FontAwesome(FontAwesomeIcons.eyeSlash);
+  static const favoriteAddFa = _FontAwesome(FontAwesomeIcons.heartCirclePlus);
+  static const favoriteRemoveFa = _FontAwesome(
     FontAwesomeIcons.heartCircleMinus,
   );
-  static const editBlacklist = _FontAwesome(FontAwesomeIcons.pen);
-  static const clearBlacklist = _FontAwesome(FontAwesomeIcons.xmark);
-  static const showSecret = _FontAwesome(FontAwesomeIcons.solidEye);
-  static const hideSecret = _FontAwesome(FontAwesomeIcons.solidEyeSlash);
+  static const editFa = _FontAwesome(FontAwesomeIcons.pen);
+  static const clearFa = _FontAwesome(FontAwesomeIcons.xmark);
+  static const visibleFaSolid = _FontAwesome(FontAwesomeIcons.solidEye);
+  static const hiddenFaSolid = _FontAwesome(FontAwesomeIcons.solidEyeSlash);
 
   // Collections and content
   static const favorite = _Symbol(Symbols.favorite);
@@ -210,19 +194,18 @@ abstract final class KurumiIcons {
   static const history = _Symbol(Symbols.history);
   static const time = _Symbol(Symbols.schedule);
   static const favoriteGroups = _Symbol(Symbols.collections);
-  static const translated = _Symbol(Symbols.g_translate);
-  static const locked = _Symbol(Symbols.lock_outline);
-  static const postComments = _Symbol(Symbols.mode_comment);
-  static const asyncToken = _MaterialIcon(Icons.access_time);
-  static const previewUpvote = _MaterialIcon(Icons.arrow_upward);
-  static const previewDownvote = _MaterialIcon(Icons.arrow_downward);
-  static const postTags = _MaterialIcon(Icons.label);
-  static const postFavoriteGroup = _MaterialIcon(Icons.folder_special);
-  static const postHistory = _MaterialIcon(Icons.history);
-  static const forumVoteNeutral = _FontAwesome(FontAwesomeIcons.faceMeh);
-  static const websiteFallback = _FontAwesome(FontAwesomeIcons.globe);
-  static const filenameFormat = _FontAwesome(FontAwesomeIcons.hashtag);
-  static const savedTaskLocked = _FontAwesome(FontAwesomeIcons.lock);
+  static const translateAlt = _Symbol(Symbols.g_translate);
+  static const commentBubble = _Symbol(Symbols.mode_comment);
+  static const timeLegacy = _MaterialIcon(Icons.access_time);
+  static const upvoteLegacy = _MaterialIcon(Icons.arrow_upward);
+  static const downvoteLegacy = _MaterialIcon(Icons.arrow_downward);
+  static const labelLegacy = _MaterialIcon(Icons.label);
+  static const favoriteFolderLegacy = _MaterialIcon(Icons.folder_special);
+  static const historyLegacy = _MaterialIcon(Icons.history);
+  static const voteNeutralFa = _FontAwesome(FontAwesomeIcons.faceMeh);
+  static const websiteFa = _FontAwesome(FontAwesomeIcons.globe);
+  static const tagFa = _FontAwesome(FontAwesomeIcons.hashtag);
+  static const lockFa = _FontAwesome(FontAwesomeIcons.lock);
 
   // Media
   static const image = _Symbol(Symbols.image);
@@ -241,15 +224,15 @@ abstract final class KurumiIcons {
   static const mute = _Symbol(Symbols.volume_off);
   static const speed = _Symbol(Symbols.speed);
   static const videoSettings = _Symbol(Symbols.video_settings);
-  static const soundBadge = _Symbol(Symbols.volume_up_rounded);
-  static const muteBadge = _Symbol(Symbols.volume_off_rounded);
-  static const postSlideshow = _MaterialIcon(Icons.slideshow);
-  static const taskSkipDryRun = _FontAwesome(FontAwesomeIcons.forward);
-  static const taskStart = _FontAwesome(FontAwesomeIcons.play);
-  static const taskCancel = _FontAwesome(FontAwesomeIcons.stop);
-  static const taskPause = _FontAwesome(FontAwesomeIcons.pause);
-  static const taskSuspend = _FontAwesome(FontAwesomeIcons.solidFloppyDisk);
-  static const uploadMultiImage = _FontAwesome(FontAwesomeIcons.images);
+  static const soundRounded = _Symbol(Symbols.volume_up_rounded);
+  static const muteRounded = _Symbol(Symbols.volume_off_rounded);
+  static const slideshowLegacy = _MaterialIcon(Icons.slideshow);
+  static const fastForwardFa = _FontAwesome(FontAwesomeIcons.forward);
+  static const playFa = _FontAwesome(FontAwesomeIcons.play);
+  static const stopFa = _FontAwesome(FontAwesomeIcons.stop);
+  static const pauseFa = _FontAwesome(FontAwesomeIcons.pause);
+  static const saveFa = _FontAwesome(FontAwesomeIcons.solidFloppyDisk);
+  static const multiImageFa = _FontAwesome(FontAwesomeIcons.images);
 
   // Status and settings
   static const settings = _Symbol(Symbols.settings);
@@ -266,50 +249,35 @@ abstract final class KurumiIcons {
   static const bug = _Symbol(Symbols.bug_report);
   static const network = _Symbol(Symbols.wifi);
   static const offline = _Symbol(Symbols.wifi_off);
-  static const appearanceTheme = _Symbol(Symbols.color_lens);
-  static const imageViewerLayout = _Symbol(Symbols.info_rounded);
-  static const protectionBlocked = _MaterialIcon(Icons.block);
-  static const protectionActive = _MaterialIcon(Icons.security);
-  static const postSettings = _MaterialIcon(Icons.settings);
-  static const blacklistFromConfig = _MaterialIcon(Icons.settings);
-  static const downloadManagerSettings = _MaterialIcon(Icons.settings);
-  static const transferDone = _MaterialIcon(Icons.check);
-  static const transferFailed = _MaterialIcon(Icons.close);
-  static const transferError = _MaterialIcon(Icons.error);
-  static const runtimeError = _MaterialIcon(Icons.error_outline);
-  static const settingsBlocked = _MaterialIcon(Icons.info);
-  static const layoutStorageInfo = _MaterialIcon(Icons.info);
-  static const transferInfo = _MaterialIcon(Icons.info);
-  static const autoBackupInfo = _MaterialIcon(Icons.info);
-  static const userListInfo = _MaterialIcon(Icons.info);
-  static const autoBackupNote = _MaterialIcon(Icons.info_outline);
-  static const exportWarning = _MaterialIcon(Icons.warning_rounded);
-  static const settingsAppLock = _MaterialIcon(Icons.lock);
-  static const settingsAppearance = _FontAwesome(FontAwesomeIcons.paintRoller);
-  static const settingsLanguage = _FontAwesome(FontAwesomeIcons.language);
-  static const settingsDownload = _FontAwesome(FontAwesomeIcons.download);
-  static const settingsDataAndStorage = _FontAwesome(FontAwesomeIcons.database);
-  static const settingsBackup = _FontAwesome(FontAwesomeIcons.cloudArrowDown);
-  static const settingsSearch = _FontAwesome(FontAwesomeIcons.magnifyingGlass);
-  static const settingsAccessibility = _FontAwesome(
-    FontAwesomeIcons.universalAccess,
-  );
-  static const settingsImageViewer = _FontAwesome(FontAwesomeIcons.image);
-  static const settingsPrivacy = _FontAwesome(FontAwesomeIcons.shieldHalved);
-  static const settingsDeveloper = _FontAwesome(FontAwesomeIcons.code);
-  static const editProfile = _FontAwesome(FontAwesomeIcons.gear);
-  static const premium = _FontAwesome(FontAwesomeIcons.solidStar);
-  static const changelog = _FontAwesome(FontAwesomeIcons.solidNoteSticky);
-  static const debugLogs = _FontAwesome(FontAwesomeIcons.bug);
-  static const bugReport = _FontAwesome(FontAwesomeIcons.bug);
-  static const appInformation = _FontAwesome(FontAwesomeIcons.circleInfo);
-  static const helpTranslate = _FontAwesome(FontAwesomeIcons.language);
-  static const sourceCode = _FontAwesome(FontAwesomeIcons.code);
-  static const contactDeveloper = _FontAwesome(FontAwesomeIcons.envelope);
-  static const appUpdate = _FontAwesome(FontAwesomeIcons.arrowUp);
-  static const metatagsHelp = _FontAwesome(FontAwesomeIcons.circleQuestion);
-  static const ratingHelp = _FontAwesome(FontAwesomeIcons.circleQuestion);
-  static const countRefreshing = _FontAwesome(FontAwesomeIcons.rotate);
+  static const viewerLayout = _Symbol(Symbols.info_rounded);
+  static const blockLegacy = _MaterialIcon(Icons.block);
+  static const securityLegacy = _MaterialIcon(Icons.security);
+  static const settingsLegacy = _MaterialIcon(Icons.settings);
+  static const errorLegacy = _MaterialIcon(Icons.error);
+  static const errorLegacyOutlined = _MaterialIcon(Icons.error_outline);
+  static const infoLegacy = _MaterialIcon(Icons.info);
+  static const infoLegacyOutlined = _MaterialIcon(Icons.info_outline);
+  static const warningLegacy = _MaterialIcon(Icons.warning_rounded);
+  static const lockLegacy = _MaterialIcon(Icons.lock);
+  static const appearance = _FontAwesome(FontAwesomeIcons.paintRoller);
+  static const translateFa = _FontAwesome(FontAwesomeIcons.language);
+  static const downloadFa = _FontAwesome(FontAwesomeIcons.download);
+  static const storageFa = _FontAwesome(FontAwesomeIcons.database);
+  static const backup = _FontAwesome(FontAwesomeIcons.cloudArrowDown);
+  static const searchFa = _FontAwesome(FontAwesomeIcons.magnifyingGlass);
+  static const accessibilityFa = _FontAwesome(FontAwesomeIcons.universalAccess);
+  static const imageFa = _FontAwesome(FontAwesomeIcons.image);
+  static const securityFa = _FontAwesome(FontAwesomeIcons.shieldHalved);
+  static const codeFa = _FontAwesome(FontAwesomeIcons.code);
+  static const settingsFa = _FontAwesome(FontAwesomeIcons.gear);
+  static const starFa = _FontAwesome(FontAwesomeIcons.solidStar);
+  static const noteFa = _FontAwesome(FontAwesomeIcons.solidNoteSticky);
+  static const bugFa = _FontAwesome(FontAwesomeIcons.bug);
+  static const infoFa = _FontAwesome(FontAwesomeIcons.circleInfo);
+  static const mailFa = _FontAwesome(FontAwesomeIcons.envelope);
+  static const arrowUpFa = _FontAwesome(FontAwesomeIcons.arrowUp);
+  static const helpFa = _FontAwesome(FontAwesomeIcons.circleQuestion);
+  static const refreshFa = _FontAwesome(FontAwesomeIcons.rotate);
 }
 
 /// A Material Symbols glyph. Selected draws [selectedIcon] when given, always

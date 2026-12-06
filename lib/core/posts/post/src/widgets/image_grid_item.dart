@@ -152,7 +152,7 @@ class ImageGridItem extends StatelessWidget {
                   hasSound: hasSound,
                 ),
             if (isTranslated ?? false)
-              ImageOverlayIcon(icon: KurumiIcons.translated.data),
+              ImageOverlayIcon(icon: KurumiIcons.translateAlt.data),
             if (hasComments ?? false)
               ImageOverlayIcon(icon: KurumiIcons.comment.data),
             if (hasParentOrChildren ?? false)

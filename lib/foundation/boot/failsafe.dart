@@ -146,7 +146,7 @@ class AppFailedToInitialize extends ConsumerWidget {
             OverflowBar(
               children: [
                 IconButton(
-                  icon: const KurumiIcon(KurumiIcons.failsafeDownload),
+                  icon: const KurumiIcon(KurumiIcons.downloadLegacy),
                   onPressed: () {
                     final data = composeError(errorString, deviceInfo);
                     crashReportWriter.save(context, data);

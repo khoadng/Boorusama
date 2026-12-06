@@ -84,7 +84,7 @@ class WebsiteLogo extends ConsumerWidget {
   Widget _buildFallback() {
     return Card(
       child: KurumiIcon(
-        KurumiIcons.websiteFallback,
+        KurumiIcons.websiteFa,
         size: _calcFailedIconSize(size),
         color: Colors.blue,
       ),

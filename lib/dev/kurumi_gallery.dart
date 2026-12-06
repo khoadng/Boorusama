@@ -242,11 +242,11 @@ class _ComponentColumn extends StatelessWidget {
         Center(
           child: useKurumi
               ? KurumiCircularIconButton(
-                  icon: const KurumiIcon(KurumiIcons.galleryClose),
+                  icon: const KurumiIcon(KurumiIcons.closeLegacy),
                   onPressed: () {},
                 )
               : KurumiCircularIconButton(
-                  icon: const KurumiIcon(KurumiIcons.galleryClose),
+                  icon: const KurumiIcon(KurumiIcons.closeLegacy),
                   onPressed: () {},
                 ),
         ),
@@ -288,7 +288,7 @@ class _ComponentColumn extends StatelessWidget {
         SizedBox(
           height: 72,
           child: MultiSelectButton(
-            icon: const KurumiIcon(KurumiIcons.galleryDownload),
+            icon: const KurumiIcon(KurumiIcons.downloadLegacy),
             name: 'Download',
             onPressed: () {},
           ),

@@ -48,7 +48,7 @@ class BooruConfigLayoutView extends ConsumerWidget {
               children: [
                 Expanded(
                   child: AppearanceConfigCard(
-                    icon: const KurumiIcon(KurumiIcons.appearanceTheme),
+                    icon: const KurumiIcon(KurumiIcons.theme),
                     title: context.t.settings.theme.theme,
                     onPressed: () {
                       Navigator.of(context).push(
@@ -70,7 +70,7 @@ class BooruConfigLayoutView extends ConsumerWidget {
                 if (uiBuilder != null)
                   Expanded(
                     child: AppearanceConfigCard(
-                      icon: const KurumiIcon(KurumiIcons.imageViewerLayout),
+                      icon: const KurumiIcon(KurumiIcons.viewerLayout),
                       title:
                           context.t.booru.appearance.image_viewer_layout.title,
                       onPressed: () {

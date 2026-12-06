@@ -120,7 +120,7 @@ class __VotesState extends ConsumerState<_Votes> {
                 }
               : null,
           child: KurumiIcon(
-            KurumiIcons.previewUpvote,
+            KurumiIcons.upvoteLegacy,
             size: 13,
             color: voteState.isUpvoted
                 ? context.colors.upvoteColor
@@ -142,7 +142,7 @@ class __VotesState extends ConsumerState<_Votes> {
                 }
               : null,
           child: KurumiIcon(
-            KurumiIcons.previewDownvote,
+            KurumiIcons.downvoteLegacy,
             size: 13,
             color: voteState.isDownvoted
                 ? context.colors.downvoteColor

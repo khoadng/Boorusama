@@ -118,7 +118,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage> {
             actions: [
               if (isDefaultGroup)
                 IconButton(
-                  icon: const KurumiIcon(KurumiIcons.downloadManagerSettings),
+                  icon: const KurumiIcon(KurumiIcons.settingsLegacy),
                   onPressed: () {
                     openDownloadSettingsPage(ref);
                   },

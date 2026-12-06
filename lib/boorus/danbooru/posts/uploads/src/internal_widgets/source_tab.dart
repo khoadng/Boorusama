@@ -128,7 +128,7 @@ class TagEditUploadSource extends ConsumerWidget {
                                       .fetch();
                                 },
                                 icon: const KurumiIcon(
-                                  KurumiIcons.uploadSourceRefresh,
+                                  KurumiIcons.refreshLegacy,
                                 ),
                               ),
                             ],

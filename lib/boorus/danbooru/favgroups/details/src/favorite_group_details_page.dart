@@ -198,7 +198,7 @@ class _FavoriteGroupEditPageState extends State<FavoriteGroupEditPage> {
         title: Text(context.t.generic.action.edit),
         actions: [
           IconButton(
-            icon: const KurumiIcon(KurumiIcons.saveGroupOrder),
+            icon: const KurumiIcon(KurumiIcons.saveLegacy),
             onPressed: () {
               widget.onSave(posts);
               Navigator.of(context).pop();
@@ -248,7 +248,7 @@ class _FavoriteGroupEditPageState extends State<FavoriteGroupEditPage> {
                     Text(post.id.toString()),
                     const Spacer(),
                     IconButton(
-                      icon: const KurumiIcon(KurumiIcons.moveUp),
+                      icon: const KurumiIcon(KurumiIcons.chevronUpLegacy),
                       onPressed: () {
                         if (index > 0) {
                           setState(() {
@@ -259,7 +259,7 @@ class _FavoriteGroupEditPageState extends State<FavoriteGroupEditPage> {
                       },
                     ),
                     IconButton(
-                      icon: const KurumiIcon(KurumiIcons.moveDown),
+                      icon: const KurumiIcon(KurumiIcons.chevronDownLegacy),
                       onPressed: () {
                         if (index < posts.length - 1) {
                           setState(() {
@@ -272,7 +272,7 @@ class _FavoriteGroupEditPageState extends State<FavoriteGroupEditPage> {
                     //delete button
                     IconButton(
                       icon: KurumiIcon(
-                        KurumiIcons.removeFromGroup,
+                        KurumiIcons.closeLegacy,
                         color: Kurumi.themeOf(context).colorScheme.error,
                       ),
                       onPressed: () {

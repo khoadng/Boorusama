@@ -452,7 +452,7 @@ class _PersonalInfoCard extends ConsumerWidget {
                           ),
                           const SizedBox(width: 4),
                           KurumiIcon(
-                            KurumiIcons.userLinkExternal,
+                            KurumiIcons.openExternalLegacy,
                             size: 14,
                             color: Kurumi.themeOf(context).colorScheme.primary,
                           ),

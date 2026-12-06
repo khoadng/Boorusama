@@ -48,7 +48,7 @@ class ForumCard extends ConsumerWidget {
                     ),
                   if (isLocked)
                     KurumiIcon(
-                      KurumiIcons.locked,
+                      KurumiIcons.lock,
                       size: 20,
                       color: Kurumi.themeOf(context).colorScheme.hintColor,
                     ),

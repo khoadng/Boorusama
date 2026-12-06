@@ -93,7 +93,7 @@ class _PageSelectorState extends State<PageSelector> {
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
               icon: const KurumiIcon(
-                KurumiIcons.pagePrevious,
+                KurumiIcons.chevronLeftLegacy,
                 size: 32,
               ),
             ),
@@ -121,7 +121,7 @@ class _PageSelectorState extends State<PageSelector> {
               padding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
               icon: const KurumiIcon(
-                KurumiIcons.pageNext,
+                KurumiIcons.chevronRightLegacy,
                 size: 32,
               ),
             ),
@@ -253,7 +253,7 @@ class __PageInputBoxState extends State<_PageInputBox> {
               _controller.showInput();
               focus.requestFocus();
             },
-            icon: const KurumiIcon(KurumiIcons.pageJump),
+            icon: const KurumiIcon(KurumiIcons.moreHorizontalLegacy),
           )
         : SizedBox(
             width: 40,

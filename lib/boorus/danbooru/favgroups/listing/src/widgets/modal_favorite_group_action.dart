@@ -35,7 +35,7 @@ class ModalFavoriteGroupAction extends StatelessWidget {
             ),
             ListTile(
               title: Text(context.t.generic.action.delete),
-              leading: const KurumiIcon(KurumiIcons.deleteFromActionSheet),
+              leading: const KurumiIcon(KurumiIcons.clear),
               onTap: () {
                 Navigator.of(context).pop();
                 onDelete?.call();

@@ -53,7 +53,7 @@ class SavedTaskListTile extends ConsumerWidget {
         Positioned.fill(
           child: Align(
             child: KurumiIcon(
-              KurumiIcons.savedTaskLocked,
+              KurumiIcons.lockFa,
               color: Colors.white,
             ),
           ),
@@ -131,7 +131,7 @@ class SavedTaskListTile extends ConsumerWidget {
                     ),
                   ),
                   _ActionButton(
-                    icon: const KurumiIcon(KurumiIcons.taskStart),
+                    icon: const KurumiIcon(KurumiIcons.playFa),
                     onPressed: () {
                       notifier.run(
                         savedTask,

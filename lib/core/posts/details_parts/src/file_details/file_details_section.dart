@@ -78,7 +78,7 @@ class FileDetailsSection extends StatelessWidget {
               child: Transform.scale(
                 scale: 0.8,
                 child: const KurumiIcon(
-                  KurumiIcons.copyFileDetail,
+                  KurumiIcons.copyFa,
                   size: 20,
                 ),
               ),
@@ -215,7 +215,7 @@ class FileDetailsActionIconButton extends StatelessWidget {
         child: Transform.scale(
           scale: 0.8,
           child: const KurumiIcon(
-            KurumiIcons.fileDetailsChevron,
+            KurumiIcons.navigateForwardLegacy,
             size: 20,
           ),
         ),

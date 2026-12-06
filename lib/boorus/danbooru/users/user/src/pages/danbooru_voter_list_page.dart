@@ -38,7 +38,7 @@ class DanbooruVoterListPage extends ConsumerWidget {
               triggerMode: TooltipTriggerMode.tap,
               showDuration: const Duration(seconds: 3),
               child: KurumiIcon(
-                KurumiIcons.userListInfo,
+                KurumiIcons.infoLegacy,
                 size: 18,
                 color: Kurumi.themeOf(context).colorScheme.hintColor,
               ),

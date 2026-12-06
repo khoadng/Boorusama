@@ -160,7 +160,7 @@ class PreviewColorContainer extends StatelessWidget {
                       : primary;
 
                   return KurumiIcon(
-                    KurumiIcons.themeSelected,
+                    KurumiIcons.checkLegacy,
                     color: iconSurfaceColor.computeLuminance() > 0.5
                         ? Colors.black
                         : Colors.white,

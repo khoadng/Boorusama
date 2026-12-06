@@ -53,7 +53,7 @@ class DanbooruWikiPage extends ConsumerWidget {
               ref,
               wikiPageName,
             ),
-            icon: const KurumiIcon(KurumiIcons.wikiOpenInBrowser),
+            icon: const KurumiIcon(KurumiIcons.openInBrowserLegacy),
           ),
         ],
       ),

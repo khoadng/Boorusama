@@ -42,7 +42,7 @@ class RawAppUpdateButton extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: KurumiIcon(
-          KurumiIcons.appUpdate,
+          KurumiIcons.arrowUpFa,
           size: 14,
           color: colorScheme.onError,
         ),

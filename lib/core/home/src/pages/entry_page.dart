@@ -270,7 +270,7 @@ class _LocalNetworkBlockedHomeState
         leading: isLargeScreen
             ? null
             : IconButton(
-                icon: const KurumiIcon(KurumiIcons.homeMenu),
+                icon: const KurumiIcon(KurumiIcons.menuLegacy),
                 onPressed: () => scaffoldKey.currentState?.openDrawer(),
               ),
         title: Text(ref.watchConfig.name),

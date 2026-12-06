@@ -77,7 +77,7 @@ class _EmptyBooruConfigHomePageState
                         onPressed: () => goToSettingsPage(ref),
                       )
                     : IconButton(
-                        icon: const KurumiIcon(KurumiIcons.homeMenu),
+                        icon: const KurumiIcon(KurumiIcons.menuLegacy),
                         onPressed: () {
                           scaffoldKey.currentState?.openDrawer();
                         },

@@ -67,7 +67,7 @@ class _StopDryRunButton extends ConsumerWidget {
 
     return _ActionButton(
       icon: const KurumiIcon(
-        KurumiIcons.taskSkipDryRun,
+        KurumiIcons.fastForwardFa,
       ),
       onPressed: () {
         ref.read(bulkDownloadProvider.notifier).stopDryRun(sessionId);
@@ -90,7 +90,7 @@ class _StartPendingButton extends ConsumerWidget {
 
     return _ActionButton(
       icon: const KurumiIcon(
-        KurumiIcons.taskStart,
+        KurumiIcons.playFa,
       ),
       onPressed: () {
         notifier.startPendingSession(sessionId);
@@ -147,7 +147,7 @@ class _CancelAllButton extends ConsumerWidget {
 
     return _ActionButton(
       icon: const KurumiIcon(
-        KurumiIcons.taskCancel,
+        KurumiIcons.stopFa,
       ),
       onPressed: () {
         ref.read(bulkDownloadProvider.notifier).cancelSession(sessionId);
@@ -169,7 +169,7 @@ class _PauseAllButton extends ConsumerWidget {
 
     return _ActionButton(
       icon: const KurumiIcon(
-        KurumiIcons.taskPause,
+        KurumiIcons.pauseFa,
       ),
       onPressed: () {
         ref.read(bulkDownloadProvider.notifier).pauseSession(sessionId);
@@ -191,7 +191,7 @@ class _SuspendButton extends ConsumerWidget {
 
     return _ActionButton(
       icon: const KurumiIcon(
-        KurumiIcons.taskSuspend,
+        KurumiIcons.saveFa,
       ),
       onPressed: () {
         ref.read(bulkDownloadProvider.notifier).suspendSession(sessionId);
@@ -213,7 +213,7 @@ class _ResumeSuspensionButton extends ConsumerWidget {
 
     return _ActionButton(
       icon: const KurumiIcon(
-        KurumiIcons.taskStart,
+        KurumiIcons.playFa,
       ),
       onPressed: () {
         ref
@@ -250,7 +250,7 @@ class _ResumeAllButton extends ConsumerWidget {
 
     return _ActionButton(
       icon: const KurumiIcon(
-        KurumiIcons.taskStart,
+        KurumiIcons.playFa,
       ),
       onPressed: () {
         ref

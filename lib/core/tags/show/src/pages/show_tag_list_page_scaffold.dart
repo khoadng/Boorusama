@@ -77,7 +77,7 @@ class _ShowTagListPageScaffoldState
                   items: [
                     KurumiPopupMenuItem(
                       title: Text(context.t.generic.action.select),
-                      icon: const KurumiIcon(KurumiIcons.selectAllTags),
+                      icon: const KurumiIcon(KurumiIcons.selectAllLegacy),
                       onTap: () {
                         _selectionModeController.enable();
                       },

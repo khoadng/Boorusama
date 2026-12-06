@@ -125,7 +125,7 @@ class AdditionalBlacklistedTags extends ConsumerWidget {
                     ),
                     label: Text(context.t.generic.action.edit),
                     icon: const KurumiIcon(
-                      KurumiIcons.editBlacklist,
+                      KurumiIcons.editFa,
                       size: 16,
                     ),
                     onPressed: () {
@@ -140,7 +140,7 @@ class AdditionalBlacklistedTags extends ConsumerWidget {
                       ),
                       label: Text(context.t.generic.action.clear),
                       icon: const KurumiIcon(
-                        KurumiIcons.clearBlacklist,
+                        KurumiIcons.clearFa,
                         size: 16,
                       ),
                       onPressed: () {

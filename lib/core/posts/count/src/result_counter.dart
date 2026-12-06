@@ -120,7 +120,7 @@ class _RotatingIconState extends State<_RotatingIcon>
           // ignore: prefer_int_literals
           turns: Tween(begin: 0.0, end: 1.0).animate(_controller),
           child: const KurumiIcon(
-            KurumiIcons.countRefreshing,
+            KurumiIcons.refreshFa,
             size: 14,
           ),
         ),

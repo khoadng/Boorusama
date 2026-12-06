@@ -21,7 +21,7 @@ class CommentPostButton extends StatelessWidget {
         splashRadius: 16,
         onPressed: onPressed,
         icon: const KurumiIcon(
-          KurumiIcons.postComments,
+          KurumiIcons.commentBubble,
         ),
       ),
     );

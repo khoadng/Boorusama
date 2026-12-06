@@ -112,7 +112,7 @@ class _ExtensionRefreshButtonState extends State<ExtensionRefreshButton>
     return IconButton(
       icon: RotationTransition(
         turns: _rotationController,
-        child: const KurumiIcon(KurumiIcons.extensionsRefresh),
+        child: const KurumiIcon(KurumiIcons.refreshLegacy),
       ),
       onPressed: widget.isLoading ? null : widget.onPressed,
     );

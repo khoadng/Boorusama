@@ -43,9 +43,7 @@ class _CacheLocationsSectionState extends ConsumerState<CacheLocationsSection> {
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             title: Text(labels.title),
             trailing: KurumiIcon(
-              _expanded
-                  ? KurumiIcons.cacheLocationsCollapse
-                  : KurumiIcons.cacheLocationsExpand,
+              _expanded ? KurumiIcons.collapseLegacy : KurumiIcons.expandLegacy,
             ),
             onTap: () => setState(() => _expanded = !_expanded),
           ),
@@ -114,7 +112,7 @@ class _CacheLocation extends ConsumerWidget {
       title: Text(title),
       trailing: IconButton(
         tooltip: context.t.generic.action.copy_path,
-        icon: const KurumiIcon(KurumiIcons.copyPath),
+        icon: const KurumiIcon(KurumiIcons.copyLegacy),
         onPressed: () => AppClipboard.copyAndToast(
           context,
           path,
@@ -127,7 +125,7 @@ class _CacheLocation extends ConsumerWidget {
           SelectableText(path),
           if (platform.isAndroid || platform.isDesktop)
             TextButton.icon(
-              icon: const KurumiIcon(KurumiIcons.openFolder),
+              icon: const KurumiIcon(KurumiIcons.folderLegacy),
               label: Text(labels.open_folder),
               onPressed: () async {
                 try {

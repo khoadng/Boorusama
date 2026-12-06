@@ -586,7 +586,7 @@ class _PinKeypad extends StatelessWidget {
                 Expanded(
                   child: IconButton(
                     onPressed: enabled ? onDelete : null,
-                    icon: const KurumiIcon(KurumiIcons.pinBackspace),
+                    icon: const KurumiIcon(KurumiIcons.backspaceLegacy),
                   ),
                 ),
               ],

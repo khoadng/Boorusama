@@ -41,7 +41,7 @@ class MediaHostOverridesSection extends ConsumerWidget {
             subtitle: Text(rule.to),
             trailing: IconButton(
               tooltip: context.t.generic.action.delete,
-              icon: const KurumiIcon(KurumiIcons.removeHostOverride),
+              icon: const KurumiIcon(KurumiIcons.deleteLegacyOutlined),
               onPressed: () => ref.editNotifier.updateNetworkSettings(
                 settings.copyWith(
                   mediaHostOverrides: [
@@ -56,7 +56,7 @@ class MediaHostOverridesSection extends ConsumerWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
-            icon: const KurumiIcon(KurumiIcons.addHostOverride),
+            icon: const KurumiIcon(KurumiIcons.addLegacy),
             label: Text(t.add),
             onPressed: () async {
               final rule =

@@ -34,7 +34,7 @@ class _RuntimeErrorWidget extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const KurumiIcon(
-                    KurumiIcons.runtimeError,
+                    KurumiIcons.errorLegacyOutlined,
                     color: Color(0xFFFFB4AB),
                     size: 40,
                   ),

@@ -37,7 +37,7 @@ class DanbooruForumVoteChips extends ConsumerWidget {
                 DanbooruForumPostVoteType.unsure => Container(
                   margin: const EdgeInsets.all(4),
                   child: KurumiIcon(
-                    KurumiIcons.forumVoteNeutral,
+                    KurumiIcons.voteNeutralFa,
                     size: 16,
                     color: _iconColor(e.type),
                   ),

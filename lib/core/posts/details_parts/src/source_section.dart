@@ -92,7 +92,7 @@ class SourceSection extends ConsumerWidget {
                         ),
                       ),
                       const Spacer(),
-                      const KurumiIcon(KurumiIcons.sourceLink),
+                      const KurumiIcon(KurumiIcons.openExternalArrow),
                     ],
                   ),
                 ),

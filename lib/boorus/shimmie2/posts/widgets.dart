@@ -119,7 +119,7 @@ class Shimmie2MultiSelectionActions extends ConsumerWidget {
                         }
                       },
                 icon: const KurumiIcon(
-                  KurumiIcons.bulkFavoriteAdd,
+                  KurumiIcons.favoriteAddFa,
                   size: 20,
                 ),
                 name: context.t.post.action.favorite,
@@ -143,7 +143,7 @@ class Shimmie2MultiSelectionActions extends ConsumerWidget {
                         }
                       },
                 icon: const KurumiIcon(
-                  KurumiIcons.bulkFavoriteRemove,
+                  KurumiIcons.favoriteRemoveFa,
                   size: 20,
                 ),
                 name: context.t.post.action.unfavorite,

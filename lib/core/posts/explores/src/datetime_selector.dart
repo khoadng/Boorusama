@@ -32,7 +32,7 @@ class DateTimeSelector extends StatelessWidget {
           Material(
             color: Colors.transparent,
             child: IconButton(
-              icon: const KurumiIcon(KurumiIcons.previousDate),
+              icon: const KurumiIcon(KurumiIcons.chevronLeftAlt),
               onPressed: () => onDateChanged(
                 Jiffy.parseFromDateTime(date).dateTime.subtractTimeScale(scale),
               ),
@@ -71,7 +71,7 @@ class DateTimeSelector extends StatelessWidget {
           Material(
             color: Colors.transparent,
             child: IconButton(
-              icon: const KurumiIcon(KurumiIcons.nextDate),
+              icon: const KurumiIcon(KurumiIcons.chevronRightAlt),
               onPressed: () => onDateChanged(
                 Jiffy.parseFromDateTime(date).dateTime.addTimeScale(scale),
               ),

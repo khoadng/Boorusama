@@ -49,7 +49,7 @@ class VideoPlayDurationIcon extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 1),
                 child: KurumiIcon(
-                  sound ? KurumiIcons.soundBadge : KurumiIcons.muteBadge,
+                  sound ? KurumiIcons.soundRounded : KurumiIcons.muteRounded,
                   color: foreground,
                   size: 18,
                   filled: true,

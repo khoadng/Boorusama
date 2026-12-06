@@ -257,7 +257,7 @@ class E621VideoQualitySheet extends StatelessWidget {
                   title: Text(e.type.getLabel(context)),
                   subtitle: Text(_buildSubtitle(e)),
                   trailing: currentQuality == e.type
-                      ? const KurumiIcon(KurumiIcons.qualitySelected)
+                      ? const KurumiIcon(KurumiIcons.checkLegacy)
                       : null,
                   onTap: () {
                     Navigator.of(context).pop();

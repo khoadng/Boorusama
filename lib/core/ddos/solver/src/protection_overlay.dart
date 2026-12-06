@@ -75,7 +75,7 @@ class _ProtectionOverlayState extends State<ProtectionOverlay> {
   Widget _buildHeader() {
     return Row(
       children: [
-        const KurumiIcon(KurumiIcons.protectionActive, color: Colors.white),
+        const KurumiIcon(KurumiIcons.securityLegacy, color: Colors.white),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -89,7 +89,7 @@ class _ProtectionOverlayState extends State<ProtectionOverlay> {
         ),
         IconButton(
           icon: const KurumiIcon(
-            KurumiIcons.protectionClose,
+            KurumiIcons.closeLegacy,
             color: Colors.white,
           ),
           onPressed: widget.onCancel,
@@ -103,7 +103,7 @@ class _ProtectionOverlayState extends State<ProtectionOverlay> {
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         children: [
-          const KurumiIcon(KurumiIcons.protectionBlocked, color: Colors.orange),
+          const KurumiIcon(KurumiIcons.blockLegacy, color: Colors.orange),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

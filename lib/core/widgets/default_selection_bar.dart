@@ -108,7 +108,7 @@ class _SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         onTap: controller.disable,
         excludeSemantics: true,
         child: IconButton(
-          icon: const KurumiIcon(KurumiIcons.exitSelection),
+          icon: const KurumiIcon(KurumiIcons.closeLegacy),
           onPressed: () => controller.disable(),
         ),
       ),

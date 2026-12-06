@@ -284,7 +284,7 @@ class _DanbooruUploadGridState extends ConsumerState<DanbooruUploadGrid> {
                                         _changeVisibility(post.id, true);
                                       },
                                       icon: const KurumiIcon(
-                                        KurumiIcons.uploadMakeVisible,
+                                        KurumiIcons.visibleLegacy,
                                       ),
                                     ),
                                   ),
@@ -385,7 +385,7 @@ class _DanbooruUploadGridState extends ConsumerState<DanbooruUploadGrid> {
         child: Row(
           children: [
             const KurumiIcon(
-              KurumiIcons.uploadMultiImage,
+              KurumiIcons.multiImageFa,
               color: Colors.white70,
               size: 16,
             ),

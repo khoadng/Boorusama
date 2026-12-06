@@ -76,7 +76,7 @@ class _PinButton extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(4),
             child: KurumiIcon(
-              isPinned ? KurumiIcons.windowPinned : KurumiIcons.windowUnpinned,
+              isPinned ? KurumiIcons.pinLegacy : KurumiIcons.pinLegacyOutlined,
               size: iconSize,
               color: Kurumi.themeOf(context).colorScheme.outline,
             ),

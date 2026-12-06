@@ -320,7 +320,7 @@ class _MergeLabelSheetState extends State<_MergeLabelSheet> {
                   title: Text(widget.candidates[index]),
                   trailing: selectedLabel == widget.candidates[index]
                       ? KurumiIcon(
-                          KurumiIcons.labelSelected,
+                          KurumiIcons.checkLegacyRounded,
                           color: Kurumi.themeOf(context).colorScheme.primary,
                         )
                       : null,

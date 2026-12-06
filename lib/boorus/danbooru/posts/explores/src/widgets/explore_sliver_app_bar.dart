@@ -24,7 +24,7 @@ class ExploreSliverAppBar extends StatelessWidget {
       floating: true,
       leading: onBack != null
           ? IconButton(
-              icon: const KurumiIcon(KurumiIcons.exploreBack),
+              icon: const KurumiIcon(KurumiIcons.backLegacy),
               onPressed: onBack,
             )
           : null,

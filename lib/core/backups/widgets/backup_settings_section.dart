@@ -37,7 +37,7 @@ class BackupSettingsSection extends ConsumerWidget {
               Expanded(
                 child: DataTransferCard(
                   icon: const KurumiIcon(
-                    KurumiIcons.transferSend,
+                    KurumiIcons.sendFa,
                   ),
                   title: context.t.settings.backup_and_restore.send,
                   onPressed: () {
@@ -48,7 +48,7 @@ class BackupSettingsSection extends ConsumerWidget {
               Expanded(
                 child: DataTransferCard(
                   icon: const KurumiIcon(
-                    KurumiIcons.transferReceive,
+                    KurumiIcons.downloadFa,
                   ),
                   title: context.t.settings.backup_and_restore.receive,
                   onPressed: () {
@@ -76,7 +76,7 @@ class BackupSettingsSection extends ConsumerWidget {
               Expanded(
                 child: DataTransferCard(
                   icon: const KurumiIcon(
-                    KurumiIcons.backupExport,
+                    KurumiIcons.exportDataFa,
                   ),
                   title: context.t.settings.backup_and_restore.export,
                   onPressed: () =>
@@ -86,7 +86,7 @@ class BackupSettingsSection extends ConsumerWidget {
               Expanded(
                 child: DataTransferCard(
                   icon: const KurumiIcon(
-                    KurumiIcons.backupImport,
+                    KurumiIcons.importDataFa,
                   ),
                   title: context.t.settings.backup_and_restore.import,
                   onPressed: () =>
@@ -103,7 +103,7 @@ class BackupSettingsSection extends ConsumerWidget {
                 builder: (context) => const ManualBackupPage(),
               ),
             ),
-            icon: const KurumiIcon(KurumiIcons.advancedBackup, size: 16),
+            icon: const KurumiIcon(KurumiIcons.optionsLegacy, size: 16),
             label: Text(
               context.t.settings.backup_and_restore.advanced_export_import,
             ),
@@ -117,7 +117,7 @@ class BackupSettingsSection extends ConsumerWidget {
             triggerMode: TooltipTriggerMode.tap,
             showDuration: const Duration(seconds: 5),
             child: const KurumiIcon(
-              KurumiIcons.autoBackupInfo,
+              KurumiIcons.infoLegacy,
             ),
           ),
         ),

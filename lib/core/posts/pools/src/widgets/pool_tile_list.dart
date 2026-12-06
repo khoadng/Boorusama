@@ -74,7 +74,7 @@ class PoolTileList<T> extends ConsumerWidget {
                     final count? => Text(context.t.posts.counter(n: count)),
                     _ => null,
                   },
-                  trailing: const KurumiIcon(KurumiIcons.poolTileChevron),
+                  trailing: const KurumiIcon(KurumiIcons.chevronRightAlt),
                   onTap: () => onTap(ref, pool),
                 ),
               ),

@@ -29,7 +29,7 @@ class CopyPostButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return IconButton(
-      icon: const KurumiIcon(KurumiIcons.copyPost),
+      icon: const KurumiIcon(KurumiIcons.copyLegacy),
       tooltip: context.t.post.action.copy,
       onPressed: () => showPostCopySheet(
         context,
@@ -163,13 +163,13 @@ class _MediaCopyOptions extends ConsumerWidget {
     return _CopyOptionList(
       children: [
         _CopyOptionTile(
-          icon: KurumiIcons.copyOptionImage.data,
+          icon: KurumiIcons.imageLegacy.data,
           title: context.t.post.action.copy_image,
           subtitle: context.t.post.action.copy_image_description,
           onTap: () => _copyImage(context, ref, mediaUrl),
         ),
         _CopyOptionTile(
-          icon: KurumiIcons.copyOptionDescription.data,
+          icon: KurumiIcons.documentLegacy.data,
           title: context.t.post.action.copy_file_name,
           subtitle:
               _fileNameFromUrl(originalUrl ?? mediaUrl) ??
@@ -213,7 +213,7 @@ class _LinkCopyOptions extends ConsumerWidget {
     return _CopyOptionList(
       children: [
         _CopyOptionTile(
-          icon: KurumiIcons.copyOptionSearch.data,
+          icon: KurumiIcons.searchWebLegacy.data,
           title: context.t.post.action.copy_post_link,
           subtitle: booruLink.isNotEmpty
               ? booruLink
@@ -222,7 +222,7 @@ class _LinkCopyOptions extends ConsumerWidget {
           onTap: () => _copyText(context, booruLink),
         ),
         _CopyOptionTile(
-          icon: KurumiIcons.copyOptionWebsite.data,
+          icon: KurumiIcons.websiteLegacy.data,
           title: context.t.post.action.copy_source_link,
           subtitle: sourceUrl ?? context.t.post.action.unavailable,
           enabled: sourceUrl != null,
@@ -230,7 +230,7 @@ class _LinkCopyOptions extends ConsumerWidget {
         ),
         if (originalUrl case final String url?)
           _CopyOptionTile(
-            icon: KurumiIcons.copyOptionLink.data,
+            icon: KurumiIcons.linkLegacy.data,
             title: context.t.post.action.copy_image_link,
             subtitle: url,
             enabled: url.isNotEmpty,
@@ -238,14 +238,14 @@ class _LinkCopyOptions extends ConsumerWidget {
           )
         else
           _CopyOptionTile(
-            icon: KurumiIcons.copyOptionImage.data,
+            icon: KurumiIcons.imageLegacy.data,
             title: context.t.post.action.copy_image_link,
             subtitle: mediaUrl,
             enabled: mediaUrl.isNotEmpty,
             onTap: () => _copyText(context, mediaUrl),
           ),
         _CopyOptionTile(
-          icon: KurumiIcons.copyOptionId.data,
+          icon: KurumiIcons.number.data,
           title: context.t.post.action.copy_post_id,
           subtitle: post.id.toString(),
           onTap: () => _copyText(context, post.id.toString()),
@@ -346,7 +346,7 @@ class _CopyOptionTile extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               KurumiIcon(
-                KurumiIcons.copyPost,
+                KurumiIcons.copyLegacy,
                 size: 20,
                 color: subtitleColor,
               ),

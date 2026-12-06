@@ -26,7 +26,7 @@ class BookmarkShuffleButton extends ConsumerWidget {
       onPressed: () {
         shuffleNotifier.shuffle();
       },
-      icon: const KurumiIcon(KurumiIcons.bookmarkShuffle),
+      icon: const KurumiIcon(KurumiIcons.shuffleLegacy),
       tooltip: context.t.bookmark.shuffle_tooltip,
     );
   }

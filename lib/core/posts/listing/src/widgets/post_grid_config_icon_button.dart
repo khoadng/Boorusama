@@ -229,7 +229,7 @@ class EditBlacklistActionSheet extends ConsumerWidget {
                                   height: 24,
                                 ),
                               BlacklistSource.config => KurumiIcon(
-                                KurumiIcons.blacklistFromConfig,
+                                KurumiIcons.settingsLegacy,
                                 color: colorScheme.onSurfaceVariant,
                               ),
                             },

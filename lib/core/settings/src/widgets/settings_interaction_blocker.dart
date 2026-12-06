@@ -47,7 +47,7 @@ class SettingsInteractionBlocker extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: KurumiIcon(
-                    KurumiIcons.settingsBlocked,
+                    KurumiIcons.infoLegacy,
                     color: Kurumi.themeOf(context).colorScheme.error,
                   ),
                 ),

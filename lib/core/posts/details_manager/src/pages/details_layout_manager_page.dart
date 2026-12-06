@@ -146,7 +146,7 @@ class _List extends ConsumerWidget {
               triggerMode: TooltipTriggerMode.tap,
               showDuration: const Duration(seconds: 5),
               child: const KurumiIcon(
-                KurumiIcons.layoutStorageInfo,
+                KurumiIcons.infoLegacy,
                 size: 18,
               ),
             ),
@@ -181,7 +181,7 @@ class _List extends ConsumerWidget {
                 ),
                 child: ListTile(
                   leading: KurumiIcon(
-                    KurumiIcons.layoutDragHandle,
+                    KurumiIcons.dragHandleLegacy,
                     color: isSelected
                         ? colorScheme.hintColor
                         : colorScheme.hintColor.withValues(alpha: 0.5),

@@ -138,13 +138,13 @@ class DanbooruPostActionToolbar extends ConsumerWidget {
               ),
               if (hasLogin)
                 SimpleButtonData(
-                  icon: KurumiIcons.postFavoriteGroup.data,
+                  icon: KurumiIcons.favoriteFolderLegacy.data,
                   title: context.t.post.action.add_to_favorite_group,
                   onPressed: () =>
                       goToAddToFavoriteGroupSelectionPage(context, [post]),
                 ),
               SimpleButtonData(
-                icon: KurumiIcons.postHistory.data,
+                icon: KurumiIcons.historyLegacy.data,
                 title: context.t.post.action.view_tag_history,
                 onPressed: () => goToPostVersionPage(ref, post),
               ),

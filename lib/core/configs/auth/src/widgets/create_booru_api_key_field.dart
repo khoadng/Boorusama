@@ -62,11 +62,11 @@ class _CreateBooruApiKeyFieldState extends State<CreateBooruApiKeyField> {
             splashColor: Colors.transparent,
             icon: revealKey
                 ? const KurumiIcon(
-                    KurumiIcons.hideSecret,
+                    KurumiIcons.hiddenFaSolid,
                     size: 18,
                   )
                 : const KurumiIcon(
-                    KurumiIcons.showSecret,
+                    KurumiIcons.visibleFaSolid,
                     size: 18,
                   ),
             onPressed: () => setState(() => revealKey = !revealKey),

@@ -67,7 +67,7 @@ class _MetatagsSectionState extends ConsumerState<MetatagsSection> {
             ? IconButton(
                 onPressed: widget.onHelpRequest,
                 icon: const KurumiIcon(
-                  KurumiIcons.metatagsHelp,
+                  KurumiIcons.helpFa,
                   size: 18,
                 ),
               )

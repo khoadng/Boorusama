@@ -80,11 +80,11 @@ class NoteActionButton<T extends Post> extends StatelessWidget {
     return KurumiCircularIconButton(
       icon: enableNotes
           ? const KurumiIcon(
-              KurumiIcons.hideNotes,
+              KurumiIcons.hiddenFa,
               size: 20,
             )
           : const KurumiIcon(
-              KurumiIcons.showNotes,
+              KurumiIcons.visibleFa,
               size: 20,
             ),
       onPressed: onToggleNotes,

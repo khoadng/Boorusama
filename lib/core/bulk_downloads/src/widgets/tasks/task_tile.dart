@@ -47,7 +47,7 @@ class BulkDownloadTaskTile extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         color: colorScheme.error,
         child: KurumiIcon(
-          KurumiIcons.swipeDelete,
+          KurumiIcons.deleteLegacy,
           color: colorScheme.onError,
         ),
       ),
@@ -177,7 +177,7 @@ class _MoreIndicator extends StatelessWidget {
           SizedBox(
             height: double.infinity,
             child: KurumiIcon(
-              KurumiIcons.downloadTaskChevron,
+              KurumiIcons.chevronForward,
               color: colorScheme.hintColor,
               size: 18,
             ),

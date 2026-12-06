@@ -48,63 +48,63 @@ List<SettingEntry> _entries(
     id: 'appearance',
     name: '/settings/appearance',
     title: context.t.settings.appearance.appearance,
-    icon: KurumiIcons.settingsAppearance,
+    icon: KurumiIcons.appearance,
     content: const AppearancePage(),
   ),
   SettingEntry(
     id: 'language',
     name: '/settings/language',
     title: context.t.settings.language.language,
-    icon: KurumiIcons.settingsLanguage,
+    icon: KurumiIcons.translateFa,
     content: const LanguagePage(),
   ),
   SettingEntry(
     id: 'download',
     name: '/settings/download',
     title: context.t.settings.download.title,
-    icon: KurumiIcons.settingsDownload,
+    icon: KurumiIcons.downloadFa,
     content: const DownloadPage(),
   ),
   SettingEntry(
     id: 'data_and_storage',
     name: '/settings/data_and_storage',
     title: context.t.settings.data_and_storage.data_and_storage,
-    icon: KurumiIcons.settingsDataAndStorage,
+    icon: KurumiIcons.storageFa,
     content: const DataAndStoragePage(),
   ),
   SettingEntry(
     id: 'backup_and_restore',
     name: '/settings/backup_and_restore',
     title: context.t.settings.backup_and_restore.backup_and_restore,
-    icon: KurumiIcons.settingsBackup,
+    icon: KurumiIcons.backup,
     content: const BackupAndRestorePage(),
   ),
   SettingEntry(
     id: 'search',
     name: '/settings/search',
     title: context.t.settings.search.search,
-    icon: KurumiIcons.settingsSearch,
+    icon: KurumiIcons.searchFa,
     content: const SearchSettingsPage(),
   ),
   SettingEntry(
     id: 'accessibility',
     name: '/settings/accessibility',
     title: context.t.settings.accessibility.accessibility,
-    icon: KurumiIcons.settingsAccessibility,
+    icon: KurumiIcons.accessibilityFa,
     content: const AccessibilityPage(),
   ),
   SettingEntry(
     id: 'viewer',
     name: '/settings/image_viewer',
     title: context.t.settings.image_viewer.image_viewer,
-    icon: KurumiIcons.settingsImageViewer,
+    icon: KurumiIcons.imageFa,
     content: const ImageViewerPage(),
   ),
   SettingEntry(
     id: 'privacy',
     name: '/settings/privacy',
     title: context.t.settings.privacy.privacy,
-    icon: KurumiIcons.settingsPrivacy,
+    icon: KurumiIcons.securityFa,
     content: const PrivacyPage(),
   ),
   if (showDeveloperOptions)
@@ -112,7 +112,7 @@ List<SettingEntry> _entries(
       id: 'developer_options',
       name: '/settings/developer_options',
       title: context.t.developerOptions.title,
-      icon: KurumiIcons.settingsDeveloper,
+      icon: KurumiIcons.codeFa,
       content: const DeveloperOptionsPage(),
     ),
 ];
@@ -129,7 +129,7 @@ Map<String, SettingEntry> _destinations(
       parentId: 'privacy',
       name: '/settings/privacy/app_lock',
       title: appLock.title,
-      icon: KurumiIcons.settingsAppLock,
+      icon: KurumiIcons.lockLegacy,
       content: const AppLockSettingsPage(),
     ),
   };
@@ -463,7 +463,7 @@ class _SettingsSidebar extends StatelessWidget {
         leading: IconButton(
           tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
           onPressed: onClose,
-          icon: const KurumiIcon(KurumiIcons.closeSettings),
+          icon: const KurumiIcon(KurumiIcons.closeLegacy),
         ),
       ),
       const Divider(height: 1),
@@ -621,7 +621,7 @@ class SettingsPageOtherSection extends ConsumerWidget {
           SettingTile(
             title: context.t.settings.booru_settings.edit_current_profile,
             leading: const KurumiIcon(
-              KurumiIcons.editProfile,
+              KurumiIcons.settingsFa,
             ),
             onTap: () => goToUpdateBooruConfigPage(
               ref,
@@ -640,7 +640,7 @@ class SettingsPageOtherSection extends ConsumerWidget {
                 data: (url) => SettingTile(
                   title: 'Manage Subscription',
                   leading: const KurumiIcon(
-                    KurumiIcons.premium,
+                    KurumiIcons.starFa,
                   ),
                   onTap: () => url != null
                       ? launchExternalUrl(
@@ -655,7 +655,7 @@ class SettingsPageOtherSection extends ConsumerWidget {
                 orElse: () => SettingTile(
                   title: 'Manage Subscription',
                   leading: const KurumiIcon(
-                    KurumiIcons.premium,
+                    KurumiIcons.starFa,
                   ),
                   onTap: () {
                     Kurumi.showErrorToast(
@@ -669,21 +669,21 @@ class SettingsPageOtherSection extends ConsumerWidget {
           SettingTile(
             title: kPremiumBrandNameFull,
             leading: const KurumiIcon(
-              KurumiIcons.premium,
+              KurumiIcons.starFa,
             ),
             onTap: () => goToPremiumPage(ref),
           ),
         SettingTile(
           title: context.t.settings.changelog,
           leading: const KurumiIcon(
-            KurumiIcons.changelog,
+            KurumiIcons.noteFa,
           ),
           onTap: () => goToChangelogPage(ref),
         ),
         SettingTile(
           title: context.t.settings.debug_logs.debug_logs,
           leading: const KurumiIcon(
-            KurumiIcons.debugLogs,
+            KurumiIcons.bugFa,
           ),
           onTap: () => goToDebuglogPage(ref),
         ),
@@ -708,7 +708,7 @@ class SettingsPageOtherSection extends ConsumerWidget {
                 null => versionString,
               },
               leading: const KurumiIcon(
-                KurumiIcons.appInformation,
+                KurumiIcons.infoFa,
               ),
               onTap: () => showDialog(
                 context: SettingsPageNavigationScope.applicationNavigatorOf(
@@ -727,7 +727,7 @@ class SettingsPageOtherSection extends ConsumerWidget {
         SettingTile(
           title: context.t.settings.help_us_translate,
           leading: const KurumiIcon(
-            KurumiIcons.helpTranslate,
+            KurumiIcons.translateFa,
           ),
           onTap: () =>
               SettingsPageNavigationScope.applicationNavigatorOf(
@@ -741,7 +741,7 @@ class SettingsPageOtherSection extends ConsumerWidget {
         SettingTile(
           title: context.t.settings.source_code,
           leading: const KurumiIcon(
-            KurumiIcons.sourceCode,
+            KurumiIcons.codeFa,
           ),
           onTap: () => launchExternalUrl(
             Uri.parse(appInfo.githubUrl),
@@ -756,7 +756,7 @@ class SettingsPageOtherSection extends ConsumerWidget {
           title: context.t.settings.contact_developer,
           subtitle: context.t.settings.contact_developer_description,
           leading: const KurumiIcon(
-            KurumiIcons.contactDeveloper,
+            KurumiIcons.mailFa,
           ),
           onTap: () => launchExternalUrl(
             Uri.parse('mailto:${appInfo.supportEmail}'),
@@ -768,7 +768,7 @@ class SettingsPageOtherSection extends ConsumerWidget {
           subtitle:
               context.t.settings.feature_request_and_bug_report_description,
           leading: const KurumiIcon(
-            KurumiIcons.bugReport,
+            KurumiIcons.bugFa,
           ),
           onTap: () => launchExternalUrl(
             Uri.parse('${appInfo.githubUrl}/issues'),

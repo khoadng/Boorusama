@@ -43,7 +43,7 @@ class BulkDownloadCompletedSessionTile extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         color: colorScheme.error,
         child: KurumiIcon(
-          KurumiIcons.swipeDelete,
+          KurumiIcons.deleteLegacy,
           color: colorScheme.onError,
         ),
       ),
@@ -151,7 +151,7 @@ class _CreateSavedTaskButton extends ConsumerWidget {
         minHeight: 32,
       ),
       icon: KurumiIcon(
-        KurumiIcons.cloneSession,
+        KurumiIcons.duplicateFa,
         size: 18,
         color: colorScheme.onSurfaceVariant,
       ),

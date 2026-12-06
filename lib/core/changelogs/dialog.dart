@@ -285,7 +285,7 @@ class _Header extends StatelessWidget {
             splashRadius: 18,
             autofocus: true,
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: const KurumiIcon(KurumiIcons.closeChangelog),
+            icon: const KurumiIcon(KurumiIcons.closeLegacy),
           ),
         ],
       ),
@@ -390,7 +390,7 @@ class _SupportBanner extends ConsumerWidget {
                     horizontal: 4,
                   ),
                   child: KurumiIcon(
-                    KurumiIcons.changelogVersionArrow,
+                    KurumiIcons.forwardLegacy,
                   ),
                 ),
               ],

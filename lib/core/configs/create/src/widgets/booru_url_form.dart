@@ -70,7 +70,7 @@ class _BooruUrlFormState extends State<BooruUrlForm> {
         suffixIcon: IconButton(
           iconSize: 20,
           onPressed: _paste,
-          icon: const KurumiIcon(KurumiIcons.pasteUrl),
+          icon: const KurumiIcon(KurumiIcons.pasteLegacy),
         ),
       ),
     );

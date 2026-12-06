@@ -33,7 +33,7 @@ class TagHowToRateButton extends ConsumerWidget {
         launcher: ref.read(externalUrlLauncherProvider),
       ),
       icon: const KurumiIcon(
-        KurumiIcons.ratingHelp,
+        KurumiIcons.helpFa,
         size: 16,
       ),
     );

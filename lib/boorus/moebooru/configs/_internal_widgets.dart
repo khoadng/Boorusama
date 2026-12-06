@@ -86,7 +86,7 @@ class MoebooruHashedPasswordField extends ConsumerWidget {
             child: Row(
               children: [
                 KurumiIcon(
-                  KurumiIcons.filenameFormat,
+                  KurumiIcons.tagFa,
                   size: 16,
                   color: Kurumi.themeOf(context).colorScheme.primary,
                 ),

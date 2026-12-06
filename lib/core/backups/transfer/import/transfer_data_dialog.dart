@@ -119,7 +119,7 @@ class ImportingStep extends ConsumerWidget {
                   final ImportError error => Row(
                     children: [
                       KurumiIcon(
-                        KurumiIcons.transferFailed,
+                        KurumiIcons.closeLegacy,
                         color: colorScheme.error,
                       ),
                       const SizedBox(width: 4),
@@ -130,7 +130,7 @@ class ImportingStep extends ConsumerWidget {
                         triggerMode: TooltipTriggerMode.tap,
                         showDuration: const Duration(seconds: 5),
                         child: KurumiIcon(
-                          KurumiIcons.transferError,
+                          KurumiIcons.errorLegacy,
                           size: 16,
                           color: colorScheme.error,
                         ),
@@ -140,7 +140,7 @@ class ImportingStep extends ConsumerWidget {
                   ImportDone _ => Row(
                     children: [
                       KurumiIcon(
-                        KurumiIcons.transferDone,
+                        KurumiIcons.checkLegacy,
                         color: colorScheme.primary,
                       ),
                       const SizedBox(width: 4),
@@ -179,7 +179,7 @@ class ImportingStep extends ConsumerWidget {
                 child: Row(
                   children: [
                     KurumiIcon(
-                      KurumiIcons.transferInfo,
+                      KurumiIcons.infoLegacy,
                       color: colorScheme.error,
                     ),
                     const SizedBox(width: 12),

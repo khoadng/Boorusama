@@ -28,7 +28,7 @@ class ImportExportTagButton extends ConsumerWidget {
       items: [
         KurumiPopupMenuItem(
           title: Text(context.t.settings.backup_and_restore.import),
-          icon: const KurumiIcon(KurumiIcons.importTags),
+          icon: const KurumiIcon(KurumiIcons.importDataLegacy),
           onTap: () {
             showGeneralDialog(
               context: context,
@@ -45,7 +45,7 @@ class ImportExportTagButton extends ConsumerWidget {
         if (tags.isNotEmpty)
           KurumiPopupMenuItem(
             title: Text(context.t.settings.backup_and_restore.export),
-            icon: const KurumiIcon(KurumiIcons.exportTags),
+            icon: const KurumiIcon(KurumiIcons.exportDataLegacy),
             onTap: () {
               AppClipboard.copyAndToast(
                 context,

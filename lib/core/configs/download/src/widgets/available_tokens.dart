@@ -39,7 +39,7 @@ class AvailableTokens extends ConsumerWidget {
             label: Text(token.name),
             avatar: token.type == TokenType.async
                 ? const KurumiIcon(
-                    KurumiIcons.asyncToken,
+                    KurumiIcons.timeLegacy,
                   )
                 : null,
             onPressed: () {

@@ -41,7 +41,7 @@ Roles without a spec color (everything except `secondary`, `groupLabel`, `captio
 - Draw every icon with `KurumiIcon(glyph, selected:, filled:, size:, color:)`. Never import `material_symbols_icons` or `font_awesome_flutter`, or use `Icons.*`, outside Kurumi. A test in the app fails on any such use.
 - `KurumiIcons` names icons by meaning (`favorite`, `download`, `close`, `more`, `translate`, `multiImage`, `mute`...). Glyph choices all live in `icons/icons.dart`. If a meaning is missing, add it there instead of importing an icon library.
 - `KurumiBrandIcons` holds logos (Discord, GitHub, Patreon).
-- Some meanings still draw their old Material Icons or FontAwesome glyph under a context-scoped name (`settingsAppearance`, `closeChangelog`...) to keep today's look until they are unified. Don't pick those for new code.
+- Some meanings still have older glyph variants that keep today's look until they are unified: `Legacy` names (`closeLegacy`) are Material Icons glyphs, `Fa` names (`settingsFa`) FontAwesome glyphs, and other suffixes (`chevronRightAlt`) alternative Material Symbols glyphs. Each glyph has exactly one entry, so a variant can serve several meanings. Don't pick those for new code.
 - Widgets that only take `IconData` (or `FaIconData`) read it from the meaning with `.data`.
 - `selected: true` means only "this item is active" (current tab, liked, pinned). It draws the solid variant.
 - `filled: true` is for icons that are solid all the time by design, whatever the state (e.g. the donate heart). Don't use `selected` for those.

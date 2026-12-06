@@ -67,7 +67,7 @@ class _PostListConfigurationHeaderState
             ? ExpansionTile(
                 initiallyExpanded: expanded,
                 leading: !expanded
-                    ? const KurumiIcon(KurumiIcons.configHeaderCollapsed)
+                    ? const KurumiIcon(KurumiIcons.chevronRightAlt)
                     : const KurumiIcon(KurumiIcons.chevronDown),
                 controlAffinity: ListTileControlAffinity.leading,
                 onExpansionChanged: (value) => {

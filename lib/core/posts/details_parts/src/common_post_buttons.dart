@@ -71,7 +71,7 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
       if (postLinkGenerator != null && config != null)
         if (!hasStrictSFW)
           SimpleButtonData(
-            icon: KurumiIcons.postOpenInBrowser.data,
+            icon: KurumiIcons.openInBrowserLegacy.data,
             title: context.t.post.action.view_in_browser,
             onPressed: () => launchExternalUrlString(
               postLinkGenerator.getLink(post),
@@ -81,7 +81,7 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
       if (config != null)
         if (post.tags.isNotEmpty)
           SimpleButtonData(
-            icon: KurumiIcons.postTags.data,
+            icon: KurumiIcons.labelLegacy.data,
             title: context.t.post.action.view_tags,
             onPressed: () => goToShowTaglistPage(
               ref,
@@ -91,18 +91,18 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
           ),
       if (post.hasFullView)
         SimpleButtonData(
-          icon: KurumiIcons.postViewOriginal.data,
+          icon: KurumiIcons.fullscreenLegacy.data,
           title: context.t.post.action.view_original,
           onPressed: () => goToOriginalImagePage(ref, post),
         ),
       SimpleButtonData(
-        icon: KurumiIcons.postSlideshow.data,
+        icon: KurumiIcons.slideshowLegacy.data,
         title: context.t.post.action.slideshow,
         onPressed: onStartSlideshow,
       ),
       if (ref.watch(showPremiumFeatsProvider))
         SimpleButtonData(
-          icon: KurumiIcons.postCustomize.data,
+          icon: KurumiIcons.customizeLegacy.data,
           title: context.t.settings.appearance.customize,
           placement: ButtonPlacement.menuOnly,
           onPressed: () {
@@ -110,7 +110,7 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
           },
         ),
       SimpleButtonData(
-        icon: KurumiIcons.postSettings.data,
+        icon: KurumiIcons.settingsLegacy.data,
         title: context.t.settings.settings,
         placement: ButtonPlacement.menuOnly,
         onPressed: () => openImageViewerSettingsPage(ref),
