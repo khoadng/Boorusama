@@ -17,6 +17,7 @@ dependencies:
   font_awesome_flutter: ^11.0.0
   flutter:
     sdk: flutter
+  intl: ^0.20.2
   material_ui: ^1.2.0
   cupertino_ui: ^1.0.2
   material_symbols_icons: ^4.2785.1

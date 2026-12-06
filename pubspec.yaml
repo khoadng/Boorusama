@@ -10,6 +10,7 @@ environment:
 
 workspace:
   - packages/*
+  - packages/*/example
 
 dependencies:
   # local packages
