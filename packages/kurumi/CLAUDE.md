@@ -38,9 +38,11 @@ There is no accent tint. Selected and tonal states use `surface3` + `content`.
 Roles without a spec color (everything except `secondary`, `groupLabel`, `caption`) inherit color, so put them on any surface.
 
 ## Icons
-- Draw every icon with `KurumiIcon(glyph, selected:, filled:, size:, color:)`. Never import `material_symbols_icons` or `font_awesome_flutter`, or use `Icons.*`, outside Kurumi. A test in the app caps the number of files that still do, and each migration lowers it.
+- Draw every icon with `KurumiIcon(glyph, selected:, filled:, size:, color:)`. Never import `material_symbols_icons` or `font_awesome_flutter`, or use `Icons.*`, outside Kurumi. A test in the app fails on any such use.
 - `KurumiIcons` names icons by meaning (`favorite`, `download`, `close`, `more`, `translate`, `multiImage`, `mute`...). Glyph choices all live in `icons/icons.dart`. If a meaning is missing, add it there instead of importing an icon library.
-- `KurumiBrandIcons` holds logos (Discord, GitHub, Patreon). It is the only place FontAwesome is used.
+- `KurumiBrandIcons` holds logos (Discord, GitHub, Patreon).
+- Some meanings still draw their old Material Icons or FontAwesome glyph under a context-scoped name (`settingsAppearance`, `closeChangelog`...) to keep today's look until they are unified. Don't pick those for new code.
+- Widgets that only take `IconData` (or `FaIconData`) read it from the meaning with `.data`.
 - `selected: true` means only "this item is active" (current tab, liked, pinned). It draws the solid variant.
 - `filled: true` is for icons that are solid all the time by design, whatever the state (e.g. the donate heart). Don't use `selected` for those.
 - One glyph per meaning: reuse the meaning the rest of the app uses for the same thing instead of picking a look-alike.

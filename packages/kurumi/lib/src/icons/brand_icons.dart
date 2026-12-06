@@ -3,8 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'icon.dart';
 
-/// Third-party logos. Draw them with `KurumiIcon`. This is the only place
-/// FontAwesome is used.
+/// Third-party logos. Draw them with `KurumiIcon`.
 abstract final class KurumiBrandIcons {
   static const discord = _Brand(FontAwesomeIcons.discord);
   static const github = _Brand(FontAwesomeIcons.squareGithub);
