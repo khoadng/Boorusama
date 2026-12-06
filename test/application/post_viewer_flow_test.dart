@@ -7,7 +7,6 @@ import 'package:kurumi/material.dart' as km;
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart'
     show CircularProgressIndicator, Icons, ListTile;
-import 'package:foundation/widgets.dart' show PageSelector;
 
 import 'package:boorusama/core/errors/error.dart';
 import 'package:boorusama/core/home/src/pages/entry_page.dart';

@@ -1,5 +1,5 @@
-// Flutter imports:
-import 'package:material_ui/material_ui.dart';
+// Dart imports:
+import 'dart:ui' show Locale;
 
 // Package imports:
 import 'package:timeago/timeago.dart';

@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:anchor_ui/anchor_ui.dart';
 import 'package:auto_scrolling/auto_scrolling.dart';
 import 'package:equatable/equatable.dart';
-import 'package:foundation/widgets.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';

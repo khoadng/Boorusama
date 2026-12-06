@@ -1,5 +1,4 @@
 // Package imports:
-import 'package:foundation/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
