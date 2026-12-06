@@ -7,6 +7,7 @@ Kurumi is the app's design system. New and touched widgets take every color, tex
 - Colors: `context.kurumiColors` (`KurumiSemanticColors`).
 - Text: `context.kurumiText` (`KurumiTextStyles`).
 - Sizes: `KurumiSpacing`, `KurumiRadius` / `KurumiBorderRadius`, `KurumiIconSize`.
+- Icons: `KurumiIcon(KurumiIcons.x)` for everything, `KurumiBrandIcons` for third-party logos. See Icons below.
 - Layout: `context.windowClass` (`KurumiWindowClass`), `KurumiInputMode.current()`, `KurumiGridTileSize.columnsFor(width, windowClass)`. Don't add new width breakpoints, and don't branch on platform for layout.
 - Saved themes are JSON `ColorScheme`s. Roles are derived at runtime in `theme/color_derivation.dart`. Never add fields to the saved format; add a derivation rule instead.
 - Roles are not written back into `ThemeData.colorScheme` yet, so stock Material widgets still read the scheme directly. `withKurumiRoles` exists for when they are.
@@ -35,6 +36,15 @@ There is no accent tint. Selected and tonal states use `surface3` + `content`.
 `pageTitle` app bar titles, always left-aligned · `title` dialog/sheet/post titles · `sectionTitle` section headers (pair a count with `secondary`) · `groupLabel` labels above row groups (uppercase the string yourself) · `body` row titles · `bodyReading` long-form text (wiki, forum, comments) · `bodySmall` descriptions, dialog body · `secondary` subtitles · `label` buttons, chips, tabs, menu items, trailing values · `caption` timestamps, metadata · `counter` counts, badges · `code` queries, metatags, file names.
 
 Roles without a spec color (everything except `secondary`, `groupLabel`, `caption`) inherit color, so put them on any surface.
+
+## Icons
+- Draw every icon with `KurumiIcon(glyph, selected:, filled:, size:, color:)`. Never import `material_symbols_icons` or `font_awesome_flutter`, or use `Icons.*`, outside Kurumi. A test in the app caps the number of files that still do, and each migration lowers it.
+- `KurumiIcons` names icons by meaning (`favorite`, `download`, `close`, `more`, `translate`, `multiImage`, `mute`...). Glyph choices all live in `icons/icons.dart`. If a meaning is missing, add it there instead of importing an icon library.
+- `KurumiBrandIcons` holds logos (Discord, GitHub, Patreon). It is the only place FontAwesome is used.
+- `selected: true` means only "this item is active" (current tab, liked, pinned). It draws the solid variant.
+- `filled: true` is for icons that are solid all the time by design, whatever the state (e.g. the donate heart). Don't use `selected` for those.
+- One glyph per meaning: reuse the meaning the rest of the app uses for the same thing instead of picking a look-alike.
+- Size from `KurumiIconSize`; color defaults to the ambient `IconTheme`. Fill, weight and optical size are set by `KurumiIcon`, never per call site. Weight and optical size follow the ambient `IconTheme` (stock 400 and 48).
 
 ## Components
 - Buttons are pill-shaped (`KurumiBorderRadius.full`) with `label` text. Height 40 (padding 0 20), small 32, full-width 44.

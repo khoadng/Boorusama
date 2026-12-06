@@ -100,6 +100,9 @@ export 'src/components/text_form_field.dart';
 export 'src/components/toast.dart'
     hide kurumiShowSuccessToast, kurumiShowErrorToast, kurumiShowSimpleSnackBar;
 export 'src/components/tooltip.dart';
+export 'src/icons/brand_icons.dart';
+export 'src/icons/icon.dart' show KurumiIcon, KurumiIconGlyph;
+export 'src/icons/icons.dart';
 export 'src/theme/theme.dart';
 export 'src/theme/theme_data.dart';
 export 'src/theme/theme_mode.dart';
