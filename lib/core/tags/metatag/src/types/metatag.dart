@@ -15,6 +15,7 @@ class Metatag extends Equatable {
     this.description = '',
     this.example = '',
     this.isFree = false,
+    this.isComparable = false,
     this.group,
     this.aliases = const [],
   });
@@ -24,6 +25,7 @@ class Metatag extends Equatable {
     this.isFree = false,
   }) : description = '',
        example = '',
+       isComparable = false,
        group = null,
        aliases = const [];
 
@@ -31,6 +33,7 @@ class Metatag extends Equatable {
   final String description;
   final String example;
   final bool isFree;
+  final bool isComparable;
   final MetatagGroup? group;
   final List<String> aliases;
 
@@ -42,6 +45,7 @@ class Metatag extends Equatable {
     description,
     example,
     isFree,
+    isComparable,
     group,
     aliases,
   ];

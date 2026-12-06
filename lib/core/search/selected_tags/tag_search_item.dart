@@ -13,6 +13,7 @@ class TagSearchItem extends Equatable {
     required this.originalTag,
     required this.isRaw,
     this.metatag,
+    this.metatagSeparator = ':',
     this.category,
   });
 
@@ -22,16 +23,20 @@ class TagSearchItem extends Equatable {
        isRaw = true,
        originalTag = tag,
        category = null,
-       metatag = null;
+       metatag = null,
+       metatagSeparator = ':';
 
   factory TagSearchItem.fromString(
     String query, {
     MetatagExtractor? extractor,
     String? category,
   }) {
-    final metatag = extractor?.fromString(query);
     final operator = FilterOperator.fromString(query.getFirstCharacter());
     final tag = stripFilterOperator(query, operator);
+    final metatag = switch (extractor?.fromString(query)) {
+      final name? when tag.startsWith(name) => name,
+      _ => null,
+    };
 
     if (metatag == null) {
       return TagSearchItem._(
@@ -43,10 +48,20 @@ class TagSearchItem extends Equatable {
       );
     }
 
+    final rest = tag.substring(metatag.length);
+    final (separator, value) = switch (rest) {
+      _ when rest.startsWith(':') || rest.startsWith('=') => (
+        rest[0],
+        rest.substring(1),
+      ),
+      _ => ('', rest),
+    };
+
     return TagSearchItem._(
-      tag: tag.replaceAll('$metatag:', '').replaceAll('_', ' '),
+      tag: value.replaceAll('_', ' '),
       operator: operator,
       metatag: metatag,
+      metatagSeparator: separator,
       originalTag: query,
       isRaw: false,
       category: category,
@@ -57,6 +72,8 @@ class TagSearchItem extends Equatable {
   final String tag;
   final FilterOperator operator;
   final String? metatag;
+
+  final String metatagSeparator;
   final bool isRaw;
   final String? category;
 
@@ -79,6 +96,7 @@ class TagSearchItem extends Equatable {
     tag,
     operator,
     metatag,
+    metatagSeparator,
     isRaw,
     originalTag,
     category,
@@ -87,8 +105,9 @@ class TagSearchItem extends Equatable {
   @override
   String toString() => isRaw
       ? tag
-      : '$operator${metatag ?? ''}${metatag != null ? ':' : ''}$tag'.replaceAll(
-          ' ',
-          '_',
-        );
+      : '$operator${metatag ?? ''}${metatag != null ? metatagSeparator : ''}$tag'
+            .replaceAll(
+              ' ',
+              '_',
+            );
 }

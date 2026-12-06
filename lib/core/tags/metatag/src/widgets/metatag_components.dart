@@ -6,6 +6,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../types/metatag.dart';
+import '../types/metatag_comparison.dart';
 import '../types/metatag_picker.dart';
 
 class MetatagFilterChips extends StatelessWidget {
@@ -117,11 +118,15 @@ class MetatagSectionList extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     super.key,
+    this.comparison,
+    this.onComparisonSelected,
   });
 
   final MetatagPickerState picker;
   final Set<String> selected;
   final ValueChanged<Metatag> onSelected;
+  final MetatagComparison? comparison;
+  final ValueChanged<String>? onComparisonSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -149,9 +154,19 @@ class MetatagSectionList extends StatelessWidget {
               MetatagTile(
                 hit: hit,
                 queryLength: picker.normalizedQuery.length,
-                showFreeBadge: picker.filter is! FreeMetatags,
                 selected: hit.tag.names.any(selected.contains),
                 onTap: () => onSelected(hit.tag),
+                footer: switch ((comparison, onComparisonSelected)) {
+                  (final comparison?, final onPrefix?)
+                      when hit.tag.isComparable =>
+                    MetatagComparatorRow(
+                      name: hit.tag.name,
+                      comparison: comparison,
+                      selected: selected,
+                      onSelected: onPrefix,
+                    ),
+                  _ => null,
+                },
               ),
           ],
         ],
@@ -187,17 +202,17 @@ class MetatagTile extends StatelessWidget {
   const MetatagTile({
     required this.hit,
     required this.queryLength,
-    required this.showFreeBadge,
     required this.selected,
     required this.onTap,
     super.key,
+    this.footer,
   });
 
   final MetatagHit hit;
   final int queryLength;
-  final bool showFreeBadge;
   final bool selected;
   final VoidCallback onTap;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -256,7 +271,6 @@ class MetatagTile extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                        if (showFreeBadge && tag.isFree) const _FreeBadge(),
                       ],
                     ),
                     if (tag.description.isNotEmpty)
@@ -272,6 +286,11 @@ class MetatagTile extends StatelessWidget {
                         style: mono,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                      ),
+                    if (footer case final footer?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: footer,
                       ),
                   ],
                 ),
@@ -318,26 +337,81 @@ class MetatagTile extends StatelessWidget {
   }
 }
 
-class _FreeBadge extends StatelessWidget {
-  const _FreeBadge();
+class MetatagComparatorRow extends StatelessWidget {
+  const MetatagComparatorRow({
+    required this.name,
+    required this.comparison,
+    required this.selected,
+    required this.onSelected,
+    super.key,
+  });
+
+  final String name;
+  final MetatagComparison comparison;
+  final Set<String> selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final comparator in comparison.comparators)
+          if (comparison.prefix(name, comparator) case final prefix)
+            _ComparatorButton(
+              symbol: comparator.symbol,
+              selected: selected.contains(prefix),
+              onPressed: () => onSelected(prefix),
+            ),
+      ],
+    );
+  }
+}
+
+class _ComparatorButton extends StatelessWidget {
+  const _ComparatorButton({
+    required this.symbol,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String symbol;
+  final bool selected;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Kurumi.themeOf(context).colorScheme;
-
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: colorScheme.primary.withValues(alpha: 0.18),
-        shape: const StadiumBorder(),
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+      side: BorderSide(
+        color: selected ? colorScheme.primary : colorScheme.outlineVariant,
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        child: Text(
-          context.t.search.metatags.free,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: colorScheme.primary,
+    );
+
+    return Material(
+      color: selected
+          ? colorScheme.primaryContainer
+          : colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+      shape: shape,
+      child: InkWell(
+        customBorder: shape,
+        onTap: onPressed,
+        child: SizedBox(
+          width: 44,
+          height: 30,
+          child: Center(
+            child: Text(
+              symbol,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: selected
+                    ? colorScheme.onPrimaryContainer
+                    : colorScheme.onSurface,
+              ),
+            ),
           ),
         ),
       ),

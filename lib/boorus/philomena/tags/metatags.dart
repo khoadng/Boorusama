@@ -10,3 +10,10 @@ final philomenaMetatagCatalog = MetatagCatalog.fromConfig(
 
 final philomenaMetatags = philomenaMetatagCatalog.metatags;
 final philomenaDefaultMetatags = philomenaMetatagCatalog.defaults;
+
+const philomenaComparison = MetatagComparison({
+  MetatagComparator.greater: '.gt',
+  MetatagComparator.atLeast: '.gte',
+  MetatagComparator.less: '.lt',
+  MetatagComparator.atMost: '.lte',
+});

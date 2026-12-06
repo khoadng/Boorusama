@@ -32,11 +32,15 @@ final philomenaAutoCompleteRepoProvider =
       );
     });
 
+final _philomenaMetatagHighlighter = MetatagHighlighter.withSuffixes(
+  philomenaMetatags,
+  suffixes: philomenaComparison.tokens.values.toList(),
+);
+
 final philomenaQueryMatcherProvider = Provider<TextMatcher>(
-  (ref) => MetatagQueryMatcher(
-    MetatagHighlighter.withSuffixes(
-      philomenaMetatags,
-      suffixes: ['.gt', '.gte', '.lt', '.lte'],
-    ),
-  ),
+  (ref) => MetatagQueryMatcher(_philomenaMetatagHighlighter),
+);
+
+final philomenaMetatagExtractorProvider = Provider<MetatagExtractor>(
+  (ref) => PatternMetatagExtractor(_philomenaMetatagHighlighter),
 );

@@ -14,6 +14,7 @@ import '../../core/posts/details/types.dart';
 import '../../core/posts/post/providers.dart';
 import '../../core/posts/post/types.dart';
 import '../../core/tags/autocompletes/types.dart';
+import '../../core/tags/metatag/types.dart';
 import '../../core/tags/tag/colors.dart';
 import 'client_provider.dart';
 import 'downloads/providers.dart';
@@ -93,4 +94,8 @@ class PhilomenaRepository extends BooruRepositoryDefault {
   @override
   TextMatcher queryMatcher(BooruConfigAuth config) =>
       ref.watch(philomenaQueryMatcherProvider);
+
+  @override
+  MetatagExtractor getMetatagExtractor(BooruConfigAuth config) =>
+      ref.watch(philomenaMetatagExtractorProvider);
 }

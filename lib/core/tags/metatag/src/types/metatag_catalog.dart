@@ -11,6 +11,7 @@ class MetatagCatalog extends Equatable {
     required this.defaults,
     this.cheatsheet,
     this.siteCheatsheets = const {},
+    this.hasTagLimit = false,
   });
 
   factory MetatagCatalog.fromConfig(BooruYamlConfig config) =>
@@ -31,6 +32,7 @@ class MetatagCatalog extends Equatable {
     Map<String, dynamic>? data, {
     Map<String, String?> siteCheatsheets = const {},
   }) {
+    final hasTagLimit = data?['tag-limit'] == true;
     final groups = switch (data?['groups']) {
       final Map groups => groups,
       _ => const {},
@@ -40,7 +42,12 @@ class MetatagCatalog extends Equatable {
       metatags: [
         for (final MapEntry(:key, :value) in groups.entries)
           if (value is List)
-            for (final item in value) ?_parseMetatag(item, _parseGroup(key)),
+            for (final item in value)
+              ?_parseMetatag(
+                item,
+                _parseGroup(key),
+                allowFree: hasTagLimit,
+              ),
       ],
       defaults: _parseStrings(data?['defaults']),
       cheatsheet: switch (data?['cheatsheet']) {
@@ -48,6 +55,7 @@ class MetatagCatalog extends Equatable {
         _ => null,
       },
       siteCheatsheets: siteCheatsheets,
+      hasTagLimit: hasTagLimit,
     );
   }
 
@@ -56,11 +64,15 @@ class MetatagCatalog extends Equatable {
   final List<Metatag> metatags;
   final List<String> defaults;
 
-  /// Absolute, or relative to the site url.
   final String? cheatsheet;
 
-  /// Per-host overrides; a null value means the site has no cheatsheet.
   final Map<String, String?> siteCheatsheets;
+  final bool hasTagLimit;
+
+  List<Metatag> get freeMetatags => [
+    for (final tag in metatags)
+      if (tag.isFree) tag,
+  ];
 
   Uri? cheatsheetFor(String siteUrl) {
     final base = Uri.tryParse(siteUrl.endsWith('/') ? siteUrl : '$siteUrl/');
@@ -77,7 +89,13 @@ class MetatagCatalog extends Equatable {
   }
 
   @override
-  List<Object?> get props => [metatags, defaults, cheatsheet, siteCheatsheets];
+  List<Object?> get props => [
+    metatags,
+    defaults,
+    cheatsheet,
+    siteCheatsheets,
+    hasTagLimit,
+  ];
 }
 
 const _siteCheatsheetKey = 'metatags-cheatsheet';
@@ -87,7 +105,11 @@ MetatagGroup? _parseGroup(Object? value) => switch (value) {
   _ => null,
 };
 
-Metatag? _parseMetatag(Object? value, MetatagGroup? group) => switch (value) {
+Metatag? _parseMetatag(
+  Object? value,
+  MetatagGroup? group, {
+  required bool allowFree,
+}) => switch (value) {
   {'name': final String name} && final Map map when name.isNotEmpty => Metatag(
     name: name,
     description: switch (map['description']) {
@@ -98,7 +120,8 @@ Metatag? _parseMetatag(Object? value, MetatagGroup? group) => switch (value) {
       final String s => s,
       _ => '',
     },
-    isFree: map['free'] == true,
+    isFree: allowFree && map['free'] == true,
+    isComparable: map['compare'] == true,
     group: group,
     aliases: _parseStrings(map['aliases']),
   ),

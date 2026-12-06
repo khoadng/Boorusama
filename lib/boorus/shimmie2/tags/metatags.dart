@@ -10,3 +10,10 @@ final shimmie2MetatagCatalog = MetatagCatalog.fromConfig(
 
 final shimmie2Metatags = shimmie2MetatagCatalog.metatags;
 final shimmie2DefaultMetatags = shimmie2MetatagCatalog.defaults;
+
+const shimmie2Comparison = MetatagComparison({
+  MetatagComparator.greater: '>',
+  MetatagComparator.atLeast: '>=',
+  MetatagComparator.less: '<',
+  MetatagComparator.atMost: '<=',
+});

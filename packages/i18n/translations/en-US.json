@@ -269,6 +269,7 @@
       "handshake_failed": "Couldn't establish a secure connection. The site may be blocked on your network, or a VPN or proxy may be interfering.",
       "certificate_error": "Certificate error. The server may be using a self-signed certificate. Try using HTTP instead of HTTPS, or install the certificate on your device.",
       "tag_limit": "Maximum tag limit reached. Upgrade your account to search for more tags at once.",
+      "tag_limit_free_metatags": "These metatags don't count toward the limit: $tags",
       "database_timeout": "Your search took too long to execute and was cancelled.",
       "rate_limited": "You're being rate limited. Please try again later",
       "pagination_limit": "You're have reached pagination limit. It means you cannot scroll more",

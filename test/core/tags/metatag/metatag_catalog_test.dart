@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
 import 'package:boorusama/core/tags/metatag/types.dart';
+import 'package:boorusama/core/tags/metatag/widgets.dart';
 
 void main() {
   group('booru configs', () {
@@ -21,7 +22,8 @@ void main() {
   });
 
   test('skips malformed entries and unknown groups', () {
-    final catalog = MetatagCatalog.fromYaml({
+    final catalog = MetatagCatalog.fromYaml(const {
+      'tag-limit': true,
       'defaults': ['rating', 1, null],
       'groups': {
         'filter': [
@@ -52,6 +54,36 @@ void main() {
     ]);
   });
 
+  final freeCases = [
+    (tagLimit: true, expected: ['score', 'rating']),
+    (tagLimit: false, expected: <String>[]),
+  ];
+  for (final c in freeCases) {
+    test(
+      'lists ${c.expected} as free when tag-limit is ${c.tagLimit}, '
+      'defaults first',
+      () {
+        final catalog = MetatagCatalog.fromYaml({
+          'tag-limit': c.tagLimit,
+          'defaults': const ['score', 'user'],
+          'groups': const {
+            'filter': [
+              {'name': 'rating', 'free': true},
+              {'name': 'score', 'free': true},
+              {'name': 'user'},
+            ],
+          },
+        });
+
+        expect(freeMetatagNames(catalog), c.expected);
+        expect(
+          catalog.metatags.where((tag) => tag.isFree).map((tag) => tag.name),
+          unorderedEquals(c.expected),
+        );
+      },
+    );
+  }
+
   test('returns an empty catalog when metatags are missing', () {
     expect(MetatagCatalog.fromYaml(null), MetatagCatalog.empty);
   });
@@ -59,8 +91,8 @@ void main() {
   final cases = [
     (
       cheatsheet: 'help/cheatsheet',
-      site: 'https://e621.net/',
-      expected: 'https://e621.net/help/cheatsheet',
+      site: 'https://a.example/',
+      expected: 'https://a.example/help/cheatsheet',
     ),
     (
       cheatsheet: 'help/cheatsheet',
@@ -69,8 +101,8 @@ void main() {
     ),
     (
       cheatsheet: '/pages/search_syntax',
-      site: 'https://derpibooru.org/sub/',
-      expected: 'https://derpibooru.org/pages/search_syntax',
+      site: 'https://b.example/sub/',
+      expected: 'https://b.example/pages/search_syntax',
     ),
     (
       cheatsheet: 'https://other.example/cheatsheet',
@@ -88,8 +120,8 @@ void main() {
 
   test('site override can disable the cheatsheet for that host only', () {
     final catalog = MetatagCatalog.fromYaml(
-      {'cheatsheet': 'https://main.example/help'},
-      siteCheatsheets: {'idol.example': null},
+      const {'cheatsheet': 'https://main.example/help'},
+      siteCheatsheets: const {'idol.example': null},
     );
 
     expect(catalog.cheatsheetFor('https://idol.example/'), isNull);

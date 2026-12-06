@@ -21,6 +21,7 @@
     # Mirrors METATAGS in danbooru's app/logical/post_query_builder.rb and
     # UNLIMITED_METATAGS in app/logical/post_query.rb.
     metatags:
+      tag-limit: true
       cheatsheet: wiki_pages/help:cheatsheet
       defaults: [age, rating, order, score, id, user]
       groups:
@@ -525,16 +526,16 @@
       defaults: [score, faves, my]
       groups:
         filter:
-          - {name: score, description: "Net score", example: "score.gte:100"}
-          - {name: wilson_score, description: "Lower bound of vote confidence", example: "wilson_score.gte:0.9"}
-          - {name: id, description: "Image ID", example: "id.lt:1000"}
-          - {name: width, description: "Image width", example: "width.gte:1920"}
-          - {name: height, description: "Image height", example: "height.gte:1080"}
-          - {name: aspect_ratio, description: "Width divided by height", example: "aspect_ratio:1"}
-          - {name: pixels, description: "Total pixel count", example: "pixels.gte:2000000"}
-          - {name: size, description: "File size in bytes", example: "size.lt:1000000"}
-          - {name: duration, description: "Video length in seconds", example: "duration.gte:30"}
-          - {name: created_at, description: "Upload date", example: "created_at.gte:2024-01-01"}
+          - {name: score, description: "Net score", example: "score.gte:100", compare: true}
+          - {name: wilson_score, description: "Lower bound of vote confidence", example: "wilson_score.gte:0.9", compare: true}
+          - {name: id, description: "Image ID", example: "id.lt:1000", compare: true}
+          - {name: width, description: "Image width", example: "width.gte:1920", compare: true}
+          - {name: height, description: "Image height", example: "height.gte:1080", compare: true}
+          - {name: aspect_ratio, description: "Width divided by height", example: "aspect_ratio:1", compare: true}
+          - {name: pixels, description: "Total pixel count", example: "pixels.gte:2000000", compare: true}
+          - {name: size, description: "File size in bytes", example: "size.lt:1000000", compare: true}
+          - {name: duration, description: "Video length in seconds", example: "duration.gte:30", compare: true}
+          - {name: created_at, description: "Upload date", example: "created_at.gte:2024-01-01", compare: true}
           - {name: mime_type, description: "File MIME type", example: "mime_type:image/png"}
           - {name: original_format, description: "Original file extension", example: "original_format:gif"}
           - {name: animated, description: "Animated images only", example: "animated:true"}
@@ -547,11 +548,11 @@
         collection:
           - {name: gallery_id, description: "Images in a gallery", example: "gallery_id:1234"}
         count:
-          - {name: upvotes, description: "Upvote count", example: "upvotes.gte:100"}
-          - {name: downvotes, description: "Downvote count", example: "downvotes.lt:10"}
-          - {name: faves, description: "Favorite count", example: "faves.gte:50"}
-          - {name: comment_count, description: "Comment count", example: "comment_count.gte:5"}
-          - {name: tag_count, description: "Tag count", example: "tag_count.gte:20"}
+          - {name: upvotes, description: "Upvote count", example: "upvotes.gte:100", compare: true}
+          - {name: downvotes, description: "Downvote count", example: "downvotes.lt:10", compare: true}
+          - {name: faves, description: "Favorite count", example: "faves.gte:50", compare: true}
+          - {name: comment_count, description: "Comment count", example: "comment_count.gte:5", compare: true}
+          - {name: tag_count, description: "Tag count", example: "tag_count.gte:20", compare: true}
 
 - shimmie2:
     metadata:
@@ -567,16 +568,16 @@
       groups:
         filter:
           - {name: rating, description: "Content rating", example: "rating:s"}
-          - {name: score, description: "Vote score", example: "score>=5"}
-          - {name: id, description: "Post ID", example: "id>1000"}
+          - {name: score, description: "Vote score", example: "score>=5", compare: true}
+          - {name: id, description: "Post ID", example: "id>1000", compare: true}
           - {name: md5, aliases: [hash], description: "File MD5 hash", example: "md5:d41d8cd98f00b204e9800998ecf8427e"}
           - {name: filename, aliases: [name], description: "Original file name", example: "filename:image.png"}
-          - {name: filesize, description: "File size", example: "filesize>=1mb"}
-          - {name: posted, description: "Upload date", example: "posted>=2024-01-01"}
-          - {name: width, description: "Image width", example: "width>=1920"}
-          - {name: height, description: "Image height", example: "height>=1080"}
-          - {name: ratio, description: "Aspect ratio", example: "ratio=16:9"}
-          - {name: length, description: "Video length", example: "length>=1m"}
+          - {name: filesize, description: "File size", example: "filesize>=1mb", compare: true}
+          - {name: posted, description: "Upload date", example: "posted>=2024-01-01", compare: true}
+          - {name: width, description: "Image width", example: "width>=1920", compare: true}
+          - {name: height, description: "Image height", example: "height>=1080", compare: true}
+          - {name: ratio, description: "Aspect ratio", example: "ratio=16:9", compare: true}
+          - {name: length, description: "Video length", example: "length>=1m", compare: true}
           - {name: ext, description: "File extension", example: "ext:webm"}
           - {name: source, description: "Source URL, or none", example: "source:none"}
         people:
@@ -586,9 +587,9 @@
           - {name: parent, description: "Children of a post", example: "parent:1234"}
           - {name: child, description: "Posts with children", example: "child:any"}
         count:
-          - {name: favorites, description: "Favorite count", example: "favorites>=10"}
-          - {name: comments, description: "Comment count", example: "comments>=5"}
-          - {name: tags, description: "Tag count", example: "tags>=20"}
+          - {name: favorites, description: "Favorite count", example: "favorites>=10", compare: true}
+          - {name: comments, description: "Comment count", example: "comments>=5", compare: true}
+          - {name: tags, description: "Tag count", example: "tags>=20", compare: true}
         result:
           - {name: order, description: "Sort results", example: "order:score_desc"}
 

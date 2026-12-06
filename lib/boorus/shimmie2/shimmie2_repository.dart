@@ -14,6 +14,7 @@ import '../../core/posts/favorites/types.dart';
 import '../../core/posts/post/providers.dart';
 import '../../core/posts/post/types.dart';
 import '../../core/tags/autocompletes/types.dart';
+import '../../core/tags/metatag/types.dart';
 import 'comments/providers.dart';
 import 'configs/providers.dart';
 import 'favorites/providers.dart';
@@ -91,4 +92,8 @@ class Shimmie2Repository extends BooruRepositoryDefault {
   @override
   TextMatcher queryMatcher(BooruConfigAuth config) =>
       ref.watch(shimmie2QueryMatcherProvider);
+
+  @override
+  MetatagExtractor getMetatagExtractor(BooruConfigAuth config) =>
+      ref.watch(shimmie2MetatagExtractorProvider);
 }

@@ -41,7 +41,7 @@ class PhilomenaSearchPage extends ConsumerWidget {
                 controller.tapRawMetaTag(value);
                 controller.focus.requestFocus();
                 controller.textController.setTextAndCollapseSelection(
-                  '$value:',
+                  metatagQueryText(value),
                 );
               },
             ),
@@ -80,6 +80,7 @@ class PhilomenaMetatagsSection extends ConsumerWidget {
         selected: selected,
         onSelected: onSelected,
         onHelp: onHelp,
+        onComparisonSelected: notifier.add,
       ),
       userMetatags: ref.watch(provider).valueOrNull,
       onHelpRequest: onHelp,

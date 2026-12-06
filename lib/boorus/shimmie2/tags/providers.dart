@@ -33,11 +33,15 @@ final shimmie2AutocompleteRepoProvider =
       },
     );
 
+final _shimmie2MetatagHighlighter = MetatagHighlighter.withSeparators(
+  shimmie2Metatags,
+  separators: [':', '=', ...shimmie2Comparison.tokens.values],
+);
+
 final shimmie2QueryMatcherProvider = Provider<TextMatcher>(
-  (ref) => MetatagQueryMatcher(
-    MetatagHighlighter.withSeparators(
-      shimmie2Metatags,
-      separators: [':', '=', '<=', '>=', '<', '>'],
-    ),
-  ),
+  (ref) => MetatagQueryMatcher(_shimmie2MetatagHighlighter),
+);
+
+final shimmie2MetatagExtractorProvider = Provider<MetatagExtractor>(
+  (ref) => PatternMetatagExtractor(_shimmie2MetatagHighlighter),
 );

@@ -24,6 +24,8 @@ import '../../core/downloads/downloader/providers.dart';
 import '../../core/downloads/filename/providers.dart';
 import '../../core/downloads/filename/types.dart';
 import '../../core/downloads/urls/types.dart';
+import '../../core/errors/providers.dart';
+import '../../core/errors/types.dart';
 import '../../core/haptics/types.dart';
 import '../../core/images/providers.dart';
 import '../../core/notes/note/types.dart';
@@ -43,6 +45,7 @@ import '../../core/search/queries/types.dart';
 import '../../core/settings/providers.dart';
 import '../../core/tags/autocompletes/types.dart';
 import '../../core/tags/metatag/types.dart';
+import '../../core/tags/metatag/widgets.dart';
 import '../../core/tags/show/routes.dart';
 import '../../core/tags/tag/types.dart';
 import '../../core/text_markup/types.dart';
@@ -199,6 +202,13 @@ class DanbooruRepository extends BooruRepositoryDefault {
   MetatagExtractor? getMetatagExtractor(BooruConfigAuth config) {
     return ref.watch(danbooruMetatagExtractorProvider(config));
   }
+
+  @override
+  AppErrorTranslator appErrorTranslator(BooruConfigAuth config) =>
+      TagLimitErrorTranslator(
+        base: ref.watch(defaultAppErrorTranslatorProvider),
+        catalog: danbooruMetatagCatalog,
+      );
 
   @override
   GranularRatingFilterer? granularRatingFilterer(BooruConfigSearch config) =>

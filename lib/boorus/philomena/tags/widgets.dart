@@ -12,11 +12,13 @@ class PhilomenaMetatagPage extends StatefulWidget {
     required this.onSelected,
     super.key,
     this.onHelp,
+    this.onComparisonSelected,
   });
 
   final Set<String> selected;
   final ValueChanged<Metatag> onSelected;
   final VoidCallback? onHelp;
+  final ValueChanged<String>? onComparisonSelected;
 
   @override
   State<PhilomenaMetatagPage> createState() => _PhilomenaMetatagPageState();
@@ -42,6 +44,14 @@ class _PhilomenaMetatagPageState extends State<PhilomenaMetatagPage> {
         onSelected: (tag) {
           Navigator.of(context).pop();
           widget.onSelected(tag);
+        },
+        comparison: philomenaComparison,
+        onComparisonSelected: switch (widget.onComparisonSelected) {
+          final onSelected? => (prefix) {
+            Navigator.of(context).pop();
+            onSelected(prefix);
+          },
+          null => null,
         },
       ),
     );

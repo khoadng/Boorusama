@@ -12,11 +12,13 @@ class Shimmie2MetatagPage extends StatefulWidget {
     required this.onSelected,
     super.key,
     this.onHelp,
+    this.onComparisonSelected,
   });
 
   final Set<String> selected;
   final ValueChanged<Metatag> onSelected;
   final VoidCallback? onHelp;
+  final ValueChanged<String>? onComparisonSelected;
 
   @override
   State<Shimmie2MetatagPage> createState() => _Shimmie2MetatagPageState();
@@ -42,6 +44,14 @@ class _Shimmie2MetatagPageState extends State<Shimmie2MetatagPage> {
         onSelected: (tag) {
           Navigator.of(context).pop();
           widget.onSelected(tag);
+        },
+        comparison: shimmie2Comparison,
+        onComparisonSelected: switch (widget.onComparisonSelected) {
+          final onSelected? => (prefix) {
+            Navigator.of(context).pop();
+            onSelected(prefix);
+          },
+          null => null,
         },
       ),
     );

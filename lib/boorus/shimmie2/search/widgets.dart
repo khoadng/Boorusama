@@ -41,7 +41,7 @@ class Shimmie2SearchPage extends ConsumerWidget {
                 controller.tapRawMetaTag(value);
                 controller.focus.requestFocus();
                 controller.textController.setTextAndCollapseSelection(
-                  '$value:',
+                  metatagQueryText(value),
                 );
               },
             ),
@@ -80,6 +80,7 @@ class Shimmie2MetatagsSection extends ConsumerWidget {
         selected: selected,
         onSelected: onSelected,
         onHelp: onHelp,
+        onComparisonSelected: notifier.add,
       ),
       userMetatags: ref.watch(provider).valueOrNull,
       onHelpRequest: onHelp,

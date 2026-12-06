@@ -139,7 +139,7 @@ class SearchPageController extends ChangeNotifier {
     tagsController.addTagFromSearchHistory(history);
   }
 
-  void tapRawMetaTag(String tag) => textController.text = '$tag:';
+  void tapRawMetaTag(String tag) => textController.text = metatagQueryText(tag);
 
   void updateQuery(String query) {
     textController.text = query;
