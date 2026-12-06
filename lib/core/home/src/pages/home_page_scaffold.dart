@@ -24,7 +24,6 @@ class HomePageScaffold extends ConsumerStatefulWidget {
     this.destinations = const [],
   });
 
-  /// The booru's own menu entries, listed before the shared ones.
   final List<HomeDestination> destinations;
 
   @override

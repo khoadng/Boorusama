@@ -26,8 +26,6 @@ class SideBarMenu extends ConsumerWidget {
   final double? width;
   final EdgeInsets? padding;
 
-  /// The booru's own entries. Null when no booru is open, which leaves only
-  /// the shared entries.
   final List<HomeDestination>? destinations;
 
   @override

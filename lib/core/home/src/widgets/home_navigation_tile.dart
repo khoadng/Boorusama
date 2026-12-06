@@ -8,8 +8,6 @@ import '../../constants.dart';
 import '../controllers/home_page_controller.dart';
 import '../types/home_destination.dart';
 
-/// A sidebar row. It selects [id] in the home content area, or runs [onTap]
-/// instead when given. A null [id] is the home feed.
 class HomeNavigationTile extends StatelessWidget {
   const HomeNavigationTile({
     required this.id,
@@ -75,8 +73,6 @@ class HomeNavigationTile extends StatelessWidget {
   }
 }
 
-/// Sidebar row for a [HomeDestination]: shows its page in place when it has
-/// one, otherwise opens it.
 class HomeDestinationNavigationTile extends ConsumerWidget {
   const HomeDestinationNavigationTile({
     required this.destination,

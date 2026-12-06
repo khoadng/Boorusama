@@ -1,11 +1,6 @@
 // Package imports:
 import 'package:kurumi/material.dart';
 
-/// Keeps every page opened so far alive and shows only [selected].
-///
-/// Pages are tracked by id rather than position, so adding or hiding a page
-/// never hands one page's state to another. A page is built the first time
-/// it is selected.
 class DestinationStack extends StatefulWidget {
   const DestinationStack({
     required this.selected,
@@ -15,7 +10,6 @@ class DestinationStack extends StatefulWidget {
 
   final String selected;
 
-  /// Ids to page builders, in paint order.
   final Map<String, WidgetBuilder> pages;
 
   @override

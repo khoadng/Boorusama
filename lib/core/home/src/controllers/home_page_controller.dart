@@ -3,8 +3,6 @@ import 'package:kurumi/material.dart';
 
 typedef HomePageControllerOpenHandler = void Function(bool open);
 
-/// Holds the id of the destination shown in the home content area, or null
-/// for the home feed itself.
 class HomePageController extends ValueNotifier<String?> {
   HomePageController({
     required this.scaffoldKey,
@@ -34,8 +32,6 @@ class HomePageController extends ValueNotifier<String?> {
     handlers.remove(handler);
   }
 
-  /// Records a menu change made without this controller, such as a dragged
-  /// sidebar or a swiped drawer, so the next toggle goes the right way.
   void syncMenuOpen(bool open) {
     _isMenuOpen = open;
   }

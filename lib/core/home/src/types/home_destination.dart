@@ -8,12 +8,6 @@ typedef HomeDestinationOpener = void Function(
   WidgetRef ref,
 );
 
-/// One entry of the home menu, drawn as a drawer row on narrow windows and a
-/// sidebar row on wide ones.
-///
-/// A destination with a [page] shows it inside the home content area on wide
-/// windows; [open] is what the drawer does, and what the sidebar does for a
-/// destination without a page, such as Settings.
 class HomeDestination {
   const HomeDestination({
     required this.id,
@@ -25,15 +19,12 @@ class HomeDestination {
     this.iconColor,
   });
 
-  /// Stable key: the sidebar selects by it, so hiding one destination never
-  /// shifts another.
   final String id;
   final KurumiIconGlyph icon;
   final String Function(BuildContext context) label;
   final HomeDestinationOpener open;
   final WidgetBuilder? page;
 
-  /// Solid icon whatever the state, as with the donate heart.
   final bool filled;
   final Color? iconColor;
 }

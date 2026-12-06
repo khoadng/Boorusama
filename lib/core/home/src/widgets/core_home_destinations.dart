@@ -26,7 +26,6 @@ import '../../../tags/favorites/widgets.dart';
 import '../types/custom_home.dart';
 import '../types/home_destination.dart';
 
-/// Destinations every booru shares, listed after the booru's own.
 final homeLibraryDestinationsProvider = Provider<List<HomeDestination>>((ref) {
   final viewKey = ref.watch(customHomeViewKeyProvider);
 
@@ -77,8 +76,6 @@ final homeLibraryDestinationsProvider = Provider<List<HomeDestination>>((ref) {
   ];
 });
 
-/// App-level actions at the bottom of the menu. None has a page, so they open
-/// the same way from the drawer and the sidebar.
 final homeFooterDestinationsProvider = Provider<List<HomeDestination>>((ref) {
   final isFossBuild = ref.watch(isFossBuildProvider);
   final offerPremium =
