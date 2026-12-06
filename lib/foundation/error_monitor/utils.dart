@@ -1,24 +1,5 @@
-// Dart imports:
-import 'dart:convert';
-
 // Project imports:
 import '../platform.dart';
-
-String prettyPrintJson(dynamic json) {
-  if (json == null) return '';
-
-  if (json is Map<String, dynamic>) {
-    return const JsonEncoder.withIndent('  ').convert(json);
-  }
-  final jsonStr = json.toString();
-
-  final jsonObj = json.decode(jsonStr);
-  return const JsonEncoder.withIndent('  ').convert(jsonObj);
-}
-
-String wrapIntoJsonToCodeBlock(String json) {
-  return '```json\n$json\n```';
-}
 
 String wrapIntoCodeBlock(String code) {
   return '```\n$code\n```';

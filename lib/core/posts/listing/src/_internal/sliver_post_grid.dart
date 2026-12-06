@@ -1,12 +1,10 @@
 // Package imports:
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:sliver_masonry_grid/sliver_masonry_grid.dart';
 
 // Project imports:
-import '../../../../../foundation/error_monitor.dart';
 import '../../../../errors/types.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../post/types.dart';
@@ -103,34 +101,7 @@ class SliverPostGrid<T extends Post> extends StatelessWidget {
                       padding: EdgeInsets.symmetric(
                         vertical: e.isServerError ? 4 : 24,
                       ),
-                      child: Builder(
-                        builder: (context) {
-                          try {
-                            final data = wrapIntoJsonToCodeBlock(
-                              prettyPrintJson(e.message),
-                            );
-
-                            return MarkdownBody(
-                              styleSheet: MarkdownStyleSheet(
-                                codeblockPadding: const EdgeInsets.symmetric(
-                                  vertical: 8,
-                                  horizontal: 8,
-                                ),
-                                codeblockDecoration: BoxDecoration(
-                                  color: theme.colorScheme.surfaceContainerLow,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                              data: data,
-                            );
-                          } catch (err) {
-                            return Text(
-                              e.message,
-                              textAlign: TextAlign.center,
-                            );
-                          }
-                        },
-                      ),
+                      child: ServerErrorBodyView(message: e.message),
                     ),
                     if (e.isServerError)
                       FilledButton(

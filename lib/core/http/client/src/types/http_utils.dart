@@ -1,3 +1,6 @@
+// Dart imports:
+import 'dart:convert';
+
 // Package imports:
 import 'package:coreutils/coreutils.dart';
 import 'package:dio/dio.dart';
@@ -21,6 +24,9 @@ bool _isCertificateException(Object? error) {
   return errorStr.contains('certificate') || errorStr.contains('cert_');
 }
 
+String _encodeJson(Object json) =>
+    jsonEncode(json, toEncodable: (value) => '$value');
+
 TaskEither<BooruError, T> tryFetchRemoteData<T>({
   required DataFetcher<T> fetcher,
 }) => TaskEither.tryCatch(
@@ -35,6 +41,8 @@ TaskEither<BooruError, T> tryFetchRemoteData<T>({
       message: switch (response.data) {
         final String s => s,
         {'message': final String s} => s,
+        final Map<dynamic, dynamic> json => _encodeJson(json),
+        final List<dynamic> json => _encodeJson(json),
         final other => '$other',
       },
     ),

@@ -8,6 +8,7 @@ import 'package:i18n/i18n.dart';
 import 'error.dart';
 
 export 'error.dart';
+export 'server_error_body.dart';
 
 abstract interface class AppErrorTranslator {
   String translateAppError(BuildContext context, AppError error);
