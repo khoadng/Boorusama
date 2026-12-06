@@ -7,6 +7,7 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
+import '../../../../../foundation/utils/flutter_utils.dart';
 import '../../../../analytics/providers.dart';
 import '../../../../boorus/booru/types.dart';
 import '../../../../configs/config/providers.dart';
@@ -16,8 +17,10 @@ import '../../../../posts/listing/providers.dart';
 import '../../../../posts/post/types.dart';
 import '../../../../settings/providers.dart';
 import '../../../../tags/metatag/providers.dart';
+import '../../../../tags/metatag/widgets.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../histories/providers.dart';
+import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
 import '../../../suggestions/providers.dart';
@@ -452,6 +455,37 @@ class DefaultSearchSuggestions extends ConsumerWidget {
                       child: ValueListenableBuilder(
                         valueListenable: controller.textController,
                         builder: (context, query, child) {
+                          final reverse =
+                              searchBarPosition == SearchBarPosition.bottom;
+                          final catalog = ref.watch(
+                            metatagCatalogProvider(config),
+                          );
+                          final operator = getFilterOperator(query.text);
+                          final token = stripFilterOperator(
+                            query.text,
+                            operator,
+                          );
+
+                          if (catalog?.readValue(token) case final input?
+                              when input.isPickable) {
+                            return SingleChildScrollView(
+                              reverse: reverse,
+                              padding: const EdgeInsets.only(
+                                top: 4,
+                                bottom: 16,
+                              ),
+                              child: MetatagValuePanel(
+                                input: input,
+                                dateMetatag: catalog?.dateMetatag,
+                                onChanged: (token) => controller.textController
+                                    .setTextAndCollapseSelection(
+                                      '$operator$token',
+                                    ),
+                                onCommitted: controller.tapTag,
+                              ),
+                            );
+                          }
+
                           final suggestionTags = ref.watch(
                             suggestionProvider((config, query.text)),
                           );
@@ -463,8 +497,7 @@ class DefaultSearchSuggestions extends ConsumerWidget {
                               top: 8,
                               bottom: 16,
                             ),
-                            reverse:
-                                searchBarPosition == SearchBarPosition.bottom,
+                            reverse: reverse,
                             config: config,
                             tags: suggestionTags,
                             currentQuery: query.text,

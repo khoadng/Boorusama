@@ -295,6 +295,67 @@
         "collection": "Collections",
         "count": "Counts",
         "result": "Results"
+      },
+      "values": {
+        "add": "Add",
+        "date": {
+          "units": {
+            "day": "Days",
+            "month": "Months",
+            "year": "Years"
+          },
+          "on_day": "On $date",
+          "in_period": "In $period",
+          "before": "Before $date",
+          "after": "After $date",
+          "range": "$start to $end",
+          "hint": {
+            "day": "Tap a day, then another for a range",
+            "month": "Tap a month, then another for a range",
+            "year": "Tap a year, then another for a range"
+          },
+          "hint_single": {
+            "day": "Tap a day",
+            "month": "Tap a month",
+            "year": "Tap a year"
+          }
+        },
+        "relative_time": {
+          "newer": "Last",
+          "older": "Older than",
+          "units": {
+            "hour": {
+              "one": "hour",
+              "other": "hours"
+            },
+            "day": {
+              "one": "day",
+              "other": "days"
+            },
+            "week": {
+              "one": "week",
+              "other": "weeks"
+            },
+            "month": {
+              "one": "month",
+              "other": "months"
+            },
+            "year": {
+              "one": "year",
+              "other": "years"
+            }
+          },
+          "fewer": "Fewer",
+          "more": "More",
+          "pick_dates": "Pick exact dates",
+          "presets": {
+            "last_day": "Last 24 hours",
+            "last_week": "Last week",
+            "last_month": "Last month",
+            "last_year": "Last year",
+            "older_than_year": "Older than a year"
+          }
+        }
       }
     },
     "history": {
