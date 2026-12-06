@@ -38,6 +38,7 @@
             src = source;
             gitCommit = self.rev or self.dirtyRev or "unknown";
             gitBranch = "nix";
+            sourceDateEpoch = self.lastModified or 315532800;
           };
         in
         {

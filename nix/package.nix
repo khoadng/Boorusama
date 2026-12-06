@@ -4,49 +4,11 @@
   src,
   gitCommit ? "unknown",
   gitBranch ? "unknown",
+  sourceDateEpoch ? 315532800,
 }:
 
 let
   inherit (pkgs) lib stdenv;
-
-  workspaceDart = pkgs.writeShellScriptBin "boorusama-dart" ''
-    if [[ "$PWD" != */dev/boorusama_cli && "''${1:-}" == run ]]; then
-      package_config_root="$PWD"
-      if [[ "''${2:-}" == *.dart ]]; then
-        package_config_root="$(${pkgs.coreutils}/bin/dirname \
-          "$(${pkgs.coreutils}/bin/realpath -m "$2")")"
-      fi
-      while [[ "$package_config_root" != / && ! -f "$package_config_root/.dart_tool/package_config.json" ]]; do
-        package_config_root="$(${pkgs.coreutils}/bin/dirname "$package_config_root")"
-      done
-      package_config="$package_config_root/.dart_tool/package_config.json"
-
-      if [[ "''${2:-}" == *.dart ]]; then
-        shift
-        exec ${flutter}/bin/dart \
-          --packages="$package_config" "$@"
-      fi
-
-      target="''${2:-}"
-      package="''${target%%:*}"
-      executable="''${target#*:}"
-      if [[ "$executable" == "$target" ]]; then
-        executable="$package"
-      fi
-      package_root="$(${pkgs.jq}/bin/jq -r --arg name "$package" \
-        '.packages[] | select(.name == $name) | .rootUri' "$package_config")"
-      if [[ "$package_root" == file://* ]]; then
-        package_root="''${package_root#file://}"
-      else
-        package_root="$(${pkgs.coreutils}/bin/realpath -m \
-          "$package_config_root/.dart_tool/$package_root")"
-      fi
-      shift 2
-      exec ${flutter}/bin/dart --packages="$package_config" \
-        "$package_root/bin/$executable.dart" "$@"
-    fi
-    exec ${flutter}/bin/dart "$@"
-  '';
 
   versionLine =
     lib.findFirst (line: lib.hasPrefix "version:" line) (throw "version is missing from pubspec.yaml")
@@ -54,16 +16,6 @@ let
   version = lib.trim (lib.removePrefix "version:" versionLine);
   pubspecLock = lib.importJSON ./pubspec.lock.json;
   gitHashes = lib.importJSON ./git-hashes.json;
-
-  cli = (pkgs.buildDartApplication.override { dart = flutter; }) {
-    pname = "boorusama-cli";
-    inherit version;
-    src = src + "/dev/boorusama_cli";
-    pubspecLock = lib.importJSON ./cli-pubspec.lock.json;
-    dartEntryPoints = {
-      "bin/boorusama" = "bin/boorusama.dart";
-    };
-  };
 
   i18nCli = (pkgs.buildDartApplication.override { dart = flutter; }) {
     pname = "boorusama-i18n";
@@ -175,19 +127,13 @@ flutter.buildFlutterApplication {
 
   nativeBuildInputs = with pkgs; [
     autoPatchelfHook
-    cli
     copyDesktopItems
-    git
     clang
     cmake
     ninja
     meson
     nasm
     pkg-config
-    gnumake
-    gnutar
-    which
-    zip
   ];
 
   buildInputs = with pkgs; [
@@ -298,51 +244,55 @@ flutter.buildFlutterApplication {
     runHook postConfigure
   '';
 
-  # The Dart builders use structured attrs, so only `env` reaches the builder.
   env = {
-    BOORUSAMA_USE_FVM = "false";
-    BOORUSAMA_FLUTTER = "${flutter}/bin/flutter";
-    BOORUSAMA_DART = "${workspaceDart}/bin/boorusama-dart";
-    BOORUSAMA_I18N = "${i18nCli}/bin/booru_i18n";
-    BOORUSAMA_GIT_COMMIT = gitCommit;
-    BOORUSAMA_GIT_BRANCH = gitBranch;
     DART_SUPPRESS_ANALYTICS = "true";
     FLUTTER_SUPPRESS_ANALYTICS = "true";
   };
 
+  # Mirrors the repo CLI's FOSS Linux build: codegen, then `flutter build`
+  # with the FOSS entry point and build metadata.
+  flutterBuildFlags = [
+    "--target=lib/main_foss.dart"
+    "--dart-define=GIT_COMMIT=${gitCommit}"
+    "--dart-define=GIT_BRANCH=${gitBranch}"
+    "--dart-define=IS_FOSS_BUILD=true"
+    "--dart-define=RELEASE_CHANNEL=unknown"
+  ];
+
+  preBuild = ''
+    packages="$PWD/.dart_tool/package_config.json"
+    slang="$(packagePath slang)/bin/slang.dart"
+
+    ${i18nCli}/bin/booru_i18n validate
+    (
+      cd packages/i18n
+      dart --packages="$packages" "$slang"
+      dart --packages="$packages" tools/generate_language.dart
+    )
+    (
+      cd packages/booru_clients
+      for script in generate_config generate_yaml_configs generate_registry; do
+        dart --packages="$packages" "tools/$script.dart"
+      done
+    )
+
+    flutterBuildFlags+=(
+      "--dart-define=BUILD_TIMESTAMP=$(date -u -d @${toString sourceDateEpoch} +%Y-%m-%dT%H:%M:%S.000Z)"
+    )
+  '';
+
+  # The default phase expands the structured flutterBuildFlags array as a
+  # scalar, which would drop every flag after the first.
   buildPhase = ''
     runHook preBuild
-
-    export HOME="$NIX_BUILD_TOP/home"
-    export XDG_CONFIG_HOME="$HOME/.config"
-    export XDG_CACHE_HOME="$HOME/.cache"
-    mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
-    export BOORUSAMA_ROOT="$PWD"
-    boorusama build linux \
-      --foss \
-      --release \
-      --offline \
-      --ci \
-      --output-dir "$NIX_BUILD_TOP/boorusama-artifacts"
-
+    mkdir -p build/flutter_assets/fonts
+    flutter build linux -v --split-debug-info="$debug" "''${flutterBuildFlags[@]}"
     runHook postBuild
   '';
 
-  installPhase = ''
-    runHook preInstall
-
-    artifact="$(find "$NIX_BUILD_TOP/boorusama-artifacts" -maxdepth 1 -name '*-linux-*.tar.gz' -print -quit)"
-    test -n "$artifact"
-
-    # buildFlutterApplication always declares this output on Linux.
-    mkdir -p "$debug" "$out/app/boorusama" "$out/bin"
-    tar -xzf "$artifact" -C "$out/app/boorusama"
-    ln -s "$out/app/boorusama/boorusama" "$out/bin/boorusama"
-
+  postInstall = ''
     install -Dm644 assets/icon/icon-512x512.png \
       "$out/share/icons/hicolor/512x512/apps/com.degenk.boorusama.png"
-
-    runHook postInstall
   '';
 
   meta = {
