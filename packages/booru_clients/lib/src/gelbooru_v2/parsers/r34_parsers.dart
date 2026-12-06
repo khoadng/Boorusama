@@ -198,3 +198,39 @@ Map<int, int> _extractR34ScriptScores(Document document) {
 
   return scores;
 }
+
+// Reads the tag_info the posts API adds for `fields=tag_info`.
+List<TagDto> parseR34TagsApi(Response response, Map<String, dynamic> context) {
+  final post = switch (response.data) {
+    final List posts => posts.firstOrNull,
+    final Map post => post,
+    _ => null,
+  };
+  final tagInfo = switch (post) {
+    {'tag_info': final List info} => info,
+    _ => const [],
+  };
+
+  return [
+    for (final item in tagInfo)
+      if (item case {'tag': final String name} when name.isNotEmpty)
+        TagDto(
+          id: null,
+          name: name,
+          count: switch (item['count']) {
+            final int n => n,
+            final String s => int.tryParse(s),
+            _ => null,
+          },
+          type: switch (item['type']) {
+            'tag' => 0,
+            'artist' => 1,
+            'copyright' => 3,
+            'character' => 4,
+            'metadata' => 5,
+            _ => null,
+          },
+          ambiguous: null,
+        ),
+  ];
+}

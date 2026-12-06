@@ -236,6 +236,11 @@
             parser: "parseDefaultFavoritePostsHtml"
           post:
             parser: "parseR34PostHtml"
+          tags:
+            type: api
+            endpoint: "https://api.rule34.xxx/index.php?page=dapi&s=post&q=index&json=1&fields=tag_info"
+            parser: "parseR34TagsApi"
+            user-params: {post-id: "id"}
           comments:
             type: html
             endpoint: "/index.php?page=post&s=view"
