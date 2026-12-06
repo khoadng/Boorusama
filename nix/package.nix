@@ -18,7 +18,7 @@ let
   pubspecLock = lib.importJSON ./pubspec.lock.json;
   gitHashes = lib.importJSON ./git-hashes.json;
 
-  i18nCli = (pkgs.buildDartApplication.override { dart = flutter; }) {
+  i18nCli = (pkgs.buildDartApplication.override { inherit (flutter) dart; }) {
     pname = "boorusama-i18n";
     inherit version;
     src = i18nCliSource;
@@ -72,7 +72,11 @@ let
     comment = "Browse and manage images from booru sites";
     exec = "boorusama";
     icon = "com.degenk.boorusama";
-    categories = [ "Graphics" ];
+    categories = [
+      "Graphics"
+      "Network"
+    ];
+    startupNotify = true;
     terminal = false;
   };
 in
