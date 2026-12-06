@@ -1,5 +1,4 @@
 import 'package:anchor_ui/anchor_ui.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/extensions.dart';
@@ -9,6 +8,8 @@ import 'date_query.dart';
 import 'date_query_format.dart';
 import 'date_query_labels.dart';
 import 'segmented_button.dart';
+import '../icons/icon.dart';
+import '../icons/icons.dart';
 
 /// A calendar that edits a [KurumiDateQuery]. It holds no selection of its
 /// own: every tap reports a whole new value through [onChanged], and a new
@@ -215,7 +216,7 @@ class _KurumiDateQueryPickerState extends State<KurumiDateQueryPicker> {
             IconButton(
               tooltip: labels.previous ?? material.previousPageTooltip,
               onPressed: _page > 0 ? () => _go(-1) : null,
-              icon: const Icon(Symbols.chevron_left),
+              icon: const KurumiIcon(KurumiIcons.chevronLeft),
             ),
             Expanded(
               child: Text(
@@ -229,7 +230,7 @@ class _KurumiDateQueryPickerState extends State<KurumiDateQueryPicker> {
             IconButton(
               tooltip: labels.next ?? material.nextPageTooltip,
               onPressed: _page < _pages.count - 1 ? () => _go(1) : null,
-              icon: const Icon(Symbols.chevron_right),
+              icon: const KurumiIcon(KurumiIcons.chevronRight),
             ),
           ],
         ),
@@ -722,7 +723,7 @@ class _ReadBackState extends State<_ReadBack> {
                 children: [
                   Flexible(child: text),
                   const SizedBox(width: 2),
-                  const Icon(Symbols.arrow_drop_down, size: 20),
+                  const KurumiIcon(KurumiIcons.dropdown, size: 20),
                 ],
               ),
             ),
@@ -760,7 +761,11 @@ class _ScopeItem extends StatelessWidget {
               SizedBox(
                 width: 24,
                 child: selected
-                    ? Icon(Symbols.check, size: 18, color: colorScheme.primary)
+                    ? KurumiIcon(
+                        KurumiIcons.check,
+                        size: 18,
+                        color: colorScheme.primary,
+                      )
                     : null,
               ),
               const SizedBox(width: 6),

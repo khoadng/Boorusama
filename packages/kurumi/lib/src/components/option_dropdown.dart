@@ -3,12 +3,13 @@ import 'dart:math';
 import 'package:anchor_ui/anchor_ui.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import '../foundation/platform.dart';
 import '../theme/theme.dart';
 import 'anchor.dart';
 import 'focus_ring.dart';
+import '../icons/icon.dart';
+import '../icons/icons.dart';
 
 class KurumiOptionDropDownButton<T> extends StatefulWidget {
   const KurumiOptionDropDownButton({
@@ -216,8 +217,8 @@ class _KurumiOptionDropDownButtonState<T>
                   if (widget.showArrow)
                     Padding(
                       padding: EdgeInsets.only(left: widget.arrowSpacing),
-                      child: Icon(
-                        Symbols.keyboard_arrow_down,
+                      child: KurumiIcon(
+                        KurumiIcons.chevronDown,
                         size: widget.arrowSize,
                         color: Theme.of(context).iconTheme.color,
                       ),
@@ -316,8 +317,8 @@ class _OptionDropDownItem<T> extends StatelessWidget {
                       SizedBox.square(
                         dimension: 20,
                         child: isSelected
-                            ? Icon(
-                                Symbols.check,
+                            ? KurumiIcon(
+                                KurumiIcons.check,
                                 size: 20,
                                 color: highlighted
                                     ? colorScheme.onPrimary

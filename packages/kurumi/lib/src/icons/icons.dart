@@ -19,8 +19,8 @@ abstract final class KurumiIcons {
   static const arrowDown = _Symbol(Symbols.arrow_downward);
   static const chevronLeft = _Symbol(Symbols.chevron_left);
   static const chevronRight = _Symbol(Symbols.chevron_right);
-  static const chevronUp = _Symbol(Symbols.expand_less);
-  static const chevronDown = _Symbol(Symbols.expand_more);
+  static const chevronUp = _Symbol(Symbols.keyboard_arrow_up);
+  static const chevronDown = _Symbol(Symbols.keyboard_arrow_down);
   static const dropdown = _Symbol(Symbols.arrow_drop_down);
   static const dropup = _Symbol(Symbols.arrow_drop_up);
   static const viewAll = _Symbol(Symbols.arrow_right_alt);

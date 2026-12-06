@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/boot/providers.dart';
@@ -123,35 +122,35 @@ class SideBarMenu extends ConsumerWidget {
                       ...[
                         if (viewKey != null && viewKey.isAlt)
                           SideMenuTile(
-                            icon: const Icon(Symbols.search),
+                            icon: const KurumiIcon(KurumiIcons.search),
                             title: Text(context.t.settings.search.search),
                             onTap: () {
                               goToSearchPage(ref);
                             },
                           ),
                         SideMenuTile(
-                          icon: const Icon(Symbols.favorite),
+                          icon: const KurumiIcon(KurumiIcons.favorite),
                           title: Text(context.t.sideMenu.your_bookmarks),
                           onTap: () {
                             goToBookmarkPage(ref);
                           },
                         ),
                         SideMenuTile(
-                          icon: const Icon(Symbols.list),
+                          icon: const KurumiIcon(KurumiIcons.list),
                           title: Text(context.t.sideMenu.your_blacklist),
                           onTap: () {
                             goToGlobalBlacklistedTagsPage(ref);
                           },
                         ),
                         SideMenuTile(
-                          icon: const Icon(Symbols.tag),
+                          icon: const KurumiIcon(KurumiIcons.tag),
                           title: Text(context.t.favorite_tags.title),
                           onTap: () {
                             goToFavoriteTagsPage(ref);
                           },
                         ),
                         SideMenuTile(
-                          icon: const Icon(Symbols.sim_card_download),
+                          icon: const KurumiIcon(KurumiIcons.bulkDownload),
                           title: Text(context.t.sideMenu.bulk_download),
                           onTap: () {
                             goToBulkDownloadPage(
@@ -162,7 +161,7 @@ class SideBarMenu extends ConsumerWidget {
                           },
                         ),
                         SideMenuTile(
-                          icon: const Icon(Symbols.download),
+                          icon: const KurumiIcon(KurumiIcons.download),
                           title: Text(context.t.sideMenu.download_manager),
                           onTap: () {
                             goToDownloadManagerPage(ref);
@@ -174,9 +173,9 @@ class SideBarMenu extends ConsumerWidget {
                         ),
                         if (isFossBuild)
                           SideMenuTile(
-                            icon: const Icon(
-                              Symbols.favorite,
-                              fill: 1,
+                            icon: const KurumiIcon(
+                              KurumiIcons.favorite,
+                              filled: true,
                               color: Colors.red,
                             ),
                             title: Text(context.t.donation.donate),
@@ -188,9 +187,9 @@ class SideBarMenu extends ConsumerWidget {
                             !kForcePremium &&
                             !hasPremium)
                           SideMenuTile(
-                            icon: const Icon(
-                              Symbols.favorite,
-                              fill: 1,
+                            icon: const KurumiIcon(
+                              KurumiIcons.favorite,
+                              filled: true,
                               color: Colors.red,
                             ),
                             title: Text(
@@ -203,9 +202,9 @@ class SideBarMenu extends ConsumerWidget {
                             },
                           ),
                         SideMenuTile(
-                          icon: const Icon(
-                            Symbols.question_mark,
-                            fill: 1,
+                          icon: const KurumiIcon(
+                            KurumiIcons.question,
+                            filled: true,
                           ),
                           title: Text(context.t.sideMenu.get_support),
                           onTap: () {
@@ -213,9 +212,9 @@ class SideBarMenu extends ConsumerWidget {
                           },
                         ),
                         SideMenuTile(
-                          icon: const Icon(
-                            Symbols.settings,
-                            fill: 1,
+                          icon: const KurumiIcon(
+                            KurumiIcons.settings,
+                            filled: true,
                           ),
                           title: Text(context.t.sideMenu.settings),
                           onTap: () {

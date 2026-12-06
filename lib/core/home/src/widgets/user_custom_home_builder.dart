@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../foundation/info/app_info.dart';
@@ -97,7 +96,7 @@ class _AppBar extends StatelessWidget {
             children: [
               IconButton(
                 splashRadius: 16,
-                icon: const Icon(Symbols.menu),
+                icon: const KurumiIcon(KurumiIcons.menu),
                 onPressed: () {
                   controller.openMenu();
                 },
@@ -143,10 +142,10 @@ class _AppBar extends StatelessWidget {
                     ),
                     child: Container(
                       margin: const EdgeInsets.all(4),
-                      child: const Icon(
-                        Symbols.settings,
+                      child: const KurumiIcon(
+                        KurumiIcons.settings,
                         size: 18,
-                        fill: 1,
+                        filled: true,
                       ),
                     ),
                   );

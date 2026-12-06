@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import '../icons/icon.dart';
+import '../icons/icons.dart';
 
 class KurumiDesktopSelectionTile extends StatefulWidget {
   const KurumiDesktopSelectionTile({
@@ -51,8 +52,8 @@ class _KurumiDesktopSelectionTileState
                   SizedBox(
                     width: 20,
                     child: widget.isSelected
-                        ? Icon(
-                            Symbols.check,
+                        ? KurumiIcon(
+                            KurumiIcons.check,
                             size: 20,
                             color: colorScheme.onSurface,
                           )

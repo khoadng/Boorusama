@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import 'chip.dart';
+import '../icons/icon.dart';
+import '../icons/icons.dart';
 
 class KurumiDismissibleInfoContainer extends StatefulWidget {
   const KurumiDismissibleInfoContainer({
@@ -134,8 +135,8 @@ class _KurumiDismissibleInfoContainerState
         onTap: dismiss,
         excludeSemantics: true,
         child: IconButton(
-          icon: Icon(
-            Symbols.close,
+          icon: KurumiIcon(
+            KurumiIcons.close,
             color: Theme.of(context).colorScheme.onError,
           ),
           onPressed: dismiss,

@@ -1,9 +1,10 @@
 import 'package:anchor_ui/anchor_ui.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'relative_time.dart';
 import 'anchor.dart';
+import '../icons/icon.dart';
+import '../icons/icons.dart';
 
 /// Phrases for [KurumiRelativeTimePicker]. Defaults are English; the app passes its
 /// own translations.
@@ -152,8 +153,8 @@ class KurumiRelativeTimePicker extends StatelessWidget {
           divider,
           _PresetRow(
             label: labels.pickDates,
-            trailing: Icon(
-              Symbols.chevron_right,
+            trailing: KurumiIcon(
+              KurumiIcons.chevronRight,
               size: 20,
               color: colorScheme.outline,
             ),
@@ -182,18 +183,22 @@ class _Stepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    Widget button(IconData icon, String tooltip, int delta, bool enabled) =>
-        SizedBox(
-          width: 32,
-          height: 40,
-          child: IconButton(
-            tooltip: tooltip,
-            padding: EdgeInsets.zero,
-            iconSize: 18,
-            onPressed: enabled ? () => onStep(delta) : null,
-            icon: Icon(icon),
-          ),
-        );
+    Widget button(
+      KurumiIconGlyph icon,
+      String tooltip,
+      int delta,
+      bool enabled,
+    ) => SizedBox(
+      width: 32,
+      height: 40,
+      child: IconButton(
+        tooltip: tooltip,
+        padding: EdgeInsets.zero,
+        iconSize: 18,
+        onPressed: enabled ? () => onStep(delta) : null,
+        icon: KurumiIcon(icon),
+      ),
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -204,7 +209,7 @@ class _Stepper extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           button(
-            Symbols.remove,
+            KurumiIcons.remove,
             labels.fewer,
             -1,
             amount > KurumiRelativeTime.minAmount,
@@ -222,7 +227,7 @@ class _Stepper extends StatelessWidget {
             ),
           ),
           button(
-            Symbols.add,
+            KurumiIcons.add,
             labels.more,
             1,
             amount < KurumiRelativeTime.maxAmount,
@@ -290,8 +295,8 @@ class _DropdownState<T> extends State<_Dropdown<T>> {
                           SizedBox(
                             width: 24,
                             child: key == widget.selected
-                                ? Icon(
-                                    Symbols.check,
+                                ? KurumiIcon(
+                                    KurumiIcons.check,
                                     size: 18,
                                     color: colorScheme.primary,
                                   )
@@ -335,7 +340,7 @@ class _DropdownState<T> extends State<_Dropdown<T>> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const Icon(Symbols.arrow_drop_down, size: 20),
+                  const KurumiIcon(KurumiIcons.dropdown, size: 20),
                 ],
               ),
             ),
