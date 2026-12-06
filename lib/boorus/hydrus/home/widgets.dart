@@ -17,24 +17,14 @@ class HydrusHomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return HomePageScaffold(
-      mobileMenu: [
-        SideMenuTile(
-          icon: const KurumiIcon(KurumiIcons.favorite),
-          title: Text(context.t.profile.favorites),
-          onTap: () => goToFavoritesPage(ref),
+      destinations: [
+        HomeDestination(
+          id: 'favorites',
+          icon: KurumiIcons.favorite,
+          label: (context) => context.t.profile.favorites,
+          page: (_) => const HydrusFavoritesPage(),
+          open: (_, ref) => goToFavoritesPage(ref),
         ),
-      ],
-      desktopMenuBuilder: (context, constraints) => [
-        HomeNavigationTile(
-          value: 1,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.favorite.data,
-          icon: KurumiIcons.favorite.data,
-          title: context.t.profile.favorites,
-        ),
-      ],
-      desktopViews: const [
-        HydrusFavoritesPage(),
       ],
     );
   }

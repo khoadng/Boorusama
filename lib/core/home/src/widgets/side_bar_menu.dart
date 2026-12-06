@@ -3,56 +3,44 @@ import 'dart:math';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
-import '../../../../foundation/boot/providers.dart';
-import '../../../blacklists/routes.dart';
-import '../../../bookmarks/routes.dart';
-import '../../../bulk_downloads/routes.dart';
 import '../../../configs/config/providers.dart';
 import '../../../configs/manage/widgets.dart';
-import '../../../donate/routes.dart';
-import '../../../download_manager/routes.dart';
-import '../../../premiums/providers.dart';
-import '../../../premiums/routes.dart';
-import '../../../premiums/types.dart';
-import '../../../search/search/routes.dart';
 import '../../../settings/providers.dart';
-import '../../../settings/routes.dart';
-import '../../../tags/favorites/routes.dart';
 import '../../constants.dart';
-import '../types/custom_home.dart';
+import '../types/home_destination.dart';
+import 'core_home_destinations.dart';
 import 'side_menu_tile.dart';
 
 class SideBarMenu extends ConsumerWidget {
   const SideBarMenu({
     super.key,
     this.width,
-    this.initialContent,
-    this.content,
+    this.destinations,
     this.padding,
   });
 
   final double? width;
   final EdgeInsets? padding;
-  final List<Widget>? initialContent;
-  final List<Widget>? content;
+
+  /// The booru's own entries. Null when no booru is open, which leaves only
+  /// the shared entries.
+  final List<HomeDestination>? destinations;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final position = ref.watch(
       settingsProvider.select((value) => value.booruConfigSelectorPosition),
     );
-    final viewKey = ref.watch(customHomeViewKeyProvider);
-    final hasPremium = ref.watch(hasPremiumProvider);
     final theme = Kurumi.themeOf(context);
     final colorScheme = theme.colorScheme;
     final viewPadding = MediaQuery.viewPaddingOf(context);
     final hasConfigs = ref.watch(hasBooruConfigsProvider);
-    final isFossBuild = ref.watch(isFossBuildProvider);
+    final library = ref.watch(homeLibraryDestinationsProvider);
+    final footer = ref.watch(homeFooterDestinationsProvider);
 
     return Container(
       color: colorScheme.surfaceContainerLow,
@@ -83,7 +71,7 @@ class SideBarMenu extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (initialContent != null)
+                    if (destinations != null)
                       SizedBox(
                         height: viewPadding.top,
                       )
@@ -100,135 +88,14 @@ class SideBarMenu extends ConsumerWidget {
                       const SizedBox(
                         height: 24,
                       ),
-                    if (initialContent != null)
-                      ...initialContent!.map(
-                        (e) => Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: e,
-                        ),
-                      ),
-                    if (initialContent != null)
-                      const Divider(
-                        thickness: 0.75,
-                      ),
-                    if (content != null) ...[
-                      ...content!.map(
-                        (e) => Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: e,
-                        ),
-                      ),
-                    ] else
-                      ...[
-                        if (viewKey != null && viewKey.isAlt)
-                          SideMenuTile(
-                            icon: const KurumiIcon(KurumiIcons.search),
-                            title: Text(context.t.settings.search.search),
-                            onTap: () {
-                              goToSearchPage(ref);
-                            },
-                          ),
-                        SideMenuTile(
-                          icon: const KurumiIcon(KurumiIcons.favorite),
-                          title: Text(context.t.sideMenu.your_bookmarks),
-                          onTap: () {
-                            goToBookmarkPage(ref);
-                          },
-                        ),
-                        SideMenuTile(
-                          icon: const KurumiIcon(KurumiIcons.list),
-                          title: Text(context.t.sideMenu.your_blacklist),
-                          onTap: () {
-                            goToGlobalBlacklistedTagsPage(ref);
-                          },
-                        ),
-                        SideMenuTile(
-                          icon: const KurumiIcon(KurumiIcons.tag),
-                          title: Text(context.t.favorite_tags.title),
-                          onTap: () {
-                            goToFavoriteTagsPage(ref);
-                          },
-                        ),
-                        SideMenuTile(
-                          icon: const KurumiIcon(KurumiIcons.bulkDownload),
-                          title: Text(context.t.sideMenu.bulk_download),
-                          onTap: () {
-                            goToBulkDownloadPage(
-                              context,
-                              null,
-                              ref: ref,
-                            );
-                          },
-                        ),
-                        SideMenuTile(
-                          icon: const KurumiIcon(KurumiIcons.download),
-                          title: Text(context.t.sideMenu.download_manager),
-                          onTap: () {
-                            goToDownloadManagerPage(ref);
-                          },
-                        ),
-                        const Divider(
-                          key: ValueKey('divider'),
-                          thickness: 0.75,
-                        ),
-                        if (isFossBuild)
-                          SideMenuTile(
-                            icon: const KurumiIcon(
-                              KurumiIcons.favorite,
-                              filled: true,
-                              color: Colors.red,
-                            ),
-                            title: Text(context.t.donation.donate),
-                            onTap: () {
-                              goToDonationPage(ref);
-                            },
-                          )
-                        else if (ref.watch(showPremiumFeatsProvider) &&
-                            !kForcePremium &&
-                            !hasPremium)
-                          SideMenuTile(
-                            icon: const KurumiIcon(
-                              KurumiIcons.favorite,
-                              filled: true,
-                              color: Colors.red,
-                            ),
-                            title: Text(
-                              context.t.premium.get_premium(
-                                brand: kPremiumBrandName,
-                              ),
-                            ),
-                            onTap: () {
-                              goToPremiumPage(ref);
-                            },
-                          ),
-                        SideMenuTile(
-                          icon: const KurumiIcon(
-                            KurumiIcons.question,
-                            filled: true,
-                          ),
-                          title: Text(context.t.sideMenu.get_support),
-                          onTap: () {
-                            goToSettingsPage(ref, scrollTo: 'support');
-                          },
-                        ),
-                        SideMenuTile(
-                          icon: const KurumiIcon(
-                            KurumiIcons.settings,
-                            filled: true,
-                          ),
-                          title: Text(context.t.sideMenu.settings),
-                          onTap: () {
-                            goToSettingsPage(ref);
-                          },
-                        ),
-                      ].map(
-                        (e) => Padding(
-                          padding: e.key != const ValueKey('divider')
-                              ? const EdgeInsets.symmetric(horizontal: 8)
-                              : EdgeInsets.zero,
-                          child: e,
-                        ),
-                      ),
+                    if (destinations case final destinations?
+                        when destinations.isNotEmpty) ...[
+                      for (final d in destinations) _DrawerTile(destination: d),
+                      const Divider(thickness: 0.75),
+                    ],
+                    for (final d in library) _DrawerTile(destination: d),
+                    const Divider(thickness: 0.75),
+                    for (final d in footer) _DrawerTile(destination: d),
                     SizedBox(
                       height: viewPadding.bottom + 12,
                     ),
@@ -238,6 +105,28 @@ class SideBarMenu extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DrawerTile extends ConsumerWidget {
+  const _DrawerTile({required this.destination});
+
+  final HomeDestination destination;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: SideMenuTile(
+        icon: KurumiIcon(
+          destination.icon,
+          filled: destination.filled,
+          color: destination.iconColor,
+        ),
+        title: Text(destination.label(context)),
+        onTap: () => destination.open(context, ref),
       ),
     );
   }

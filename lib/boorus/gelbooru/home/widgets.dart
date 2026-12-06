@@ -31,31 +31,15 @@ class _GelbooruHomePageState extends ConsumerState<GelbooruHomePage> {
         ?.favoritesPageBuilder;
 
     return HomePageScaffold(
-      mobileMenu: [
+      destinations: [
         if (favoritePageBuilder != null && loginDetails.hasLogin())
-          SideMenuTile(
-            icon: const KurumiIcon(
-              KurumiIcons.favorite,
-              filled: true,
-            ),
-            title: Text(context.t.profile.favorites),
-            onTap: () {
-              goToFavoritesPage(ref);
-            },
+          HomeDestination(
+            id: 'favorites',
+            icon: KurumiIcons.favorite,
+            label: (context) => context.t.profile.favorites,
+            page: (_) => const GelbooruFavoritesPage(),
+            open: (_, ref) => goToFavoritesPage(ref),
           ),
-      ],
-      desktopMenuBuilder: (context, constraints) => [
-        if (favoritePageBuilder != null && loginDetails.hasLogin())
-          HomeNavigationTile(
-            value: 1,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.favorite.data,
-            icon: KurumiIcons.favorite.data,
-            title: 'Favorites',
-          ),
-      ],
-      desktopViews: [
-        if (favoritePageBuilder != null) const GelbooruFavoritesPage(),
       ],
     );
   }

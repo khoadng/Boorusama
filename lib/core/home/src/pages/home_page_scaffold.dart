@@ -5,46 +5,27 @@ import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
-import '../../../../foundation/boot/providers.dart';
-import '../../../blacklists/widgets.dart';
-import '../../../bookmarks/widgets.dart';
 import '../../../boorus/engine/providers.dart';
-import '../../../bulk_downloads/widgets.dart';
 import '../../../cache/providers.dart';
 import '../../../configs/config/providers.dart';
 import '../../../configs/manage/widgets.dart';
-import '../../../donate/routes.dart';
-import '../../../download_manager/widgets.dart';
-import '../../../premiums/providers.dart';
-import '../../../premiums/routes.dart';
-import '../../../premiums/types.dart';
-import '../../../search/search/widgets.dart';
-import '../../../settings/routes.dart';
-import '../../../tags/favorites/widgets.dart';
 import '../../constants.dart';
 import '../controllers/home_page_controller.dart';
-import '../types/custom_home.dart';
+import '../types/home_destination.dart';
 import '../widgets/booru_scope.dart';
+import '../widgets/core_home_destinations.dart';
+import '../widgets/destination_stack.dart';
 import '../widgets/home_navigation_tile.dart';
 import '../widgets/sidebar_keyboard_listener.dart';
 
 class HomePageScaffold extends ConsumerStatefulWidget {
   const HomePageScaffold({
     super.key,
-    this.mobileMenu,
-    this.desktopMenuBuilder,
-    this.desktopViews,
+    this.destinations = const [],
   });
 
-  final List<Widget>? mobileMenu;
-
-  final List<Widget> Function(
-    BuildContext context,
-    BoxConstraints constraints,
-  )?
-  desktopMenuBuilder;
-
-  final List<Widget>? desktopViews;
+  /// The booru's own menu entries, listed before the shared ones.
+  final List<HomeDestination> destinations;
 
   @override
   ConsumerState<HomePageScaffold> createState() => _HomePageScaffoldState();
@@ -72,13 +53,9 @@ class _HomePageScaffoldState extends ConsumerState<HomePageScaffold> {
 
             return BooruScope(
               controller: controller,
-              menu: HomeSideMenu(
-                desktopMenuBuilder: widget.desktopMenuBuilder,
-              ),
-              content: HomeContent(
-                desktopViews: widget.desktopViews,
-              ),
-              mobileMenu: widget.mobileMenu ?? [],
+              menu: HomeSideMenu(destinations: widget.destinations),
+              content: HomeContent(destinations: widget.destinations),
+              destinations: widget.destinations,
               menuWidth: double.tryParse(menuWidth),
             );
           },
@@ -88,74 +65,69 @@ class _HomePageScaffoldState extends ConsumerState<HomePageScaffold> {
   }
 }
 
+const _kHomeId = '';
+
 class HomeContent extends ConsumerWidget {
   const HomeContent({
-    required this.desktopViews,
+    required this.destinations,
     super.key,
   });
 
-  final List<Widget>? desktopViews;
+  final List<HomeDestination> destinations;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = InheritedHomePageController.of(context);
-
-    final homeViewKey = ref.watch(customHomeViewKeyProvider);
-
-    final views = [
-      const CustomHomePage(),
-      ...?desktopViews,
-    ];
+    final pages = [
+      ...destinations,
+      ...ref.watch(homeLibraryDestinationsProvider),
+    ].where((d) => d.page != null).toList();
 
     return ValueListenableBuilder(
       valueListenable: controller,
-      builder: (context, value, child) => Column(
-        children: [
-          if (!context.isLargeScreen && value > 0)
-            SafeArea(
-              child: Row(
-                children: [
-                  BackButton(
-                    onPressed: () => controller.goToTab(0),
-                  ),
-                ],
+      builder: (context, selectedId, child) {
+        final selected = pages.indexWhere((d) => d.id == selectedId);
+
+        return Column(
+          children: [
+            if (!context.isLargeScreen && selected >= 0)
+              SafeArea(
+                child: Row(
+                  children: [
+                    BackButton(onPressed: controller.goHome),
+                  ],
+                ),
+              ),
+            Expanded(
+              child: DestinationStack(
+                selected: selected >= 0 ? pages[selected].id : _kHomeId,
+                pages: {
+                  _kHomeId: (_) => const CustomHomePage(),
+                  for (final d in pages) d.id: d.page!,
+                },
               ),
             ),
-          Expanded(
-            child: LazyIndexedStack(
-              index: value,
-              children: [
-                ...views,
-                ...coreDesktopViewBuilder(
-                  previousItemCount: views.length,
-                  viewKey: homeViewKey,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }
 
 class HomeSideMenu extends ConsumerWidget {
   const HomeSideMenu({
-    required this.desktopMenuBuilder,
+    required this.destinations,
     super.key,
   });
 
-  final List<Widget> Function(
-    BuildContext context,
-    BoxConstraints constraints,
-  )?
-  desktopMenuBuilder;
+  final List<HomeDestination> destinations;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Kurumi.themeOf(context);
     final colorScheme = Kurumi.themeOf(context).colorScheme;
-    final viewKey = ref.watch(customHomeViewKeyProvider);
+    final library = ref.watch(homeLibraryDestinationsProvider);
+    final footer = ref.watch(homeFooterDestinationsProvider);
 
     return context.isLargeScreen
         ? SafeArea(
@@ -187,25 +159,29 @@ class HomeSideMenu extends ConsumerWidget {
                             children: [
                               const SizedBox(height: 8),
                               HomeNavigationTile(
-                                value: 0,
+                                id: null,
                                 constraints: constraints,
-                                selectedIcon: KurumiIcons.dashboard.data,
-                                icon: KurumiIcons.dashboard.data,
+                                icon: KurumiIcons.dashboard,
                                 title: context.t.sideMenu.home,
                               ),
-                              if (desktopMenuBuilder != null)
-                                ...desktopMenuBuilder!(
-                                  context,
-                                  constraints,
+                              for (final d in destinations)
+                                HomeDestinationNavigationTile(
+                                  destination: d,
+                                  constraints: constraints,
                                 ),
-                              ...coreDesktopTabBuilder(
-                                ref,
-                                constraints,
-                                viewKey,
-                                ref.watch(hasPremiumProvider),
-                                ref.watch(showPremiumFeatsProvider),
-                                ref.watch(isFossBuildProvider),
-                              ),
+                              const Divider(),
+                              for (final d in library)
+                                HomeDestinationNavigationTile(
+                                  destination: d,
+                                  constraints: constraints,
+                                ),
+                              const Divider(),
+                              for (final d in footer)
+                                HomeDestinationNavigationTile(
+                                  destination: d,
+                                  constraints: constraints,
+                                ),
+                              const SizedBox(height: 8),
                             ],
                           ),
                         ),
@@ -235,120 +211,4 @@ class CustomHomePage extends ConsumerWidget {
             body: Center(child: Text('No home view builder found')),
           );
   }
-}
-
-const _kPlaceholderOffset = 100;
-
-int _v(int value) => _kPlaceholderOffset + value;
-
-List<Widget> coreDesktopViewBuilder({
-  required int previousItemCount,
-  required CustomHomeViewKey? viewKey,
-}) {
-  // skip previousItemCount to prevent access the wrong index
-  final totalPlaceholder =
-      _kPlaceholderOffset -
-      previousItemCount +
-      (viewKey != null && viewKey.isAlt ? 1 : 2);
-
-  final views = [
-    for (int i = 0; i < totalPlaceholder; i++) const SizedBox.shrink(),
-    if (viewKey != null && viewKey.isAlt) const SearchPage(),
-    const BookmarkPage(),
-    const BlacklistedTagPage(),
-    const FavoriteTagsPage(),
-    const BulkDownloadPage(),
-    const DownloadManagerGatewayPage(),
-  ];
-
-  return views;
-}
-
-List<Widget> coreDesktopTabBuilder(
-  WidgetRef ref,
-  BoxConstraints constraints,
-  CustomHomeViewKey? viewKey,
-  bool hasPremium,
-  bool showPremium,
-  bool isFossBuild,
-) {
-  final context = ref.context;
-  return [
-    const Divider(),
-    if (viewKey != null && viewKey.isAlt)
-      HomeNavigationTile(
-        value: _v(1),
-        constraints: constraints,
-        selectedIcon: KurumiIcons.search.data,
-        icon: KurumiIcons.search.data,
-        title: 'Search',
-      ),
-    HomeNavigationTile(
-      value: _v(2),
-      constraints: constraints,
-      selectedIcon: KurumiIcons.bookmark.data,
-      icon: KurumiIcons.bookmark.data,
-      title: context.t.sideMenu.your_bookmarks,
-    ),
-    HomeNavigationTile(
-      value: _v(3),
-      constraints: constraints,
-      selectedIcon: KurumiIcons.blacklist.data,
-      icon: KurumiIcons.blacklist.data,
-      title: context.t.sideMenu.your_blacklist,
-    ),
-    HomeNavigationTile(
-      value: _v(4),
-      constraints: constraints,
-      selectedIcon: KurumiIcons.tag.data,
-      icon: KurumiIcons.tag.data,
-      title: context.t.favorite_tags.title,
-    ),
-    HomeNavigationTile(
-      value: _v(5),
-      constraints: constraints,
-      selectedIcon: KurumiIcons.bulkDownload.data,
-      icon: KurumiIcons.bulkDownload.data,
-      title: context.t.sideMenu.bulk_download,
-    ),
-    HomeNavigationTile(
-      value: _v(6),
-      constraints: constraints,
-      selectedIcon: KurumiIcons.download.data,
-      icon: KurumiIcons.download.data,
-      title: context.t.sideMenu.download_manager,
-    ),
-    const Divider(),
-    if (isFossBuild)
-      HomeNavigationTile(
-        value: 99998,
-        constraints: constraints,
-        selectedIcon: KurumiIcons.favorite.data,
-        icon: KurumiIcons.favorite.data,
-        title: context.t.donation.donate,
-        onTap: () => goToDonationPage(ref),
-        forceFillIcon: true,
-        forceIconColor: Colors.red,
-      )
-    else if (showPremium && !kForcePremium && !hasPremium)
-      HomeNavigationTile(
-        value: 99998,
-        constraints: constraints,
-        selectedIcon: KurumiIcons.favorite.data,
-        icon: KurumiIcons.favorite.data,
-        title: context.t.premium.get_premium(brand: kPremiumBrandName),
-        onTap: () => goToPremiumPage(ref),
-        forceFillIcon: true,
-        forceIconColor: Colors.red,
-      ),
-    HomeNavigationTile(
-      value: 99999,
-      constraints: constraints,
-      selectedIcon: KurumiIcons.settings.data,
-      icon: KurumiIcons.settings.data,
-      title: context.t.sideMenu.settings,
-      onTap: () => goToSettingsPage(ref),
-    ),
-    const SizedBox(height: 8),
-  ];
 }

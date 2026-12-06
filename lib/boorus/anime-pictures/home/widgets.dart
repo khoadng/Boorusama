@@ -33,14 +33,13 @@ class _AnimePicturesHomePageState extends ConsumerState<AnimePicturesHomePage> {
         ?.favoritesPageBuilder;
 
     return HomePageScaffold(
-      mobileMenu: [
-        SideMenuTile(
-          icon: const KurumiIcon(
-            KurumiIcons.explore,
-            filled: true,
-          ),
-          title: Text(context.t.explore.top),
-          onTap: () => Navigator.of(context).push(
+      destinations: [
+        HomeDestination(
+          id: 'top',
+          icon: KurumiIcons.explore,
+          label: (context) => context.t.explore.top,
+          page: (_) => const AnimePicturesTopPage(),
+          open: (context, _) => Navigator.of(context).push(
             CupertinoPageRoute(
               builder: (_) => Scaffold(
                 appBar: AppBar(
@@ -52,39 +51,14 @@ class _AnimePicturesHomePageState extends ConsumerState<AnimePicturesHomePage> {
           ),
         ),
         if (favoritePageBuilder != null && config.passHash != null)
-          SideMenuTile(
-            icon: const KurumiIcon(
-              KurumiIcons.favorite,
-              filled: true,
+          HomeDestination(
+            id: 'favorites',
+            icon: KurumiIcons.favorite,
+            label: (context) => context.t.profile.favorites,
+            page: (_) => const AnimePicturesCurrentUserIdScope(
+              child: AnimePicturesFavoritesPage(),
             ),
-            title: Text(context.t.profile.favorites),
-            onTap: () {
-              goToFavoritesPage(ref);
-            },
-          ),
-      ],
-      desktopMenuBuilder: (context, constraints) => [
-        HomeNavigationTile(
-          value: 1,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.explore.data,
-          icon: KurumiIcons.explore.data,
-          title: context.t.explore.top,
-        ),
-        if (favoritePageBuilder != null && config.passHash != null)
-          HomeNavigationTile(
-            value: 2,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.favorite.data,
-            icon: KurumiIcons.favorite.data,
-            title: context.t.profile.favorites,
-          ),
-      ],
-      desktopViews: [
-        const AnimePicturesTopPage(),
-        if (favoritePageBuilder != null && config.passHash != null)
-          const AnimePicturesCurrentUserIdScope(
-            child: AnimePicturesFavoritesPage(),
+            open: (_, ref) => goToFavoritesPage(ref),
           ),
       ],
     );

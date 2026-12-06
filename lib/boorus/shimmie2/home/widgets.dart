@@ -31,60 +31,30 @@ class _Shimmie2HomePageState extends ConsumerState<Shimmie2HomePage> {
     final favoritePageBuilder = ref
         .watch(booruBuilderProvider(config))
         ?.favoritesPageBuilder;
+    final canFavorite = switch (ref.watch(
+      shimmie2CanFavoriteProvider(config),
+    )) {
+      AsyncData(value: true) => true,
+      _ => false,
+    };
 
     return HomePageScaffold(
-      mobileMenu: [
-        if (favoritePageBuilder != null)
-          if (ref.watch(shimmie2CanFavoriteProvider(config))
-              case AsyncData(
-                value: final canFavorite,
-              )
-              when canFavorite)
-            SideMenuTile(
-              icon: const KurumiIcon(
-                KurumiIcons.favorite,
-                filled: true,
-              ),
-              title: Text(context.t.profile.favorites),
-              onTap: () {
-                goToFavoritesPage(ref);
-              },
-            ),
-        SideMenuTile(
-          icon: const KurumiIcon(KurumiIcons.extension),
-          title: Text(context.t.shimmie2.extension.title),
-          onTap: () {
-            goToShimmie2ExtensionsPage(ref);
-          },
+      destinations: [
+        if (favoritePageBuilder != null && canFavorite)
+          HomeDestination(
+            id: 'favorites',
+            icon: KurumiIcons.favorite,
+            label: (context) => context.t.profile.favorites,
+            page: (_) => const Shimmie2FavoritesPage(),
+            open: (_, ref) => goToFavoritesPage(ref),
+          ),
+        HomeDestination(
+          id: 'extensions',
+          icon: KurumiIcons.extension,
+          label: (context) => context.t.shimmie2.extension.title,
+          page: (_) => const Shimmie2ExtensionsPage(),
+          open: (_, ref) => goToShimmie2ExtensionsPage(ref),
         ),
-      ],
-      desktopMenuBuilder: (context, constraints) => [
-        if (favoritePageBuilder != null)
-          switch (ref.watch(shimmie2CanFavoriteProvider(config))) {
-            (AsyncData() || AsyncLoading()) && final s => HomeNavigationTile(
-              value: 1,
-              constraints: constraints,
-              selectedIcon: KurumiIcons.favorite.data,
-              icon: KurumiIcons.favorite.data,
-              title: context.t.profile.favorites,
-              enabled: switch (s) {
-                AsyncData(:final value) => value,
-                _ => false,
-              },
-            ),
-            _ => const SizedBox.shrink(),
-          },
-        HomeNavigationTile(
-          value: favoritePageBuilder != null ? 2 : 1,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.extension.data,
-          icon: KurumiIcons.extension.data,
-          title: context.t.shimmie2.extension.title,
-        ),
-      ],
-      desktopViews: [
-        if (favoritePageBuilder != null) const Shimmie2FavoritesPage(),
-        const Shimmie2ExtensionsPage(),
       ],
     );
   }

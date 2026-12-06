@@ -32,14 +32,13 @@ class _MoebooruHomePageState extends ConsumerState<MoebooruHomePage> {
         ?.favoritesPageBuilder;
 
     return HomePageScaffold(
-      mobileMenu: [
-        SideMenuTile(
-          icon: const KurumiIcon(
-            KurumiIcons.explore,
-            filled: true,
-          ),
-          title: Text(context.t.explore.popular),
-          onTap: () => Navigator.of(context).push(
+      destinations: [
+        HomeDestination(
+          id: 'popular',
+          icon: KurumiIcons.explore,
+          label: (context) => context.t.explore.popular,
+          page: (_) => const MoebooruPopularPage(),
+          open: (context, _) => Navigator.of(context).push(
             CupertinoPageRoute(
               settings: const RouteSettings(name: 'popular'),
               builder: (_) => Scaffold(
@@ -51,13 +50,12 @@ class _MoebooruHomePageState extends ConsumerState<MoebooruHomePage> {
             ),
           ),
         ),
-        SideMenuTile(
-          icon: const KurumiIcon(
-            KurumiIcons.popular,
-            filled: true,
-          ),
-          title: Text(context.t.explore.hot),
-          onTap: () => Navigator.of(context).push(
+        HomeDestination(
+          id: 'hot',
+          icon: KurumiIcons.popular,
+          label: (context) => context.t.explore.hot,
+          page: (_) => const MoebooruPopularRecentPage(),
+          open: (context, _) => Navigator.of(context).push(
             CupertinoPageRoute(
               settings: const RouteSettings(name: 'hot'),
               builder: (_) => Scaffold(
@@ -69,48 +67,15 @@ class _MoebooruHomePageState extends ConsumerState<MoebooruHomePage> {
             ),
           ),
         ),
-        if (loginDetails.hasLogin()) ...[
-          SideMenuTile(
-            icon: const KurumiIcon(
-              KurumiIcons.favorite,
-              filled: true,
-            ),
-            title: Text(context.t.profile.favorites),
-            onTap: () {
-              goToFavoritesPage(ref);
-            },
+        if (favoritesPageBuilder case final builder?
+            when loginDetails.hasLogin())
+          HomeDestination(
+            id: 'favorites',
+            icon: KurumiIcons.favorite,
+            label: (context) => context.t.profile.favorites,
+            page: builder,
+            open: (_, ref) => goToFavoritesPage(ref),
           ),
-        ],
-      ],
-      desktopMenuBuilder: (context, constraints) => [
-        HomeNavigationTile(
-          value: 1,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.explore.data,
-          icon: KurumiIcons.explore.data,
-          title: 'Popular',
-        ),
-        HomeNavigationTile(
-          value: 2,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.popular.data,
-          icon: KurumiIcons.popular.data,
-          title: 'Hot',
-        ),
-        if (favoritesPageBuilder != null && loginDetails.hasLogin())
-          HomeNavigationTile(
-            value: 3,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.favorite.data,
-            icon: KurumiIcons.favorite.data,
-            title: 'Favorites',
-          ),
-      ],
-      desktopViews: [
-        const MoebooruPopularPage(),
-        const MoebooruPopularRecentPage(),
-        if (favoritesPageBuilder != null && loginDetails.hasLogin())
-          favoritesPageBuilder(context),
       ],
     );
   }

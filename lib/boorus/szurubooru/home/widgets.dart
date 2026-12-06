@@ -26,43 +26,22 @@ class SzurubooruHomePage extends ConsumerWidget {
     final loginDetails = ref.watch(szurubooruLoginDetailsProvider(config));
 
     return HomePageScaffold(
-      mobileMenu: [
-        SideMenuTile(
-          icon: const KurumiIcon(KurumiIcons.multiImage),
-          title: Text(context.t.pool.pools),
-          onTap: () => goToSzurubooruPoolPage(ref),
+      destinations: [
+        HomeDestination(
+          id: 'pools',
+          icon: KurumiIcons.album,
+          label: (context) => context.t.pool.pools,
+          page: (_) => const SzurubooruPoolPage(),
+          open: (_, ref) => goToSzurubooruPoolPage(ref),
         ),
-        if (loginDetails.hasLogin()) ...[
-          SideMenuTile(
-            icon: const KurumiIcon(KurumiIcons.favorite),
-            title: Text(context.t.profile.favorites),
-            onTap: () => goToFavoritesPage(ref),
+        if (loginDetails.hasLogin())
+          HomeDestination(
+            id: 'favorites',
+            icon: KurumiIcons.favorite,
+            label: (context) => context.t.profile.favorites,
+            page: (_) => const SzurubooruFavoritesPage(),
+            open: (_, ref) => goToFavoritesPage(ref),
           ),
-        ],
-      ],
-      desktopMenuBuilder: (context, constraints) => [
-        HomeNavigationTile(
-          value: 1,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.multiImage.data,
-          icon: KurumiIcons.multiImage.data,
-          title: context.t.pool.pools,
-        ),
-        if (loginDetails.hasLogin()) ...[
-          HomeNavigationTile(
-            value: 2,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.favorite.data,
-            icon: KurumiIcons.favorite.data,
-            title: 'Favorites',
-          ),
-        ],
-      ],
-      desktopViews: [
-        const SzurubooruPoolPage(),
-        if (loginDetails.hasLogin()) ...[
-          const SzurubooruFavoritesPage(),
-        ],
       ],
     );
   }

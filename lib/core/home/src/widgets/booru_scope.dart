@@ -12,6 +12,7 @@ import '../../../configs/manage/widgets.dart';
 import '../../../settings/providers.dart';
 import '../../constants.dart';
 import '../controllers/home_page_controller.dart';
+import '../types/home_destination.dart';
 import 'side_bar_menu.dart';
 
 const double _kDefaultMenuSize = 220;
@@ -22,7 +23,7 @@ class BooruScope extends ConsumerStatefulWidget {
     required this.controller,
     required this.menu,
     required this.content,
-    required this.mobileMenu,
+    required this.destinations,
     required this.menuWidth,
     super.key,
   });
@@ -33,7 +34,7 @@ class BooruScope extends ConsumerStatefulWidget {
 
   final double? menuWidth;
 
-  final List<Widget> mobileMenu;
+  final List<HomeDestination> destinations;
 
   @override
   ConsumerState<BooruScope> createState() => _BooruScopeState();
@@ -134,7 +135,7 @@ class _BooruScopeState extends ConsumerState<BooruScope> {
           ? SideBarMenu(
               width: 300,
               padding: EdgeInsets.zero,
-              initialContent: widget.mobileMenu,
+              destinations: widget.destinations,
             )
           : null,
       onDrawerChanged: widget.controller.syncMenuOpen,

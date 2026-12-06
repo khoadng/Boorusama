@@ -29,11 +29,13 @@ class _E621HomePageState extends ConsumerState<E621HomePage> {
     final loginDetails = ref.watch(e621LoginDetailsProvider(config));
 
     return HomePageScaffold(
-      mobileMenu: [
-        SideMenuTile(
-          icon: const KurumiIcon(KurumiIcons.explore),
-          title: Text(context.t.explore.popular),
-          onTap: () => Navigator.of(context).push(
+      destinations: [
+        HomeDestination(
+          id: 'popular',
+          icon: KurumiIcons.explore,
+          label: (context) => context.t.explore.popular,
+          page: (_) => const E621PopularPage(),
+          open: (context, _) => Navigator.of(context).push(
             CupertinoPageRoute(
               settings: const RouteSettings(name: 'popular'),
               builder: (_) => Scaffold(
@@ -45,37 +47,14 @@ class _E621HomePageState extends ConsumerState<E621HomePage> {
             ),
           ),
         ),
-        if (loginDetails.hasLogin()) ...[
-          SideMenuTile(
-            icon: const KurumiIcon(KurumiIcons.favorite),
-            title: Text(context.t.profile.favorites),
-            onTap: () => goToFavoritesPage(ref),
+        if (loginDetails.hasLogin())
+          HomeDestination(
+            id: 'favorites',
+            icon: KurumiIcons.favorite,
+            label: (context) => context.t.profile.favorites,
+            page: (_) => const E621FavoritesPage(),
+            open: (_, ref) => goToFavoritesPage(ref),
           ),
-        ],
-      ],
-      desktopMenuBuilder: (context, constraints) => [
-        HomeNavigationTile(
-          value: 1,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.explore.data,
-          icon: KurumiIcons.explore.data,
-          title: context.t.explore.popular,
-        ),
-        if (loginDetails.hasLogin()) ...[
-          HomeNavigationTile(
-            value: 2,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.favorite.data,
-            icon: KurumiIcons.favorite.data,
-            title: context.t.profile.favorites,
-          ),
-        ],
-      ],
-      desktopViews: [
-        const E621PopularPage(),
-        if (loginDetails.hasLogin()) ...[
-          const E621FavoritesPage(),
-        ],
       ],
     );
   }

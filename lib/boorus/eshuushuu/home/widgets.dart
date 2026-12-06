@@ -29,55 +29,31 @@ class EshuushuuHomePage extends ConsumerWidget {
     final isLoggedIn = loginDetails.hasLogin() && userId != null;
 
     return HomePageScaffold(
-      mobileMenu: [
-        if (isLoggedIn)
-          SideMenuTile(
-            icon: const KurumiIcon(KurumiIcons.profile),
-            title: Text(context.t.profile.profile),
-            onTap: () => goToEshuushuuUserDetailsPage(
+      destinations: [
+        if (isLoggedIn) ...[
+          HomeDestination(
+            id: 'profile',
+            icon: KurumiIcons.profile,
+            label: (context) => context.t.profile.profile,
+            page: (_) => EshuushuuUserDetailsPage(
+              userId: userId,
+              username: config.login,
+            ),
+            open: (_, ref) => goToEshuushuuUserDetailsPage(
               ref,
               userId: userId,
               username: config.login,
             ),
           ),
-        if (favoritePageBuilder != null && isLoggedIn)
-          SideMenuTile(
-            icon: const KurumiIcon(
-              KurumiIcons.favorite,
-              filled: true,
+          if (favoritePageBuilder != null)
+            HomeDestination(
+              id: 'favorites',
+              icon: KurumiIcons.favorite,
+              label: (context) => context.t.profile.favorites,
+              page: (_) => const EshuushuuFavoritesPage(),
+              open: (_, ref) => goToFavoritesPage(ref),
             ),
-            title: Text(context.t.profile.favorites),
-            onTap: () {
-              goToFavoritesPage(ref);
-            },
-          ),
-      ],
-      desktopMenuBuilder: (context, constraints) => [
-        if (isLoggedIn)
-          HomeNavigationTile(
-            value: 1,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.profile.data,
-            icon: KurumiIcons.profile.data,
-            title: context.t.profile.profile,
-          ),
-        if (favoritePageBuilder != null && isLoggedIn)
-          HomeNavigationTile(
-            value: 2,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.favorite.data,
-            icon: KurumiIcons.favorite.data,
-            title: context.t.profile.favorites,
-          ),
-      ],
-      desktopViews: [
-        if (isLoggedIn)
-          EshuushuuUserDetailsPage(
-            userId: userId,
-            username: config.login,
-          ),
-        if (favoritePageBuilder != null && isLoggedIn)
-          const EshuushuuFavoritesPage(),
+        ],
       ],
     );
   }

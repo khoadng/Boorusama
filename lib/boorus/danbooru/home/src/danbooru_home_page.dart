@@ -58,201 +58,75 @@ class _DanbooruHomePageContent extends ConsumerWidget {
         );
 
     return HomePageScaffold(
-      mobileMenu: [
-        if (loginDetails.hasLogin() && userId != null)
-          SideMenuTile(
-            icon: _Icon(
-              KurumiIcons.profile.data,
-            ),
-            title: Text(context.t.profile.profile),
-            onTap: () {
-              goToProfilePage(ref);
-            },
-          ),
-        SideMenuTile(
-          icon: _Icon(
-            KurumiIcons.explore.data,
-          ),
-          title: Text(context.t.explore.explore),
-          onTap: () => goToExplorePage(ref),
+      destinations: [
+        HomeDestination(
+          id: 'explore',
+          icon: KurumiIcons.explore,
+          label: (context) => context.t.explore.explore,
+          page: (_) => const DanbooruExplorePageDesktop(),
+          open: (_, ref) => goToExplorePage(ref),
         ),
-        SideMenuTile(
-          icon: _Icon(
-            KurumiIcons.album.data,
-          ),
-          title: Text(context.t.pool.pools),
-          onTap: () {
-            goToPoolPage(ref);
-          },
+        HomeDestination(
+          id: 'pools',
+          icon: KurumiIcons.album,
+          label: (context) => context.t.pool.pools,
+          page: (_) => const DanbooruPoolPage(),
+          open: (_, ref) => goToPoolPage(ref),
         ),
-        SideMenuTile(
-          icon: _Icon(
-            KurumiIcons.forum.data,
-          ),
-          title: Text(context.t.forum.forum),
-          onTap: () {
-            goToForumPage(ref);
-          },
+        HomeDestination(
+          id: 'forum',
+          icon: KurumiIcons.forum,
+          label: (context) => context.t.forum.forum,
+          page: (_) => const DanbooruForumPage(),
+          open: (_, ref) => goToForumPage(ref),
         ),
-        SideMenuTile(
-          icon: _Icon(
-            KurumiIcons.search.data,
-          ),
-          title: Text(context.t.artists.title),
-          onTap: () {
-            goToArtistSearchPage(ref);
-          },
-        ),
-        if (loginDetails.hasLogin()) ...[
-          SideMenuTile(
-            icon: _Icon(
-              KurumiIcons.favorite.data,
-            ),
-            title: Text(context.t.profile.favorites),
-            onTap: () {
-              goToFavoritesPage(ref);
-            },
-          ),
-          SideMenuTile(
-            icon: _Icon(
-              KurumiIcons.favoriteGroups.data,
-            ),
-            title: Text(context.t.favorite_groups.favorite_groups),
-            onTap: () {
-              goToFavoriteGroupPage(ref);
-            },
-          ),
-          SideMenuTile(
-            icon: _Icon(
-              KurumiIcons.search.data,
-            ),
-            title: Text(context.t.saved_search.saved_search),
-            onTap: () {
-              goToSavedSearchPage(ref);
-            },
-          ),
-          SideMenuTile(
-            icon: _Icon(
-              KurumiIcons.tag.data,
-            ),
-            title: Text(
-              context.t.blacklisted_tags.blacklisted_tags,
-            ),
-            onTap: () {
-              goToBlacklistedTagPage(ref);
-            },
-          ),
-        ],
-      ],
-      desktopMenuBuilder: (context, constraints) => [
-        HomeNavigationTile(
-          value: 1,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.explore.data,
-          icon: KurumiIcons.explore.data,
-          title: context.t.explore.explore,
-        ),
-        HomeNavigationTile(
-          value: 2,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.album.data,
-          icon: KurumiIcons.album.data,
-          title: context.t.pool.pools,
-        ),
-        HomeNavigationTile(
-          value: 3,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.forum.data,
-          icon: KurumiIcons.forum.data,
-          title: context.t.forum.forum,
-        ),
-        HomeNavigationTile(
-          value: 4,
-          constraints: constraints,
-          selectedIcon: KurumiIcons.search.data,
-          icon: KurumiIcons.search.data,
-          title: context.t.artists.title,
+        HomeDestination(
+          id: 'artists',
+          icon: KurumiIcons.search,
+          label: (context) => context.t.artists.title,
+          page: (_) => const DanbooruArtistSearchPage(),
+          open: (_, ref) => goToArtistSearchPage(ref),
         ),
         if (loginDetails.hasLogin()) ...[
           if (userId != null)
-            HomeNavigationTile(
-              value: 5,
-              constraints: constraints,
-              selectedIcon: KurumiIcons.profile.data,
-              icon: KurumiIcons.profile.data,
-              title: context.t.profile.profile,
+            HomeDestination(
+              id: 'profile',
+              icon: KurumiIcons.profile,
+              label: (context) => context.t.profile.profile,
+              page: (_) => const DanbooruProfilePage(hasAppBar: false),
+              open: (_, ref) => goToProfilePage(ref),
             ),
-          HomeNavigationTile(
-            value: 6,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.favorite.data,
-            icon: KurumiIcons.favorite.data,
-            title: context.t.profile.favorites,
+
+          HomeDestination(
+            id: 'favorites',
+            icon: KurumiIcons.favorite,
+            label: (context) => context.t.profile.favorites,
+            page: (_) => const DanbooruFavoritesPage(),
+            open: (_, ref) => goToFavoritesPage(ref),
           ),
-          HomeNavigationTile(
-            value: 7,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.favoriteGroups.data,
-            icon: KurumiIcons.favoriteGroups.data,
-            title: context.t.favorite_groups.favorite_groups,
+          HomeDestination(
+            id: 'favorite_groups',
+            icon: KurumiIcons.favoriteGroups,
+            label: (context) => context.t.favorite_groups.favorite_groups,
+            page: (_) => const FavoriteGroupsPage(),
+            open: (_, ref) => goToFavoriteGroupPage(ref),
           ),
-          HomeNavigationTile(
-            value: 8,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.savedSearch.data,
-            icon: KurumiIcons.savedSearch.data,
-            title: context.t.saved_search.saved_search,
+          HomeDestination(
+            id: 'saved_search',
+            icon: KurumiIcons.savedSearch,
+            label: (context) => context.t.saved_search.saved_search,
+            page: (_) => const SavedSearchFeedPage(),
+            open: (_, ref) => goToSavedSearchPage(ref),
           ),
-          HomeNavigationTile(
-            value: 9,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.tag.data,
-            icon: KurumiIcons.tag.data,
-            title: context.t.blacklisted_tags.blacklisted_tags,
+          HomeDestination(
+            id: 'blacklisted_tags',
+            icon: KurumiIcons.tag,
+            label: (context) => context.t.blacklisted_tags.blacklisted_tags,
+            page: (_) => const DanbooruBlacklistedTagsPage(),
+            open: (_, ref) => goToBlacklistedTagPage(ref),
           ),
         ],
       ],
-      desktopViews: [
-        // 1
-        const DanbooruExplorePageDesktop(),
-        // 2
-        const DanbooruPoolPage(),
-        // 3
-        const DanbooruForumPage(),
-        // 4
-        const DanbooruArtistSearchPage(),
-        if (loginDetails.hasLogin()) ...[
-          if (userId != null)
-            // 5
-            const DanbooruProfilePage(
-              hasAppBar: false,
-            ),
-          // 6
-          const DanbooruFavoritesPage(),
-          // 7
-          const FavoriteGroupsPage(),
-          // 8
-          const SavedSearchFeedPage(),
-          // 9
-          const DanbooruBlacklistedTagsPage(),
-        ],
-      ],
-    );
-  }
-}
-
-class _Icon extends StatelessWidget {
-  const _Icon(
-    this.icon,
-  );
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Icon(
-      icon,
-      fill: Kurumi.themeOf(context).brightness.isLight ? 0 : 1,
     );
   }
 }

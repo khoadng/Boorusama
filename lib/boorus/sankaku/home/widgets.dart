@@ -16,30 +16,18 @@ class SankakuHomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watchConfigAuth;
-    final login = config.login;
 
     return HomePageScaffold(
-      mobileMenu: [
-        if (login != null)
-          SideMenuTile(
-            icon: const KurumiIcon(KurumiIcons.favorite),
-            title: Text(context.t.profile.favorites),
-            onTap: () {
-              goToFavoritesPage(ref);
-            },
+      destinations: [
+        if (config.login != null)
+          HomeDestination(
+            id: 'favorites',
+            icon: KurumiIcons.favorite,
+            label: (context) => context.t.profile.favorites,
+            page: (_) => const SankakuFavoritesPage(),
+            open: (_, ref) => goToFavoritesPage(ref),
           ),
       ],
-      desktopMenuBuilder: (context, constraints) => [
-        if (login != null)
-          HomeNavigationTile(
-            value: 1,
-            constraints: constraints,
-            selectedIcon: KurumiIcons.favorite.data,
-            icon: KurumiIcons.favorite.data,
-            title: 'Favorites',
-          ),
-      ],
-      desktopViews: [if (login != null) const SankakuFavoritesPage()],
     );
   }
 }

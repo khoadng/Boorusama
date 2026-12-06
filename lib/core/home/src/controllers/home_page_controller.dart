@@ -3,10 +3,12 @@ import 'package:kurumi/material.dart';
 
 typedef HomePageControllerOpenHandler = void Function(bool open);
 
-class HomePageController extends ValueNotifier<int> {
+/// Holds the id of the destination shown in the home content area, or null
+/// for the home feed itself.
+class HomePageController extends ValueNotifier<String?> {
   HomePageController({
     required this.scaffoldKey,
-  }) : super(0) {
+  }) : super(null) {
     _isMenuOpen = scaffoldKey.currentState?.isDrawerOpen ?? false;
   }
 
@@ -16,8 +18,12 @@ class HomePageController extends ValueNotifier<int> {
 
   var _isMenuOpen = false;
 
-  void goToTab(int index) {
-    value = index;
+  void goToDestination(String id) {
+    value = id;
+  }
+
+  void goHome() {
+    value = null;
   }
 
   void addHandler(HomePageControllerOpenHandler handler) {
