@@ -4,21 +4,21 @@
       "dependency": "transitive",
       "description": {
         "name": "_fe_analyzer_shared",
-        "sha256": "a49d6cf99e8d8e7a8e93668d09ced0bbdb954d0b4fccc2f5f9241c6b87fad95c",
+        "sha256": "fdcd9f70f9eb80df3bc5ed0fa67280df2595fd481948df8a9ab082e6a40ad04b",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "99.0.0"
+      "version": "108.0.0"
     },
     "analyzer": {
       "dependency": "transitive",
       "description": {
         "name": "analyzer",
-        "sha256": "663efa951fb8a45e06f491223a604c93820598f20e6a99c25617a1576065e8b7",
+        "sha256": "a51c769bff3b6dfbe9d60199b8606d808290702a296bef0c26a4ca391d414e46",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "12.1.0"
+      "version": "14.4.0"
     },
     "anchor": {
       "dependency": "transitive",
@@ -33,11 +33,12 @@
     "anchor_ui": {
       "dependency": "direct main",
       "description": {
-        "name": "anchor_ui",
-        "sha256": "cb59e3038279381c1956f739582da1ba0f3781de908b121dcab3248f41839f8b",
-        "url": "https://pub.dev"
+        "path": "packages/anchor_ui",
+        "ref": "b0aa8ab57094c1a1d8fa368b11da690b409b7824",
+        "resolved-ref": "b0aa8ab57094c1a1d8fa368b11da690b409b7824",
+        "url": "https://github.com/khoadng/anchor.git"
       },
-      "source": "hosted",
+      "source": "git",
       "version": "0.0.9"
     },
     "android_file_picker": {
@@ -64,11 +65,11 @@
       "dependency": "direct main",
       "description": {
         "name": "archive",
-        "sha256": "6c5bcd986e06b94e3c40244af471750840a3d2341d1f9763a1100a14add517b4",
+        "sha256": "2fda90592c0afd219c5e285618a98da835cd10df38372666093d25dfe457a2d0",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "4.3.0"
+      "version": "4.7.1"
     },
     "args": {
       "dependency": "transitive",
@@ -104,8 +105,8 @@
       "dependency": "direct main",
       "description": {
         "path": ".",
-        "ref": "fd67fff9ee4ad4cdf415dc3285289cad9289cefe",
-        "resolved-ref": "fd67fff9ee4ad4cdf415dc3285289cad9289cefe",
+        "ref": "76d516e098a7c91462bdede1c726be81a7f1a4ab",
+        "resolved-ref": "76d516e098a7c91462bdede1c726be81a7f1a4ab",
         "url": "https://github.com/khoadng/background_downloader.git"
       },
       "source": "git",
@@ -185,11 +186,11 @@
       "dependency": "transitive",
       "description": {
         "name": "build",
-        "sha256": "45d14a0fb23e018d8287c32fc98d726ce466b231928ed9b9200f29bd3ccd39ae",
+        "sha256": "8a5c5761af8e31748bba3c82f68925ace40f3225c3eea25be9beb57eca7cd7a8",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "4.0.7"
+      "version": "4.0.11"
     },
     "build_config": {
       "dependency": "transitive",
@@ -215,11 +216,11 @@
       "dependency": "direct dev",
       "description": {
         "name": "build_runner",
-        "sha256": "5367e521935b102bdf1e735d2aab461e36b2edca6517662d088dd04cc39f8d16",
+        "sha256": "6feadd32d90a68253c1f7b4fcff76adb4b41ad32a53f8bad835dc65f01ac9dc5",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "2.15.1"
+      "version": "2.16.2"
     },
     "built_collection": {
       "dependency": "transitive",
@@ -295,11 +296,11 @@
       "dependency": "transitive",
       "description": {
         "name": "code_assets",
-        "sha256": "bf394f466ba9205f1812a0433b392d6af280f155f56651eda7c18cc32ed493b8",
+        "sha256": "1ef22a0be3af9370bd9481ac76db114db92bfe75d5ca2b2d7bc911764478a4d9",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "1.2.1"
+      "version": "2.2.0"
     },
     "collection": {
       "dependency": "direct main",
@@ -330,17 +331,6 @@
       },
       "source": "hosted",
       "version": "2.1.0"
-    },
-    "context_menus": {
-      "dependency": "direct main",
-      "description": {
-        "path": ".",
-        "ref": "3e46518ea7823aebae8838754c21353bd2d44189",
-        "resolved-ref": "3e46518ea7823aebae8838754c21353bd2d44189",
-        "url": "https://github.com/khoadng/flutter-context-menu.git"
-      },
-      "source": "git",
-      "version": "2.0.0+1"
     },
     "convert": {
       "dependency": "transitive",
@@ -416,11 +406,11 @@
       "dependency": "transitive",
       "description": {
         "name": "cupertino_http",
-        "sha256": "d57188b07349a373bec9a78997a80c00e1de08dab0fe454b3f86c84661ac457c",
+        "sha256": "997b9464b0c165bf56620b4a74c4bd74f496c7445400e72b751501e7404da1bf",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "3.1.0"
+      "version": "3.2.0"
     },
     "cupertino_ui": {
       "dependency": "direct main",
@@ -436,11 +426,11 @@
       "dependency": "transitive",
       "description": {
         "name": "dart_style",
-        "sha256": "a4c1ccfee44c7e75ed80484071a5c142a385345e658fd8bd7c4b5c97e7198f98",
+        "sha256": "a0e4f65339b31eb6a9e6a12e14b4682a48d46fbc54a82f4a702396fbdbac63a7",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "3.1.8"
+      "version": "3.1.14"
     },
     "dbus": {
       "dependency": "transitive",
@@ -485,11 +475,12 @@
     "dio_http2_adapter": {
       "dependency": "direct main",
       "description": {
-        "name": "dio_http2_adapter",
-        "sha256": "92c9dd3c3a80bf50f8ac3cde5751a02b63b9149eb9084dd5c0aede286ad10269",
-        "url": "https://pub.dev"
+        "path": "plugins/http2_adapter",
+        "ref": "c3a4abb882ac0344e6e96c4dc84687eac0276241",
+        "resolved-ref": "c3a4abb882ac0344e6e96c4dc84687eac0276241",
+        "url": "https://github.com/khoadng/dio.git"
       },
-      "source": "hosted",
+      "source": "git",
       "version": "2.9.0"
     },
     "dio_web_adapter": {
@@ -680,14 +671,15 @@
       "version": "0.0.0"
     },
     "flutter_anchor": {
-      "dependency": "transitive",
+      "dependency": "direct overridden",
       "description": {
-        "name": "flutter_anchor",
-        "sha256": "cd620fe71911dbe8616bb657828b60830c4a4f806a682a8ff437c83bd90a73d6",
-        "url": "https://pub.dev"
+        "path": "packages/flutter_anchor",
+        "ref": "b0aa8ab57094c1a1d8fa368b11da690b409b7824",
+        "resolved-ref": "b0aa8ab57094c1a1d8fa368b11da690b409b7824",
+        "url": "https://github.com/khoadng/anchor.git"
       },
-      "source": "hosted",
-      "version": "0.0.13"
+      "source": "git",
+      "version": "0.0.14"
     },
     "flutter_displaymode": {
       "dependency": "direct main",
@@ -734,11 +726,11 @@
       "dependency": "transitive",
       "description": {
         "name": "flutter_libavif",
-        "sha256": "94954d197390dda27afced5a6c4d6e8e38f5e23bc1aeca19003237d32d40a757",
+        "sha256": "2072d32446aa203801817c655412f92af9553b75a871be7eb1837bc8756be7f8",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "0.1.1"
+      "version": "0.2.0-dev.1"
     },
     "flutter_lints": {
       "dependency": "direct dev",
@@ -943,12 +935,12 @@
       "dependency": "direct main",
       "description": {
         "path": ".",
-        "ref": "7ec7d111a8494ffec3bce7df22cf157e96a203f8",
-        "resolved-ref": "7ec7d111a8494ffec3bce7df22cf157e96a203f8",
+        "ref": "4fa14a3181a27c934cc4c2298c6d891aff463ee5",
+        "resolved-ref": "4fa14a3181a27c934cc4c2298c6d891aff463ee5",
         "url": "https://github.com/khoadng/fvp.git"
       },
       "source": "git",
-      "version": "0.37.3+boorusama.1"
+      "version": "0.37.3+boorusama.2"
     },
     "gal": {
       "dependency": "direct main",
@@ -1125,11 +1117,11 @@
       "dependency": "direct dev",
       "description": {
         "name": "hive_ce_generator",
-        "sha256": "69800cb5e9bde43d457d24d38c20f458cf95b122c25ba04cfe9519578f31548d",
+        "sha256": "4b377a9e7323f2f9933d652ec6face3352b81a0decf6401e29912950e01ea34e",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "1.11.2"
+      "version": "1.12.0"
     },
     "hooks": {
       "dependency": "transitive",
@@ -1162,14 +1154,15 @@
       "version": "1.6.0"
     },
     "http2": {
-      "dependency": "transitive",
+      "dependency": "direct overridden",
       "description": {
-        "name": "http2",
-        "sha256": "382d3aefc5bd6dc68c6b892d7664f29b5beb3251611ae946a98d35158a82bbfa",
-        "url": "https://pub.dev"
+        "path": "pkgs/http2",
+        "ref": "852f8ecf461c2ac8df627b6ae78a8ec5bf60d94a",
+        "resolved-ref": "852f8ecf461c2ac8df627b6ae78a8ec5bf60d94a",
+        "url": "https://github.com/khoadng/http.git"
       },
-      "source": "hosted",
-      "version": "2.3.1"
+      "source": "git",
+      "version": "3.2.0-wip"
     },
     "http_client_helper": {
       "dependency": "transitive",
@@ -1362,15 +1355,14 @@
       "version": "3.0.2"
     },
     "libavif": {
-      "dependency": "direct overridden",
+      "dependency": "transitive",
       "description": {
-        "path": "packages/libavif",
-        "ref": "0f286d670be82c32272b4c51cc3fc1672127cb9a",
-        "resolved-ref": "0f286d670be82c32272b4c51cc3fc1672127cb9a",
-        "url": "https://github.com/dartgfx/libavif.git"
+        "name": "libavif",
+        "sha256": "2ac27db1cf2b2b872efb4d08b386ae794682d4440a2573286d208aeb6b2bf24d",
+        "url": "https://pub.dev"
       },
-      "source": "git",
-      "version": "0.1.1"
+      "source": "hosted",
+      "version": "0.2.0-dev.1"
     },
     "lints": {
       "dependency": "transitive",
@@ -1391,6 +1383,16 @@
       },
       "source": "hosted",
       "version": "1.0.2"
+    },
+    "listen": {
+      "dependency": "transitive",
+      "description": {
+        "name": "listen",
+        "sha256": "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2",
+        "url": "https://pub.dev"
+      },
+      "source": "hosted",
+      "version": "1.0.1"
     },
     "local_auth": {
       "dependency": "direct main",
@@ -1652,6 +1654,16 @@
       "source": "hosted",
       "version": "2.0.5"
     },
+    "nasm": {
+      "dependency": "transitive",
+      "description": {
+        "name": "nasm",
+        "sha256": "23af503277e41b09af645625697abdfdec0dec55f4ce033b1d78d145addd8c84",
+        "url": "https://pub.dev"
+      },
+      "source": "hosted",
+      "version": "0.1.0-dev.1"
+    },
     "native_dio_adapter": {
       "dependency": "direct main",
       "description": {
@@ -1666,22 +1678,21 @@
       "dependency": "transitive",
       "description": {
         "name": "native_toolchain_c",
-        "sha256": "a1c26117c48cebe5677b0cf0e33a980a79a7c5577effc86f52e5a0d309cdcb60",
+        "sha256": "120b6fc66acd8a5ddeaeb1e59b78836bb3ec9919bd9d9dfb1e2401985710c2c0",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "0.19.3"
+      "version": "0.19.6"
     },
-    "native_toolchain_rust": {
-      "dependency": "direct overridden",
+    "native_toolchain_c_plus": {
+      "dependency": "transitive",
       "description": {
-        "path": "native_toolchain_rust",
-        "ref": "fca16906b7f3ea0668a650387f367153d35f896f",
-        "resolved-ref": "fca16906b7f3ea0668a650387f367153d35f896f",
-        "url": "https://github.com/khoadng/native_toolchain_rust.git"
+        "name": "native_toolchain_c_plus",
+        "sha256": "ed2c35c2d769dbbe11cfcfc5128f0b424773644c9eab988be77e2aa0b55602d6",
+        "url": "https://pub.dev"
       },
-      "source": "git",
-      "version": "1.0.4+0"
+      "source": "hosted",
+      "version": "0.19.5+plus.1"
     },
     "nm": {
       "dependency": "transitive",
@@ -1717,11 +1728,11 @@
       "dependency": "transitive",
       "description": {
         "name": "objective_c",
-        "sha256": "b7fb95a6d9a4f009edd63dc5ac69f07420b23a16161c6dd8660290b59c602e8e",
+        "sha256": "c965d264fd4b0b4dd402dce9d049b70656bf98d3ca108b9bc55d2544ceadbe5e",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "9.5.0"
+      "version": "9.6.4"
     },
     "oktoast": {
       "dependency": "direct main",
@@ -1962,6 +1973,16 @@
       },
       "source": "hosted",
       "version": "6.5.2"
+    },
+    "process": {
+      "dependency": "transitive",
+      "description": {
+        "name": "process",
+        "sha256": "4242ba3508d37e01808bdf71ad1d5bb93a8d671bf2e7450e6b1b353fb0808891",
+        "url": "https://pub.dev"
+      },
+      "source": "hosted",
+      "version": "5.0.6"
     },
     "pub_semver": {
       "dependency": "transitive",
@@ -2381,16 +2402,6 @@
       "source": "hosted",
       "version": "4.2.4"
     },
-    "source_helper": {
-      "dependency": "transitive",
-      "description": {
-        "name": "source_helper",
-        "sha256": "5e6f216fdf6376c9f3852381ae037499797a3385377d388b011dac98d303c67c",
-        "url": "https://pub.dev"
-      },
-      "source": "hosted",
-      "version": "1.3.13"
-    },
     "source_map_stack_trace": {
       "dependency": "transitive",
       "description": {
@@ -2505,31 +2516,31 @@
       "dependency": "direct dev",
       "description": {
         "name": "test",
-        "sha256": "ca578dc12bb8b2f40b67b7d3bd2fac4f31c01a6ff7130a14e2597b919934507f",
+        "sha256": "de5d145b0afff7921e5e788a880f52d7e5f3ae24068a202f6fd3b58e4ba26323",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "1.31.1"
+      "version": "1.32.0"
     },
     "test_api": {
       "dependency": "transitive",
       "description": {
         "name": "test_api",
-        "sha256": "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11",
+        "sha256": "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "0.7.12"
+      "version": "0.7.14"
     },
     "test_core": {
       "dependency": "transitive",
       "description": {
         "name": "test_core",
-        "sha256": "d2e98ec12998368dc59ddd47ab709f2cd55acd6b66dc7db764455a44082f4bc5",
+        "sha256": "80f3fb49087454e07e7e07c67578cfdd156c8c3a5227d8b3f47c7b2d019c2e93",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "0.6.18"
+      "version": "0.6.20"
     },
     "timeago": {
       "dependency": "direct main",
@@ -2560,16 +2571,6 @@
       },
       "source": "hosted",
       "version": "2.0.1"
-    },
-    "toml": {
-      "dependency": "transitive",
-      "description": {
-        "name": "toml",
-        "sha256": "35a35f782228656a2af31e8c73d1353cc4ef3d683fd68af1111b44631879c05e",
-        "url": "https://pub.dev"
-      },
-      "source": "hosted",
-      "version": "0.18.0"
     },
     "typed_data": {
       "dependency": "transitive",
@@ -2735,11 +2736,11 @@
       "dependency": "transitive",
       "description": {
         "name": "vector_math",
-        "sha256": "f36f9f3be64c6198714492bb455c11056e33e2f85d9a0b676a48301e44fdcf47",
+        "sha256": "fa49e1674cb84acb900141714e6c6e1f9ae099827c24d141430ff6819db4e1bc",
         "url": "https://pub.dev"
       },
       "source": "hosted",
-      "version": "2.4.2"
+      "version": "2.4.4"
     },
     "video_player": {
       "dependency": "direct main",
@@ -2915,6 +2916,16 @@
       "source": "hosted",
       "version": "2.15.1"
     },
+    "webview_flutter_windows": {
+      "dependency": "direct main",
+      "description": {
+        "name": "webview_flutter_windows",
+        "sha256": "5e1222be978b408b7f4297eec7ff6048000de92f29dbb6cbd04155c11d53677c",
+        "url": "https://pub.dev"
+      },
+      "source": "hosted",
+      "version": "1.2.0"
+    },
     "webview_flutter_wkwebview": {
       "dependency": "direct main",
       "description": {
@@ -2944,6 +2955,16 @@
       },
       "source": "hosted",
       "version": "3.0.3"
+    },
+    "win_http": {
+      "dependency": "direct main",
+      "description": {
+        "name": "win_http",
+        "sha256": "ebc4d37e2c0e6800cc200e40d289d3bac22fc17d40fce3ae7909d49a20da77bc",
+        "url": "https://pub.dev"
+      },
+      "source": "hosted",
+      "version": "0.2.2"
     },
     "window_manager": {
       "dependency": "direct main",
@@ -3007,7 +3028,7 @@
     }
   },
   "sdks": {
-    "dart": ">=3.13.0 <4.0.0",
-    "flutter": ">=3.47.0 <4.0.0"
+    "dart": ">=3.14.0 <4.0.0",
+    "flutter": ">=3.50.0 <4.0.0"
   }
 }

@@ -63,7 +63,12 @@ let
       ''
         package_config="$NIX_BUILD_TOP/package_config.json"
         hooks_runner="$NIX_BUILD_TOP/hooks_runner"
-        flutter_tools="$NIX_BUILD_TOP/flutter_tools"
+        # The app-jit training run needs a writable SDK root, like nixpkgs'
+        # own flutter-tools build.
+        export FLUTTER_ROOT="$NIX_BUILD_TOP/flutter"
+        flutter_tools="$FLUTTER_ROOT/packages/flutter_tools"
+        mkdir -p "$FLUTTER_ROOT/bin/cache" "$FLUTTER_ROOT/packages"
+        ln -s ${flutterRoot}/bin/cache/dart-sdk "$FLUTTER_ROOT/bin/cache/dart-sdk"
         cp ${flutterRoot}/packages/flutter_tools/.dart_tool/package_config.json "$package_config"
         cp -RL ${flutterRoot}/packages/flutter_tools "$flutter_tools"
         chmod -R u+w "$flutter_tools"
@@ -84,11 +89,15 @@ let
         substituteInPlace "$flutter_tools/lib/src/flutter_cache.dart" \
           --replace-fail "registerArtifact(FlutterEngineStamp(this, logger));" ""
 
+        # Nixpkgs records flutter_tools' workspace sub-packages with absolute
+        # paths from its own build sandbox; point them at the copied sources.
         jq \
           --arg hooksRunner "file://$hooks_runner/." \
           --arg flutterTools "file://$flutter_tools" \
           '(.packages[] | select(.name == "hooks_runner") | .rootUri) = $hooksRunner
-           | (.packages[] | select(.name == "flutter_tools") | .rootUri) = $flutterTools' \
+           | (.packages[] | select(.name == "flutter_tools") | .rootUri) = $flutterTools
+           | (.packages[] | select(.rootUri | startswith("file:///build/source/packages/flutter_tools/")) | .rootUri)
+               |= ($flutterTools + ltrimstr("file:///build/source/packages/flutter_tools"))' \
           "$package_config" > "$package_config.tmp"
         mv "$package_config.tmp" "$package_config"
 
@@ -121,29 +130,6 @@ let
   version = lib.trim (lib.removePrefix "version:" versionLine);
   pubspecLock = lib.importJSON ./pubspec.lock.json;
   gitHashes = lib.importJSON ./git-hashes.json;
-  cargoHashes = lib.importJSON ./cargo-hashes.json;
-  libavifDependency = pubspecLock.packages.libavif;
-  libavifDescription = libavifDependency.description;
-
-  libavifSource = pkgs.fetchgit {
-    url = libavifDescription.url;
-    rev = libavifDescription.resolved-ref;
-    hash = gitHashes.libavif;
-  };
-  libavifCargoDeps = pkgs.rustPlatform.fetchCargoVendor {
-    pname = "libavif-native";
-    version = libavifDependency.version;
-    src = libavifSource;
-    sourceRoot = "${libavifSource.name}/${libavifDescription.path}/native";
-    hash = cargoHashes.libavif;
-  };
-  cargoConfig = pkgs.writeText "boorusama-cargo-config.toml" ''
-    [source.vendored-source-registry-0]
-    directory = "${libavifCargoDeps}/source-registry-0"
-
-    [source.crates-io]
-    replace-with = "vendored-source-registry-0"
-  '';
 
   cli = (pkgs.buildDartApplication.override { dart = flutter; }) {
     pname = "boorusama-cli";
@@ -234,32 +220,31 @@ flutter.buildFlutterApplication {
         '';
       };
 
-    native_toolchain_rust =
+    # Nixpkgs' builder only knows SQLCipher hashes for specific sqlite3
+    # releases. The app never uses SQLCipher, so link against system SQLite.
+    sqlite3 =
       { version, src, ... }:
-      copyPatchedSource {
-        pname = "native-toolchain-rust";
+      stdenv.mkDerivation {
+        pname = "sqlite3";
         inherit version src;
+        inherit (src) passthru;
+        setupHook = pkgs.writeScript "sqlite3-setup-hook" ''
+          sqliteFixupHook() {
+            runtimeDependencies+=('${lib.getLib pkgs.sqlite}')
+          }
+
+          preFixupHooks+=(sqliteFixupHook)
+        '';
         postPatch = ''
-            sed -i "/logger.info('Running cargo build');/,/environment: {/ {
-              s/processRunner.invokeRustup(/processRunner.invoke('cargo',/
-              /^[[:space:]]*'run',[[:space:]]*$/d
-              /^[[:space:]]*toolchainChannel,[[:space:]]*$/d
-              /^[[:space:]]*'cargo',[[:space:]]*$/d
-              /environment: {/a\        'CARGO_HOME': Platform.environment['HOME']! + '/.cargo',
-              /environment: {/a\        'CARGO_NET_OFFLINE': 'true',
-            }" native_toolchain_rust/lib/src/build_runner.dart
-            substituteInPlace native_toolchain_rust/lib/src/build_runner.dart \
-              --replace-fail "processRunner.invokeRustup([" "processRunner.invoke('rustc', [" \
-              --replace-fail "'show'," "'--version'," \
-              --replace-fail "'active-toolchain'," ""
-            test "$(grep -c "processRunner.invoke('cargo'," native_toolchain_rust/lib/src/build_runner.dart)" -eq 1
-            test "$(grep -c "processRunner.invoke('rustc'," native_toolchain_rust/lib/src/build_runner.dart)" -eq 1
-            ! grep -q "invokeRustup" native_toolchain_rust/lib/src/build_runner.dart
-            substituteInPlace native_toolchain_rust/lib/src/process_runner.dart \
-              --replace-fail "if (result.exitCode != 0) {" \
-                "if (result.exitCode != 0) {
-          stderr.write(result.stderr);
-          stdout.write(result.stdout);"
+          substituteInPlace lib/src/hook/compile/description.dart \
+            --replace-fail "return fromGitHub(LibraryType.sqlite3);" "return LookupSystem('sqlite3');"
+        '';
+        dontConfigure = true;
+        dontBuild = true;
+        installPhase = ''
+          runHook preInstall
+          cp --recursive . "$out"
+          runHook postInstall
         '';
       };
   };
@@ -275,8 +260,6 @@ flutter.buildFlutterApplication {
     meson
     nasm
     pkg-config
-    rustc
-    cargo
     gnumake
     gnutar
     which
@@ -338,10 +321,23 @@ flutter.buildFlutterApplication {
 
   desktopItems = [ desktopItem ];
 
-  # Flutter 3.47's Linux engine does not fall back to system fonts when its
-  # default Roboto family is unavailable. Bundle the family so text renders on
-  # minimal NixOS installations and in VMs.
   postPatch = ''
+    # Nixpkgs' Dart workspace hook treats workspace entries as literal paths,
+    # so expand pub's glob entries before dependencies are configured.
+    sed -n '/^workspace:/,/^[^ ]/s/^  - //p' pubspec.yaml | while read -r pattern; do
+      for dir in $pattern; do
+        if [[ -f "$dir/pubspec.yaml" ]]; then
+          printf '  - %s\n' "$dir"
+        fi
+      done
+    done > "$NIX_BUILD_TOP/workspace-members"
+    test -s "$NIX_BUILD_TOP/workspace-members"
+    sed -i '/^workspace:/,/^[^ ]/{/^  - /d}' pubspec.yaml
+    sed -i "/^workspace:/r $NIX_BUILD_TOP/workspace-members" pubspec.yaml
+
+    # Flutter 3.47's Linux engine does not fall back to system fonts when its
+    # default Roboto family is unavailable. Bundle the family so text renders on
+    # minimal NixOS installations and in VMs.
     mkdir -p assets/fonts
     cp ${pkgs.roboto}/share/fonts/truetype/Roboto-Regular.ttf assets/fonts/
     cp ${pkgs.roboto}/share/fonts/truetype/Roboto-Italic.ttf assets/fonts/
@@ -378,14 +374,17 @@ flutter.buildFlutterApplication {
     runHook postConfigure
   '';
 
-  BOORUSAMA_USE_FVM = "false";
-  BOORUSAMA_FLUTTER = "${workspaceFlutter}/bin/boorusama-flutter";
-  BOORUSAMA_DART = "${workspaceDart}/bin/boorusama-dart";
-  BOORUSAMA_I18N = "${i18nCli}/bin/booru_i18n";
-  BOORUSAMA_GIT_COMMIT = gitCommit;
-  BOORUSAMA_GIT_BRANCH = gitBranch;
-  DART_SUPPRESS_ANALYTICS = "true";
-  FLUTTER_SUPPRESS_ANALYTICS = "true";
+  # The Dart builders use structured attrs, so only `env` reaches the builder.
+  env = {
+    BOORUSAMA_USE_FVM = "false";
+    BOORUSAMA_FLUTTER = "${workspaceFlutter}/bin/boorusama-flutter";
+    BOORUSAMA_DART = "${workspaceDart}/bin/boorusama-dart";
+    BOORUSAMA_I18N = "${i18nCli}/bin/booru_i18n";
+    BOORUSAMA_GIT_COMMIT = gitCommit;
+    BOORUSAMA_GIT_BRANCH = gitBranch;
+    DART_SUPPRESS_ANALYTICS = "true";
+    FLUTTER_SUPPRESS_ANALYTICS = "true";
+  };
 
   buildPhase = ''
     runHook preBuild
@@ -393,9 +392,7 @@ flutter.buildFlutterApplication {
     export HOME="$NIX_BUILD_TOP/home"
     export XDG_CONFIG_HOME="$HOME/.config"
     export XDG_CACHE_HOME="$HOME/.cache"
-    export CARGO_HOME="$HOME/.cargo"
-    mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$CARGO_HOME"
-    cp ${cargoConfig} "$CARGO_HOME/config.toml"
+    mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
     export BOORUSAMA_ROOT="$PWD"
     boorusama build linux \
       --foss \

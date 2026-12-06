@@ -87,8 +87,6 @@ pkgs.mkShell {
     mpv
     xz
 
-    rustup
-
     rsync
     file
     jq
@@ -125,10 +123,8 @@ pkgs.mkShell {
   shellHook = ''
     export BOORUSAMA_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
     export PUB_CACHE="$BOORUSAMA_ROOT/.dart_tool/nix-pub-cache"
-    export CARGO_HOME="$BOORUSAMA_ROOT/.dart_tool/nix-cargo"
-    export RUSTUP_HOME="$BOORUSAMA_ROOT/.dart_tool/nix-rustup"
     export XDG_CACHE_HOME="$BOORUSAMA_ROOT/.dart_tool/nix-cache"
-    mkdir -p "$PUB_CACHE" "$CARGO_HOME" "$RUSTUP_HOME" "$XDG_CACHE_HOME"
+    mkdir -p "$PUB_CACHE" "$XDG_CACHE_HOME"
 
     if [ ${pkgs.lib.escapeShellArg flutter.version} != ${pkgs.lib.escapeShellArg expectedFlutterVersion} ]; then
       echo "warning: using Flutter ${flutter.version} for a source build; the official release toolchain is ${expectedFlutterVersion}" >&2

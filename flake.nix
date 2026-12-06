@@ -32,7 +32,7 @@
         system:
         let
           pkgs = import nixpkgs { inherit system; };
-          flutter = pkgs.flutterPackages.v3_47;
+          flutter = pkgs.flutterPackages.v3_50;
           boorusama = assert nixpkgs.lib.assertMsg (supportsFlutter flutter) (unsupportedFlutterMessage flutter); import ./nix/package.nix {
             inherit pkgs flutter;
             src = source;
@@ -50,7 +50,7 @@
         system:
         let
           pkgs = import nixpkgs { inherit system; };
-          flutter = pkgs.flutterPackages.v3_47;
+          flutter = pkgs.flutterPackages.v3_50;
         in
         {
           default = assert nixpkgs.lib.assertMsg (supportsFlutter flutter) (unsupportedFlutterMessage flutter); import ./nix/dev-shell.nix {
@@ -63,7 +63,7 @@
         system:
         let
           pkgs = import nixpkgs { inherit system; };
-          flutter = pkgs.flutterPackages.v3_47;
+          flutter = pkgs.flutterPackages.v3_50;
         in
         {
           boorusama = self.packages.${system}.boorusama;
