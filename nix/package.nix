@@ -137,54 +137,7 @@ flutter.buildFlutterApplication {
     pkg-config
   ];
 
-  buildInputs = with pkgs; [
-    gtk3
-    libepoxy
-    libGL
-    libass
-    libplacebo
-    libunwind
-    shaderc
-    vulkan-loader
-    lcms2
-    libdovi
-    ffmpeg
-    mpv
-    libdvdnav
-    libdvdread
-    libdvdcss
-    mujs
-    wayland
-    libarchive
-    libbluray
-    lua5_1
-    rubberband
-    libuchardet
-    libxfixes
-    libx11
-    zimg
-    zlib
-    alsa-lib
-    openal
-    pipewire
-    libpulseaudio
-    libcaca
-    libdrm
-    libdisplay-info
-    mesa
-    libgbm
-    wayland-protocols
-    libxkbcommon
-    libxscrnsaver
-    libxext
-    libxpresent
-    libxrandr
-    nv-codec-headers-12
-    libva
-    libvdpau
-    lz4
-    xz
-  ];
+  buildInputs = import ./native-deps.nix { inherit pkgs; };
 
   # MDK ships an optional Rockchip hardware-decoder backend. Nixpkgs' own MDK
   # package ignores this library too because rockchip-mpp is not packaged.
