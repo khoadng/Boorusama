@@ -42,7 +42,9 @@ final philomenaDioProvider = Provider.family<Dio, BooruConfigAuth>((
       proxySettings: config.proxySettings,
     ),
     additionalInterceptors: [
-      PhilomenaRateLimitInterceptor(),
+      PhilomenaRateLimitInterceptor(
+        ignoresBackoff: DioProtectionInterceptor.isProtectionRetry,
+      ),
     ],
   );
 });

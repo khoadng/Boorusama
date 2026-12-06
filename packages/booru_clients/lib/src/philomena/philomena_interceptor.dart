@@ -24,9 +24,13 @@ class PhilomenaRateLimitConfig {
 class PhilomenaRateLimitInterceptor extends Interceptor {
   PhilomenaRateLimitInterceptor({
     PhilomenaRateLimitConfig? config,
-  }) : _config = config ?? const PhilomenaRateLimitConfig();
+    bool Function(RequestOptions options)? ignoresBackoff,
+  }) : _config = config ?? const PhilomenaRateLimitConfig(),
+       _ignoresBackoff = ignoresBackoff;
 
   final PhilomenaRateLimitConfig _config;
+
+  final bool Function(RequestOptions options)? _ignoresBackoff;
   final List<DateTime> _normalRequests = [];
   final List<DateTime> _searchRequests = [];
   DateTime? _backoffUntil;
@@ -34,7 +38,8 @@ class PhilomenaRateLimitInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     // Check backoff
-    if (_backoffUntil?.isAfter(DateTime.now()) == true) {
+    if (_backoffUntil?.isAfter(DateTime.now()) == true &&
+        _ignoresBackoff?.call(options) != true) {
       handler.reject(
         DioException(
           requestOptions: options,

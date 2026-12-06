@@ -18,9 +18,15 @@ import '../solver/providers.dart';
 import '../solver/types.dart';
 import 'protection_handler.dart';
 
+final protectionSchemesProvider = Provider<List<ProtectionScheme>>(
+  (ref) => const [],
+  name: 'protectionSchemesProvider',
+);
+
 final httpDdosProtectionBypassProvider = Provider<HttpProtectionHandler>(
   (ref) {
     final cookieJar = ref.watch(cookieJarProvider);
+    final schemes = ref.watch(protectionSchemesProvider);
     final recorder = ref.watch(protectionLogRecorderProvider);
     final platform = ref.watch(appPlatformProvider);
     final supportsEmbeddedWebView = platform.supportsEmbeddedWebView;
@@ -56,6 +62,7 @@ final httpDdosProtectionBypassProvider = Provider<HttpProtectionHandler>(
           CloudflareDetector(),
           AftDetector(),
           CaptchaAccessDeniedDetector(),
+          for (final scheme in schemes) scheme.detector,
         ],
         solvers: supportsEmbeddedWebView
             ? [
@@ -74,6 +81,17 @@ final httpDdosProtectionBypassProvider = Provider<HttpProtectionHandler>(
                   cookieJar: cookieJar,
                   browserFactory: browserFactory,
                 ),
+                for (final scheme in schemes)
+                  RawSolver(
+                    contextProvider: contextProvider,
+                    cookieJar: cookieJar,
+                    browserFactory: browserFactory,
+                    protectionType: scheme.protectionType,
+                    protectionTitle: scheme.title,
+                    autoCookieValidator: scheme.isClearanceCookie,
+                    pageEvaluator: scheme.pageEvaluator,
+                    clearanceCookieName: scheme.clearanceCookieName,
+                  ),
               ]
             : const [],
       ),

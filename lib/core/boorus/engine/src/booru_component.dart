@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../ddos/solver/types.dart';
 import '../../booru/types.dart';
 import 'booru_builder.dart';
 import 'booru_engine.dart';
@@ -12,11 +13,13 @@ class BooruComponents {
     required this.parser,
     required this.createBuilder,
     required this.createRepository,
+    this.protections = const [],
   });
 
   final BooruParser parser;
   final BooruBuilder Function() createBuilder;
   final BooruRepository Function(Ref ref) createRepository;
+  final List<ProtectionScheme> protections;
 }
 
 class BooruRegistry {
@@ -25,6 +28,10 @@ class BooruRegistry {
   void register(BooruType booruType, BooruComponents components) {
     _components[booruType] = components;
   }
+
+  List<ProtectionScheme> get protections => [
+    for (final components in _components.values) ...components.protections,
+  ];
 
   BooruParser? getParser(BooruType booruType) {
     return _components[booruType]?.parser;

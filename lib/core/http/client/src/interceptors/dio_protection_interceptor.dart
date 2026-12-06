@@ -174,7 +174,9 @@ class DioProtectionInterceptor extends Interceptor {
     return handler.next(err);
   }
 
-  bool _isProtectionRetry(RequestOptions options) =>
+  bool _isProtectionRetry(RequestOptions options) => isProtectionRetry(options);
+
+  static bool isProtectionRetry(RequestOptions options) =>
       options.extra[_protectionRetryKey] == true;
 
   /// Retries with the solver's credentials. When the challenge browser loaded

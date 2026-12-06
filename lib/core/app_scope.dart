@@ -32,6 +32,7 @@ import 'boorus/engine/providers.dart';
 import 'bootstrap/boorusama_runtime.dart';
 import 'cache/providers.dart';
 import 'configs/manage/providers.dart';
+import 'ddos/handler/providers.dart';
 import 'debug/providers.dart';
 import 'developer_options/providers.dart';
 import 'downloads/downloader/providers.dart';
@@ -112,6 +113,9 @@ List<Override> buildBoorusamaOverrides(
       dependencies.pinCredentialRepositoryFactory,
     ),
     windowServiceProvider.overrideWithValue(dependencies.windowService),
+    protectionSchemesProvider.overrideWithValue(
+      dependencies.booruRegistry.protections,
+    ),
     booruEngineRegistryProvider.overrideWith(
       (ref) => ref.watch(
         booruInitEngineProvider(

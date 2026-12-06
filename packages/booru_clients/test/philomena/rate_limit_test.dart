@@ -75,6 +75,35 @@ void main() {
       );
     });
 
+    test(
+      'retries after a solved challenge skip the challenge backoff',
+      () async {
+        final dio = Dio(BaseOptions(baseUrl: baseUrl));
+        dio.interceptors.add(
+          PhilomenaRateLimitInterceptor(
+            ignoresBackoff: (options) => options.extra['retry'] == true,
+          ),
+        );
+
+        mockServer.triggerChallenge();
+        await expectLater(
+          dio.get('/api/v1/json/images/123'),
+          throwsA(isA<DioException>()),
+        );
+
+        mockServer.reset();
+        await expectLater(
+          dio.get('/api/v1/json/images/123'),
+          throwsA(isA<DioException>()),
+        );
+        final retry = await dio.get(
+          '/api/v1/json/images/123',
+          options: Options(extra: {'retry': true}),
+        );
+        expect(retry.statusCode, 200);
+      },
+    );
+
     test('Mock server should simulate 500 block', () async {
       final dio = Dio(BaseOptions(baseUrl: baseUrl));
       dio.interceptors.add(PhilomenaRateLimitInterceptor());
