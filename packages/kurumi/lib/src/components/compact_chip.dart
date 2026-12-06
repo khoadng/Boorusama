@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/dimensions.dart';
+
 class KurumiCompactChip extends StatelessWidget {
   const KurumiCompactChip({
     required this.label,
@@ -39,7 +41,7 @@ class KurumiCompactChip extends StatelessWidget {
       backgroundColor: backgroundColor,
       foregroundColor: textColor,
       shape: RoundedRectangleBorder(
-        borderRadius: borderRadius ?? BorderRadius.circular(4),
+        borderRadius: borderRadius ?? KurumiBorderRadius.xs,
       ),
     );
   }

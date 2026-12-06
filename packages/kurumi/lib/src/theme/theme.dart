@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../accessibility/behavior.dart';
 import 'semantic_tokens.dart';
@@ -49,6 +49,12 @@ class KurumiTheme extends InheritedTheme {
 extension KurumiBuildContext on BuildContext {
   KurumiThemeData get kurumi => KurumiTheme.of(this);
   KurumiBehaviorData get kurumiBehavior => KurumiTheme.behaviorOf(this);
-  KurumiSemanticColors get kurumiColors => kurumi.semanticColors;
-  KurumiTextStyles get kurumiText => kurumi.textStyles;
+  KurumiSemanticColors get kurumiColors => _kurumiOrDerived.semanticColors;
+  KurumiTextStyles get kurumiText => _kurumiOrDerived.textStyles;
+
+  // Components may be used outside a KurumiTheme (tests, dialogs pushed on a
+  // bare navigator), so fall back to deriving roles from the Material theme.
+  KurumiThemeData get _kurumiOrDerived =>
+      KurumiTheme.maybeOf(this)?.data ??
+      KurumiThemeData.fromMaterial(Theme.of(this));
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'dimensions.dart';
 import 'extended_color_scheme.dart';
 import 'slider_shapes.dart';
 
@@ -49,152 +50,156 @@ class KurumiMaterialTheme {
   static ThemeData defaultTheme({
     required ColorScheme colorScheme,
     bool isDesktop = false,
-  }) => ThemeData(
-    appBarTheme: AppBarTheme(
-      scrolledUnderElevation: 0,
-      surfaceTintColor: Colors.transparent,
-      backgroundColor: Colors.transparent,
-      systemOverlayStyle: colorScheme.brightness == Brightness.light
-          ? SystemUiOverlayStyle.dark
-          : SystemUiOverlayStyle.light,
-      shadowColor: Colors.transparent,
-      titleSpacing: isDesktop ? 4 : null,
-      titleTextStyle: TextStyle(
-        fontWeight: FontWeight.w700,
-        fontSize: 22,
-        color: colorScheme.onSurface,
-      ),
-    ),
-    checkboxTheme: CheckboxThemeData(
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(6)),
-      ),
-      checkColor: WidgetStateProperty.all(colorScheme.onPrimary),
-    ),
-    chipTheme: const ChipThemeData(
-      shape: StadiumBorder(),
-      side: BorderSide.none,
-    ),
-    cardTheme: const CardThemeData(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-      ),
-    ),
-    dialogTheme: DialogThemeData(
-      surfaceTintColor: Colors.transparent,
-      backgroundColor: colorScheme.surfaceContainer,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-      ),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
+  }) {
+    final scheme = colorScheme;
+
+    return ThemeData(
+      appBarTheme: AppBarTheme(
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         backgroundColor: Colors.transparent,
+        systemOverlayStyle: scheme.brightness == Brightness.light
+            ? SystemUiOverlayStyle.dark
+            : SystemUiOverlayStyle.light,
         shadowColor: Colors.transparent,
+        titleSpacing: isDesktop ? 4 : null,
+        titleTextStyle: TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 22,
+          color: scheme.onSurface,
+        ),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(6)),
+        ),
+        checkColor: WidgetStateProperty.all(scheme.onPrimary),
+      ),
+      chipTheme: const ChipThemeData(
+        shape: StadiumBorder(),
+        side: BorderSide.none,
+      ),
+      cardTheme: const CardThemeData(
         elevation: 0,
-      ),
-    ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      shape: CircleBorder(),
-    ),
-    iconTheme: IconThemeData(
-      color: colorScheme.onSurface,
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      hintStyle: TextStyle(
-        color: colorScheme.outline,
-      ),
-      floatingLabelBehavior: FloatingLabelBehavior.always,
-      filled: true,
-      enabledBorder: const OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(8)),
-        borderSide: BorderSide(
-          color: colorScheme.primary,
-          width: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: KurumiBorderRadius.sm,
         ),
       ),
-      errorBorder: const OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-        borderSide: BorderSide(
-          width: 2,
+      dialogTheme: DialogThemeData(
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: scheme.surfaceContainer,
+        shape: const RoundedRectangleBorder(
+          borderRadius: KurumiBorderRadius.sm,
         ),
       ),
-      focusedErrorBorder: const OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-        borderSide: BorderSide(
-          width: 2,
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          elevation: 0,
         ),
       ),
-      contentPadding: const EdgeInsets.all(12),
-    ),
-    popupMenuTheme: const PopupMenuThemeData(
-      surfaceTintColor: Colors.transparent,
-    ),
-    listTileTheme: ListTileThemeData(
-      subtitleTextStyle: TextStyle(
-        color: colorScheme.outline,
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        shape: CircleBorder(),
       ),
-    ),
-    colorScheme: colorScheme,
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {
-        TargetPlatform.android: ZoomPageTransitionsBuilder(),
-      },
-    ),
-    scrollbarTheme: ScrollbarThemeData(
-      thickness: WidgetStateProperty.all(4),
-    ),
-    sliderTheme: SliderThemeData(
-      trackHeight: 1,
-      thumbColor: colorScheme.onSurface,
-      trackShape: const KurumiCustomSliderTrackShape(),
-      thumbShape: const KurumiCustomSliderThumbShape(),
-      overlayShape: const KurumiCustomSliderOverlayShape(),
-    ),
-    switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith(
-        (states) {
-          if (states.contains(WidgetState.disabled)) {
-            if (states.contains(WidgetState.selected)) {
-              return colorScheme.surface.withAlpha(255);
-            }
-            return colorScheme.onSurface.withAlpha(100);
-          }
-          if (states.contains(WidgetState.selected)) {
-            return colorScheme.onPrimary;
-          }
-          if (states.contains(WidgetState.pressed)) {
-            return colorScheme.onSurfaceVariant;
-          }
-          if (states.contains(WidgetState.hovered)) {
-            return colorScheme.onSurfaceVariant;
-          }
-          if (states.contains(WidgetState.focused)) {
-            return colorScheme.onSurfaceVariant;
-          }
-          return colorScheme.outline;
+      iconTheme: IconThemeData(
+        color: scheme.onSurface,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        hintStyle: TextStyle(
+          color: scheme.outline,
+        ),
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        filled: true,
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: KurumiBorderRadius.sm,
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: KurumiBorderRadius.sm,
+          borderSide: BorderSide(
+            color: scheme.primary,
+            width: 2,
+          ),
+        ),
+        errorBorder: const OutlineInputBorder(
+          borderRadius: KurumiBorderRadius.sm,
+          borderSide: BorderSide(
+            width: 2,
+          ),
+        ),
+        focusedErrorBorder: const OutlineInputBorder(
+          borderRadius: KurumiBorderRadius.sm,
+          borderSide: BorderSide(
+            width: 2,
+          ),
+        ),
+        contentPadding: const EdgeInsets.all(12),
+      ),
+      popupMenuTheme: const PopupMenuThemeData(
+        surfaceTintColor: Colors.transparent,
+      ),
+      listTileTheme: ListTileThemeData(
+        subtitleTextStyle: TextStyle(
+          color: scheme.outline,
+        ),
+      ),
+      colorScheme: scheme,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
         },
       ),
-    ),
-    tabBarTheme: TabBarThemeData(
-      tabAlignment: TabAlignment.start,
-      indicatorColor: colorScheme.onSurface,
-      labelStyle: TextStyle(
-        color: colorScheme.onSurface,
-        fontWeight: FontWeight.bold,
-        fontSize: 14,
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: WidgetStateProperty.all(4),
       ),
-      unselectedLabelStyle: TextStyle(
-        color: colorScheme.onSurface.withAlpha(127),
-        fontWeight: FontWeight.bold,
-        fontSize: 14,
+      sliderTheme: SliderThemeData(
+        trackHeight: 1,
+        thumbColor: scheme.onSurface,
+        trackShape: const KurumiCustomSliderTrackShape(),
+        thumbShape: const KurumiCustomSliderThumbShape(),
+        overlayShape: const KurumiCustomSliderOverlayShape(),
       ),
-      dividerHeight: 0.1,
-    ),
-  );
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) {
+            if (states.contains(WidgetState.disabled)) {
+              if (states.contains(WidgetState.selected)) {
+                return scheme.surface.withAlpha(255);
+              }
+              return scheme.onSurface.withAlpha(100);
+            }
+            if (states.contains(WidgetState.selected)) {
+              return scheme.onPrimary;
+            }
+            if (states.contains(WidgetState.pressed)) {
+              return scheme.onSurfaceVariant;
+            }
+            if (states.contains(WidgetState.hovered)) {
+              return scheme.onSurfaceVariant;
+            }
+            if (states.contains(WidgetState.focused)) {
+              return scheme.onSurfaceVariant;
+            }
+            return scheme.outline;
+          },
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        tabAlignment: TabAlignment.start,
+        indicatorColor: scheme.onSurface,
+        labelStyle: TextStyle(
+          color: scheme.onSurface,
+          fontWeight: FontWeight.bold,
+          fontSize: 14,
+        ),
+        unselectedLabelStyle: TextStyle(
+          color: scheme.onSurface.withAlpha(127),
+          fontWeight: FontWeight.bold,
+          fontSize: 14,
+        ),
+        dividerHeight: 0.1,
+      ),
+    );
+  }
 }

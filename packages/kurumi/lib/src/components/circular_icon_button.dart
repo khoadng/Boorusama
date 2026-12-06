@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/semantic_tokens.dart';
 import '../theme/theme.dart';
 
 class KurumiCircularIconButton extends StatelessWidget {
@@ -25,9 +24,7 @@ class KurumiCircularIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semanticColors =
-        KurumiTheme.maybeOf(context)?.data.semanticColors ??
-        KurumiSemanticColors.fromMaterial(Theme.of(context));
+    final semanticColors = context.kurumiColors;
 
     return Semantics(
       button: true,
