@@ -28,6 +28,12 @@ class HomePageController extends ValueNotifier<int> {
     handlers.remove(handler);
   }
 
+  /// Records a menu change made without this controller, such as a dragged
+  /// sidebar or a swiped drawer, so the next toggle goes the right way.
+  void syncMenuOpen(bool open) {
+    _isMenuOpen = open;
+  }
+
   void toggleMenu() {
     if (_isMenuOpen) {
       closeMenu();

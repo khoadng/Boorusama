@@ -73,6 +73,7 @@ class _BooruScopeState extends ConsumerState<BooruScope> {
         ),
       ],
     );
+    _syncSidebarOpen();
   }
 
   void _onSidebarStateChanged(bool open) {
@@ -85,7 +86,14 @@ class _BooruScopeState extends ConsumerState<BooruScope> {
     }
   }
 
+  void _syncSidebarOpen() {
+    if (!isDesktop) return;
+
+    widget.controller.syncMenuOpen(menuWidth.value > kMinSideBarWidth);
+  }
+
   void saveWidthToCache() {
+    _syncSidebarOpen();
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       ref
           .read(miscDataProvider(kMenuWidthCacheKey).notifier)
@@ -129,6 +137,7 @@ class _BooruScopeState extends ConsumerState<BooruScope> {
               initialContent: widget.mobileMenu,
             )
           : null,
+      onDrawerChanged: widget.controller.syncMenuOpen,
       backgroundColor: colorScheme.surface,
       resizeToAvoidBottomInset: false,
       drawerEdgeDragWidth: _calculateDrawerEdgeDragWidth(context, swipeArea),

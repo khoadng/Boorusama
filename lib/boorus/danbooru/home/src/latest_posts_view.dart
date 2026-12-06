@@ -33,7 +33,7 @@ class LatestView extends ConsumerStatefulWidget {
 
 class _LatestViewState extends ConsumerState<LatestView> {
   final _autoScrollController = AutoScrollController();
-  final _selectedMostSearchedTag = ValueNotifier('');
+  final selectedTagString = ValueNotifier('');
   late final SelectedTagController selectedTagController;
 
   @override
@@ -49,7 +49,7 @@ class _LatestViewState extends ConsumerState<LatestView> {
   @override
   void dispose() {
     _autoScrollController.dispose();
-    _selectedMostSearchedTag.dispose();
+    selectedTagString.dispose();
     selectedTagController.dispose();
     super.dispose();
   }
@@ -64,17 +64,10 @@ class _LatestViewState extends ConsumerState<LatestView> {
     );
 
     return PostScope(
-      fetcher: (page) {
-        return context.isLargeScreen
-            ? postRepo.getPostsFromController(
-                selectedTagController.tagSet,
-                page,
-              )
-            : postRepo.getPosts(
-                _selectedMostSearchedTag.value,
-                page,
-              );
-      },
+      fetcher: (page) => postRepo.getPostsFromController(
+        selectedTagController.tagSet,
+        page,
+      ),
       builder: (context, controller) => Column(
         children: [
           Expanded(
@@ -111,14 +104,11 @@ class _LatestViewState extends ConsumerState<LatestView> {
                 if (!context.isLargeScreen)
                   SliverToBoxAdapter(
                     child: ValueListenableBuilder<String>(
-                      valueListenable: _selectedMostSearchedTag,
+                      valueListenable: selectedTagString,
                       builder: (context, value, child) => MostSearchTagList(
                         selected: value,
                         onSelected: (search, sel) {
-                          _selectedMostSearchedTag.value =
-                              search.rawName == value ? '' : search.rawName;
-
-                          selectedTagString.value = search.rawName;
+                          selectedTagString.value = sel ? search.rawName : '';
                           if (sel) {
                             selectedTagController
                               ..clear()
@@ -175,6 +165,4 @@ class _LatestViewState extends ConsumerState<LatestView> {
       ),
     );
   }
-
-  var selectedTagString = ValueNotifier('');
 }
