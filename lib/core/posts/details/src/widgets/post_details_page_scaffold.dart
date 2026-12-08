@@ -28,6 +28,7 @@ import '../types/post_details_swipe_mode.dart';
 import 'post_details_controller.dart';
 import 'post_details_full_info_sheet.dart';
 import 'post_details_page_view_scope.dart';
+import 'post_pages.dart';
 import 'video_controls.dart';
 import 'volume_key_page_navigator.dart';
 
@@ -126,6 +127,13 @@ class _PostDetailPageScaffoldState<T extends Post>
   }
 
   var _previouslyPlaying = false;
+
+  void _stepPostPage(int delta) {
+    if (!widget.controller.currentPost.value.hasPages) return;
+
+    widget.transformController.value = Matrix4.identity();
+    widget.controller.stepPostPage(delta);
+  }
 
   Set<DetailsPart> _resolveFullDetailsParts({
     required bool hasPremium,
@@ -227,6 +235,16 @@ class _PostDetailPageScaffoldState<T extends Post>
           ref,
           widget.posts[_controller.page],
         ),
+        const SingleActivator(
+          LogicalKeyboardKey.arrowLeft,
+          shift: true,
+        ): () =>
+            _stepPostPage(-1),
+        const SingleActivator(
+          LogicalKeyboardKey.arrowRight,
+          shift: true,
+        ): () =>
+            _stepPostPage(1),
         const SingleActivator(LogicalKeyboardKey.mediaPlayPause): () =>
             widget.controller.toggleCurrentVideo(showAnimation: true),
         const SingleActivator(LogicalKeyboardKey.mediaPlay): () =>
@@ -312,6 +330,16 @@ class _PostDetailPageScaffoldState<T extends Post>
         checkIfLargeScreen: () => context.isLargeScreen,
         controller: _controller,
         itemCount: posts.length,
+        overlayCenter: ValueListenableBuilder(
+          valueListenable: widget.controller.currentPost,
+          builder: (_, post, _) => switch (post.hasPages) {
+            true => PostPagesCounter(
+              current: post.pageIndex,
+              total: post.pageCount,
+            ),
+            false => const SizedBox.shrink(),
+          },
+        ),
         leftActions: [
           KurumiCircularIconButton(
             icon: const KurumiIcon(

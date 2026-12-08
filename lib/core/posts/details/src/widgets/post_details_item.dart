@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 // Package imports:
 import 'package:cache_manager/cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:i18n/i18n.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
@@ -12,6 +13,7 @@ import '../../../../../foundation/platform.dart';
 import '../../../../boorus/engine/providers.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../configs/gesture/types.dart';
+import '../../../../settings/providers.dart';
 import '../../../../videos/player/widgets.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../details_pageview/widgets.dart';
@@ -19,6 +21,7 @@ import '../../../listing/providers.dart';
 import '../../../listing/types.dart';
 import '../../../post/types.dart';
 import '../providers/note_overlay_provider.dart';
+import '../types/post_details_swipe_mode.dart';
 import 'play_pause_animation_overlay.dart';
 import 'post_details_controller.dart';
 import 'post_details_page_view_scope.dart';
@@ -62,11 +65,53 @@ class PostDetailsItem<T extends Post> extends ConsumerStatefulWidget {
 class _PostDetailsItemState<T extends Post>
     extends ConsumerState<PostDetailsItem<T>> {
   final _videoKey = GlobalKey();
+  final _pageKeys = <int, GlobalKey>{};
 
   @override
   Widget build(BuildContext context) {
-    final pageViewController = PostDetailsPageViewScope.of(context);
     final post = widget.posts[widget.index];
+
+    return switch (post.hasPages) {
+      true => _buildPages(context, post),
+      false => _buildItem(context, post, _videoKey),
+    };
+  }
+
+  Widget _buildPages(BuildContext context, T post) {
+    final controller = widget.detailsController;
+    final t = context.t.post.detail.pages;
+
+    final swipeMode = ref.watch(
+      imageViewerSettingsProvider.select((value) => value.swipeMode),
+    );
+
+    return PostImagesPager(
+      controller: PostDetailsPageViewScope.of(context),
+      axis: switch ((swipeMode, context.isLargeScreen)) {
+        (PostDetailsSwipeMode.vertical, false) => Axis.horizontal,
+        _ => Axis.vertical,
+      },
+      pageCount: post.pageCount,
+      selection: controller.selectedPages,
+      selectedPage: () => controller.selectedPageOf(post),
+      previousTooltip: t.previous,
+      nextTooltip: t.next,
+      onPageChanged: (index) {
+        if (!widget.transformController.value.isIdentity()) {
+          widget.transformController.value = Matrix4.identity();
+        }
+        controller.selectPostPage(post, index);
+      },
+      itemBuilder: (context, index) => _buildItem(
+        context,
+        postPageAt(post, index),
+        _pageKeys.putIfAbsent(index, GlobalKey.new),
+      ),
+    );
+  }
+
+  Widget _buildItem(BuildContext context, T post, GlobalKey mediaKey) {
+    final pageViewController = PostDetailsPageViewScope.of(context);
 
     final booruRepo = ref.watch(booruRepoProvider(widget.authConfig));
     final gestures = widget.gestureConfig?.fullview;
@@ -95,7 +140,7 @@ class _PostDetailsItemState<T extends Post>
 
     void onVideoDoubleTap(Offset? tapPosition) {
       final renderBox =
-          _videoKey.currentContext?.findRenderObject() as RenderBox?;
+          mediaKey.currentContext?.findRenderObject() as RenderBox?;
       if (renderBox == null || tapPosition == null) return;
 
       widget.detailsController.seekFromDoubleTap(
@@ -115,7 +160,7 @@ class _PostDetailsItemState<T extends Post>
         // let the user tap the image to toggle overlay
         onTap: onItemTap,
         child: InteractiveViewerExtended(
-          key: _videoKey,
+          key: mediaKey,
           contentSize: Size(post.width, post.height),
           controller: widget.transformController,
           enable: switch (ref.watch(
@@ -157,13 +202,23 @@ class _PostDetailsItemState<T extends Post>
               ValueListenableBuilder(
                 valueListenable: widget.isInitPageListenable,
                 builder: (_, isInitPage, _) {
-                  return ValueListenableBuilder(
-                    valueListenable:
-                        widget.detailsController.currentSettledPage,
-                    builder: (_, currentSettledPage, _) {
-                      final isPageSettled = currentSettledPage == widget.index;
+                  final details = widget.detailsController;
+
+                  return ListenableBuilder(
+                    listenable: switch (post.hasPages) {
+                      true => Listenable.merge([
+                        details.currentSettledPage,
+                        details.selectedPages,
+                      ]),
+                      false => details.currentSettledPage,
+                    },
+                    builder: (_, _) {
+                      final isPageSettled =
+                          details.currentSettledPage.value == widget.index &&
+                          details.selectedPageOf(post) == post.pageIndex;
 
                       return PostMedia<T>(
+                        key: ValueKey((post.id, post.pageIndex)),
                         post: post,
                         config: widget.authConfig,
                         viewer: widget.viewerConfig,
@@ -173,7 +228,9 @@ class _PostDetailsItemState<T extends Post>
                         imageCacheManager: widget.imageCacheManager,
                         // This is used to make sure we have a thumbnail to show instead of a black placeholder
                         placeholderMediaBuilder:
-                            isInitPage && initialThumbnailUrl != null
+                            isInitPage &&
+                                initialThumbnailUrl != null &&
+                                post.pageIndex == 0
                             ? (_) => initialPlaceholderMedia!
                             : null,
                         controller: pageViewController,

@@ -1,11 +1,83 @@
+// Flutter imports:
+import 'package:flutter/foundation.dart';
+
 // Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
+import '../../../../foundation/platform.dart';
 import 'page_turn_label.dart';
 import 'post_details_page_view_controller.dart';
+
+class PageNavButtons extends ConsumerWidget {
+  const PageNavButtons({
+    required this.controller,
+    required this.axis,
+    required this.swipeBlocked,
+    required this.onPrevious,
+    required this.onNext,
+    super.key,
+    this.hasPrevious,
+    this.hasNext,
+    this.previousTooltip,
+    this.nextTooltip,
+    this.startPadding = EdgeInsets.zero,
+  });
+
+  final PostDetailsPageViewController controller;
+  final Axis axis;
+  final bool swipeBlocked;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final ValueListenable<bool>? hasPrevious;
+  final ValueListenable<bool>? hasNext;
+  final String? previousTooltip;
+  final String? nextTooltip;
+  final EdgeInsets startPadding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDesktop = ref.watch(appPlatformProvider).isDesktop;
+    if (!isDesktop && !(context.isLargeScreen && swipeBlocked)) {
+      return const SizedBox.shrink();
+    }
+
+    final vertical = axis == Axis.vertical;
+
+    return Stack(
+      children: [
+        PageNavButton(
+          alignment: vertical ? Alignment.bottomCenter : Alignment.centerRight,
+          controller: controller,
+          edge: PageEdge.end,
+          hasTarget: hasNext,
+          tooltip: nextTooltip,
+          icon: KurumiIcon(
+            vertical ? KurumiIcons.chevronDown : KurumiIcons.forward,
+          ),
+          onPressed: onNext,
+        ),
+        Padding(
+          padding: startPadding,
+          child: PageNavButton(
+            alignment: vertical ? Alignment.topCenter : Alignment.centerLeft,
+            controller: controller,
+            edge: PageEdge.start,
+            hasTarget: hasPrevious,
+            tooltip: previousTooltip,
+            icon: KurumiIcon(
+              vertical ? KurumiIcons.chevronUp : KurumiIcons.back,
+            ),
+            onPressed: onPrevious,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 class PageNavButton extends StatefulWidget {
   const PageNavButton({
@@ -15,6 +87,8 @@ class PageNavButton extends StatefulWidget {
     required this.onPressed,
     required this.alignment,
     super.key,
+    this.hasTarget,
+    this.tooltip,
   });
 
   final PostDetailsPageViewController controller;
@@ -22,6 +96,8 @@ class PageNavButton extends StatefulWidget {
   final Widget icon;
   final void Function()? onPressed;
   final Alignment alignment;
+  final ValueListenable<bool>? hasTarget;
+  final String? tooltip;
 
   @override
   State<PageNavButton> createState() => _PageNavButtonState();
@@ -33,9 +109,10 @@ class _PageNavButtonState extends State<PageNavButton> {
 
   PostDetailsPageViewController get _controller => widget.controller;
 
-  bool _isAtEdge(int page) => switch (widget.edge) {
-    PageEdge.start => page <= 0,
-    PageEdge.end => page >= _controller.totalPage - 1,
+  bool _isAtEdge(int page) => switch ((widget.hasTarget, widget.edge)) {
+    (final target?, _) => !target.value,
+    (null, PageEdge.start) => page <= 0,
+    (null, PageEdge.end) => page >= _controller.totalPage - 1,
   };
 
   @override
@@ -47,11 +124,15 @@ class _PageNavButtonState extends State<PageNavButton> {
         _controller.locked,
         _controller.currentPage,
         _controller.edgePull,
+        ?widget.hasTarget,
       ]),
       builder: (context, _) {
         final page = _controller.currentPage.value;
         final atEdge = _isAtEdge(page);
-        final turnsPage = atEdge && _controller.canTurnPast(widget.edge);
+        final turnsPage =
+            widget.hasTarget == null &&
+            atEdge &&
+            _controller.canTurnPast(widget.edge);
         final pull = switch (_controller.edgePull.value) {
           (:final edge, :final progress, :final byKey)
               when turnsPage && edge == widget.edge =>
@@ -110,9 +191,10 @@ class _PageNavButtonState extends State<PageNavButton> {
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: KurumiTooltip(
-          message: switch (widget.edge) {
-            PageEdge.start => t.previous_page,
-            PageEdge.end => t.next_page,
+          message: switch ((widget.tooltip, widget.edge)) {
+            (final tooltip?, _) => tooltip,
+            (null, PageEdge.start) => t.previous_page,
+            (null, PageEdge.end) => t.next_page,
           },
           child: MaterialButton(
             color: armed

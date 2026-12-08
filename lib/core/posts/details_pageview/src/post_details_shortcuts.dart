@@ -67,6 +67,7 @@ class _PostDetailsShortcutsState extends State<PostDetailsShortcuts> {
       return KeyEventResult.ignored;
     }
     if (!node.hasPrimaryFocus ||
+        HardwareKeyboard.instance.isShiftPressed ||
         !widget.controller.keyboardShortcutsEnabled.value ||
         widget.controller.locked.value) {
       return KeyEventResult.ignored;

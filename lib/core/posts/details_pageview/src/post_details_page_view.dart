@@ -12,12 +12,12 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../../foundation/mobile.dart';
-import '../../../../foundation/platform.dart';
 import '../../../settings/providers.dart';
 import '../../../widgets/page_turn_pull.dart';
 import '../../slideshow/widgets.dart';
 import 'constants.dart';
 import 'drag_sheet.dart';
+import 'immediate_load_scroll_physics.dart';
 import 'lock_dim.dart';
 import 'page_nav_button.dart';
 import 'pointer_count_on_screen.dart';
@@ -56,6 +56,7 @@ class PostDetailsPageView extends ConsumerStatefulWidget {
     this.disableAnimation = false,
     this.viewMode = ViewMode.horizontal,
     this.mainContentBuilder,
+    this.overlayCenter,
   });
 
   final Widget Function(BuildContext, ScrollController? scrollController)
@@ -67,6 +68,7 @@ class PostDetailsPageView extends ConsumerStatefulWidget {
 
   final List<Widget> actions;
   final List<Widget> leftActions;
+  final Widget? overlayCenter;
   final Widget? bottomSheet;
 
   final void Function()? onSwipeDownThresholdReached;
@@ -92,7 +94,6 @@ class PostDetailsPageView extends ConsumerStatefulWidget {
 class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
     with TickerProviderStateMixin {
   final _pointerCount = ValueNotifier(0);
-  final _interacting = ValueNotifier(false);
   var _freestyleMoveStartOffset = Offset.zero;
   var _freestyleMoveScale = 1.0;
 
@@ -334,7 +335,6 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
     _isSheetAnimating.removeListener(_onSheetAnimatingChanged);
 
     _pointerCount.dispose();
-    _interacting.dispose();
     _edgeShift.dispose();
     _edgeSettle.dispose();
     _isSheetAnimating.dispose();
@@ -447,7 +447,7 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
             children: [
               Expanded(
                 child: ValueListenableBuilder(
-                  valueListenable: _interacting,
+                  valueListenable: _controller.interacting,
                   builder: (_, interacting, _) => ValueListenableBuilder(
                     valueListenable: _controller.swipe,
                     builder: (_, swipe, _) => ValueListenableBuilder(
@@ -530,6 +530,7 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
         PostDetailsOverlay(
           controller: _controller,
           leftActions: widget.leftActions,
+          center: widget.overlayCenter,
           actions: widget.actions,
           useVerticalLayout: useVerticalLayout,
           isLargeScreen: isLargeScreen,
@@ -786,33 +787,6 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
   final _dummyAlwaysFalse = ValueNotifier(false);
 
   Widget _buildItem(int index, bool blockSwipe) {
-    List<Widget> buildNavButtons() {
-      final isVertical = useVerticalLayout;
-
-      return [
-        PageNavButton(
-          alignment: isVertical
-              ? Alignment.bottomCenter
-              : Alignment.centerRight,
-          controller: _controller,
-          edge: PageEdge.end,
-          icon: KurumiIcon(
-            isVertical ? KurumiIcons.chevronDown : KurumiIcons.forward,
-          ),
-          onPressed: () => _controller.nextPage(duration: Duration.zero),
-        ),
-        PageNavButton(
-          alignment: isVertical ? Alignment.topCenter : Alignment.centerLeft,
-          controller: _controller,
-          edge: PageEdge.start,
-          icon: KurumiIcon(
-            isVertical ? KurumiIcons.chevronUp : KurumiIcons.back,
-          ),
-          onPressed: () => _controller.previousPage(duration: Duration.zero),
-        ),
-      ];
-    }
-
     final isSmall = !isLargeScreen;
 
     return Stack(
@@ -826,7 +800,7 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
               enable: isSmall,
               onCountChanged: (count) {
                 _pointerCount.value = count;
-                _interacting.value = count > 1;
+                _controller.interacting.value = count > 1;
               },
               child: ValueListenableBuilder(
                 valueListenable: !isSmall || useVerticalLayout
@@ -834,7 +808,9 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
                     : _controller.pulling,
                 builder: (_, pulling, _) => GestureDetector(
                   onVerticalDragStart:
-                      canPull && !_interacting.value && !useVerticalLayout
+                      canPull &&
+                          !_controller.interacting.value &&
+                          !useVerticalLayout
                       ? _onVerticalDragStart
                       : null,
                   onVerticalDragUpdate: pulling && !useVerticalLayout
@@ -872,10 +848,15 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
             ),
           ),
         ),
-        if (ref.read(appPlatformProvider).isDesktop)
-          ...buildNavButtons()
-        else if (!isSmall)
-          if (blockSwipe) ...buildNavButtons(),
+        Positioned.fill(
+          child: PageNavButtons(
+            controller: _controller,
+            axis: useVerticalLayout ? Axis.vertical : Axis.horizontal,
+            swipeBlocked: blockSwipe,
+            onPrevious: () => _controller.previousPage(duration: Duration.zero),
+            onNext: () => _controller.nextPage(duration: Duration.zero),
+          ),
+        ),
       ],
     );
   }
@@ -978,12 +959,7 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
   }
 }
 
-// Disables deferred image loading during page transitions.
-// Flutter's ScrollAwareImageProvider defers image loading when scroll velocity
-// is high, which can cause images (especially GIFs) to silently never load
-// if the widget is disposed before the deferred retry fires.
-// See https://github.com/flutter/flutter/pull/48536
-class _PostDetailsPagePhysics extends ScrollPhysics {
+class _PostDetailsPagePhysics extends ImmediateLoadScrollPhysics {
   const _PostDetailsPagePhysics({
     this.interceptUserOffset,
     this.canPullPastEdge,
@@ -1022,13 +998,6 @@ class _PostDetailsPagePhysics extends ScrollPhysics {
     stiffness: 400,
     damping: 40,
   );
-
-  @override
-  bool recommendDeferredLoading(
-    double velocity,
-    ScrollMetrics metrics,
-    BuildContext context,
-  ) => false;
 }
 
 const _kSwipeDownScaleFactor = 0.2;

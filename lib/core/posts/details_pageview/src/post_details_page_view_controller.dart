@@ -112,6 +112,17 @@ class PostDetailsPageViewController extends ChangeNotifier {
   final keyboardShortcutsEnabled = ValueNotifier(true);
   final edgePull = ValueNotifier<EdgePull?>(null);
   final locked = ValueNotifier(false);
+  final interacting = ValueNotifier(false);
+
+  late final swipeBlockers = Listenable.merge([
+    swipe,
+    locked,
+    sheetState,
+    interacting,
+  ]);
+
+  bool get swipeBlocked =>
+      !swipe.value || locked.value || isExpanded || interacting.value;
 
   var previouslyForcedShowUIByDrag = false;
 
@@ -716,6 +727,7 @@ class PostDetailsPageViewController extends ChangeNotifier {
     keyboardShortcutsEnabled.dispose();
     edgePull.dispose();
     locked.dispose();
+    interacting.dispose();
 
     super.dispose();
   }

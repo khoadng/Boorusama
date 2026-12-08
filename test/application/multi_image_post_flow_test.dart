@@ -1,0 +1,196 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kurumi/kurumi.dart';
+
+import 'package:boorusama/core/posts/details/src/widgets/post_details_item.dart';
+import 'package:boorusama/core/posts/details/types.dart';
+import 'package:boorusama/core/posts/post/types.dart';
+import 'package:boorusama/core/settings/types.dart';
+import 'package:boorusama/foundation/platform.dart';
+
+import 'support/app_flow_driver.dart';
+import 'support/app_flow_finders.dart';
+import 'support/fake_booru_backend.dart';
+import 'support/headless_app_harness.dart';
+import 'support/keyboard_flow_driver.dart';
+import 'support/paged_posts.dart';
+
+void main() {
+  testWidgets(
+    'swiping up shows the next image of the post and swiping sideways still '
+    'changes the post',
+    (tester) async {
+      final flow = await _mount(tester);
+
+      await flow.driver.openPost(101);
+      expect(find.text('1 / 30'), findsOneWidget);
+
+      await flow.swipe(const Offset(0, -300));
+      expect(currentDetailPost(tester).id, 101);
+      expect(currentDetailPost(tester).pageIndex, 1);
+      expect(find.text('2 / 30'), findsOneWidget);
+
+      await flow.driver.swipeViewer(next: true);
+      expect(currentDetailPost(tester).id, 102);
+      expect(find.text('2 / 30'), findsNothing);
+    },
+  );
+
+  testWidgets('swiping up on the last image opens the info sheet', (
+    tester,
+  ) async {
+    final flow = await _mount(tester, pageCount: 2);
+
+    await flow.driver.openPost(101);
+    await flow.swipe(const Offset(0, -300));
+    expect(currentDetailPost(tester).pageIndex, 1);
+    expect(flow.sheetOpen, isFalse);
+
+    await flow.swipe(const Offset(0, -300));
+    expect(currentDetailPost(tester).pageIndex, 1);
+    expect(flow.sheetOpen, isTrue);
+  });
+
+  testWidgets(
+    'in swipe-up mode swiping sideways changes the image and swiping up '
+    'changes the post',
+    (tester) async {
+      final flow = await _mount(
+        tester,
+        swipeMode: PostDetailsSwipeMode.vertical,
+      );
+
+      await flow.driver.openPost(101);
+      await flow.swipe(const Offset(-300, 0));
+      expect(currentDetailPost(tester).id, 101);
+      expect(currentDetailPost(tester).pageIndex, 1);
+
+      await flow.swipe(const Offset(0, -300));
+      expect(currentDetailPost(tester).id, 102);
+    },
+  );
+
+  testWidgets(
+    'the chosen image is still shown after swiping to another post and back',
+    (tester) async {
+      final flow = await _mount(tester);
+
+      await flow.driver.openPost(101);
+      await flow.swipe(const Offset(0, -300));
+      await flow.swipe(const Offset(0, -300));
+      expect(currentDetailPost(tester).pageIndex, 2);
+
+      await flow.driver.swipeViewer(next: true);
+      await flow.driver.swipeViewer(next: true);
+      expect(currentDetailPost(tester).id, 103);
+
+      await flow.driver.swipeViewer(next: false);
+      await flow.driver.swipeViewer(next: false);
+      expect(currentDetailPost(tester).id, 101);
+      expect(currentDetailPost(tester).pageIndex, 2);
+      expect(find.text('3 / 30'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'on a wide window the image buttons and shift+arrow keys step through '
+    'the images while plain arrow keys still change the post',
+    (tester) async {
+      final flow = await _mount(
+        tester,
+        viewport: kDesktopViewport,
+        platform: AppPlatform.macos,
+      );
+
+      await flow.driver.openPost(101);
+      expect(_button('Previous image'), findsNothing);
+
+      await flow.tap(_button('Next image'));
+      expect(currentDetailPost(tester).pageIndex, 1);
+      expect(find.text('2 / 30'), findsOneWidget);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await flow.harness.settle();
+      expect(currentDetailPost(tester).id, 101);
+      expect(currentDetailPost(tester).pageIndex, 2);
+
+      await flow.tap(_button('Previous image'));
+      expect(currentDetailPost(tester).pageIndex, 1);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await flow.harness.settle();
+      expect(currentDetailPost(tester).id, 102);
+    },
+  );
+}
+
+Finder _button(String tooltip) => find.byWidgetPredicate(
+  (widget) => widget is KurumiTooltip && widget.message == tooltip,
+  description: 'button $tooltip',
+);
+
+Future<_Flow> _mount(
+  WidgetTester tester, {
+  int pageCount = 30,
+  Size viewport = kMobileViewport,
+  AppPlatform platform = AppPlatform.unknown,
+  PostDetailsSwipeMode? swipeMode,
+}) async {
+  final backend = FakeBooruBackend()
+    ..enqueuePosts(
+      page: 1,
+      posts: <Post>[
+        testPagedPost(101, pageCount: pageCount),
+        ...testPostRange(102, 104),
+      ],
+    )
+    ..enqueuePosts(page: 2, posts: const []);
+  const settings = Settings.defaultSettings;
+  final harness = await HeadlessAppHarness.mount(
+    tester,
+    booruBackend: backend,
+    runtime: backend.createRuntime(
+      platform: platform,
+      settings: settings.copyWith(
+        viewer: switch (swipeMode) {
+          final mode? => settings.viewer.copyWith(swipeMode: mode),
+          null => settings.viewer,
+        },
+      ),
+    ),
+    viewportSize: viewport,
+  );
+  await harness.pumpUntilFound(postTile(101));
+  return _Flow(tester, harness);
+}
+
+final class _Flow {
+  _Flow(this.tester, this.harness);
+
+  final WidgetTester tester;
+  final HeadlessAppHarness harness;
+
+  AppFlowDriver get driver => harness.driver;
+
+  bool get sheetOpen => PostDetailsPageViewScope.of(
+    tester.element(find.byWidgetPredicate((w) => w is PostDetailsItem).first),
+  ).isExpanded;
+
+  Future<void> swipe(Offset offset) async {
+    await tester.flingFrom(
+      tester.getCenter(postDetailsScaffold()),
+      offset,
+      1500,
+    );
+    await tester.pump();
+    await harness.settle();
+  }
+
+  Future<void> tap(Finder finder) async {
+    await tester.tap(finder);
+    await tester.pump();
+    await harness.settle();
+  }
+}

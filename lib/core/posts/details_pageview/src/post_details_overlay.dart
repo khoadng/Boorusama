@@ -18,11 +18,13 @@ class PostDetailsOverlay extends StatelessWidget {
     required this.overlayCurvedAnimation,
     required this.disableAnimation,
     super.key,
+    this.center,
   });
 
   final PostDetailsPageViewController controller;
   final List<Widget> leftActions;
   final List<Widget> actions;
+  final Widget? center;
   final bool useVerticalLayout;
   final bool isLargeScreen;
   final AnimationController sheetAnimController;
@@ -72,54 +74,64 @@ class PostDetailsOverlay extends StatelessWidget {
   Widget _buildOverlayContent(BuildContext context) {
     return Container(
       margin: const EdgeInsets.all(8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Stack(
+        alignment: Alignment.center,
         children: [
-          Flexible(
+          _buildActions(context),
+          ?center,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActions(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Flexible(
+          child: OverflowBar(
+            children: [
+              KurumiCircularIconButton(
+                icon: const Padding(
+                  padding: EdgeInsets.only(left: 8),
+                  child: KurumiIcon(
+                    KurumiIcons.navigateBack,
+                  ),
+                ),
+                onPressed: Navigator.of(context).maybePop,
+              ),
+              const SizedBox(
+                width: 4,
+              ),
+              LockDim(
+                controller: controller,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: leftActions,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Flexible(
+          child: LockDim(
+            controller: controller,
             child: OverflowBar(
               children: [
-                KurumiCircularIconButton(
-                  icon: const Padding(
-                    padding: EdgeInsets.only(left: 8),
-                    child: KurumiIcon(
-                      KurumiIcons.navigateBack,
-                    ),
-                  ),
-                  onPressed: Navigator.of(context).maybePop,
-                ),
-                const SizedBox(
-                  width: 4,
-                ),
-                LockDim(
+                ...actions,
+                const SizedBox(width: 8),
+                _SheetControlButton(
                   controller: controller,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: leftActions,
-                  ),
+                  isLargeScreen: isLargeScreen,
+                  useVerticalLayout: useVerticalLayout,
+                  disableAnimation: disableAnimation,
+                  sheetAnimController: sheetAnimController,
                 ),
               ],
             ),
           ),
-          Flexible(
-            child: LockDim(
-              controller: controller,
-              child: OverflowBar(
-                children: [
-                  ...actions,
-                  const SizedBox(width: 8),
-                  _SheetControlButton(
-                    controller: controller,
-                    isLargeScreen: isLargeScreen,
-                    useVerticalLayout: useVerticalLayout,
-                    disableAnimation: disableAnimation,
-                    sheetAnimController: sheetAnimController,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

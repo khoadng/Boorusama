@@ -28,6 +28,7 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
        _initialPage = initialPage,
        _posts = posts,
        currentPost = ValueNotifier(posts()[initialPage]),
+       selectedPages = ValueNotifier(const {}),
        _playback = VideoPlaybackManager(),
        currentSettledPage = ValueNotifier(null);
   final List<T> Function() _posts;
@@ -40,6 +41,7 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
   late ValueNotifier<int?> currentSettledPage;
   late ValueNotifier<int> currentPage;
   late ValueNotifier<T> currentPost;
+  final ValueNotifier<Map<int, int>> selectedPages;
   final VideoPlaybackManager _playback;
 
   int get initialPage =>
@@ -50,11 +52,39 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
   }
 
   void updateCurrentPost(int page) {
-    final post = posts.getOrNull(page);
+    final post = switch (posts.getOrNull(page)) {
+      final p? => resolvePage(p),
+      null => null,
+    };
     if (post != null && currentPost.value != post) {
       currentPost.value = post;
     }
   }
+
+  T resolvePage(T post) => postPageAt(post, selectedPageOf(post));
+
+  int selectedPageOf(Post post) => selectedPages.value[post.id] ?? 0;
+
+  void selectPostPage(T post, int index) {
+    if (!post.hasPages) return;
+
+    final page = index.clamp(0, post.pageCount - 1);
+    if (selectedPageOf(post) != page) {
+      selectedPages.value = {...selectedPages.value, post.id: page};
+    }
+
+    if (posts.getOrNull(currentPage.value)?.id == post.id) {
+      currentPost.value = postPageAt(post, page);
+    }
+  }
+
+  void stepPostPage(int delta) => switch (posts.getOrNull(currentPage.value)) {
+    final post? when post.hasPages => selectPostPage(
+      post,
+      selectedPageOf(post) + delta,
+    ),
+    _ => null,
+  };
 
   int? _settledPostId;
 
@@ -227,6 +257,7 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
 
     currentPage.dispose();
     currentPost.dispose();
+    selectedPages.dispose();
     currentSettledPage.dispose();
 
     super.dispose();

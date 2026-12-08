@@ -56,7 +56,10 @@ class PostMedia<T extends Post> extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final details = PostDetails.of<T>(context);
-    final heroTag = '${post.id}_hero';
+    final heroTag = switch (post.pageIndex) {
+      0 => '${post.id}_hero',
+      _ => null,
+    };
     final automaticMediaLoadingEnabled = ref.watch(
       automaticMediaLoadingEnabledProvider,
     );
