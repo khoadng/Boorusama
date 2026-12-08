@@ -88,6 +88,17 @@ class TagSearchItem extends Equatable {
           category: category,
         );
 
+  String get bareTag {
+    final unprefixed = stripFilterOperator(originalTag, operator);
+
+    return switch (metatag) {
+      final name? => unprefixed.substring(
+        name.length + metatagSeparator.length,
+      ),
+      _ => unprefixed,
+    };
+  }
+
   @override
   List<Object?> get props => [
     tag,

@@ -410,6 +410,30 @@ void main() {
     );
   }
 
+  final copyCases = [
+    (typed: '-blue_hair', copied: 'blue_hair'),
+    (typed: 'samus aran', copied: 'samus aran'),
+  ];
+  for (final c in copyCases) {
+    testWidgets(
+      'copying the selected search tag ${c.typed} copies ${c.copied}',
+      (tester) async {
+        final clipboard = _mockClipboard(tester);
+        final flow = await _FavoriteFlow.mount(tester);
+        await flow.driver.openSearch();
+        await flow.driver.addSearchTag(c.typed);
+
+        await tester.longPress(find.byType(SelectedTagChip));
+        await tester.pump();
+        await flow.harness.pumpUntilFound(find.byType(KurumiContextMenuTile));
+        await flow.driver.tapText(appStrings(tester).tags.actions.copy_single);
+        await flow.waitForToast();
+
+        expect(clipboard.text, c.copied);
+      },
+    );
+  }
+
   testWidgets(
     'exporting everything and importing it on another device keeps raw '
     'queries and collections',

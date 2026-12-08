@@ -78,7 +78,7 @@ class SelectedTagList extends StatelessWidget {
                                   child: chip,
                                 )
                               : GeneralTagContextMenu(
-                                  tag: item.tag,
+                                  tag: item.bareTag,
                                   favoriteTag: item.toString(),
                                   child: chip,
                                 ),
