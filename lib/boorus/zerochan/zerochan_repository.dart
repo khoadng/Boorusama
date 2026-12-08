@@ -103,4 +103,7 @@ class ZerochanRepository extends BooruRepositoryDefault {
   Dio dio(BooruConfigAuth config) {
     return ref.watch(zerochanDioProvider(config));
   }
+
+  @override
+  bool get tagsContainSpaces => true;
 }

@@ -103,4 +103,7 @@ class PhilomenaRepository extends BooruRepositoryDefault {
   @override
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) =>
       ref.watch(philomenaMetatagExtractorProvider);
+
+  @override
+  bool get tagsContainSpaces => true;
 }

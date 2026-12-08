@@ -109,6 +109,9 @@ class _SliverHomeSearchBarState
         widget.selectedTagController ??
         SelectedTagController(
           metatagExtractor: ref.read(metatagExtractorProvider(widget.config)),
+          tagsContainSpaces: ref.read(
+            tagsContainSpacesProvider(widget.config),
+          ),
         );
   }
 

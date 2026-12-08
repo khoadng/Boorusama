@@ -86,4 +86,7 @@ class AnimePicturesRepository extends BooruRepositoryDefault {
   TagExtractor tagExtractor(BooruConfigAuth config) {
     return ref.watch(animePicturesTagExtractorProvider(config));
   }
+
+  @override
+  bool get tagsContainSpaces => true;
 }

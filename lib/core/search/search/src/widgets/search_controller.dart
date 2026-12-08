@@ -125,12 +125,7 @@ class SearchPageController extends ChangeNotifier {
   }
 
   void submit(String value) {
-    tagsController.addTag(
-      TagSearchItem.fromString(
-        value,
-        extractor: metatagExtractor,
-      ),
-    );
+    tagsController.addTypedTag(value);
     textController.clear();
     changeState(SearchState.initial);
   }

@@ -17,6 +17,7 @@ import 'package:boorusama/core/tags/favorites/src/pages/favorite_transfer_sheets
 import 'package:boorusama/core/tags/favorites/widgets.dart';
 
 import '../support/boorusama_test_runtime.dart';
+import 'support/fake_booru_backend.dart';
 import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
 import 'support/headless_app_harness.dart';
@@ -153,7 +154,7 @@ void main() {
   testWidgets('saving a selected tag that contains a space keeps the space', (
     tester,
   ) async {
-    final flow = await _FavoriteFlow.mount(tester);
+    final flow = await _FavoriteFlow.mount(tester, tagsContainSpaces: true);
     await flow.driver.openSearch();
     await flow.driver.addSearchTag('samus aran');
 
@@ -411,15 +412,20 @@ void main() {
   }
 
   final copyCases = [
-    (typed: '-blue_hair', copied: 'blue_hair'),
-    (typed: 'samus aran', copied: 'samus aran'),
+    (typed: '-blue_hair', tagsContainSpaces: false, copied: 'blue_hair'),
+    (typed: '-blue hair', tagsContainSpaces: false, copied: 'blue_hair'),
+    (typed: 'samus aran', tagsContainSpaces: true, copied: 'samus aran'),
   ];
   for (final c in copyCases) {
     testWidgets(
-      'copying the selected search tag ${c.typed} copies ${c.copied}',
+      'copying the selected search tag "${c.typed}" copies "${c.copied}" when '
+      'the site ${c.tagsContainSpaces ? 'has' : 'does not have'} spaces in its tags',
       (tester) async {
         final clipboard = _mockClipboard(tester);
-        final flow = await _FavoriteFlow.mount(tester);
+        final flow = await _FavoriteFlow.mount(
+          tester,
+          tagsContainSpaces: c.tagsContainSpaces,
+        );
         await flow.driver.openSearch();
         await flow.driver.addSearchTag(c.typed);
 
@@ -591,6 +597,7 @@ final class _FavoriteFlow {
     Map<String, List<String>> favorites = const {},
     Map<String, List<String>> raw = const {},
     Size? viewport,
+    bool tagsContainSpaces = false,
   }) async {
     final repository = MemoryFavoriteTagRepository();
     for (final MapEntry(key: name, value: lists) in favorites.entries) {
@@ -605,6 +612,7 @@ final class _FavoriteFlow {
     }
     final harness = await HeadlessAppHarness.mount(
       tester,
+      booruBackend: FakeBooruBackend(tagsContainSpaces: tagsContainSpaces),
       createRuntime: (backend) => backend.createRuntime(
         favoriteTagRepository: repository,
       ),

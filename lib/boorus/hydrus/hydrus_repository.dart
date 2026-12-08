@@ -89,4 +89,7 @@ class HydrusRepository extends BooruRepositoryDefault {
   MediaUrlResolver mediaUrlResolver(BooruConfigAuth config) {
     return ref.watch(sampleMediaUrlResolverProvider(config));
   }
+
+  @override
+  bool get tagsContainSpaces => true;
 }

@@ -71,6 +71,9 @@ class _HomeFeedState<T extends Post> extends ConsumerState<HomeFeed<T>> {
     super.initState();
     _selectedTags = SelectedTagController(
       metatagExtractor: ref.read(metatagExtractorProvider(ref.readConfigAuth)),
+      tagsContainSpaces: ref.read(
+        tagsContainSpacesProvider(ref.readConfigAuth),
+      ),
     );
     _options.addListener(_onOptionsChanged);
   }

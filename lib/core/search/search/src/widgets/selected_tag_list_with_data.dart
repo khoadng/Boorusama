@@ -8,7 +8,6 @@ import '../../../../bulk_downloads/routes.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../configs/create/routes.dart';
 import '../../../../settings/providers.dart';
-import '../../../../tags/metatag/providers.dart';
 import '../../../queries/providers.dart';
 import '../../../selected_tags/providers.dart';
 import '../types/search_bar_position.dart';
@@ -31,7 +30,6 @@ class SelectedTagListWithData extends ConsumerWidget {
     final tagComposer = ref.watch(tagQueryComposerProvider(config.search));
     final colorScheme = Kurumi.themeOf(context).colorScheme;
     final searchBarPosition = ref.watch(searchBarPositionProvider);
-    final metatagExtractor = ref.watch(metatagExtractorProvider(config.auth));
 
     final borderSide = BorderSide(
       color: colorScheme.outlineVariant,
@@ -73,13 +71,7 @@ class SelectedTagListWithData extends ConsumerWidget {
                     controller.removeTag(tag);
                   },
                   onUpdate: (oldTag, newTag) {
-                    controller.updateTag(
-                      oldTag,
-                      oldTag.withQuery(
-                        newTag,
-                        extractor: metatagExtractor,
-                      ),
-                    );
+                    controller.editTag(oldTag, newTag);
                   },
                   onBulkDownload: (tags) => goToBulkDownloadPage(
                     context,

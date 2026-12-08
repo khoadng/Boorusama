@@ -24,6 +24,7 @@ import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart'
 
 import '../support/fakes/memory_repositories.dart';
 import 'support/app_flow_finders.dart';
+import 'support/fake_booru_backend.dart';
 import 'support/headless_app_harness.dart';
 import 'support/keyboard_flow_driver.dart' show kDesktopViewport;
 
@@ -87,10 +88,55 @@ void main() {
     },
   );
 
+  final typedSpaceCases = [
+    (tagsContainSpaces: false, searched: 'genshin_impact'),
+    (tagsContainSpaces: true, searched: 'genshin impact'),
+  ];
+  for (final c in typedSpaceCases) {
+    testWidgets(
+      'typing "genshin impact" searches ${c.searched} when the site '
+      '${c.tagsContainSpaces ? 'has' : 'does not have'} spaces in its tags',
+      (tester) async {
+        final app = await _SearchHistoryApp.mount(
+          tester,
+          tagsContainSpaces: c.tagsContainSpaces,
+        );
+
+        await app.search(['genshin impact']);
+        await app.openSearch();
+
+        expect(app.harness.booruBackend.postRequests.last.tags, [c.searched]);
+        expect(app.history(), [c.searched]);
+      },
+    );
+  }
+
+  testWidgets(
+    'editing a tag and typing a space keeps it one tag on a site without '
+    'spaces in its tags',
+    (tester) async {
+      final app = await _SearchHistoryApp.mount(tester);
+      await app.openSearch();
+      await app.addTag('genshin');
+
+      await tester.tap(find.byType(SelectedTagChip));
+      await app.harness.settle();
+      await tester.enterText(find.byType(EditableText).last, 'genshin impact');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await app.harness.settle();
+
+      expect(app.selectedTags(), ['genshin_impact']);
+    },
+  );
+
   testWidgets(
     'opening a tag with a space for editing and confirming leaves it unchanged',
     (tester) async {
-      final app = await _SearchHistoryApp.mount(tester);
+      final app = await _SearchHistoryApp.mount(
+        tester,
+        tagsContainSpaces: true,
+      );
       await app.openSearch();
       await app.addTag('samus aran');
 
@@ -106,7 +152,10 @@ void main() {
   testWidgets(
     'a search mixing a tag with a space and a raw query is remembered as typed',
     (tester) async {
-      final app = await _SearchHistoryApp.mount(tester);
+      final app = await _SearchHistoryApp.mount(
+        tester,
+        tagsContainSpaces: true,
+      );
 
       await app.openSearch();
       await app.addTag('samus aran');
@@ -362,9 +411,11 @@ final class _SearchHistoryApp {
     Database? db,
     MiscDataStore? misc,
     Size viewport = kMobileViewport,
+    bool tagsContainSpaces = false,
   }) async {
     final harness = await HeadlessAppHarness.mount(
       tester,
+      booruBackend: FakeBooruBackend(tagsContainSpaces: tagsContainSpaces),
       createRuntime: (backend) => backend.createRuntime(
         searchHistoryRepository: SearchHistoryRepositorySqlite(
           db: db ?? _openHistoryDb(),

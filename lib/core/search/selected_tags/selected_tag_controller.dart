@@ -11,7 +11,11 @@ import 'tag_search_item.dart';
 class SelectedTagController extends ValueNotifier<List<TagSearchItem>> {
   SelectedTagController({
     required MetatagExtractor? metatagExtractor,
-  }) : _tagSet = SearchTagSet(metatagExtractor: metatagExtractor),
+    bool tagsContainSpaces = false,
+  }) : _tagSet = SearchTagSet(
+         metatagExtractor: metatagExtractor,
+         tagsContainSpaces: tagsContainSpaces,
+       ),
        super([]);
 
   final SearchTagSet _tagSet;
@@ -41,6 +45,16 @@ class SelectedTagController extends ValueNotifier<List<TagSearchItem>> {
 
   void addTag(TagSearchItem tag) {
     _tagSet.addTag(tag);
+    value = _tagSet.tags;
+  }
+
+  void addTypedTag(String text) {
+    _tagSet.addTypedTag(text);
+    value = _tagSet.tags;
+  }
+
+  void editTag(TagSearchItem tag, String text) {
+    _tagSet.editTag(tag, text);
     value = _tagSet.tags;
   }
 

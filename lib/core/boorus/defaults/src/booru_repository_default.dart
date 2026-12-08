@@ -137,6 +137,9 @@ abstract class BooruRepositoryDefault implements BooruRepository {
   }
 
   @override
+  bool get tagsContainSpaces => false;
+
+  @override
   MetatagCatalog? metatagCatalog(BooruConfigAuth config) => null;
 
   @override

@@ -121,12 +121,7 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
           .read(suggestionsNotifierProvider(config).notifier)
           .getSuggestions(value),
       onSubmitted: (value) {
-        selectedTagController.addTag(
-          TagSearchItem.fromString(
-            value,
-            extractor: ref.read(metatagExtractorProvider(config)),
-          ),
-        );
+        selectedTagController.addTypedTag(value);
         textEditingController.clear();
 
         widget.onSearch();

@@ -80,4 +80,7 @@ class EshuushuuRepository extends BooruRepositoryDefault {
   FavoriteRepository favorite(BooruConfigAuth config) {
     return ref.read(eshuushuuFavoriteRepoProvider(config));
   }
+
+  @override
+  bool get tagsContainSpaces => true;
 }

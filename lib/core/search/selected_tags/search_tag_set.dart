@@ -15,6 +15,7 @@ import 'tag_search_item.dart';
 class SearchTagSet extends Equatable {
   SearchTagSet({
     this.metatagExtractor,
+    this.tagsContainSpaces = false,
   });
 
   factory SearchTagSet.empty() => SearchTagSet();
@@ -51,6 +52,7 @@ class SearchTagSet extends Equatable {
   }
 
   final MetatagExtractor? metatagExtractor;
+  final bool tagsContainSpaces;
   final Set<TagSearchItem> _tags = {};
 
   List<TagSearchItem> get tags => _tags.toList();
@@ -102,6 +104,29 @@ class SearchTagSet extends Equatable {
     _tags.add(tag);
   }
 
+  void addTypedTag(String text) {
+    addTag(
+      TagSearchItem.fromString(
+        typedTagText(text, tagsContainSpaces: tagsContainSpaces),
+        extractor: metatagExtractor,
+      ),
+    );
+  }
+
+  void editTag(TagSearchItem tag, String text) {
+    final isSingleTag = !tag.isRaw && !tag.originalTag.contains(' ');
+
+    updateTag(
+      tag,
+      tag.withQuery(
+        isSingleTag
+            ? typedTagText(text, tagsContainSpaces: tagsContainSpaces)
+            : text,
+        extractor: metatagExtractor,
+      ),
+    );
+  }
+
   void addTags(List<TagSearchItem> tags) {
     _tags.addAll(tags);
   }
@@ -126,7 +151,10 @@ class SearchTagSet extends Equatable {
   }
 
   SearchTagSet clone() {
-    final tagSet = SearchTagSet(metatagExtractor: metatagExtractor);
+    final tagSet = SearchTagSet(
+      metatagExtractor: metatagExtractor,
+      tagsContainSpaces: tagsContainSpaces,
+    );
     tagSet._tags.addAll(_tags);
     return tagSet;
   }
@@ -148,6 +176,9 @@ class SearchTagSet extends Equatable {
   @override
   List<Object?> get props => [toString()];
 }
+
+String typedTagText(String text, {required bool tagsContainSpaces}) =>
+    tagsContainSpaces ? text : text.trim().replaceAll(' ', '_');
 
 List<String> queryAsList(String? query) {
   if (query == null) return [];

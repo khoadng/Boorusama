@@ -169,6 +169,7 @@ final class FakeBooruBackend {
     this.strictPostScripts = false,
     this.showTagsAndRelatedPosts = false,
     this.searchOptions,
+    this.tagsContainSpaces = false,
   }) : config = BooruConfig.defaultConfig(
          booruType: BooruType.danbooru,
          url: siteUrl,
@@ -236,6 +237,9 @@ final class FakeBooruBackend {
 
   /// Search options the profile's engine offers; none when null.
   final List<SearchOptionDefinition>? searchOptions;
+
+  /// Whether the profile's engine has tags with real spaces in them.
+  final bool tagsContainSpaces;
   late final BooruConfig configB;
   late final List<TestPost> postsB;
   final requests = <Object>[];
@@ -613,6 +617,9 @@ final class _FakeBooruRepository extends BooruRepositoryDefault {
   final Ref<Object?> ref;
 
   final FakeBooruBackend backend;
+
+  @override
+  bool get tagsContainSpaces => backend.tagsContainSpaces;
 
   @override
   AutocompleteRepository autocomplete(BooruConfigAuth config) =>

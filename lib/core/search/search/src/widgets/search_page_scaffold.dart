@@ -107,6 +107,9 @@ class _SearchPageScaffoldState<T extends Post>
 
     _tagsController = SelectedTagController(
       metatagExtractor: extractor,
+      tagsContainSpaces: ref.read(
+        tagsContainSpacesProvider(ref.readConfigAuth),
+      ),
     );
 
     _controller = SearchPageController(

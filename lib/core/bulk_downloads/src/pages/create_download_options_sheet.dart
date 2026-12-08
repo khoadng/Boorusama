@@ -16,6 +16,7 @@ import '../../../downloads/sidecar/widgets.dart';
 import '../../../navigation/app_navigation.dart';
 import '../../../router.dart';
 import '../../../search/search/routes.dart';
+import '../../../search/selected_tags/providers.dart';
 import '../../../search/selected_tags/types.dart' hide queryAsList;
 import '../../../settings/providers.dart';
 import '../providers/bulk_download_notifier.dart';
@@ -171,7 +172,16 @@ class _CreateDownloadOptionsRawSheetState
         BulkDownloadTagList(
           tags: options.tags,
           onSubmit: (value) {
-            notifier.addTag(TagSearchItem.fromString(value));
+            notifier.addTag(
+              TagSearchItem.fromString(
+                typedTagText(
+                  value,
+                  tagsContainSpaces: ref.read(
+                    tagsContainSpacesProvider(ref.readConfigAuth),
+                  ),
+                ),
+              ),
+            );
           },
           onRemove: (tag) {
             notifier.removeTag(TagSearchItem.fromString(tag));
