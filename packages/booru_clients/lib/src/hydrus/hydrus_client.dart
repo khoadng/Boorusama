@@ -55,6 +55,9 @@ class HydrusClient {
     int page = 1,
     int? limit,
     String? sessionId,
+    int? fileSortType,
+    bool? fileSortAsc,
+    String? fileServiceKey,
   }) async {
     final lim = limit ?? 20;
     final searchTags = _searchTags(tags);
@@ -72,6 +75,9 @@ class HydrusClient {
       '/get_files/search_files',
       queryParameters: {
         'tags': jsonEncode(searchTags),
+        'file_sort_type': ?fileSortType,
+        'file_sort_asc': ?fileSortAsc,
+        'file_service_key': ?fileServiceKey,
       },
     );
 

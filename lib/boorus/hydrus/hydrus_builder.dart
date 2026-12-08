@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../core/configs/create/widgets.dart';
@@ -12,15 +11,13 @@ import '../../core/configs/config/types.dart';
 import '../../core/configs/manage/widgets.dart';
 import '../../core/configs/network/widgets.dart';
 import '../../core/posts/details/widgets.dart';
-import '../../core/search/search/routes.dart';
-import '../../core/search/search/widgets.dart';
 import 'configs/widgets.dart';
 import 'favorites/providers.dart';
 import 'favorites/widgets.dart';
 import 'home/widgets.dart';
-import 'posts/providers.dart';
 import 'posts/types.dart';
 import 'posts/widgets.dart';
+import 'search/widgets.dart';
 
 class HydrusBuilder extends BaseBooruBuilder {
   HydrusBuilder();
@@ -74,14 +71,13 @@ class HydrusBuilder extends BaseBooruBuilder {
       (context) => const HydrusFavoritesPage();
 
   @override
-  @override
   HomePageBuilder get homePageBuilder =>
       (context) => const HydrusHomePage();
 
   @override
-  SearchPageBuilder get searchPageBuilder =>
-      (context, params) => HydrusSearchPage(
-        params: params,
+  SearchOptionsBuilder get searchOptionsBuilder =>
+      (context, controller) => HydrusSearchOptionsButton(
+        controller: controller,
       );
 
   @override
@@ -108,24 +104,4 @@ class HydrusBuilder extends BaseBooruBuilder {
         credentialsNeeded: true,
         submitButton: HydrusUnknownBooruSubmitButton(),
       );
-}
-
-class HydrusSearchPage extends ConsumerWidget {
-  const HydrusSearchPage({
-    required this.params,
-    super.key,
-  });
-
-  final SearchParams params;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final config = ref.watchConfigSearch;
-    return SearchPageScaffold(
-      params: params,
-      fetcher: (page, controller) => ref
-          .read(hydrusPostRepoProvider(config))
-          .getPostsFromController(controller.tagSet, page),
-    );
-  }
 }

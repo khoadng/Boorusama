@@ -1581,6 +1581,40 @@
       }
     }
   },
+  "hydrus": {
+    "search_options": {
+      "order": "Order",
+      "files": "Files",
+      "all_my_files": "All my files",
+      "sorts": {
+        "import_time": "Import time",
+        "modified_time": "Modified time",
+        "archived_time": "Archived time",
+        "last_viewed": "Last viewed",
+        "file_size": "File size",
+        "duration": "Duration",
+        "width": "Width",
+        "height": "Height",
+        "ratio": "Ratio",
+        "pixels": "Pixels",
+        "views": "Views",
+        "view_time": "View time"
+      },
+      "orders": {
+        "newest_first": "Newest first",
+        "oldest_first": "Oldest first",
+        "largest_first": "Largest first",
+        "smallest_first": "Smallest first",
+        "longest_first": "Longest first",
+        "shortest_first": "Shortest first",
+        "widest_first": "Widest first",
+        "slimmest_first": "Slimmest first",
+        "tallest_first": "Tallest first",
+        "most_first": "Most first",
+        "fewest_first": "Fewest first"
+      }
+    }
+  },
   "shimmie2": {
     "extension": {
       "title": "Extensions",
