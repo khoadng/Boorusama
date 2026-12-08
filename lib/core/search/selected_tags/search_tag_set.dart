@@ -87,7 +87,13 @@ class SearchTagSet extends Equatable {
 
     for (final tag in other._tags) {
       addTag(
-        isRaw || tag.isRaw ? TagSearchItem.raw(tag: tag.originalTag) : tag,
+        isRaw || tag.isRaw
+            ? TagSearchItem.raw(tag: tag.originalTag)
+            : TagSearchItem.fromString(
+                tag.originalTag,
+                extractor: metatagExtractor,
+                category: tag.category,
+              ),
       );
     }
   }

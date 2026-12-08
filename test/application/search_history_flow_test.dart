@@ -87,6 +87,38 @@ void main() {
     },
   );
 
+  testWidgets(
+    'opening a tag with a space for editing and confirming leaves it unchanged',
+    (tester) async {
+      final app = await _SearchHistoryApp.mount(tester);
+      await app.openSearch();
+      await app.addTag('samus aran');
+
+      await tester.tap(find.byType(SelectedTagChip));
+      await app.harness.settle();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await app.harness.settle();
+
+      expect(app.selectedTags(), ['samus aran']);
+    },
+  );
+
+  testWidgets(
+    'a search mixing a tag with a space and a raw query is remembered as typed',
+    (tester) async {
+      final app = await _SearchHistoryApp.mount(tester);
+
+      await app.openSearch();
+      await app.addTag('samus aran');
+      await app.addRawQuery('cat -dog');
+      await app.runSearch();
+      await app.goHome();
+      await app.openSearch();
+
+      expect(app.history(), ['samus aran cat -dog']);
+    },
+  );
+
   final rawQueryConfirms = [
     (
       name: 'clicking OK',

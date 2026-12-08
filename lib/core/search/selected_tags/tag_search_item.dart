@@ -88,9 +88,6 @@ class TagSearchItem extends Equatable {
           category: category,
         );
 
-  // This assume no whitespace in the tag, which is true for most boorus
-  String get rawTag => tag.replaceAll(' ', '_');
-
   @override
   List<Object?> get props => [
     tag,
@@ -103,11 +100,5 @@ class TagSearchItem extends Equatable {
   ];
 
   @override
-  String toString() => isRaw
-      ? tag
-      : '$operator${metatag ?? ''}${metatag != null ? metatagSeparator : ''}$tag'
-            .replaceAll(
-              ' ',
-              '_',
-            );
+  String toString() => originalTag;
 }

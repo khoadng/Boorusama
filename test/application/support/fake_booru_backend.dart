@@ -711,7 +711,7 @@ final class _FakePostRepository implements PostRepository<Post> {
     int? limit,
     PostFetchOptions? options,
   }) {
-    final tags = List<String>.unmodifiable(controller.rawTags);
+    final tags = List<String>.unmodifiable(controller.list);
     return backend.createPostsTask(
       siteUrl: config.auth.url,
       query: tags.join(' '),
