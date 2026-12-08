@@ -211,6 +211,7 @@ abstract final class KurumiIcons {
   static const image = _Symbol(Symbols.image);
   static const multiImage = _Symbol(Symbols.photo_library);
   static const album = _Symbol(Symbols.photo_album);
+  static const pages = _Symbol(Symbols.filter_none);
   static const gif = _Symbol(Symbols.gif);
   static const video = _Symbol(Symbols.play_circle);
   static const play = _Symbol(Symbols.play_arrow);

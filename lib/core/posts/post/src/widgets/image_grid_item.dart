@@ -36,6 +36,7 @@ class ImageGridItem extends StatelessWidget {
     this.scoreWidget,
     this.isAI = false,
     this.isGif = false,
+    this.pageCount = 1,
     this.quickActionButton,
     this.borderRadius,
     this.leadingIcons,
@@ -56,6 +57,7 @@ class ImageGridItem extends StatelessWidget {
   final Widget? scoreWidget;
   final bool isAI;
   final bool isGif;
+  final int pageCount;
   final Widget? quickActionButton;
   final BorderRadius? borderRadius;
   final List<Widget>? leadingIcons;
@@ -136,6 +138,7 @@ class ImageGridItem extends StatelessWidget {
           spacing: 1,
           children: [
             ...?leadingIcons,
+            if (pageCount > 1) _PageCountBadge(count: pageCount),
             if (isGif)
               ImageOverlayIcon(
                 icon: KurumiIcons.gif.data,
@@ -242,6 +245,45 @@ class ImageScoreWidget extends StatelessWidget {
           },
           fontWeight: FontWeight.w800,
         ),
+      ),
+    );
+  }
+}
+
+class _PageCountBadge extends StatelessWidget {
+  const _PageCountBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Kurumi.semanticColorsOf(context);
+
+    return Container(
+      height: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: colors.overlayDim,
+        borderRadius: const BorderRadius.all(Radius.circular(4)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 3,
+        children: [
+          KurumiIcon(
+            KurumiIcons.pages,
+            size: 14,
+            color: colors.onOverlayDim,
+          ),
+          Text(
+            '$count',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 13,
+              color: colors.onOverlayDim,
+            ),
+          ),
+        ],
       ),
     );
   }

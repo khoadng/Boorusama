@@ -98,6 +98,7 @@ class SliverPostGridImageGridItem<T extends Post> extends ConsumerWidget {
             borderRadius: BorderRadius.circular(imageBorderRadius),
             isGif: post.isGif,
             isAI: post.isAI,
+            pageCount: post.pageCount,
             hideOverlay: hideOverlay,
             quickActionButton: quickActionButton,
             autoScrollOptions: autoScrollOptions,

@@ -11,7 +11,6 @@ import 'package:kurumi/material.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../downloads/downloader/providers.dart';
 import '../../../../downloads/urls/providers.dart';
-import '../../../../downloads/urls/types.dart';
 import '../../../post/types.dart';
 
 class DownloadPostButton extends ConsumerStatefulWidget {
@@ -57,9 +56,12 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
 
     final iconColor = IconTheme.of(context).color ?? Colors.white;
     final sources = downloadSources?.getDownloadSources(context, widget.post);
+    final hasSources = sources?.isNotEmpty ?? false;
+    final hasMenu = hasSources || widget.post.hasPages;
 
     return _PopupMenuButton(
-      enable: sources?.isNotEmpty ?? false,
+      enable: hasMenu,
+      showHeader: hasSources,
       controller: _controller,
       items: [
         ...?sources?.map(
@@ -81,6 +83,19 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
             },
           ),
         ),
+        if (widget.post.hasPages)
+          KurumiPopupMenuItem(
+            title: Text(
+              context.t.post.detail.pages.download_all(
+                n: widget.post.pageCount,
+              ),
+            ),
+            onTap: () async {
+              for (final page in widget.post.allPages) {
+                await notifier.download(page);
+              }
+            },
+          ),
       ],
       child: KurumiTooltip(
         message: context.t.download.download,
@@ -94,7 +109,7 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
                   _controller.show();
                 },
                 icon: _buildIcon(
-                  sources,
+                  hasMenu,
                   iconColor,
                 ),
               )
@@ -108,7 +123,7 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
                   child: Padding(
                     padding: const EdgeInsets.all(4),
                     child: _buildIcon(
-                      sources,
+                      hasMenu,
                       iconColor,
                     ),
                   ),
@@ -118,18 +133,17 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
     );
   }
 
-  Widget _buildIcon(List<DownloadSource>? sources, Color iconColor) =>
-      switch (sources) {
-        final s? when s.isNotEmpty => CustomPaint(
-          size: const Size(24, 24),
-          painter: DownloadWithDropdownIconPainter(
-            color: iconColor,
-          ),
-        ),
-        _ => const KurumiIcon(
-          KurumiIcons.download,
-        ),
-      };
+  Widget _buildIcon(bool hasMenu, Color iconColor) => switch (hasMenu) {
+    true => CustomPaint(
+      size: const Size(24, 24),
+      painter: DownloadWithDropdownIconPainter(
+        color: iconColor,
+      ),
+    ),
+    false => const KurumiIcon(
+      KurumiIcons.download,
+    ),
+  };
 }
 
 class DownloadWithDropdownIconPainter extends CustomPainter {
@@ -227,10 +241,12 @@ class _PopupMenuButton extends ConsumerWidget {
     required this.items,
     required this.controller,
     required this.enable,
+    required this.showHeader,
     required this.child,
   });
 
   final List<Widget> items;
+  final bool showHeader;
   final Widget child;
   final AnchorController controller;
   final bool enable;
@@ -251,16 +267,18 @@ class _PopupMenuButton extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Text(
-                context.t.settings.download.quality,
+            if (showHeader) ...[
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(
+                  context.t.settings.download.quality,
+                ),
               ),
-            ),
-            const SizedBox(
-              width: 200,
-              child: Divider(),
-            ),
+              const SizedBox(
+                width: 200,
+                child: Divider(),
+              ),
+            ],
             Container(
               constraints: BoxConstraints(
                 maxWidth: min(MediaQuery.widthOf(context), 200),
