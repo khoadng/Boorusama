@@ -86,6 +86,7 @@ class TokenizerConfigs {
           ...tagTokenOptions,
         ],
         'id': [],
+        'page': [],
         'width': [],
         'height': [],
         'aspect_ratio': [

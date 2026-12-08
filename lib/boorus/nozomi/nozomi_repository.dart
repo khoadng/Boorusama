@@ -17,7 +17,8 @@ import 'client_provider.dart';
 import 'posts/providers.dart';
 import 'tags/providers.dart';
 
-const kNozomiCustomDownloadFileNameFormat = '{id}_{width}x{height}.{extension}';
+const kNozomiCustomDownloadFileNameFormat =
+    '{id}_{width}x{height}{page}.{extension}';
 
 class NozomiRepository extends BooruRepositoryDefault {
   const NozomiRepository({required this.ref});
@@ -85,6 +86,13 @@ class NozomiRepository extends BooruRepositoryDefault {
         WidthTokenHandler(),
         HeightTokenHandler(),
         AspectRatioTokenHandler(),
+        TokenHandler(
+          'page',
+          (post, _) => switch (post.pageIndex) {
+            0 => null,
+            final index => '_p${index + 1}',
+          },
+        ),
       ],
     );
   }

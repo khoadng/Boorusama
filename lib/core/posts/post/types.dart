@@ -4,6 +4,7 @@ export 'src/mixins/image_info_mixin.dart';
 export 'src/types/post.dart';
 export 'src/types/post_feed.dart';
 export 'src/types/post_media_aspect_ratios.dart';
+export 'src/types/post_pages.dart';
 export 'src/types/simple_post.dart';
 export 'src/types/post_quality.dart';
 export 'src/types/post_repository.dart';

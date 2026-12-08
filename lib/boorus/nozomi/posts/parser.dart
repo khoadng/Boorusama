@@ -3,8 +3,6 @@ import 'package:booru_clients/nozomi.dart';
 
 // Project imports:
 import '../../../core/posts/post/types.dart';
-import '../../../core/posts/rating/types.dart';
-import '../../../core/posts/sources/types.dart';
 import '../../../core/tags/categories/types.dart';
 import '../../../core/tags/local/types.dart';
 import '../../../foundation/path.dart' as path;
@@ -14,51 +12,57 @@ NozomiPost postDtoToPost(
   NozomiPostDto e,
   PostMetadata? metadata,
 ) {
-  final media = e.primaryMedia;
+  final pages = switch (e.imageUrls) {
+    final media when media.isNotEmpty => [
+      for (final (i, m) in media.indexed)
+        _pageFromMedia(m, e, hasThumbnail: i == 0),
+    ],
+    _ => [_pageFromMedia(e.primaryMedia, e, hasThumbnail: true)],
+  };
+
+  return NozomiPost.fromPages(
+    id: e.id,
+    pages: pages,
+    pageIndex: 0,
+    tags: e.allTags,
+    isTranslated: _hasTranslation(e.allTags),
+    createdAt: _parseNozomiDate(e.date),
+    metadata: metadata,
+    artistTagSet: e.artistTags.map((e) => e.tag).toSet(),
+    characterTagSet: e.characterTags.map((e) => e.tag).toSet(),
+    copyrightTagSet: e.copyrightTags.map((e) => e.tag).toSet(),
+  );
+}
+
+NozomiPostPage _pageFromMedia(
+  NozomiMediaDto? media,
+  NozomiPostDto e, {
+  required bool hasThumbnail,
+}) {
   final mediaUrl = media?.mediaUrl ?? '';
   final isVideo = media?.isVideo ?? e.isVideo;
-  final thumbnailUrl = media?.thumbnailUrl ?? '';
+  final thumbnailUrl = switch (hasThumbnail) {
+    true => media?.thumbnailUrl ?? '',
+    false => '',
+  };
   final previewUrl = thumbnailUrl.isNotEmpty ? thumbnailUrl : mediaUrl;
-  final sampleUrl = isVideo ? previewUrl : mediaUrl;
   final width = (media?.width ?? e.width)?.toDouble() ?? 0;
   final height = (media?.height ?? e.height)?.toDouble() ?? 0;
   final mediaAspectRatio = width <= 0 || height <= 0 ? null : width / height;
   final thumbnailAspectRatio = thumbnailUrl.isNotEmpty ? 1.0 : mediaAspectRatio;
-  final sampleAspectRatio = isVideo ? thumbnailAspectRatio : mediaAspectRatio;
 
-  return NozomiPost(
-    id: e.id,
-    thumbnailImageUrl: previewUrl,
-    sampleImageUrl: sampleUrl,
-    originalImageUrl: mediaUrl,
-    tags: e.allTags,
-    rating: Rating.unknown,
-    hasComment: false,
-    isTranslated: _hasTranslation(e.allTags),
-    hasParentOrChildren: false,
-    source: PostSource.none(),
-    score: 0,
-    duration: kNoduration,
-    fileSize: 0,
+  return NozomiPostPage(
+    thumbnailUrl: previewUrl,
+    sampleUrl: isVideo ? previewUrl : mediaUrl,
+    originalUrl: mediaUrl,
     format: path.extension(mediaUrl),
-    hasSound: isVideo ? null : false,
-    height: height,
     md5: media?.dataId ?? e.dataId,
-    videoThumbnailUrl: isVideo ? previewUrl : '',
-    videoUrl: isVideo ? mediaUrl : '',
     width: width,
-    uploaderId: null,
-    uploaderName: null,
-    createdAt: _parseNozomiDate(e.date),
-    metadata: metadata,
-    thumbnailMediaAspectRatio: thumbnailAspectRatio,
-    sampleMediaAspectRatio: sampleAspectRatio,
-    originalMediaAspectRatio: mediaAspectRatio,
-    videoThumbnailMediaAspectRatio: isVideo ? thumbnailAspectRatio : null,
-    videoMediaAspectRatio: isVideo ? mediaAspectRatio : null,
-    artistTagSet: e.artistTags.map((e) => e.tag).toSet(),
-    characterTagSet: e.characterTags.map((e) => e.tag).toSet(),
-    copyrightTagSet: e.copyrightTags.map((e) => e.tag).toSet(),
+    height: height,
+    isVideo: isVideo,
+    thumbnailAspectRatio: thumbnailAspectRatio,
+    sampleAspectRatio: isVideo ? thumbnailAspectRatio : mediaAspectRatio,
+    originalAspectRatio: mediaAspectRatio,
   );
 }
 
