@@ -11,6 +11,7 @@ import 'package:boorusama/foundation/platform.dart';
 import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
 import 'support/fake_booru_backend.dart';
+import 'support/fake_image_dio.dart';
 import 'support/headless_app_harness.dart';
 import 'support/keyboard_flow_driver.dart';
 import 'support/paged_posts.dart';
@@ -33,6 +34,35 @@ void main() {
       await flow.driver.swipeViewer(next: true);
       expect(currentDetailPost(tester).id, 102);
       expect(find.text('2 / 30'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'opening a post with several images fetches its next image before any '
+    'swipe',
+    (tester) async {
+      final requests = <String>[];
+      final flow = await _mount(tester, requests: requests);
+
+      await flow.driver.openPost(101);
+      await flow.harness.settle();
+
+      expect(requests, contains(contains('/pages/101/1/')));
+      expect(requests, isNot(contains(contains('/pages/101/2/'))));
+    },
+  );
+
+  testWidgets(
+    'a neighbouring post with several images only has its shown image fetched',
+    (tester) async {
+      final requests = <String>[];
+      final flow = await _mount(tester, requests: requests);
+
+      await flow.driver.openPost(102);
+      await flow.harness.settle();
+
+      expect(requests, contains(contains('/pages/101/0/')));
+      expect(requests, isNot(contains(contains('/pages/101/1/'))));
     },
   );
 
@@ -137,6 +167,7 @@ Future<_Flow> _mount(
   Size viewport = kMobileViewport,
   AppPlatform platform = AppPlatform.unknown,
   PostDetailsSwipeMode? swipeMode,
+  List<String>? requests,
 }) async {
   final backend = FakeBooruBackend()
     ..enqueuePosts(
@@ -161,6 +192,10 @@ Future<_Flow> _mount(
       ),
     ),
     viewportSize: viewport,
+    loadImages: requests != null,
+    additionalOverrides: [
+      if (requests != null) deterministicImageDioOverride(requests: requests),
+    ],
   );
   await harness.pumpUntilFound(postTile(101));
   return _Flow(tester, harness);

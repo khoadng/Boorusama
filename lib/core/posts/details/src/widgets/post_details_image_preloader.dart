@@ -10,6 +10,9 @@ import '../../../listing/providers.dart';
 import '../../../media_preload/providers.dart';
 import '../../../media_preload/types.dart';
 import '../../../post/types.dart';
+import '../types/post_details.dart';
+import '../types/preload_sequence.dart';
+import 'post_details_controller.dart';
 import 'post_details_page_view_scope.dart';
 
 class PostDetailsImagePreloader<T extends Post> extends ConsumerStatefulWidget {
@@ -36,9 +39,9 @@ class _PostDetailsImagePreloaderState<T extends Post>
   PreloadManager? _preloadManager;
 
   PostDetailsPageViewController? _pageViewController;
+  PostDetailsController<T>? _detailsController;
 
-  // Direction tracking
-  int? _lastPage;
+  final _position = PreloadPosition();
   final _directionHistory = DirectionHistory();
 
   PostDetailsPageViewController get _controller {
@@ -60,28 +63,46 @@ class _PostDetailsImagePreloaderState<T extends Post>
         )),
       );
 
+      _detailsController = PostDetails.maybeOf<T>(context)?.controller;
+
       WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-        _lastPage = controller.initialPage;
-        _preloadAdjacentPages(controller.initialPage);
+        if (!mounted) return;
+        final sequence = _sequenceAt(controller.initialPage);
+        _moveTo(controller.initialPage, sequence);
+        _preload(sequence);
       });
 
-      controller.currentPage.addListener(_onPageChanged);
+      controller.currentPage.addListener(_onChanged);
+      _detailsController?.selectedPages.addListener(_onChanged);
     }
   }
 
-  void _onPageChanged() {
+  int _selectedPageOf(T post) => _detailsController?.selectedPageOf(post) ?? 0;
+
+  PreloadSequence<T> _sequenceAt(int postIndex) => PreloadSequence.around(
+    posts: widget.posts,
+    postIndex: postIndex,
+    selectedPageOf: _selectedPageOf,
+  );
+
+  ({int? previous, int current}) _moveTo(
+    int postIndex,
+    PreloadSequence<T> sequence,
+  ) => _position.moveTo(
+    post: postIndex,
+    image: sequence.currentIndex - postIndex,
+  );
+
+  void _onChanged() {
     if (!mounted) return;
-    final currentPage = _controller.page;
-    _updateDirectionHistory(currentPage);
-    _preloadAdjacentPages(currentPage);
+    final postIndex = _controller.page;
+    final sequence = _sequenceAt(postIndex);
+    final position = _moveTo(postIndex, sequence);
+    _directionHistory.addDirection(position.current, position.previous);
+    _preload(sequence);
   }
 
-  void _updateDirectionHistory(int currentPage) {
-    _directionHistory.addDirection(currentPage, _lastPage);
-    _lastPage = currentPage;
-  }
-
-  Future<void> _preloadAdjacentPages(int currentPage) async {
+  void _preload(PreloadSequence<T> sequence) {
     if (!mounted) return;
 
     final gridThumbnailUrlBuilder = ref.read(
@@ -96,9 +117,9 @@ class _PostDetailsImagePreloaderState<T extends Post>
       strategy: DirectionBasedPreloadStrategy(
         directionHistory: _directionHistory,
       ),
-      currentPage: currentPage,
-      itemCount: widget.posts.length,
-      mediaBuilder: (index) => switch (widget.posts[index]) {
+      currentPage: sequence.currentIndex,
+      itemCount: sequence.length,
+      mediaBuilder: (index) => switch (sequence.itemAt(index)) {
         // Treat video as image for now, it will be changed when video preload is implemented
         final post when post.isVideo => ImageMedia.fromUrl(
           post.videoThumbnailUrl,
@@ -122,7 +143,8 @@ class _PostDetailsImagePreloaderState<T extends Post>
 
   @override
   void dispose() {
-    _controller.currentPage.removeListener(_onPageChanged);
+    _controller.currentPage.removeListener(_onChanged);
+    _detailsController?.selectedPages.removeListener(_onChanged);
     _preloadManager?.cancelAll();
 
     super.dispose();
