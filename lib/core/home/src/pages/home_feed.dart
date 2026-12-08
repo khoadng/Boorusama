@@ -11,6 +11,7 @@ import '../../../posts/count/widgets.dart';
 import '../../../posts/listing/providers.dart';
 import '../../../posts/listing/widgets.dart';
 import '../../../posts/post/types.dart';
+import '../../../search/options/types.dart';
 import '../../../search/search/types.dart';
 import '../../../search/selected_tags/providers.dart';
 import '../../../search/selected_tags/types.dart';
@@ -41,7 +42,12 @@ class HomeFeed<T extends Post> extends ConsumerStatefulWidget {
     this.compactHeaderBuilder,
   });
 
-  final PostsOrError<T> Function(SearchTagSet tags, int page) fetcher;
+  final PostsOrError<T> Function(
+    SearchTagSet tags,
+    int page, {
+    PostFetchOptions? options,
+  })
+  fetcher;
   final IndexedSelectableWidgetBuilder<T>? itemBuilder;
   final AutoScrollController? scrollController;
 
@@ -56,7 +62,9 @@ class HomeFeed<T extends Post> extends ConsumerStatefulWidget {
 
 class _HomeFeedState<T extends Post> extends ConsumerState<HomeFeed<T>> {
   final _searchedQuery = ValueNotifier('');
+  final _options = SearchOptionsController();
   late final SelectedTagController _selectedTags;
+  PostGridController<T>? _posts;
 
   @override
   void initState() {
@@ -64,14 +72,29 @@ class _HomeFeedState<T extends Post> extends ConsumerState<HomeFeed<T>> {
     _selectedTags = SelectedTagController(
       metatagExtractor: ref.read(metatagExtractorProvider(ref.readConfigAuth)),
     );
+    _options.addListener(_onOptionsChanged);
   }
 
   @override
   void dispose() {
+    _options
+      ..removeListener(_onOptionsChanged)
+      ..dispose();
     _searchedQuery.dispose();
     _selectedTags.dispose();
     super.dispose();
   }
+
+  void _onOptionsChanged() => _posts?.refresh();
+
+  PostsOrError<T> _fetch(int page) => widget.fetcher(
+    _selectedTags.tagSet,
+    page,
+    options: switch (mounted && context.isLargeScreen) {
+      true => PostFetchOptions(searchOptions: _options.value),
+      false => null,
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -80,12 +103,15 @@ class _HomeFeedState<T extends Post> extends ConsumerState<HomeFeed<T>> {
     final barOnTop = wide || searchBarPosition == SearchBarPosition.top;
 
     return PostScope<T>(
-      fetcher: (page) => widget.fetcher(_selectedTags.tagSet, page),
+      fetcher: _fetch,
       builder: (context, posts) {
+        _posts = posts;
+
         Widget searchBar({bool? primary}) => SliverHomeSearchBar(
           primary: primary,
           selectedTagController: _selectedTags,
           selectedTagString: _searchedQuery,
+          optionsController: _options,
           onSearch: posts.refresh,
         );
 

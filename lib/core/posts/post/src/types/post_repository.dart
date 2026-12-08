@@ -4,6 +4,7 @@ import 'package:foundation/foundation.dart';
 
 // Project imports:
 import '../../../../errors/types.dart';
+import '../../../../search/options/types.dart';
 import '../../../../search/queries/types.dart';
 import '../../../../search/selected_tags/types.dart';
 import 'post.dart';
@@ -13,12 +14,14 @@ class PostFetchOptions {
     this.cascadeRequest = true,
     this.useCursor = false,
     this.cursor,
+    this.searchOptions,
   });
 
   final bool cascadeRequest;
 
   final bool useCursor;
   final int? cursor;
+  final SearchOptionValues? searchOptions;
 
   static const defaults = PostFetchOptions();
   static const raw = PostFetchOptions(

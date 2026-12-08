@@ -17,6 +17,7 @@ class SearchAppBar extends ConsumerWidget {
     this.onClear,
     this.onChanged,
     this.trailingSearchButton,
+    this.searchOptionsButton,
     this.autofocus,
     this.dense,
     this.height,
@@ -34,6 +35,7 @@ class SearchAppBar extends ConsumerWidget {
   final VoidCallback? onClear;
   final void Function(String value)? onChanged;
   final Widget? trailingSearchButton;
+  final Widget? searchOptionsButton;
   final Widget? innerSearchButton;
   final bool? autofocus;
   final bool? dense;
@@ -91,6 +93,7 @@ class SearchAppBar extends ConsumerWidget {
                 },
               ),
             ),
+            ?searchOptionsButton,
             if (trailingSearchButton != null)
               Padding(
                 padding: const EdgeInsets.only(left: 4),

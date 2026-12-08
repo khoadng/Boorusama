@@ -16,6 +16,7 @@ class KurumiAnchor extends StatefulWidget {
     this.placement = Placement.bottom,
     this.viewPadding,
     this.backgroundColor,
+    this.decoration,
     this.onShow,
     this.onHide,
     this.spacing,
@@ -29,6 +30,7 @@ class KurumiAnchor extends StatefulWidget {
   final Placement placement;
   final EdgeInsets? viewPadding;
   final Color? backgroundColor;
+  final BoxDecoration? decoration;
   final VoidCallback? onShow;
   final VoidCallback? onHide;
   final double? spacing;
@@ -152,12 +154,14 @@ class _KurumiAnchorState extends State<KurumiAnchor>
     return switch ((isDesktop, shouldReduceAnimation)) {
       (true, _) || (_, true) => _OverlayContainer(
         backgroundColor: widget.backgroundColor,
+        decoration: widget.decoration,
         builder: widget.overlayBuilder,
       ),
       _ => _AnimatedOverlay(
         controller: _animationController,
         child: _OverlayContainer(
           backgroundColor: widget.backgroundColor,
+          decoration: widget.decoration,
           builder: widget.overlayBuilder,
         ),
       ),
@@ -168,10 +172,12 @@ class _KurumiAnchorState extends State<KurumiAnchor>
 class _OverlayContainer extends StatelessWidget {
   const _OverlayContainer({
     required this.backgroundColor,
+    required this.decoration,
     required this.builder,
   });
 
   final Color? backgroundColor;
+  final BoxDecoration? decoration;
   final WidgetBuilder builder;
 
   @override
@@ -180,25 +186,27 @@ class _OverlayContainer extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color:
-            backgroundColor ??
-            (isDesktop
-                ? colorScheme.surfaceContainerHighest
-                : colorScheme.surface),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: colorScheme.outlineVariant,
-          width: 0.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
+      decoration:
+          decoration ??
+          BoxDecoration(
+            color:
+                backgroundColor ??
+                (isDesktop
+                    ? colorScheme.surfaceContainerHighest
+                    : colorScheme.surface),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: colorScheme.outlineVariant,
+              width: 0.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colorScheme.shadow.withValues(alpha: 0.2),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-        ],
-      ),
       child: builder(context),
     );
   }

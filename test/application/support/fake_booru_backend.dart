@@ -39,6 +39,8 @@ import 'package:boorusama/core/posts/post/providers.dart';
 import 'package:boorusama/core/posts/post/types.dart';
 import 'package:boorusama/core/posts/sources/types.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history_repository.dart';
+import 'package:boorusama/core/search/options/types.dart';
+import 'package:boorusama/core/search/options/widgets.dart';
 import 'package:boorusama/core/search/queries/tag_query_composer.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/settings/types.dart';
@@ -66,6 +68,7 @@ final class FakeBooruPostRequest {
     required this.query,
     required this.page,
     required this.limit,
+    this.searchOptions,
     this.resultIds = const [],
   });
 
@@ -75,6 +78,7 @@ final class FakeBooruPostRequest {
   final String query;
   final int page;
   final int? limit;
+  final SearchOptionValues? searchOptions;
   List<int> resultIds;
   var completed = false;
   BooruError? error;
@@ -164,6 +168,7 @@ final class FakeBooruBackend {
   FakeBooruBackend({
     this.strictPostScripts = false,
     this.showTagsAndRelatedPosts = false,
+    this.searchOptions,
   }) : config = BooruConfig.defaultConfig(
          booruType: BooruType.danbooru,
          url: siteUrl,
@@ -204,8 +209,10 @@ final class FakeBooruBackend {
       BooruType.danbooru,
       BooruComponents(
         parser: DefaultBooruParser(config: _testDanbooruYaml),
-        createBuilder: () =>
-            _FakeBooruBuilder(showTagsAndRelatedPosts: showTagsAndRelatedPosts),
+        createBuilder: () => _FakeBooruBuilder(
+          showTagsAndRelatedPosts: showTagsAndRelatedPosts,
+          searchOptions: searchOptions,
+        ),
         createRepository: (ref) => _FakeBooruRepository(
           ref: ref,
           backend: this,
@@ -226,6 +233,9 @@ final class FakeBooruBackend {
 
   /// Adds the tag list and a related posts preview to the full details sheet.
   final bool showTagsAndRelatedPosts;
+
+  /// Search options the profile's engine offers; none when null.
+  final List<SearchOptionDefinition>? searchOptions;
   late final BooruConfig configB;
   late final List<TestPost> postsB;
   final requests = <Object>[];
@@ -420,6 +430,7 @@ final class FakeBooruBackend {
     required List<String> tags,
     required int page,
     required int? limit,
+    SearchOptionValues? searchOptions,
   }) async {
     final request = _startPostRequest(
       siteUrl: siteUrl,
@@ -427,6 +438,7 @@ final class FakeBooruBackend {
       tags: tags,
       page: page,
       limit: limit,
+      searchOptions: searchOptions,
     );
     final key = (siteUrl: siteUrl, query: query, page: page);
     final queue = _postScripts[key];
@@ -467,6 +479,7 @@ final class FakeBooruBackend {
     required List<String> tags,
     required int page,
     int? limit,
+    SearchOptionValues? searchOptions,
   }) => TaskEither(
     () => dispatchPosts(
       siteUrl: siteUrl,
@@ -474,6 +487,7 @@ final class FakeBooruBackend {
       tags: tags,
       page: page,
       limit: limit,
+      searchOptions: searchOptions,
     ),
   );
 
@@ -500,6 +514,7 @@ final class FakeBooruBackend {
     required List<String> tags,
     required int page,
     int? limit,
+    SearchOptionValues? searchOptions,
   }) {
     final request = FakeBooruPostRequest(
       id: _nextRequestId++,
@@ -508,6 +523,7 @@ final class FakeBooruBackend {
       query: query,
       page: page,
       limit: limit,
+      searchOptions: searchOptions,
     );
     requests.add(request);
     return request;
@@ -702,6 +718,7 @@ final class _FakePostRepository implements PostRepository<Post> {
       tags: tags,
       page: page,
       limit: limit,
+      searchOptions: options?.searchOptions,
     );
   }
 
@@ -718,9 +735,22 @@ final class _FakePostRepository implements PostRepository<Post> {
 }
 
 final class _FakeBooruBuilder extends BaseBooruBuilder {
-  _FakeBooruBuilder({required this.showTagsAndRelatedPosts});
+  _FakeBooruBuilder({
+    required this.showTagsAndRelatedPosts,
+    required this.searchOptions,
+  });
 
   final bool showTagsAndRelatedPosts;
+  final List<SearchOptionDefinition>? searchOptions;
+
+  @override
+  SearchOptionsBuilder? get searchOptionsBuilder => switch (searchOptions) {
+    final definitions? => (context, controller) => SearchOptionsButton(
+      controller: controller,
+      definitions: definitions,
+    ),
+    null => null,
+  };
 
   @override
   PostDetailsUIBuilder get postDetailsUIBuilder => PostDetailsUIBuilder(

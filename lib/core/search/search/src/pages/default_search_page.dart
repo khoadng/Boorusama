@@ -5,11 +5,13 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../configs/config/providers.dart';
 import '../../../../posts/post/providers.dart';
+import '../../../../posts/post/types.dart';
+import '../../../options/types.dart';
 import '../../../syntax/providers.dart';
 import '../routes/params.dart';
 import '../widgets/search_page_scaffold.dart';
 
-class DefaultSearchPage extends ConsumerWidget {
+class DefaultSearchPage extends ConsumerStatefulWidget {
   const DefaultSearchPage({
     required this.params,
     super.key,
@@ -18,15 +20,30 @@ class DefaultSearchPage extends ConsumerWidget {
   final SearchParams params;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DefaultSearchPage> createState() => _DefaultSearchPageState();
+}
+
+class _DefaultSearchPageState extends ConsumerState<DefaultSearchPage> {
+  final _options = SearchOptionsController();
+
+  @override
+  void dispose() {
+    _options.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final postRepo = ref.watch(postRepoProvider(ref.watchConfigSearch));
 
     return SearchPageScaffold(
-      params: params,
+      params: widget.params,
+      optionsController: _options,
       textMatchers: [?ref.watch(queryMatcherProvider(ref.watchConfigAuth))],
       fetcher: (page, controler) => postRepo.getPostsFromController(
         controler.tagSet,
         page,
+        options: PostFetchOptions(searchOptions: _options.value),
       ),
     );
   }

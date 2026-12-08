@@ -9,6 +9,7 @@ import '../../../../foundation/app_update/widgets.dart';
 import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
 import '../../../search/histories/providers.dart';
+import '../../../search/options/types.dart';
 import '../../../search/search/routes.dart';
 import '../../../search/search/widgets.dart';
 import '../../../search/selected_tags/providers.dart';
@@ -47,12 +48,14 @@ class SliverHomeSearchBar extends ConsumerWidget {
     this.selectedTagString,
     this.selectedTagController,
     this.primary,
+    this.optionsController,
   });
 
   final ValueNotifier<String>? selectedTagString;
   final void Function() onSearch;
   final SelectedTagController? selectedTagController;
   final bool? primary;
+  final SearchOptionsController? optionsController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,6 +67,7 @@ class SliverHomeSearchBar extends ConsumerWidget {
       selectedTagController: selectedTagController,
       config: config,
       primary: primary,
+      optionsController: optionsController,
     );
   }
 }
@@ -76,6 +80,7 @@ class SliverHomeSearchBarInternal extends ConsumerStatefulWidget {
     this.selectedTagString,
     this.selectedTagController,
     this.primary,
+    this.optionsController,
   });
 
   final ValueNotifier<String>? selectedTagString;
@@ -83,6 +88,7 @@ class SliverHomeSearchBarInternal extends ConsumerStatefulWidget {
   final SelectedTagController? selectedTagController;
   final BooruConfigAuth config;
   final bool? primary;
+  final SearchOptionsController? optionsController;
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() =>
@@ -132,6 +138,7 @@ class _SliverHomeSearchBarState
           key: ValueKey(widget.config),
           onSearch: _onSearch,
           selectedTagController: selectedTagController,
+          optionsController: widget.optionsController,
         ),
       );
 

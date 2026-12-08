@@ -11,6 +11,7 @@ import '../../../posts/details/routes.dart';
 import '../../../posts/listing/providers.dart';
 import '../../../posts/position/types.dart';
 import '../../../posts/post/types.dart';
+import '../../../search/options/types.dart';
 import '../../../search/search/routes.dart';
 import '../../../tags/autocompletes/types.dart';
 import '../../../tags/tag/colors.dart';
@@ -141,4 +142,9 @@ typedef VideoQualitySelectionBuilder = Widget? Function(
 typedef SessionRestoreBuilder = Widget Function(
   BuildContext context,
   PaginationSnapshot snapshot,
+);
+
+typedef SearchOptionsBuilder = Widget Function(
+  BuildContext context,
+  SearchOptionsController controller,
 );

@@ -9,6 +9,7 @@ import 'package:selection_mode/selection_mode.dart';
 import '../../../../../foundation/utils/flutter_utils.dart';
 import '../../../../analytics/providers.dart';
 import '../../../../boorus/booru/types.dart';
+import '../../../../boorus/engine/providers.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../posts/count/widgets.dart';
@@ -19,6 +20,7 @@ import '../../../../tags/metatag/providers.dart';
 import '../../../../tags/metatag/widgets.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../histories/providers.dart';
+import '../../../options/types.dart';
 import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
@@ -43,6 +45,7 @@ class SearchPageScaffold<T extends Post> extends ConsumerStatefulWidget {
     this.itemBuilder,
     this.searchRegionBuilder,
     this.landingViewBuilder,
+    this.optionsController,
   });
 
   final SearchParams params;
@@ -77,6 +80,8 @@ class SearchPageScaffold<T extends Post> extends ConsumerStatefulWidget {
     SearchPageController controller,
   )?
   landingViewBuilder;
+
+  final SearchOptionsController? optionsController;
 
   @override
   ConsumerState<SearchPageScaffold<T>> createState() =>
@@ -116,10 +121,18 @@ class _SearchPageScaffoldState<T extends Post>
     );
 
     _postController = ValueNotifier(null);
+    widget.optionsController?.addListener(_onOptionsChanged);
+  }
+
+  void _onOptionsChanged() {
+    if (!_controller.didSearchOnce.value) return;
+
+    _postController.value?.refresh();
   }
 
   @override
   void dispose() {
+    widget.optionsController?.removeListener(_onOptionsChanged);
     _tagsController.dispose();
     _controller.dispose();
     _searchModeController.dispose();
@@ -129,6 +142,17 @@ class _SearchPageScaffoldState<T extends Post>
 
   @override
   Widget build(BuildContext context) {
+    final searchOptionsBuilder = ref
+        .watch(booruBuilderProvider(ref.watchConfigAuth))
+        ?.searchOptionsBuilder;
+    final searchOptionsButton = switch ((
+      widget.optionsController,
+      searchOptionsBuilder,
+    )) {
+      (final controller?, final builder?) => builder(context, controller),
+      _ => null,
+    };
+
     return Material(
       child: RawSearchPageScaffold(
         fetcher: widget.fetcher,
@@ -176,6 +200,7 @@ class _SearchPageScaffoldState<T extends Post>
               controller: _controller,
               initialQuery: widget.initialQuery,
               postController: _postController,
+              searchOptionsButton: searchOptionsButton,
             ),
         onPostControllerCreated: (controller) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -272,6 +297,7 @@ class DefaultSearchRegion extends ConsumerWidget {
     required this.postController,
     this.innerSearchButton,
     this.initialQuery,
+    this.searchOptionsButton,
     super.key,
   });
 
@@ -279,6 +305,7 @@ class DefaultSearchRegion extends ConsumerWidget {
   final ValueNotifier<PostGridController?> postController;
   final String? initialQuery;
   final Widget? innerSearchButton;
+  final Widget? searchOptionsButton;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -305,6 +332,7 @@ class DefaultSearchRegion extends ConsumerWidget {
                 postController: postControllerValue,
               ),
           initialQuery: initialQuery,
+          searchOptionsButton: searchOptionsButton,
         );
       },
     );

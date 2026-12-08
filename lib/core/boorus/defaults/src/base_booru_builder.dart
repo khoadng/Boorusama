@@ -146,6 +146,9 @@ class BaseBooruBuilder implements BooruBuilder {
 
   @override
   SessionRestoreBuilder? get sessionRestoreBuilder => null;
+
+  @override
+  SearchOptionsBuilder? get searchOptionsBuilder => null;
 }
 
 final kFallbackPostDetailsUIBuilder = PostDetailsUIBuilder(

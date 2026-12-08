@@ -375,7 +375,8 @@
     },
     "no_result_notice": "No result",
     "search_in_progress_notice": "Searching...",
-    "raw_query": "Raw query"
+    "raw_query": "Raw query",
+    "options": "Search options"
   },
   "pool": {
     "pool": "Pool",

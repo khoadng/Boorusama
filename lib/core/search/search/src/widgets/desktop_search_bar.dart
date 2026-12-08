@@ -13,9 +13,11 @@ import '../../../../../boorus/danbooru/posts/search/src/widgets/danbooru_metatag
 import '../../../../../foundation/app_update/widgets.dart';
 import '../../../../../foundation/utils/flutter_utils.dart';
 import '../../../../boorus/booru/types.dart';
+import '../../../../boorus/engine/providers.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../tags/autocompletes/types.dart';
 import '../../../../tags/metatag/providers.dart';
+import '../../../options/types.dart';
 import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
@@ -32,10 +34,12 @@ class DesktopSearchbar extends ConsumerStatefulWidget {
     required this.onSearch,
     required this.selectedTagController,
     super.key,
+    this.optionsController,
   });
 
   final void Function() onSearch;
   final SelectedTagController selectedTagController;
+  final SearchOptionsController? optionsController;
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() =>
@@ -80,6 +84,16 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
 
   Widget _buildSearchBar() {
     final config = ref.watchConfigAuth;
+    final searchOptionsBuilder = ref
+        .watch(booruBuilderProvider(config))
+        ?.searchOptionsBuilder;
+    final searchOptionsButton = switch ((
+      widget.optionsController,
+      searchOptionsBuilder,
+    )) {
+      (final controller?, final builder?) => builder(context, controller),
+      _ => null,
+    };
 
     return SearchAppBar(
       dense: true,
@@ -119,19 +133,25 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
       },
       leading: null,
       innerSearchButton: const AppUpdateButton(),
-      trailingSearchButton: MaterialButton(
-        minWidth: 0,
-        elevation: 0,
-        color: Kurumi.themeOf(context).colorScheme.surface,
-        shape: const CircleBorder(),
-        onPressed: widget.onSearch,
-        child: const Padding(
-          padding: EdgeInsets.all(8),
-          child: KurumiIcon(
-            KurumiIcons.search,
-            size: 20,
+      trailingSearchButton: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MaterialButton(
+            minWidth: 0,
+            elevation: 0,
+            color: Kurumi.themeOf(context).colorScheme.surface,
+            shape: const CircleBorder(),
+            onPressed: widget.onSearch,
+            child: const Padding(
+              padding: EdgeInsets.all(8),
+              child: KurumiIcon(
+                KurumiIcons.search,
+                size: 20,
+              ),
+            ),
           ),
-        ),
+          ?searchOptionsButton,
+        ],
       ),
     );
   }
