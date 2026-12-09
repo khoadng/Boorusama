@@ -8,8 +8,6 @@ import 'package:kurumi/material.dart';
 import '../../../../../foundation/clipboard.dart';
 import '../../../../blacklists/providers.dart';
 import '../../../../search/search/routes.dart';
-import '../../../favorites/types.dart';
-import '../../../favorites/widgets.dart';
 
 class GeneralTagContextMenu extends ConsumerWidget
     with TagContextMenuItemsMixin {
@@ -18,14 +16,12 @@ class GeneralTagContextMenu extends ConsumerWidget
     required this.child,
     super.key,
     this.itemBindings = const {},
-    this.favoriteTag,
+    this.favoriteItemBuilder,
   });
 
   final String tag;
-
-  /// What "Add to favorites" saves, when it differs from [tag], such as a
-  /// selected search tag that keeps its operator or metatag.
-  final String? favoriteTag;
+  final Widget Function(BuildContext context, WidgetRef ref)?
+  favoriteItemBuilder;
   final Widget child;
   final Map<String, void Function()> itemBindings;
 
@@ -37,14 +33,7 @@ class GeneralTagContextMenu extends ConsumerWidget
       menuItemsBuilder: (_) => [
         copyButton(context, tag),
         searchButton(ref, tag),
-        KurumiContextMenuTile(
-          title: favoriteMenuTitle(context, ref, favoriteTag ?? tag),
-          onTap: () => addOrRemoveFavorite(
-            context,
-            ref,
-            FavoriteDraft(favoriteTag ?? tag),
-          ),
-        ),
+        ?favoriteItemBuilder?.call(context, ref),
         KurumiContextMenuTile(
           title: context.t.tags.actions.add_to_blacklist_global,
           onTap: () {

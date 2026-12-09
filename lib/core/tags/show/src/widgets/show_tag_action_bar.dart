@@ -21,7 +21,6 @@ class ShowTagActionBar extends ConsumerWidget {
     required this.originalItems,
     required this.onAddToBlacklist,
     required this.onAddToGlobalBlacklist,
-    required this.onAddToFavoriteTags,
     super.key,
   });
 
@@ -29,7 +28,6 @@ class ShowTagActionBar extends ConsumerWidget {
   final List<Tag> originalItems;
   final void Function(Tag tag)? onAddToBlacklist;
   final void Function(Tag tag)? onAddToGlobalBlacklist;
-  final void Function(List<Tag> tags)? onAddToFavoriteTags;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -97,13 +95,6 @@ class ShowTagActionBar extends ConsumerWidget {
                     icon: const KurumiIcon(KurumiIcons.block),
                     name: context.t.tags.actions.blacklist_global,
                   ),
-                  MultiSelectButton(
-                    onPressed: tags.isNotEmpty
-                        ? () => _addSelectedToFavorites(tags, controller)
-                        : null,
-                    icon: const KurumiIcon(KurumiIcons.favorite),
-                    name: context.t.post.action.favorite,
-                  ),
                 ],
               ),
             ],
@@ -151,14 +142,6 @@ class ShowTagActionBar extends ConsumerWidget {
       }
     }
 
-    controller.disable();
-  }
-
-  void _addSelectedToFavorites(
-    List<Tag> tags,
-    SelectionModeController controller,
-  ) {
-    onAddToFavoriteTags?.call(tags);
     controller.disable();
   }
 }

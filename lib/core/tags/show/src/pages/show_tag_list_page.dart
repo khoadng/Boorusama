@@ -8,8 +8,6 @@ import 'package:kurumi/material.dart';
 import '../../../../blacklists/providers.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../posts/post/types.dart';
-import '../../../favorites/types.dart';
-import '../../../favorites/widgets.dart';
 import '../../../tag/types.dart';
 import '../providers.dart';
 import '../widgets/show_tag_action_bar.dart';
@@ -61,12 +59,6 @@ class _ShowTagListPageState extends ConsumerState<ShowTagListPage> {
       );
     }
 
-    void onAddToFavoriteTags(List<Tag> tags) => showFavoritePicker(
-      context,
-      ref,
-      [for (final tag in tags) FavoriteDraft(tag.rawName)],
-    );
-
     return ShowTagListPageScaffold(
       post: widget.post,
       auth: widget.auth,
@@ -80,7 +72,6 @@ class _ShowTagListPageState extends ConsumerState<ShowTagListPage> {
               originalItems: originalItems,
               onAddToBlacklist: widget.onAddToBlacklist,
               onAddToGlobalBlacklist: onAddToGlobalBlacklist,
-              onAddToFavoriteTags: onAddToFavoriteTags,
             ),
             orElse: () => const SizedBox.shrink(),
           ),
@@ -100,7 +91,6 @@ class _ShowTagListPageState extends ConsumerState<ShowTagListPage> {
                     auth: widget.auth,
                     onAddToBlacklist: widget.onAddToBlacklist,
                     onAddToGlobalBlacklist: onAddToGlobalBlacklist,
-                    onAddToFavoriteTags: (tag) => onAddToFavoriteTags([tag]),
                     onOpenWiki: widget.onOpenWiki,
                     contextMenuBuilder: widget.contextMenuBuilder,
                   ),

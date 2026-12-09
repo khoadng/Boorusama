@@ -21,7 +21,6 @@ class ShowTagList extends ConsumerWidget {
     required this.auth,
     this.onAddToBlacklist,
     this.onAddToGlobalBlacklist,
-    this.onAddToFavoriteTags,
     this.onOpenWiki,
     this.contextMenuBuilder,
 
@@ -33,7 +32,6 @@ class ShowTagList extends ConsumerWidget {
   final BooruConfigAuth auth;
   final void Function(Tag tag)? onAddToBlacklist;
   final void Function(Tag tag)? onAddToGlobalBlacklist;
-  final void Function(Tag tag)? onAddToFavoriteTags;
   final void Function(Tag tag)? onOpenWiki;
   final Widget Function(Widget child, String tag)? contextMenuBuilder;
 
@@ -59,7 +57,6 @@ class ShowTagList extends ConsumerWidget {
               auth: auth,
               onAddToBlacklist: onAddToBlacklist,
               onAddToGlobalBlacklist: onAddToGlobalBlacklist,
-              onAddToFavoriteTags: onAddToFavoriteTags,
               onOpenWiki: onOpenWiki,
             );
 
@@ -124,7 +121,6 @@ class _SelectableTagItem extends StatelessWidget {
     required this.auth,
     this.onAddToBlacklist,
     this.onAddToGlobalBlacklist,
-    this.onAddToFavoriteTags,
     this.onOpenWiki,
   });
 
@@ -133,7 +129,6 @@ class _SelectableTagItem extends StatelessWidget {
   final BooruConfigAuth auth;
   final void Function(Tag tag)? onAddToBlacklist;
   final void Function(Tag tag)? onAddToGlobalBlacklist;
-  final void Function(Tag tag)? onAddToFavoriteTags;
   final void Function(Tag tag)? onOpenWiki;
 
   @override

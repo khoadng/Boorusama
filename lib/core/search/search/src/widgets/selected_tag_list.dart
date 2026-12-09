@@ -79,7 +79,19 @@ class SelectedTagList extends StatelessWidget {
                                 )
                               : GeneralTagContextMenu(
                                   tag: item.bareTag,
-                                  favoriteTag: item.toString(),
+                                  favoriteItemBuilder: (context, ref) =>
+                                      KurumiContextMenuTile(
+                                        title: favoriteMenuTitle(
+                                          context,
+                                          ref,
+                                          item.toString(),
+                                        ),
+                                        onTap: () => addOrRemoveFavorite(
+                                          context,
+                                          ref,
+                                          FavoriteDraft(item.toString()),
+                                        ),
+                                      ),
                                   child: chip,
                                 ),
                         );
