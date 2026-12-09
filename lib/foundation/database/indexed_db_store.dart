@@ -124,6 +124,18 @@ class IndexedDbStore {
     await _transactionComplete(transaction);
   }
 
+  Future<void> addAll(List<Map<String, Object>> values) async {
+    if (_db == null) return;
+
+    final transaction = _db!.transaction(storeName.toJS, 'readwrite');
+    final objectStore = transaction.objectStore(storeName);
+    for (final value in values) {
+      objectStore.add(value.jsify());
+    }
+
+    await _transactionComplete(transaction);
+  }
+
   /// Update an existing value in the store.
   Future<void> put(Map<String, Object> value, Object key) async {
     if (_db == null) return;

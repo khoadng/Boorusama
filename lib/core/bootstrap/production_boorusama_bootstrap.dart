@@ -53,6 +53,7 @@ import '../http/client/types.dart';
 import '../http/cookies/src/plugin_cookie_jar_factory.dart';
 import '../images/providers.dart';
 import '../search/histories/providers.dart';
+import '../search/saved/providers.dart';
 import '../settings/providers.dart';
 import '../settings/types.dart';
 import '../tags/configs/providers.dart';
@@ -241,6 +242,11 @@ final class ProductionBoorusamaBootstrap implements BoorusamaBootstrap {
               const HiveFavoriteTagRepositoryFactory(),
           searchHistoryRepositoryFactory:
               createProductionSearchHistoryRepositoryFactory(
+                fileSystem: fileSystem,
+                logger: logger,
+              ),
+          savedSearchRepositoryFactory:
+              createProductionSavedSearchRepositoryFactory(
                 fileSystem: fileSystem,
                 logger: logger,
               ),

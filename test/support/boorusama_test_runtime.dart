@@ -17,6 +17,7 @@ import 'package:boorusama/core/downloads/downloader/types.dart';
 import 'package:boorusama/core/http/cookies/providers.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history_repository.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history_repository_factory.dart';
+import 'package:boorusama/core/search/saved/types.dart';
 import 'package:boorusama/core/settings/src/types/settings_repository.dart';
 import 'package:boorusama/core/settings/types.dart';
 import 'package:boorusama/core/tags/configs/src/tag_info.dart';
@@ -72,6 +73,7 @@ BoorusamaRuntime createTestBoorusamaRuntime({
   FavoriteTagRepositoryFactory? favoriteTagRepositoryFactory,
   SearchHistoryRepository? searchHistoryRepository,
   SearchHistoryRepositoryFactory? searchHistoryRepositoryFactory,
+  SavedSearchRepository? savedSearchRepository,
   SettingsRepository? settingsRepository,
   BooruConfigRepository? booruConfigRepository,
   PersistentCacheStore? persistentCacheStore,
@@ -123,6 +125,9 @@ BoorusamaRuntime createTestBoorusamaRuntime({
           MemorySearchHistoryRepositoryFactory(
             searchHistoryRepository ?? MemorySearchHistoryRepository(),
           ),
+      savedSearchRepositoryFactory: MemorySavedSearchRepositoryFactory(
+        savedSearchRepository ?? MemorySavedSearchRepository(),
+      ),
       downloadServiceFactory:
           downloadServiceFactory ??
           MemoryDownloadServiceFactory(

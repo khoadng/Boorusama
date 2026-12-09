@@ -18,6 +18,7 @@ import 'package:boorusama/core/search/histories/src/types/search_history.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history_repository.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history_repository_factory.dart';
 import 'package:boorusama/core/search/options/types.dart';
+import 'package:boorusama/core/search/saved/types.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/settings/src/types/settings_repository.dart';
 import 'package:boorusama/core/settings/types.dart';
@@ -526,4 +527,72 @@ final class MemoryPersistentCacheStore implements PersistentCacheStore {
 
   @override
   Future<void> clear() async => _values.clear();
+}
+
+final class MemorySavedSearchRepositoryFactory
+    implements SavedSearchRepositoryFactory {
+  const MemorySavedSearchRepositoryFactory(this.repository);
+
+  final SavedSearchRepository repository;
+
+  @override
+  Future<SavedSearchRepository> create() async => repository;
+
+  @override
+  Future<void> dispose(SavedSearchRepository repository) async {}
+}
+
+final class MemorySavedSearchRepository implements SavedSearchRepository {
+  final _searches = <SavedSearch>[];
+  var _seeded = false;
+  var _nextId = 1;
+
+  List<SavedSearch> get searches => List.unmodifiable(_searches);
+
+  @override
+  Future<List<SavedSearch>> getAll() async => List.unmodifiable(_searches);
+
+  @override
+  Future<SavedSearch?> add(SavedSearchDraft draft) async {
+    if (!draft.isValid) return null;
+
+    final now = DateTime.now();
+    final search = SavedSearch(
+      id: '${_nextId++}',
+      name: draft.name,
+      tags: draft.tags,
+      options: draft.options,
+      siteUrl: draft.siteUrl,
+      booruTypeName: draft.booruTypeName,
+      collections: draft.collections,
+      typed: draft.typed,
+      createdAt: draft.createdAt ?? now,
+      updatedAt: draft.updatedAt ?? draft.createdAt ?? now,
+    );
+    _searches.insert(0, search);
+    return search;
+  }
+
+  @override
+  Future<void> update(SavedSearch search) async {
+    final index = _searches.indexWhere((e) => e.id == search.id);
+    if (index == -1) return;
+    _searches[index] = search;
+  }
+
+  @override
+  Future<void> remove(String id) async {
+    _searches.removeWhere((e) => e.id == id);
+  }
+
+  @override
+  Future<bool> isSeeded() async => _seeded;
+
+  @override
+  Future<void> seed(List<SavedSearchDraft> drafts) async {
+    for (final draft in drafts) {
+      await add(draft);
+    }
+    _seeded = true;
+  }
 }

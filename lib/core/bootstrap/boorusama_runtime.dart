@@ -33,6 +33,7 @@ import '../developer_options/types.dart';
 import '../downloads/downloader/types.dart';
 import '../http/cookies/providers.dart';
 import '../search/histories/types.dart';
+import '../search/saved/types.dart';
 import '../settings/src/types/settings_repository.dart';
 import '../settings/types.dart';
 import '../tags/configs/src/tag_info.dart';
@@ -73,6 +74,7 @@ final class BoorusamaRuntimeDependencies {
     required this.globalBlacklistedTagRepositoryFactory,
     required this.favoriteTagRepositoryFactory,
     required this.searchHistoryRepositoryFactory,
+    required this.savedSearchRepositoryFactory,
     required this.downloadServiceFactory,
     required this.settingsRepository,
     required this.developerOptionsRepository,
@@ -112,6 +114,7 @@ final class BoorusamaRuntimeDependencies {
   globalBlacklistedTagRepositoryFactory;
   final FavoriteTagRepositoryFactory favoriteTagRepositoryFactory;
   final SearchHistoryRepositoryFactory searchHistoryRepositoryFactory;
+  final SavedSearchRepositoryFactory savedSearchRepositoryFactory;
   final DownloadServiceFactory downloadServiceFactory;
   final SettingsRepository settingsRepository;
   final DeveloperOptionsRepository developerOptionsRepository;

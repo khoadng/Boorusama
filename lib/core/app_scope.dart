@@ -38,6 +38,7 @@ import 'developer_options/providers.dart';
 import 'downloads/downloader/providers.dart';
 import 'http/cookies/providers.dart';
 import 'search/histories/src/data/providers.dart';
+import 'search/saved/src/data/providers.dart';
 import 'settings/providers.dart';
 import 'tags/configs/providers.dart';
 import 'tags/favorites/src/providers/providers.dart';
@@ -145,6 +146,9 @@ List<Override> buildBoorusamaOverrides(
     ),
     searchHistoryRepositoryFactoryProvider.overrideWithValue(
       dependencies.searchHistoryRepositoryFactory,
+    ),
+    savedSearchRepositoryFactoryProvider.overrideWithValue(
+      dependencies.savedSearchRepositoryFactory,
     ),
     downloadServiceFactoryProvider.overrideWithValue(
       dependencies.downloadServiceFactory,

@@ -16,6 +16,8 @@ import 'package:boorusama/core/debug/data.dart';
 import 'package:boorusama/core/hive/hive_adapters.dart';
 import 'package:boorusama/core/posts/post/types.dart';
 import 'package:boorusama/core/search/histories/src/data/repo_io.dart';
+import 'package:boorusama/core/search/saved/src/data/repo_io.dart';
+import 'package:boorusama/core/search/saved/types.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/tags/favorites/src/data/favorite_tag_repository_factory_hive.dart';
 import 'package:boorusama/core/tags/local/src/data/repo_io.dart';
@@ -123,6 +125,45 @@ void main() {
 
       final reopened = await factory.create();
       expect((await reopened.getHistories()).single.searchCount, 1);
+      await factory.dispose(reopened);
+    },
+  );
+
+  test(
+    'SQLite saved search factory keeps saved searches, their collections and '
+    'the one-time copy marker when reopened',
+    () async {
+      final factory = SqliteSavedSearchRepositoryFactory(
+        fileSystem: _TestFileSystem(root.path),
+        logger: AppLogger(),
+      );
+
+      final repository = await factory.create();
+      expect(await repository.isSeeded(), isFalse);
+      await repository.seed([
+        SavedSearchDraft(
+          tags: const ['cat'],
+          collections: const ['pets'],
+          createdAt: DateTime.utc(2020),
+        ),
+      ]);
+      final added = await repository.add(
+        const SavedSearchDraft(
+          name: 'brw',
+          tags: ['blue_eyes', 'red_hair'],
+          siteUrl: 'example.test',
+        ),
+      );
+      await repository.remove(added!.id);
+      await factory.dispose(repository);
+
+      final reopened = await factory.create();
+      final saved = (await reopened.getAll()).single;
+      expect(await reopened.isSeeded(), isTrue);
+      expect(saved.tags, ['cat']);
+      expect(saved.collections, ['pets']);
+      expect(saved.isEverywhere, isTrue);
+      expect(saved.createdAt.toUtc(), DateTime.utc(2020));
       await factory.dispose(reopened);
     },
   );
