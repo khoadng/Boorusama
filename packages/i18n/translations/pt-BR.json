@@ -71,7 +71,7 @@
       "changes": "Mudanças"
     },
     "uploads": {
-      "top_n_copyright": "Top $n copyrights"
+      "top_n_copyright": "Top $n obras"
     },
     "activity": {
       "title": "Atividade",
@@ -83,11 +83,11 @@
       "favgroups": "Grupos de Favoritos"
     },
     "feedback": {
-      "user_feedbacks": "Feedbacks de Usuários",
+      "user_feedbacks": "Avaliações do usuário",
       "positive": "Positivo",
       "negative": "Negativo",
       "neutral": "Neutro",
-      "title": "Feedbacks"
+      "title": "Avaliações"
     }
   },
   "network": {
@@ -149,7 +149,12 @@
       "uploader": "Usuário",
       "artist": "Artista",
       "show_n_more": "Mostrar mais $n",
-      "show_less": "Mostrar menos"
+      "show_less": "Mostrar menos",
+      "pages": {
+        "previous": "Imagem anterior",
+        "next": "Próxima imagem",
+        "download_all": "Todas as $n páginas"
+      }
     },
     "action": {
       "view_comments": "Ver comentários",
@@ -261,8 +266,9 @@
       "unknown": "Erro desconhecido do servidor. Por favor, informe esse problema ao desenvolvedor",
       "cannot_reach_server": "Não é possível acessar o servidor. Verifique sua conexão",
       "failed_to_load_data": "Falha ao carregar dados do servidor, por favor tente novamente mais tarde",
-      "handshake_failed": "Falha na conexão, problema de compatibilidade com o servidor",
-      "certificate_error": "Erro de certificado. O servidor pode estar usando um certificado autoassinado. Tente usar HTTP em vez de HTTPS ou instale o certificado no seu dispositivo."
+      "handshake_failed": "Não foi possível estabelecer uma conexão segura. O site pode estar bloqueado na sua rede, ou uma VPN ou proxy pode estar interferindo.",
+      "certificate_error": "Erro de certificado. O servidor pode estar usando um certificado autoassinado. Tente usar HTTP em vez de HTTPS ou instale o certificado no seu dispositivo.",
+      "tag_limit_free_metatags": "Estas metatags não são contabilizadas no limite: $tags"
     },
     "hint": "Pesquisar...",
     "no_result": "Procuramos em todos os lugares, mas não encontramos nada.",
@@ -279,7 +285,83 @@
     },
     "no_result_notice": "Nenhum resultado",
     "search_in_progress_notice": "Pesquisando...",
-    "raw_query": "Consulta bruta"
+    "raw_query": "Consulta bruta",
+    "metatags": {
+      "title": "Metatags",
+      "search_hint": "Encontrar metatags",
+      "cheatsheet": "Guia rápido de pesquisa",
+      "empty": "Não foram encontradas metatags",
+      "all": "Todas",
+      "free": "Livre",
+      "groups": {
+        "filter": "Filtros",
+        "people": "Pessoas",
+        "collection": "Coleções",
+        "count": "Contagens",
+        "result": "Resultados"
+      },
+      "values": {
+        "add": "Adicionar",
+        "date": {
+          "units": {
+            "day": "Dias",
+            "month": "Meses",
+            "year": "Anos"
+          },
+          "on_day": "Em $date",
+          "in_period": "No $period",
+          "before": "Antes de $date",
+          "after": "Após $date",
+          "range": "$start a $end",
+          "hint": {
+            "day": "Toque em um dia e, em seguida, em outro para definir um intervalo",
+            "month": "Toque em um mês e, em seguida, em outro para selecionar um intervalo",
+            "year": "Toque em um ano e, em seguida, em outro para definir um intervalo"
+          },
+          "hint_single": {
+            "day": "Toque em um dia",
+            "month": "Toque em um mês",
+            "year": "Toque em um ano"
+          }
+        },
+        "relative_time": {
+          "newer": "Último",
+          "older": "Mais velho que",
+          "units": {
+            "hour": {
+              "one": "hora",
+              "other": "horas"
+            },
+            "day": {
+              "one": "dia",
+              "other": "dias"
+            },
+            "week": {
+              "one": "semana",
+              "other": "semanas"
+            },
+            "month": {
+              "one": "mês",
+              "other": "meses"
+            },
+            "year": {
+              "one": "ano",
+              "other": "anos"
+            }
+          },
+          "fewer": "Menos",
+          "more": "Mais",
+          "pick_dates": "Escolha as datas exatas",
+          "presets": {
+            "last_day": "Últimas 24 horas",
+            "last_week": "Na semana passada",
+            "last_month": "No mês passado",
+            "last_year": "No ano passado",
+            "older_than_year": "Com mais de um ano"
+          }
+        }
+      }
+    }
   },
   "pool": {
     "pool": "Conjunto",
@@ -364,11 +446,11 @@
       "image_grid": "Grade de imagens",
       "grid_size": {
         "grid_size": "Tamanho da grade",
-        "small": "Pequena",
-        "medium": "Média",
+        "small": "Pequeno",
+        "medium": "Médio",
         "large": "Grande",
-        "micro": "Micro",
-        "tiny": "Minúsculo"
+        "micro": "Minúsculo",
+        "tiny": "Muito pequeno"
       },
       "image_quality": {
         "image_quality": "Qualidade da imagem",
@@ -509,7 +591,9 @@
         "authenticate_to_use_app": "Por favor, faça a autenticação para usar o aplicativo",
         "authenticate_reason": "Por favor, faça a autenticação",
         "locked_title": "Boorusama está bloqueado",
-        "locked_description": "Faça a autenticação para continuar."
+        "locked_description": "Faça a autenticação para continuar.",
+        "unverifiable_description": "Este dispositivo não possui bloqueio de tela nem leitor de impressão digital para verificar sua identidade. Configure uma dessas opções nas configurações do sistema e tente novamente, ou desative o bloqueio do aplicativo.",
+        "turn_off": "Desativar o bloqueio de aplicativos"
       }
     },
     "performance": {
@@ -542,7 +626,8 @@
         "description": "Salve tags ou informações da publicação junto aos arquivos baixados.",
         "off": "Desligado",
         "tags": "Tags (.txt)",
-        "json": "Metadados (.json)"
+        "json": "Metadados (.json)",
+        "skipped_for_folder": "Esta pasta aceita apenas imagens e vídeos, por isso os metadados não foram salvos. Escolha uma pasta como “Downloads” ou “Documentos” para manter os metadados."
       },
       "network": {
         "title": "Rede de downloads",
@@ -679,7 +764,7 @@
       "swipeAreaToOpenSidebar": "Área de deslize da barra lateral",
       "swipeAreaToOpenSidebarDescription": "Tamanho da área na esquerda que pode ser usada para deslizar. Valores altos irão impedir gestos horizontais como o gesto de deslize de paginação.",
       "reduce_animations": "Reduzir animações",
-      "reduce_animations_description": "Algumas funcionalidades podem não funcionar como esperado quando isso estiver habilitado.",
+      "reduce_animations_description": "Algumas funcionalidades podem não funcionar como esperado quando esta opção estiver ativada.",
       "volume_navigation": "Usar teclas de volume para navegação",
       "volume_navigation_description": "Navegar entre postagens usando as teclas de volume enquanto estiver no visualizador de imagem.",
       "haptic_feedback": {
@@ -700,7 +785,7 @@
     "source_code": "Código fonte",
     "support": "Suporte",
     "contact_developer": "Contate o desenvolvedor",
-    "contact_developer_description": "Se tiver problemas ou sugestões, sinta-se livre para me mandar um email por essa opção",
+    "contact_developer_description": "Se você tiver alguma dúvida ou sugestão, fique à vontade para me enviar um e-mail por meio desta opção",
     "feature_request_and_bug_report": "Pedir funções e relatar bugs",
     "feature_request_and_bug_report_description": "Sugira funções ou relate um bug pelo repositório no Github",
     "open_app_settings": "Abrir configuração",
@@ -750,7 +835,8 @@
     "no_active_sessions": "Nenhuma sessão de download ativa",
     "nothing_to_show": "Nada para exibir, atualizações de download estão vazias",
     "notification": {
-      "started": "Download iniciado"
+      "started": "Download iniciado",
+      "queued": "Download em fila"
     },
     "status": {
       "in_progress": "Em Progresso",
@@ -849,46 +935,46 @@
     "import_hint": "Preencha sua linha de tag aqui. Espaço delimitado.",
     "export_notification": "Linha de tag copiada para a área de transferência",
     "title": "Tags favoritas",
-    "manage_labels": "Gerenciar etiquetas",
+    "manage_labels": "Gerenciar coleções",
     "add_favorite": "Adicionar favorito",
-    "duplicate_error": "Esse favorito já existe",
+    "duplicate_error": "Este favorito já existe",
     "search_hint": "Encontrar tags salvas",
-    "unlabelled": "Sem etiqueta",
+    "unlabelled": "Não faz parte de uma coleção",
     "copy_exact_value": "Copiar valor exato",
     "deleted": "Favorito excluído",
     "undo": "Desfazer",
     "raw_badge": "BRUTO",
-    "filtered_empty": "Nenhuma tag salva corresponde a esses filtros",
+    "filtered_empty": "Nenhuma tag salva corresponde a estes filtros",
     "empty": "Salve tags e consultas em formato bruto para reutilizá-las aqui",
     "filter": {
       "all_types": "Todos os tipos",
       "raw": "Bruto",
-      "any_label": "Qualquer etiqueta",
+      "any_label": "Qualquer coleção",
       "no_group": "Sem grupo",
-      "by_label": "Por marca",
-      "label_picker_title": "Filtrar por etiqueta"
+      "by_label": "Por coleção",
+      "label_picker_title": "Filtrar por coleção"
     },
     "labels": {
-      "title": "Etiquetas",
-      "all": "Todas as etiquetas",
-      "search_hint": "Encontrar etiquetas",
-      "empty": "As etiquetas aparecem depois que você as atribui a um favorito",
-      "no_match": "Nenhuma etiqueta corresponde a esta pesquisa",
+      "title": "Coleções",
+      "all": "Todas as coleções",
+      "search_hint": "Encontre coleções",
+      "empty": "As coleções aparecem depois que você adiciona um favorito a uma delas",
+      "no_match": "Nenhuma coleção corresponde a esta pesquisa",
       "rename": "Renomear",
       "merge_into": "Unir em…",
-      "remove_from_all": "Remover de todos os favoritos",
+      "remove_from_all": "Excluir coleção",
       "favorite_count": {
-        "one": "$n favorito",
-        "other": "$n favoritos"
+        "one": "$n tag",
+        "other": "$n tags"
       },
-      "remove_title": "Remover etiqueta",
+      "remove_title": "Excluir coleção",
       "remove_description": {
-        "one": "Isso remove “$label” do $n favorito. O favorito não será excluído.",
-        "other": "Isso remove “$label” dos $n favoritos. Os favoritos não serão excluídos."
+        "one": "Isso exclui a coleção “$label”. Seu $n favorito permanece na sua lista de favoritos.",
+        "other": "Isso exclui a coleção “$label”. Seus $n favoritos permanecem na sua lista de favoritos."
       },
-      "rename_title": "Renomear etiqueta",
-      "label_hint": "Etiqueta",
-      "merge_title": "Unir etiqueca",
+      "rename_title": "Renomear coleção",
+      "label_hint": "Nome da coleção",
+      "merge_title": "Unir coleção",
       "merge": "Unir",
       "merge_source_into": "Unir “$label” em"
     },
@@ -896,6 +982,46 @@
       "enter_value": "Insira um valor",
       "edit_title": "Editar favorito",
       "tag": "Tag"
+    },
+    "saved": "Adicionado aos favoritos",
+    "picker": {
+      "title": "Adicionar aos favoritos",
+      "title_bulk": {
+        "one": "Adicionar a tag $n aos favoritos",
+        "other": "Adicionar $n tags aos favoritos"
+      },
+      "save_to": "Salvar em",
+      "lists_info": "As coleções agrupam seus favoritos. Um favorito pode estar em várias coleções ou em nenhuma.",
+      "new_list": "Nova coleção",
+      "remove": "Remover dos favoritos",
+      "remove_description": "“$name” foi removido das suas tags favoritas e das respectivas coleções.",
+      "saved_to": "Salvo em $list",
+      "saved_to_lists": {
+        "one": "Salvo na coleção $n",
+        "other": "Salvo em $n coleções"
+      }
+    },
+    "transfer": {
+      "export_title": "Exportar favoritos",
+      "import_title": "Importar favoritos",
+      "everything": "Tudo",
+      "everything_description": "Armazena consultas e coleções em formato bruto. Importe-o no Boorusama.",
+      "names_only": "Apenas nomes de tags",
+      "names_only_description": "Separados por espaços, para outros aplicativos e sites.",
+      "preview": "Pré-visualização",
+      "paste": "Colar",
+      "paste_hint": "Cole os favoritos exportados do Boorusama ou as tags separadas por espaços",
+      "from_boorusama": "Do Boorusama · incluindo consultas e coleções em formato bruto",
+      "tag_list": "Lista de tags · cada palavra se torna uma das favoritas",
+      "already_saved": "Já salva",
+      "collection_count": {
+        "one": "Coleção $n",
+        "other": "$n coleções"
+      },
+      "imported": {
+        "one": "Tag $n importada",
+        "other": "Importadas $n tags"
+      }
     }
   },
   "rating": {
@@ -943,9 +1069,9 @@
       "title": "Autenticação",
       "gelbooru": {
         "basic_auth": "Autenticação básica (obrigatória)",
-        "basic_auth_description": "Ao fornecer essas informações, você concede ao aplicativo acesso de leitura à sua conta. Isso é exigido pelo Gelbooru a partir de junho de 2025.",
+        "basic_auth_description": "Ao fornecer estas informações, você concede ao aplicativo acesso de leitura à sua conta. Isso é exigido pelo Gelbooru a partir de junho de 2025.",
         "advanced_auth": "Autenticação avançada (opcional)",
-        "advanced_auth_description": "Ao fornecer essas informações, você poderá editar seus favoritos e terá acesso de gravação à sua conta. Observe que, se você alterar sua senha, precisará fazer login novamente.",
+        "advanced_auth_description": "O fornecimento dessas informações permite que você edite seus favoritos e concede acesso de gravação à sua conta. Observe que, caso altere sua senha, será necessário fazer login novamente.",
         "fav_button_tooltip_title": "Sobre o botão \"Favoritos\"",
         "fav_button_tooltip_description": "Não há como verificar se uma imagem já foi adicionada aos favoritos. Embora você possa ver o indicador visual após adicionar uma imagem aos favoritos, ele será reiniciado quando você reiniciar o aplicativo. Não se preocupe, seus favoritos continuam salvos no site."
       }
@@ -966,7 +1092,7 @@
         "no_token_error": "O token $token não está disponível",
         "available_token_options": "Opções disponíveis",
         "no_options_available": "Sem opções disponíveis",
-        "slow_token_warning": "Esse token vai tornar seus downloads mais lentos, pois exige a busca de dados adicionais para cada arquivo."
+        "slow_token_warning": "Este token vai tornar seus downloads mais lentos, pois exige a busca de dados adicionais para cada arquivo."
       }
     },
     "api_key_instructions": {
@@ -983,7 +1109,7 @@
     },
     "deletion": {
       "title": "Deletar '${profileName}'",
-      "confirmation": "Tem certeza de quer deletar esse perfil? Essa ação não pode ser desfeita."
+      "confirmation": "Tem certeza de quer deletar este perfil? Esta ação não pode ser desfeita."
     },
     "invalid_booru_warning": "Parece que este site não está rodando no motor selecionado. Por favor tente com outro.",
     "invalid_selected_profile": "O perfil selecionado atual é inválido",
@@ -1024,16 +1150,16 @@
       "tooltip_on_hover_description": "Mostrar informações de pré-visualização ao passar o mouse sobre a miniatura.",
       "enable_profile_specific_settings": "Ativar as configurações específicas do perfil",
       "enable_profile_specific_settings_description": "Substituir as configurações globais para este perfil. Se ativada, as configurações globais serão ignoradas até que esta opção seja desativada.",
-      "overridden_notice": "Essas configurações são substituídas pela listagem personalizada. Acesse a página <b><a href=\"booru-profiles\">Listagem do perfil</a></b> em vez disso.",
+      "overridden_notice": "Estas configurações são substituídas pela listagem personalizada. Acesse a página <b><a href=\"booru-profiles\">Listagem do perfil</a></b> em vez disso.",
       "thumbnail_primary_action": "Ação principal da miniatura",
       "thumbnail_secondary_action": "Ação secundária da miniatura",
       "thumbnail_secondary_action_description": "Oculta quando a miniatura é muito pequena."
     },
     "search": {
       "title": "Pesquisa",
-      "include_in_search": "Inclua essas tags em todas as pesquisas",
-      "exclude_from_search": "Exclua essas tags em todas as pesquisas",
-      "include_exclude_tooltip": "Essas tags serão adicionadas a todas as pesquisas realizadas pelo aplicativo, não apenas às que você fizer manualmente.",
+      "include_in_search": "Inclua estas tags em todas as pesquisas",
+      "exclude_from_search": "Exclua estas tags em todas as pesquisas",
+      "include_exclude_tooltip": "Estas tags serão adicionadas a todas as pesquisas realizadas pelo aplicativo, não apenas às que você fizer manualmente.",
       "preview_tags": "Pré-visualização",
       "any_search_query": "<qualquer consulta de pesquisa>",
       "enable_profile_specific_settings": "Ativar lista negra específica do perfil",
@@ -1078,11 +1204,12 @@
       },
       "http": {
         "protocol": "Protocolo HTTP",
-        "protocol_description": "Alterar o protocolo HTTP pode ajudar a melhorar a compatibilidade ou o desempenho em determinados sites ou plataformas.",
+        "protocol_description": "Recomenda-se a opção “Auto”. Forçar um protocolo pode fazer com que as solicitações sejam bloqueadas por sites com proteção contra bots.",
         "skip_cert_verification": "Ignorar verificação do certificado",
         "skip_cert_verification_description": "Ativar certificados autoassinados (p.ex., servidores locais)",
         "skip_cert_verification_warning_title": "Aviso de segurança",
-        "skip_cert_verification_warning": "A verificação de certificados está desativada. Sua conexão pode não ser segura. Utilize esta opção apenas para servidores locais confiáveis."
+        "skip_cert_verification_warning": "A verificação de certificados está desativada. Sua conexão pode não ser segura. Utilize esta opção apenas para servidores locais confiáveis.",
+        "blocked_with_protocol_override": "Este site ainda bloqueou o aplicativo após a verificação. Este perfil impõe o protocolo HTTP; defina-o como “Automático” nas configurações de rede do perfil e tente novamente."
       },
       "media_hosts": {
         "title": "Substituições de mídia",
@@ -1092,14 +1219,14 @@
         "from": "Host original",
         "to": "Host substituto",
         "invalid_host": "Digite um nome de host sem esquema, porta ou caminho.",
-        "duplicate_host": "Esse host já possui uma substituição.",
+        "duplicate_host": "Este host já possui uma substituição.",
         "same_host": "Escolha um host substituto diferente."
       }
     },
     "viewer": {
       "auto_fetch_notes": "Busca automática de notas",
       "auto_fetch_notes_description": "Buscar e exibir notas automaticamente sempre que possível.",
-      "overridden_notice": "Essas configurações são substituídas pelo visualizador personalizado. Acesse a página <b><a href=\"booru-profiles\">Visualizador do Perfil</a></b> em vez disso."
+      "overridden_notice": "Estas configurações são substituídas pelo visualizador personalizado. Acesse a página <b><a href=\"booru-profiles\">Visualizador do Perfil</a></b> em vez disso."
     },
     "appearance": {
       "title": "Aparência",
@@ -1124,8 +1251,14 @@
       "home_screen_description": "Altere a tela inicial padrão ao abrir este perfil.",
       "turn_on": "Ligar",
       "turn_on_description": "Substitua o tema global usando o tema deste perfil",
-      "overridden_notice": "Essas configurações são substituídas pelo tema personalizado. Acesse a página <b><a href=\"booru-profiles\">Aparência do Perfil</a></b> em vez disso."
-    }
+      "overridden_notice": "Estas configurações são substituídas pelo tema personalizado. Acesse a página <b><a href=\"booru-profiles\">Aparência do Perfil</a></b> em vez disso."
+    },
+    "welcome_title": "Bem-vindo ao Boorusama",
+    "welcome_description": "Navegue pelos fóruns de imagens do Booru em um único aplicativo. O Boorusama não hospeda nenhuma imagem. Conecte-o a um site que você já usa.",
+    "site_url_hint": "Copie o endereço do site do seu navegador e cole-o aqui.",
+    "moving_from_another_device": "Está migrando de outro dispositivo?",
+    "transfer_or_restore_data": "Transferir ou restaurar dados",
+    "add_a_site": "Adicionar um site"
   },
   "blacklist": {
     "manage": {
@@ -1330,7 +1463,7 @@
     "timeago": {
       "days": "{days} dias atrás",
       "hours": "{hours} horas atrás",
-      "minutes": "{minutos} minutos atrás",
+      "minutes": "{minutes} minutos atrás",
       "just_now": "Agora mesmo"
     },
     "months": {
@@ -1361,7 +1494,7 @@
     "donate": "Faça uma doação"
   },
   "auth": {
-    "login_required": "Você precisa fornecer seus dados de login para usar esse recurso.",
+    "login_required": "Você precisa fornecer seus dados de login para usar este recurso.",
     "logged_in": "Conectado",
     "relogin": "Entrar novamente",
     "clear_credentials": "Limpar",
@@ -1425,7 +1558,12 @@
     "nore_more_data": "Por enquanto é só",
     "page_label": "Página $page",
     "next_page": "Próxima página",
-    "previous_page": "Página anterior"
+    "previous_page": "Página anterior",
+    "loading_more": "Carregando mais…",
+    "loading_page": "Carregando a página $page…",
+    "page_failed": "Não foi possível carregar a página $page",
+    "click_to_load": "Clique para carregar",
+    "press_again_to_load": "Pressione novamente para carregar"
   },
   "window": {
     "pin": {
@@ -1463,9 +1601,22 @@
   },
   "sankaku": {
     "errors": {
-      "exclusion_search_restricted": "O Sankaku restringe essa pesquisa de exclusão à sua conta. Tente adicionar uma tag que não esteja excluída.",
-      "anonymous_tag_limit": "O Sankaku rejeitou essa pesquisa porque usuários anônimos só podem pesquisar com um número limitado de tags. Use menos tags ou faça login.",
-      "account_tag_limit": "O Sankaku rejeitou essa pesquisa porque sua conta só permite pesquisar com um número limitado de tags. Use menos tags ou faça um upgrade da sua conta."
+      "exclusion_search_restricted": "O Sankaku restringe esta pesquisa de exclusão à sua conta. Tente adicionar uma tag que não esteja na lista de exclusão.",
+      "anonymous_tag_limit": "O Sankaku rejeitou esta pesquisa porque usuários anônimos só podem pesquisar com um número limitado de tags. Use menos tags ou faça login.",
+      "account_tag_limit": "O Sankaku rejeitou esta pesquisa porque sua conta só permite pesquisar com um número limitado de tags. Use menos tags ou faça um upgrade da sua conta."
     }
+  },
+  "local_network": {
+    "allow_title": "Permitir acesso à rede local",
+    "send_description": "Para enviar dados, o Boorusama se conecta ao seu outro dispositivo pela rede local. Seu dispositivo solicitará que você autorize esta ação.",
+    "receive_description": "Para receber dados, o Boorusama se conecta ao seu outro dispositivo pela rede local. Seu dispositivo solicitará que você autorize esta conexão.",
+    "profile_description": "Este perfil se conecta ao $host, que está na sua rede local. Seu dispositivo solicitará que você permita que o Boorusama acesse ele.",
+    "denied_title": "Não é possível acessar sua rede local",
+    "denied_description": "Sem acesso à rede local, o Boorusama não consegue se conectar aos dispositivos da sua rede.",
+    "blocked_title": "Ativar o acesso à rede local",
+    "blocked_description": "–Seu dispositivo não vai perguntar novamente. Ative o acesso à rede local para o Boorusama nas configurações do seu dispositivo.",
+    "local_address_note": "Este endereço está na sua rede local. Seu dispositivo solicitará acesso à rede local na primeira vez que você usar este perfil.",
+    "switch_profile": "Alterar perfil",
+    "continue_action": "Continuar"
   }
 }
