@@ -68,7 +68,8 @@ void main() {
   );
 
   testWidgets(
-    'a raw query is remembered as typed and comes back as one raw tag',
+    'a raw query is remembered as typed and comes back as one unlabelled '
+    'chip',
     (tester) async {
       final app = await _SearchHistoryApp.mount(tester);
 
@@ -81,10 +82,7 @@ void main() {
 
       await app.tapHistory('cat -dog');
       expect(app.selectedTags(), ['cat -dog']);
-      expect(
-        find.textContaining('RAW', findRichText: true),
-        findsOneWidget,
-      );
+      expect(find.textContaining('RAW', findRichText: true), findsNothing);
     },
   );
 
@@ -150,21 +148,20 @@ void main() {
   );
 
   testWidgets(
-    'a search mixing a tag with a space and a raw query is remembered as typed',
+    'a search mixing a tag and a raw query comes back from history as the '
+    'same two chips',
     (tester) async {
-      final app = await _SearchHistoryApp.mount(
-        tester,
-        tagsContainSpaces: true,
-      );
+      final app = await _SearchHistoryApp.mount(tester);
 
       await app.openSearch();
-      await app.addTag('samus aran');
-      await app.addRawQuery('cat -dog');
+      await app.addTag('cat');
+      await app.addRawQuery('( dog ~ fox )');
       await app.runSearch();
       await app.goHome();
       await app.openSearch();
+      await app.tapHistory('cat ( dog ~ fox )');
 
-      expect(app.history(), ['samus aran cat -dog']);
+      expect(app.selectedTags(), ['cat', '( dog ~ fox )']);
     },
   );
 

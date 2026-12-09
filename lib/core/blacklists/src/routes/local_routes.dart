@@ -18,7 +18,7 @@ void goToBlacklistedTagsSearchPage(
     ),
     builder: (c) {
       return SelectedTagEditDialog(
-        tag: TagSearchItem.raw(tag: initialTags?.join(' ') ?? ''),
+        tag: TagSearchItem.freeText(tag: initialTags?.join(' ') ?? ''),
         onUpdated: (tag) {
           if (tag.isNotEmpty) {
             onSelectDone([], tag.trim());

@@ -11,16 +11,16 @@ class TagSearchItem extends Equatable {
     required this.tag,
     required this.operator,
     required this.originalTag,
-    required this.isRaw,
+    required this.isFreeText,
     this.metatag,
     this.metatagSeparator = ':',
     this.category,
   });
 
-  const TagSearchItem.raw({
+  const TagSearchItem.freeText({
     required this.tag,
   }) : operator = FilterOperator.none,
-       isRaw = true,
+       isFreeText = true,
        originalTag = tag,
        category = null,
        metatag = null,
@@ -43,7 +43,7 @@ class TagSearchItem extends Equatable {
         tag: tag.replaceAll('_', ' '),
         operator: operator,
         originalTag: query,
-        isRaw: false,
+        isFreeText: false,
         category: category,
       );
     }
@@ -63,7 +63,7 @@ class TagSearchItem extends Equatable {
       metatag: metatag,
       metatagSeparator: separator,
       originalTag: query,
-      isRaw: false,
+      isFreeText: false,
       category: category,
     );
   }
@@ -74,19 +74,8 @@ class TagSearchItem extends Equatable {
   final String? metatag;
 
   final String metatagSeparator;
-  final bool isRaw;
+  final bool isFreeText;
   final String? category;
-
-  TagSearchItem withQuery(
-    String query, {
-    MetatagExtractor? extractor,
-  }) => isRaw
-      ? TagSearchItem.raw(tag: query)
-      : TagSearchItem.fromString(
-          query,
-          extractor: extractor,
-          category: category,
-        );
 
   String get bareTag {
     final unprefixed = stripFilterOperator(originalTag, operator);
@@ -105,7 +94,7 @@ class TagSearchItem extends Equatable {
     operator,
     metatag,
     metatagSeparator,
-    isRaw,
+    isFreeText,
     originalTag,
     category,
   ];

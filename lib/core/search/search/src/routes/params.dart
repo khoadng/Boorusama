@@ -12,7 +12,6 @@ class SearchParams extends Equatable {
     this.tags,
     this.page,
     this.scrollPosition,
-    this.queryType,
     this.fromSearchBar,
     this.tagCategories,
     this.order,
@@ -30,7 +29,6 @@ class SearchParams extends Equatable {
       },
       page: int.tryParse(params['page'] ?? ''),
       scrollPosition: int.tryParse(params['position'] ?? ''),
-      queryType: parseQueryType(params['query_type']),
       fromSearchBar: switch (params['from_search_bar']) {
         'true' => true,
         'false' => false,
@@ -45,7 +43,6 @@ class SearchParams extends Equatable {
   final SearchTagSet? tags;
   final int? page;
   final int? scrollPosition;
-  final QueryType? queryType;
   final bool? fromSearchBar;
   final TagCategoryParam? tagCategories;
   final String? order;
@@ -58,7 +55,6 @@ class SearchParams extends Equatable {
       'tags': ?tags?.toString(),
       'page': ?page?.toString(),
       'position': ?scrollPosition?.toString(),
-      'query_type': ?queryType?.name,
       'from_search_bar': ?fromSearchBar?.toString(),
       'tag_categories': ?categories.toJson(),
       'order': ?order,
@@ -71,7 +67,6 @@ class SearchParams extends Equatable {
     tags,
     page,
     scrollPosition,
-    queryType,
     fromSearchBar,
     tagCategories,
     order,

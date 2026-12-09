@@ -61,47 +61,22 @@ class SearchPageController extends ChangeNotifier {
     state.value = newState;
   }
 
-  void skipToResultWithTag(
-    String tag, {
-    QueryType? queryType,
-  }) {
+  void skipToResultWithTag(String tag) {
     tagString.value = tag;
     didSearchOnce.value = true;
 
-    final isRaw = _isRaw(queryType);
-
     tagsController
       ..clear()
-      ..addTag(
-        isRaw
-            ? TagSearchItem.raw(tag: tag)
-            : TagSearchItem.fromString(
-                tag,
-                extractor: metatagExtractor,
-              ),
-      );
+      ..addText(tag);
   }
 
-  void skipToResultWithTags(
-    SearchTagSet tags, {
-    QueryType? queryType,
-  }) {
+  void skipToResultWithTags(SearchTagSet tags) {
     tagString.value = tags.spaceDelimitedOriginalTags;
     didSearchOnce.value = true;
 
-    final isRaw = _isRaw(queryType);
-
     tagsController
       ..clear()
-      ..merge(tags, isRaw: isRaw);
-  }
-
-  bool _isRaw(QueryType? queryType) {
-    return switch (queryType) {
-      QueryType.simple => true,
-      QueryType.list => false,
-      null => false,
-    };
+      ..merge(tags);
   }
 
   void search() {

@@ -17,7 +17,6 @@ void goToSearchPage(
   SearchTagSet? tags,
   int? page,
   int? position,
-  QueryType? queryType,
   bool? fromSearchBar,
   String? order,
 }) {
@@ -29,7 +28,6 @@ void goToSearchPage(
         tags: tags,
         page: page,
         scrollPosition: position,
-        queryType: queryType,
         fromSearchBar: fromSearchBar,
         order: order,
       ).toQueryParams()) {

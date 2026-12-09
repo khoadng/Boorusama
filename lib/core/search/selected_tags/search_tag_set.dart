@@ -63,40 +63,26 @@ class SearchTagSet extends Equatable {
   String get spaceDelimitedOriginalTags => list.join(' ');
 
   void addTagFromSearchHistory(SearchHistory history) {
-    if (history.queryType == QueryType.list) {
-      final tags = history.queryAsList();
-      for (final tag in tags) {
-        addTag(TagSearchItem.fromString(tag, extractor: metatagExtractor));
-      }
-    } else {
-      addTag(TagSearchItem.raw(tag: history.query));
-    }
+    final texts = switch (history.queryType) {
+      QueryType.list => history.queryAsList(),
+      _ => [history.query],
+    };
+
+    texts.forEach(addText);
   }
 
   void addTagFromFavTag(FavoriteTag tag) {
-    addTag(
-      tag.queryType == QueryType.simple
-          ? TagSearchItem.raw(tag: tag.name)
-          : TagSearchItem.fromString(tag.name, extractor: metatagExtractor),
-    );
+    switch (tag.queryType) {
+      case QueryType.simple:
+        addText(tag.name);
+      case _:
+        addTypedTag(tag.name);
+    }
   }
 
-  void merge(
-    SearchTagSet other, {
-    bool isRaw = false,
-  }) {
-    if (other.isEmpty) return;
-
+  void merge(SearchTagSet other) {
     for (final tag in other._tags) {
-      addTag(
-        isRaw || tag.isRaw
-            ? TagSearchItem.raw(tag: tag.originalTag)
-            : TagSearchItem.fromString(
-                tag.originalTag,
-                extractor: metatagExtractor,
-                category: tag.category,
-              ),
-      );
+      addTag(_itemFor(tag.originalTag, category: tag.category));
     }
   }
 
@@ -104,28 +90,36 @@ class SearchTagSet extends Equatable {
     _tags.add(tag);
   }
 
+  void addText(String text) {
+    addTag(_itemFor(text));
+  }
+
   void addTypedTag(String text) {
-    addTag(
-      TagSearchItem.fromString(
-        typedTagText(text, tagsContainSpaces: tagsContainSpaces),
-        extractor: metatagExtractor,
-      ),
-    );
+    addText(typedTagText(text, tagsContainSpaces: tagsContainSpaces));
   }
 
   void editTag(TagSearchItem tag, String text) {
-    final isSingleTag = !tag.isRaw && !tag.originalTag.contains(' ');
+    final isSingleTag = !tag.isFreeText && !tag.originalTag.contains(' ');
 
     updateTag(
       tag,
-      tag.withQuery(
+      _itemFor(
         isSingleTag
             ? typedTagText(text, tagsContainSpaces: tagsContainSpaces)
             : text,
-        extractor: metatagExtractor,
+        category: tag.category,
       ),
     );
   }
+
+  TagSearchItem _itemFor(String text, {String? category}) =>
+      !tagsContainSpaces && text.contains(' ')
+      ? TagSearchItem.freeText(tag: text)
+      : TagSearchItem.fromString(
+          text,
+          extractor: metatagExtractor,
+          category: category,
+        );
 
   void addTags(List<TagSearchItem> tags) {
     _tags.addAll(tags);

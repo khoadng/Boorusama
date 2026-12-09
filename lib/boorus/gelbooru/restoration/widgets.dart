@@ -8,7 +8,6 @@ import '../../../core/posts/position/providers.dart';
 import '../../../core/posts/position/types.dart';
 import '../../../core/posts/position/widgets.dart';
 import '../../../core/search/search/routes.dart';
-import '../../../core/search/selected_tags/types.dart';
 import '../../../core/settings/providers.dart';
 import 'utils.dart';
 
@@ -36,7 +35,6 @@ class GelbooruSessionRestorePage extends ConsumerWidget {
         goToSearchPage(
           ref,
           tag: snapshot.tags,
-          queryType: QueryType.simple,
           position: location.index,
           page: location.page,
         );

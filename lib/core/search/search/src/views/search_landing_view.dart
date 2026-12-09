@@ -267,7 +267,7 @@ class QueryActionsSection extends StatelessWidget {
                           context: context,
                           builder: (c) {
                             return SelectedTagEditDialog(
-                              tag: const TagSearchItem.raw(tag: ''),
+                              tag: const TagSearchItem.freeText(tag: ''),
                               onUpdated: (tag) {
                                 if (tag.isNotEmpty) {
                                   onTagAdded(tag);

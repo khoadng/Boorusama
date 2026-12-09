@@ -11,6 +11,8 @@ import '../../../../../core/widgets/widgets.dart';
 import '../../../../../foundation/clipboard.dart';
 import '../../../../search/search/routes.dart';
 import '../../../../search/search/widgets.dart';
+import '../../../../configs/config/providers.dart';
+import '../../../../search/selected_tags/providers.dart';
 import '../../../../search/selected_tags/types.dart';
 import '../providers/favorite_tags_notifier.dart';
 import '../providers/local_providers.dart';
@@ -570,8 +572,14 @@ class _FavoriteTagTile extends ConsumerWidget {
         ),
         onTap: () => goToSearchPage(
           ref,
-          tag: tag.name,
-          queryType: tag.queryType,
+          tag: isRaw
+              ? tag.name
+              : typedTagText(
+                  tag.name,
+                  tagsContainSpaces: ref.read(
+                    tagsContainSpacesProvider(ref.readConfigAuth),
+                  ),
+                ),
         ),
         subtitle: showLabels && labels.isNotEmpty
             ? Padding(

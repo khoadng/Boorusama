@@ -25,7 +25,7 @@ class SelectedTagChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasOperator = tagSearchItem.operator != FilterOperator.none;
     final hasMeta = tagSearchItem.metatag != null;
-    final isRaw = tagSearchItem.isRaw;
+    final isFreeText = tagSearchItem.isFreeText;
 
     final colorScheme = Kurumi.themeOf(context).colorScheme;
     final tagColors = TagColors.fromBrightness(colorScheme.brightness);
@@ -69,17 +69,7 @@ class SelectedTagChip extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
             children: [
-              if (isRaw) ...[
-                TextSpan(
-                  text: 'RAW   ',
-                  style: TextStyle(
-                    color: tagColors.character,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -1,
-                    fontSize: 13,
-                  ),
-                ),
-              ] else if (hasOperator)
+              if (!isFreeText && hasOperator)
                 TextSpan(
                   text: switch (tagSearchItem.operator) {
                     FilterOperator.none => '',
@@ -101,7 +91,7 @@ class SelectedTagChip extends StatelessWidget {
                   ),
                 ),
               TextSpan(
-                text: isRaw
+                text: isFreeText
                     ? tagSearchItem.tag
                     : tagSearchItem.tag.replaceAll('_', ' '),
                 style: TextStyle(

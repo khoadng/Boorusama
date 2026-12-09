@@ -231,9 +231,7 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
                       reverse: false,
                       children: [
                         DefaultQueryActionsSection(
-                          onTagAdded: (value) => selectedTagController.addTag(
-                            TagSearchItem.raw(tag: value),
-                          ),
+                          onTagAdded: selectedTagController.addText,
                         ),
                         //FIXME: move this out of here
                         if (auth.booruType == BooruType.danbooru)

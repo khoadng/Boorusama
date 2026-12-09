@@ -123,32 +123,33 @@ class SearchHistoryQueryWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return switch (history.queryType) {
-      QueryType.list => Wrap(
-        spacing: 4,
-        runSpacing: 4,
-        children: history
-            .queryAsList()
-            .map(
-              (e) => IgnorePointer(
-                child: KurumiCompactChip(
-                  label: e,
-                  borderRadius: BorderRadius.circular(8),
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 2,
-                    horizontal: 8,
-                  ),
-                  backgroundColor: (reverseScheme ?? false)
-                      ? Kurumi.themeOf(context).colorScheme.surface
-                      : Kurumi.themeOf(
-                          context,
-                        ).colorScheme.surfaceContainerHighest,
-                ),
-              ),
-            )
-            .toList(),
-      ),
-      _ => Text(history.query),
+    final texts = switch (history.queryType) {
+      QueryType.list => history.queryAsList(),
+      _ => [history.query],
     };
+
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: texts
+          .map(
+            (e) => IgnorePointer(
+              child: KurumiCompactChip(
+                label: e,
+                borderRadius: BorderRadius.circular(8),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 2,
+                  horizontal: 8,
+                ),
+                backgroundColor: (reverseScheme ?? false)
+                    ? Kurumi.themeOf(context).colorScheme.surface
+                    : Kurumi.themeOf(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
+              ),
+            ),
+          )
+          .toList(),
+    );
   }
 }

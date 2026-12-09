@@ -72,7 +72,7 @@ class SelectedTagList extends StatelessWidget {
 
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: item.isRaw
+                          child: item.isFreeText
                               ? SelectedTagContextMenu(
                                   tag: item.toString(),
                                   child: chip,

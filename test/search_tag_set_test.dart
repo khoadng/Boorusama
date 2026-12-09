@@ -7,19 +7,6 @@ import 'package:boorusama/core/search/selected_tags/tag_search_item.dart';
 
 void main() {
   group('SearchTagSet', () {
-    test('editing a raw query preserves its type and spaces', () {
-      const original = TagSearchItem.raw(tag: '(thighhighs ~ pantyhose)');
-      const editedQuery = '(thighhighs ~ pantyhose ~ socks)';
-      final set = SearchTagSet()..addTag(original);
-
-      set.updateTag(original, original.withQuery(editedQuery));
-
-      expect(
-        (isRaw: set.tags.single.isRaw, query: set.rawTagsString),
-        (isRaw: true, query: editedQuery),
-      );
-    });
-
     test('clone creates an independent copy', () {
       final original = SearchTagSet()
         ..addTag(TagSearchItem.fromString('tag1'))
@@ -37,7 +24,7 @@ void main() {
 
     test('originalTag preserves spaces after round-trip serialization', () {
       final original = SearchTagSet()
-        ..addTag(const TagSearchItem.raw(tag: '{1girl ~ blue_hair}'));
+        ..addTag(const TagSearchItem.freeText(tag: '{1girl ~ blue_hair}'));
 
       final serialized = original.toString();
       final restored = SearchTagSet.fromString(serialized);

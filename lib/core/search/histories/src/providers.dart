@@ -40,22 +40,17 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
   Future<void> addHistoryFromController(
     SelectedTagController controller,
   ) async {
-    final anyRaw = controller.tags.any((e) => e.isRaw);
-
-    if (anyRaw) {
-      await addHistory(
-        controller.rawTagsString,
-      );
-      return;
+    switch (controller.tags) {
+      case []:
+        return;
+      case [final tag] when tag.isFreeText:
+        await addHistory(tag.originalTag);
+      case final tags:
+        await addHistory(
+          jsonEncode([for (final tag in tags) tag.originalTag]),
+          queryType: QueryType.list,
+        );
     }
-
-    final queries = controller.tags.map((e) => e.originalTag).toList();
-
-    if (queries.isEmpty) return;
-
-    final json = jsonEncode(queries);
-
-    await addHistory(json, queryType: QueryType.list);
   }
 
   Future<void> addHistory(

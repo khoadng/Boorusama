@@ -23,7 +23,6 @@ import '../../../histories/providers.dart';
 import '../../../options/types.dart';
 import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
-import '../../../selected_tags/types.dart';
 import '../../../suggestions/providers.dart';
 import '../../../suggestions/widgets.dart';
 import '../routes/params.dart';
@@ -287,9 +286,7 @@ class DefaultMobileQueryActionSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultQueryActionsSection(
-      onTagAdded: (value) => controller.tagsController.addTag(
-        TagSearchItem.raw(tag: value),
-      ),
+      onTagAdded: controller.tagsController.addText,
     );
   }
 }

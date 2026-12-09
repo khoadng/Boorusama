@@ -124,23 +124,14 @@ class _SearchPageScaffoldState<T extends Post>
     super.initState();
 
     if (widget.initialPage != null) {
-      _controller.skipToResultWithTag(
-        widget.initialQuery ?? '',
-        queryType: widget.params.queryType,
-      );
+      _controller.skipToResultWithTag(widget.initialQuery ?? '');
     } else if (widget.initialQuery case final String query) {
-      _controller.skipToResultWithTag(
-        query,
-        queryType: widget.params.queryType,
-      );
+      _controller.skipToResultWithTag(query);
       ref
           .read(searchHistoryProvider.notifier)
           .addHistoryFromController(_tagsController);
     } else if (widget.params.tags case final SearchTagSet tags) {
-      _controller.skipToResultWithTags(
-        tags,
-        queryType: widget.params.queryType,
-      );
+      _controller.skipToResultWithTags(tags);
       ref
           .read(searchHistoryProvider.notifier)
           .addHistoryFromController(_tagsController);
