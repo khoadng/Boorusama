@@ -54,6 +54,7 @@ class IndexedDbStore {
 
   JSAny _toJsKey(Object key) => switch (key) {
     final List list => list.map((e) => e.toString().toJS).toList().toJS,
+    final num number => number.toJS,
     _ => key.toString().toJS,
   };
 
@@ -166,7 +167,7 @@ class IndexedDbStore {
     final request = index.openCursor(_toJsKey(indexKey));
 
     final cursor = await _waitForCursor(request);
-    return cursor?.primaryKey;
+    return cursor?.primaryKey.dartify();
   }
 
   Future<T> _promiseToFuture<T extends JSAny?>(web.IDBRequest request) {
