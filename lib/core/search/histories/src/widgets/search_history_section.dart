@@ -10,6 +10,7 @@ import '../../../../../../core/widgets/widgets.dart';
 import '../../../../../foundation/display/media_query_utils.dart';
 import '../../../../../foundation/platform.dart';
 import '../../../landing/landing.dart';
+import '../../../options/widgets.dart';
 import '../../../selected_tags/types.dart';
 import '../types/search_history.dart';
 
@@ -23,6 +24,7 @@ class SearchHistorySection extends ConsumerWidget {
     this.showTime = false,
     this.reverseScheme,
     this.foldable = false,
+    this.showOptions = true,
   });
 
   final ValueChanged<SearchHistory> onHistoryTap;
@@ -32,6 +34,7 @@ class SearchHistorySection extends ConsumerWidget {
   final bool showTime;
   final bool? reverseScheme;
   final bool foldable;
+  final bool showOptions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,6 +87,7 @@ class SearchHistorySection extends ConsumerWidget {
                             title: SearchHistoryQueryWidget(
                               history: item,
                               reverseScheme: reverseScheme,
+                              showOptions: showOptions,
                             ),
                             contentPadding: const EdgeInsets.only(left: 8),
                             onTap: () => onHistoryTap(item),
@@ -116,10 +120,12 @@ class SearchHistoryQueryWidget extends StatelessWidget {
     required this.history,
     super.key,
     this.reverseScheme,
+    this.showOptions = true,
   });
 
   final SearchHistory history;
   final bool? reverseScheme;
+  final bool showOptions;
 
   @override
   Widget build(BuildContext context) {
@@ -131,25 +137,28 @@ class SearchHistoryQueryWidget extends StatelessWidget {
     return Wrap(
       spacing: 4,
       runSpacing: 4,
-      children: texts
-          .map(
-            (e) => IgnorePointer(
-              child: KurumiCompactChip(
-                label: e,
-                borderRadius: BorderRadius.circular(8),
-                padding: const EdgeInsets.symmetric(
-                  vertical: 2,
-                  horizontal: 8,
-                ),
-                backgroundColor: (reverseScheme ?? false)
-                    ? Kurumi.themeOf(context).colorScheme.surface
-                    : Kurumi.themeOf(
-                        context,
-                      ).colorScheme.surfaceContainerHighest,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ...texts.map(
+          (e) => IgnorePointer(
+            child: KurumiCompactChip(
+              label: e,
+              borderRadius: BorderRadius.circular(8),
+              padding: const EdgeInsets.symmetric(
+                vertical: 2,
+                horizontal: 8,
               ),
+              backgroundColor: (reverseScheme ?? false)
+                  ? Kurumi.themeOf(context).colorScheme.surface
+                  : Kurumi.themeOf(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
             ),
-          )
-          .toList(),
+          ),
+        ),
+        if (showOptions && !history.options.isEmpty)
+          SearchOptionsSummary(values: history.options),
+      ],
     );
   }
 }

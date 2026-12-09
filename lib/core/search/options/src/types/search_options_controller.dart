@@ -11,6 +11,12 @@ class SearchOptionsController extends ValueNotifier<SearchOptionValues> {
     value = value.copyWithSet(key, optionValue);
   }
 
+  void restore(SearchOptionValues values) {
+    if (values.isEmpty) return;
+
+    value = values;
+  }
+
   void reset() {
     value = SearchOptionValues.empty;
   }

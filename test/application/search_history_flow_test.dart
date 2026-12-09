@@ -17,6 +17,7 @@ import 'package:boorusama/core/search/histories/src/widgets/full_history_view.da
 import 'package:boorusama/core/search/histories/src/widgets/search_history_section.dart';
 import 'package:boorusama/core/search/search/src/widgets/desktop_search_bar.dart';
 import 'package:boorusama/core/search/search/src/widgets/add_tag_button.dart';
+import 'package:boorusama/core/search/options/types.dart';
 import 'package:boorusama/core/search/search/src/widgets/favorite_tags_section.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_app_bar.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_button.dart';
@@ -28,7 +29,89 @@ import 'support/fake_booru_backend.dart';
 import 'support/headless_app_harness.dart';
 import 'support/keyboard_flow_driver.dart' show kDesktopViewport;
 
+const _order = PickOneSearchOption(
+  key: 'order',
+  label: 'Order',
+  defaultValue: 'newest',
+  choices: [
+    SearchOptionChoice(value: 'newest', label: 'Newest'),
+    SearchOptionChoice(value: 'oldest', label: 'Oldest'),
+  ],
+);
+
 void main() {
+  testWidgets(
+    'a search run with a changed option is remembered apart from the same '
+    'tags without it, and comes back from history with that option',
+    (tester) async {
+      final db = _openHistoryDb();
+      final first = await _SearchHistoryApp.mount(
+        tester,
+        db: db,
+        options: [_order],
+      );
+
+      await first.search(['cat']);
+      await first.openSearch();
+      await first.chooseOption(current: 'Newest', next: 'Oldest');
+      await first.addTag('cat');
+      await first.runSearch();
+      await first.harness.teardown();
+
+      final second = await _SearchHistoryApp.mount(
+        tester,
+        db: db,
+        options: [_order],
+      );
+      await second.openSearch();
+      expect(second.history(), ['cat Order: Oldest', 'cat']);
+
+      await second.tapHistory('cat Order: Oldest');
+      await second.runSearch();
+
+      expect(
+        second.harness.booruBackend
+            .postRequestsFor(query: 'cat')
+            .last
+            .searchOptions
+            ?.get('order'),
+        'oldest',
+      );
+    },
+  );
+
+  testWidgets(
+    'history saved before options were remembered still loads and is reused '
+    'when searched again',
+    (tester) async {
+      final db = _openHistoryDb()
+        ..execute('''
+          CREATE TABLE search_history (
+            id INTEGER PRIMARY KEY,
+            query TEXT NOT NULL,
+            type TEXT NOT NULL,
+            booru_type_name TEXT NOT NULL,
+            site_url TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL,
+            search_count INTEGER DEFAULT 1,
+            UNIQUE(query, type)
+          );
+        ''')
+        ..execute(
+          'INSERT INTO search_history '
+          '(query, type, booru_type_name, site_url, created_at, updated_at) '
+          "VALUES ('[\"cat\"]', 'list', 'danbooru', 'example.com', 1, 1)",
+        );
+      final app = await _SearchHistoryApp.mount(tester, db: db);
+
+      await app.search(['cat']);
+      await app.openSearch();
+
+      expect(app.history(), ['cat']);
+    },
+  );
+
   testWidgets(
     'searching again from history restores the tag, repeats the request, '
     'and keeps a single entry at the top',
@@ -409,10 +492,14 @@ final class _SearchHistoryApp {
     MiscDataStore? misc,
     Size viewport = kMobileViewport,
     bool tagsContainSpaces = false,
+    List<SearchOptionDefinition>? options,
   }) async {
     final harness = await HeadlessAppHarness.mount(
       tester,
-      booruBackend: FakeBooruBackend(tagsContainSpaces: tagsContainSpaces),
+      booruBackend: FakeBooruBackend(
+        tagsContainSpaces: tagsContainSpaces,
+        searchOptions: options,
+      ),
       createRuntime: (backend) => backend.createRuntime(
         searchHistoryRepository: SearchHistoryRepositorySqlite(
           db: db ?? _openHistoryDb(),
@@ -460,6 +547,19 @@ final class _SearchHistoryApp {
     await tapText(appStrings(tester).search.raw_query);
     await tester.enterText(find.byType(EditableText).last, query);
     await tester.testTextInput.receiveAction(TextInputAction.done);
+    await harness.settle();
+  }
+
+  Future<void> chooseOption({
+    required String current,
+    required String next,
+  }) async {
+    await harness.driver.tapAndSettle(
+      find.byTooltip(appStrings(tester).search.options),
+    );
+    await harness.driver.tapAndSettle(find.text(current).last);
+    await harness.driver.tapAndSettle(find.text(next).last);
+    await tester.binding.handlePopRoute();
     await harness.settle();
   }
 

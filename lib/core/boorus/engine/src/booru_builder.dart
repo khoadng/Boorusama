@@ -24,5 +24,5 @@ abstract class BooruBuilder {
   CreateUnknownBooruWidgetsBuilder get unknownBooruWidgetsBuilder;
   VideoQualitySelectionBuilder? get videoQualitySelectionBuilder;
   SessionRestoreBuilder? get sessionRestoreBuilder;
-  SearchOptionsBuilder? get searchOptionsBuilder;
+  SearchOptionDefinitionsBuilder? get searchOptionDefinitionsBuilder;
 }

@@ -1,5 +1,6 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:i18n/i18n.dart';
 
 // Project imports:
 import '../../../core/configs/create/widgets.dart';
@@ -17,7 +18,8 @@ import 'favorites/widgets.dart';
 import 'home/widgets.dart';
 import 'posts/types.dart';
 import 'posts/widgets.dart';
-import 'search/widgets.dart';
+import 'search/providers.dart';
+import 'search/types.dart';
 
 class HydrusBuilder extends BaseBooruBuilder {
   HydrusBuilder();
@@ -75,9 +77,13 @@ class HydrusBuilder extends BaseBooruBuilder {
       (context) => const HydrusHomePage();
 
   @override
-  SearchOptionsBuilder get searchOptionsBuilder =>
-      (context, controller) => HydrusSearchOptionsButton(
-        controller: controller,
+  SearchOptionDefinitionsBuilder get searchOptionDefinitionsBuilder =>
+      (context, ref, values) => hydrusSearchOptionDefinitions(
+        values,
+        t: context.t,
+        fileDomains: ref
+            .watch(hydrusFileDomainsProvider(ref.watchConfigAuth))
+            .valueOrNull,
       );
 
   @override

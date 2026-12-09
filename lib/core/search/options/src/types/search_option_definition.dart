@@ -11,6 +11,8 @@ sealed class SearchOptionDefinition {
   final String label;
 
   bool isDefault(SearchOptionValues values);
+
+  String valueLabel(SearchOptionValues values);
 }
 
 class SearchOptionChoice {
@@ -48,6 +50,9 @@ final class PickOneSearchOption extends SearchOptionDefinition {
 
   @override
   bool isDefault(SearchOptionValues values) => selected(values) == defaultValue;
+
+  @override
+  String valueLabel(SearchOptionValues values) => labelOf(selected(values));
 }
 
 final class ToggleSearchOption extends SearchOptionDefinition {
@@ -55,9 +60,13 @@ final class ToggleSearchOption extends SearchOptionDefinition {
     required super.key,
     required super.label,
     required this.defaultValue,
+    required this.onLabel,
+    required this.offLabel,
   });
 
   final bool defaultValue;
+  final String onLabel;
+  final String offLabel;
 
   bool isOn(SearchOptionValues values) => switch (values.get(key)) {
     'true' => true,
@@ -67,9 +76,28 @@ final class ToggleSearchOption extends SearchOptionDefinition {
 
   @override
   bool isDefault(SearchOptionValues values) => isOn(values) == defaultValue;
+
+  @override
+  String valueLabel(SearchOptionValues values) =>
+      isOn(values) ? onLabel : offLabel;
 }
 
 extension SearchOptionDefinitionsX on List<SearchOptionDefinition> {
   bool differFromDefaults(SearchOptionValues values) =>
       any((definition) => !definition.isDefault(values));
+
+  SearchOptionValues changedOnly(SearchOptionValues values) =>
+      SearchOptionValues(
+        Map.unmodifiable({
+          for (final definition in this)
+            if (!definition.isDefault(values))
+              definition.key: ?values.get(definition.key),
+        }),
+      );
+
+  List<String> describeChanges(SearchOptionValues values) => [
+    for (final definition in this)
+      if (!definition.isDefault(values))
+        '${definition.label}: ${definition.valueLabel(values)}',
+  ];
 }

@@ -2,6 +2,7 @@
 import 'package:equatable/equatable.dart';
 
 // Project imports:
+import '../../../options/types.dart';
 import '../../../selected_tags/types.dart';
 
 class SearchHistory extends Equatable with QueryTypeMixin {
@@ -13,6 +14,7 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     required this.queryType,
     required this.booruTypeName,
     required this.siteUrl,
+    this.options = SearchOptionValues.empty,
   });
 
   factory SearchHistory.now(
@@ -20,6 +22,7 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     QueryType queryType, {
     required String booruTypeName,
     required String siteUrl,
+    SearchOptionValues options = SearchOptionValues.empty,
   }) => SearchHistory(
     query: query,
     createdAt: DateTime.now(),
@@ -28,6 +31,7 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     queryType: queryType,
     booruTypeName: booruTypeName,
     siteUrl: siteUrl,
+    options: options,
   );
 
   factory SearchHistory.fromMap(Map<Object?, Object?> map) => SearchHistory(
@@ -61,6 +65,12 @@ class SearchHistory extends Equatable with QueryTypeMixin {
       final String value => value,
       _ => '',
     },
+    options: SearchOptionValues.decode(
+      switch (map['options']) {
+        final String value => value,
+        _ => null,
+      },
+    ),
   );
 
   Map<String, Object> toMap() => {
@@ -71,6 +81,7 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     'type': ?queryType?.name,
     'booru_type_name': booruTypeName,
     'site_url': siteUrl,
+    'options': options.encode(),
   };
 
   @override
@@ -82,6 +93,10 @@ class SearchHistory extends Equatable with QueryTypeMixin {
   final QueryType? queryType;
   final String booruTypeName;
   final String siteUrl;
+  final SearchOptionValues options;
+
+  SearchOptionValues optionsOn(String booruTypeName) =>
+      booruTypeName == this.booruTypeName ? options : SearchOptionValues.empty;
 
   SearchHistory copyWith({
     String? query,
@@ -91,6 +106,7 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     QueryType? Function()? queryType,
     String? booruTypeName,
     String? siteUrl,
+    SearchOptionValues? options,
   }) => SearchHistory(
     query: query ?? this.query,
     createdAt: createdAt ?? this.createdAt,
@@ -99,6 +115,7 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     queryType: queryType != null ? queryType() : this.queryType,
     booruTypeName: booruTypeName ?? this.booruTypeName,
     siteUrl: siteUrl ?? this.siteUrl,
+    options: options ?? this.options,
   );
 
   @override
@@ -110,5 +127,22 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     queryType,
     booruTypeName,
     siteUrl,
+    options,
   ];
+}
+
+extension SearchHistoriesX on List<SearchHistory> {
+  List<SearchHistory> mergedFor(String booruTypeName) {
+    final seen = <(String, QueryType?, SearchOptionValues)>{};
+
+    return [
+      for (final history in this)
+        if (seen.add((
+          history.query,
+          history.queryType,
+          history.optionsOn(booruTypeName),
+        )))
+          history,
+    ];
+  }
 }

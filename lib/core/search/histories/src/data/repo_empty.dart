@@ -1,4 +1,5 @@
 // Project imports:
+import '../../../options/types.dart';
 import '../../../selected_tags/types.dart';
 import '../types/search_history.dart';
 import '../types/search_history_repository.dart';
@@ -10,6 +11,7 @@ class EmptySearchHistoryRepository implements SearchHistoryRepository {
     required QueryType queryType,
     required String booruTypeName,
     required String siteUrl,
+    SearchOptionValues options = SearchOptionValues.empty,
   }) {
     return getHistories();
   }

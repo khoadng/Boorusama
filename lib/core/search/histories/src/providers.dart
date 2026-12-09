@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../configs/config/providers.dart';
+import '../../options/types.dart';
 import '../../selected_tags/selected_tag_controller.dart';
 import '../../selected_tags/types.dart';
 import 'data/providers.dart';
@@ -20,7 +21,8 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
   @override
   Future<SearchHistoryState> build() async {
     final repo = await ref.watch(searchHistoryRepoProvider.future);
-    final histories = await repo.getHistories();
+    final booruTypeName = ref.watchConfigAuth.booruType.name;
+    final histories = (await repo.getHistories()).mergedFor(booruTypeName);
 
     return SearchHistoryState.initial().copyWith(
       histories: histories,
@@ -38,17 +40,19 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
   }
 
   Future<void> addHistoryFromController(
-    SelectedTagController controller,
-  ) async {
+    SelectedTagController controller, {
+    SearchOptionValues options = SearchOptionValues.empty,
+  }) async {
     switch (controller.tags) {
       case []:
         return;
       case [final tag] when tag.isFreeText:
-        await addHistory(tag.originalTag);
+        await addHistory(tag.originalTag, options: options);
       case final tags:
         await addHistory(
           jsonEncode([for (final tag in tags) tag.originalTag]),
           queryType: QueryType.list,
+          options: options,
         );
     }
   }
@@ -56,6 +60,7 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
   Future<void> addHistory(
     String history, {
     QueryType queryType = QueryType.simple,
+    SearchOptionValues options = SearchOptionValues.empty,
   }) async {
     // ignore empty history
     if (history.trim().isEmpty) return;
@@ -73,11 +78,12 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
       queryType: queryType,
       siteUrl: Uri.tryParse(config.url)?.host ?? '',
       booruTypeName: config.booruType.name,
+      options: options,
     );
 
     state = AsyncData(
       currentState.copyWith(
-        histories: histories,
+        histories: histories.mergedFor(config.booruType.name),
       ),
     );
 
@@ -95,7 +101,7 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
 
     state = AsyncData(
       currentState.copyWith(
-        histories: histories,
+        histories: histories.mergedFor(ref.readConfigAuth.booruType.name),
       ),
     );
 

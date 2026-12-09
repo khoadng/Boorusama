@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../foundation/database/indexed_db_store.dart';
 import '../../../../../foundation/filesystem.dart';
 import '../../../../../foundation/loggers.dart';
+import '../../../options/types.dart';
 import '../../../selected_tags/types.dart';
 import '../types/search_history.dart';
 import '../types/search_history_repository.dart';
@@ -94,6 +95,7 @@ class SearchHistoryRepositoryIndexedDb implements SearchHistoryRepository {
     required QueryType queryType,
     required String booruTypeName,
     required String siteUrl,
+    SearchOptionValues options = SearchOptionValues.empty,
   }) async {
     if (query.isEmpty) return getHistories();
 
@@ -108,6 +110,7 @@ class SearchHistoryRepositoryIndexedDb implements SearchHistoryRepository {
           .copyWith(
             searchCount: history.searchCount + 1,
             updatedAt: DateTime.now().toUtc(),
+            options: options,
           )
           .toMap();
 
@@ -124,6 +127,7 @@ class SearchHistoryRepositoryIndexedDb implements SearchHistoryRepository {
         queryType,
         booruTypeName: booruTypeName,
         siteUrl: siteUrl,
+        options: options,
       ).toMap();
       await _store.add(newHistory);
     }

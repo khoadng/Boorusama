@@ -144,7 +144,8 @@ typedef SessionRestoreBuilder = Widget Function(
   PaginationSnapshot snapshot,
 );
 
-typedef SearchOptionsBuilder = Widget Function(
+typedef SearchOptionDefinitionsBuilder = List<SearchOptionDefinition> Function(
   BuildContext context,
-  SearchOptionsController controller,
+  WidgetRef ref,
+  SearchOptionValues values,
 );

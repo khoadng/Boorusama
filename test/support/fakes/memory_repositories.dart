@@ -17,6 +17,7 @@ import 'package:boorusama/core/posts/sources/types.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history_repository.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history_repository_factory.dart';
+import 'package:boorusama/core/search/options/types.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/settings/src/types/settings_repository.dart';
 import 'package:boorusama/core/settings/types.dart';
@@ -330,15 +331,22 @@ final class MemorySearchHistoryRepository implements SearchHistoryRepository {
     required QueryType queryType,
     required String booruTypeName,
     required String siteUrl,
+    SearchOptionValues options = SearchOptionValues.empty,
   }) async {
     final history = SearchHistory.now(
       query,
       queryType,
       booruTypeName: booruTypeName,
       siteUrl: siteUrl,
+      options: options,
     );
     _histories
-      ..removeWhere((item) => item.query == query)
+      ..removeWhere(
+        (item) =>
+            item.query == query &&
+            item.queryType == queryType &&
+            item.options == options,
+      )
       ..insert(0, history);
     return List.unmodifiable(_histories);
   }

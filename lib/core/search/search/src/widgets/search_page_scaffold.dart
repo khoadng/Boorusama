@@ -21,6 +21,7 @@ import '../../../../tags/metatag/widgets.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../histories/providers.dart';
 import '../../../options/types.dart';
+import '../../../options/widgets.dart';
 import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../suggestions/providers.dart';
@@ -115,16 +116,28 @@ class _SearchPageScaffoldState<T extends Post>
       onSearch: () {
         ref
             .read(searchHistoryProvider.notifier)
-            .addHistoryFromController(_tagsController);
+            .addHistoryFromController(
+              _tagsController,
+              options: _changedOptions(),
+            );
       },
       metatagExtractor: extractor,
       textMatchers: widget.textMatchers,
       tagsController: _tagsController,
+      optionsController: widget.optionsController,
     );
 
     _postController = ValueNotifier(null);
     widget.optionsController?.addListener(_onOptionsChanged);
   }
+
+  SearchOptionValues _changedOptions() => switch (widget.optionsController) {
+    final controller? => ref.readChangedSearchOptions(
+      context,
+      controller.value,
+    ),
+    null => SearchOptionValues.empty,
+  };
 
   void _onOptionsChanged() {
     if (!_controller.didSearchOnce.value) return;
@@ -144,14 +157,15 @@ class _SearchPageScaffoldState<T extends Post>
 
   @override
   Widget build(BuildContext context) {
-    final searchOptionsBuilder = ref
-        .watch(booruBuilderProvider(ref.watchConfigAuth))
-        ?.searchOptionsBuilder;
     final searchOptionsButton = switch ((
       widget.optionsController,
-      searchOptionsBuilder,
+      ref
+          .watch(booruBuilderProvider(ref.watchConfigAuth))
+          ?.searchOptionDefinitionsBuilder,
     )) {
-      (final controller?, final builder?) => builder(context, controller),
+      (final controller?, _?) => ConfigSearchOptionsButton(
+        controller: controller,
+      ),
       _ => null,
     };
 

@@ -1,4 +1,5 @@
 // Project imports:
+import '../../../options/types.dart';
 import '../../../selected_tags/types.dart';
 import 'search_history.dart';
 
@@ -11,6 +12,7 @@ abstract class SearchHistoryRepository {
     required QueryType queryType,
     required String booruTypeName,
     required String siteUrl,
+    SearchOptionValues options = SearchOptionValues.empty,
   });
   Future<List<SearchHistory>> removeHistory(SearchHistory history);
   Future<bool> clearAll();

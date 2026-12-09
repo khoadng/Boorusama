@@ -18,6 +18,7 @@ import '../../../../configs/config/providers.dart';
 import '../../../../tags/autocompletes/types.dart';
 import '../../../../tags/metatag/providers.dart';
 import '../../../options/types.dart';
+import '../../../options/widgets.dart';
 import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
@@ -84,14 +85,13 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
 
   Widget _buildSearchBar() {
     final config = ref.watchConfigAuth;
-    final searchOptionsBuilder = ref
-        .watch(booruBuilderProvider(config))
-        ?.searchOptionsBuilder;
     final searchOptionsButton = switch ((
       widget.optionsController,
-      searchOptionsBuilder,
+      ref.watch(booruBuilderProvider(config))?.searchOptionDefinitionsBuilder,
     )) {
-      (final controller?, final builder?) => builder(context, controller),
+      (final controller?, _?) => ConfigSearchOptionsButton(
+        controller: controller,
+      ),
       _ => null,
     };
 
@@ -256,6 +256,7 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
                             selectedTagController.addTagFromSearchHistory(
                               value,
                             );
+                            widget.optionsController?.restore(value.options);
                             focusNode.unfocus();
                           },
                         ),

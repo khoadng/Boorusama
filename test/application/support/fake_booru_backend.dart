@@ -40,7 +40,6 @@ import 'package:boorusama/core/posts/post/types.dart';
 import 'package:boorusama/core/posts/sources/types.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history_repository.dart';
 import 'package:boorusama/core/search/options/types.dart';
-import 'package:boorusama/core/search/options/widgets.dart';
 import 'package:boorusama/core/search/queries/tag_query_composer.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/settings/types.dart';
@@ -751,13 +750,11 @@ final class _FakeBooruBuilder extends BaseBooruBuilder {
   final List<SearchOptionDefinition>? searchOptions;
 
   @override
-  SearchOptionsBuilder? get searchOptionsBuilder => switch (searchOptions) {
-    final definitions? => (context, controller) => SearchOptionsButton(
-      controller: controller,
-      definitions: definitions,
-    ),
-    null => null,
-  };
+  SearchOptionDefinitionsBuilder? get searchOptionDefinitionsBuilder =>
+      switch (searchOptions) {
+        final definitions? => (context, ref, values) => definitions,
+        null => null,
+      };
 
   @override
   PostDetailsUIBuilder get postDetailsUIBuilder => PostDetailsUIBuilder(

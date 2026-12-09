@@ -7,6 +7,7 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 import '../../../../tags/favorites/types.dart';
 import '../../../../tags/metatag/types.dart';
 import '../../../histories/types.dart';
+import '../../../options/types.dart';
 import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
@@ -16,6 +17,7 @@ class SearchPageController extends ChangeNotifier {
     required this.tagsController,
     required this.textMatchers,
     required this.metatagExtractor,
+    this.optionsController,
     this.onSearch,
   });
 
@@ -29,6 +31,7 @@ class SearchPageController extends ChangeNotifier {
   );
 
   final SelectedTagController tagsController;
+  final SearchOptionsController? optionsController;
   final List<TextMatcher>? textMatchers;
   final MetatagExtractor? metatagExtractor;
 
@@ -107,6 +110,7 @@ class SearchPageController extends ChangeNotifier {
 
   void tapHistoryTag(SearchHistory history) {
     tagsController.addTagFromSearchHistory(history);
+    optionsController?.restore(history.options);
   }
 
   void tapRawMetaTag(String tag) => textController.text = metatagQueryText(tag);

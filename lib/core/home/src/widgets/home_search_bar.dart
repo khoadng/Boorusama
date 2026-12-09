@@ -10,6 +10,7 @@ import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
 import '../../../search/histories/providers.dart';
 import '../../../search/options/types.dart';
+import '../../../search/options/widgets.dart';
 import '../../../search/search/routes.dart';
 import '../../../search/search/widgets.dart';
 import '../../../search/selected_tags/providers.dart';
@@ -165,7 +166,16 @@ class _SliverHomeSearchBarState
   void _onSearch() {
     ref
         .read(searchHistoryProvider.notifier)
-        .addHistoryFromController(selectedTagController);
+        .addHistoryFromController(
+          selectedTagController,
+          options: switch (widget.optionsController) {
+            final controller? => ref.readChangedSearchOptions(
+              context,
+              controller.value,
+            ),
+            null => SearchOptionValues.empty,
+          },
+        );
     selectedTagString.value = selectedTagController.rawTagsString;
     widget.onSearch();
   }

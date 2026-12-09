@@ -42,6 +42,7 @@ class BulkDownloadTagList extends ConsumerWidget {
                         data: (data) => SearchHistorySection(
                           maxHistory: 20,
                           showTime: true,
+                          showOptions: false,
                           histories: data.histories,
                           onHistoryTap: (history) {
                             Navigator.of(context).pop();
