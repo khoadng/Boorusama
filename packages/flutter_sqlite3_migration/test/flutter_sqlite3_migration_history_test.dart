@@ -333,5 +333,31 @@ void main() {
       expect(state.hasVersionMismatch, isFalse);
       expect(state.missingVersions, unorderedEquals([1, 2]));
     });
+
+    test('a migration that failed once applies on the next run and the '
+        'database keeps opening afterwards', () {
+      var shouldFail = true;
+      DbMigrationManager open() => DbMigrationManager.create(
+        db: db,
+        targetVersion: 1,
+        migrations: [
+          BasicMigration(
+            version: 1,
+            onUp: (context) {
+              if (shouldFail) throw Exception('disk full');
+              context.execute('CREATE TABLE test1 (id INTEGER PRIMARY KEY)');
+            },
+          ),
+        ],
+      );
+
+      expect(() => open().runMigrations(), throwsException);
+
+      shouldFail = false;
+      open().runMigrations();
+      open().runMigrations();
+
+      expect(db.select('PRAGMA user_version').first.columnAt(0), 1);
+    });
   });
 }

@@ -185,7 +185,7 @@ class DbMigrationManager {
     final now = DateTime.now().millisecondsSinceEpoch;
     db.execute(
       '''
-      INSERT INTO $kMigrationHistoryTable (version, applied_at, success, error_message)
+      INSERT OR REPLACE INTO $kMigrationHistoryTable (version, applied_at, success, error_message)
       VALUES (?, ?, ?, ?)
       ''',
       [version, now, if (errorMessage == null) 1 else 0, errorMessage],
