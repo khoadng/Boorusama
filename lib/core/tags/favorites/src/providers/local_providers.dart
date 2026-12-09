@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../../cache/misc_data_store.dart';
-import '../types/favorite_tag_filter_type.dart';
+import '../../../../search/saved/providers.dart';
+import '../types/favorite_search_filter.dart';
 import '../types/favorite_tag_group_type.dart';
 import '../types/favorite_tags_sort_type.dart';
-import 'favorite_tags_notifier.dart';
 
 final selectedFavoriteTagQueryProvider = StateProvider.autoDispose<String>((
   ref,
@@ -26,15 +26,15 @@ final selectedFavoriteTagsSortTypeProvider =
       ),
     );
 
-final selectedFavoriteTagFilterTypeProvider =
+final selectedFavoriteSiteFilterProvider =
     AutoDisposeNotifierProvider<
-      RememberedOptionNotifier<FavoriteTagFilterType>,
-      FavoriteTagFilterType
+      RememberedOptionNotifier<FavoriteSiteFilter>,
+      FavoriteSiteFilter
     >(
       () => RememberedOptionNotifier(
-        key: 'favorite_tags_type',
-        values: FavoriteTagFilterType.values,
-        fallback: FavoriteTagFilterType.all,
+        key: 'favorite_searches_site',
+        values: FavoriteSiteFilter.values,
+        fallback: FavoriteSiteFilter.thisSite,
       ),
     );
 
@@ -81,7 +81,7 @@ const _kLabelKey = 'favorite_tags_collection';
 class SelectedFavoriteTagLabelNotifier extends AutoDisposeNotifier<String> {
   @override
   String build() {
-    final labels = ref.watch(favoriteTagLabelsProvider);
+    final labels = ref.watch(savedSearchCollectionsProvider);
     return switch (ref.read(miscDataStoreProvider).get(_kLabelKey)) {
       final label? when labels.contains(label) => label,
       _ => '',

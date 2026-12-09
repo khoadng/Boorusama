@@ -282,9 +282,8 @@ class DefaultMobileFavoriteTagsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultFavoriteTagsSection(
-      onTagTap: (value) {
-        controller.tapFavTag(value);
-      },
+      onTagTap: (search, options) =>
+          controller.tapFavorite(search.tags, options, typed: search.typed),
     );
   }
 }
@@ -337,6 +336,7 @@ class DefaultSearchRegion extends ConsumerWidget {
           controller: controller,
           tagList: SelectedTagListWithData(
             controller: controller.tagsController,
+            optionsController: controller.optionsController,
             config: ref.watchConfig,
           ),
           innerSearchButton:

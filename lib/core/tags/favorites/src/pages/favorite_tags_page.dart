@@ -9,18 +9,18 @@ import 'package:kurumi/material.dart';
 import '../providers/folded_favorite_groups_notifier.dart';
 import '../../../../../core/widgets/widgets.dart';
 import '../../../../../foundation/clipboard.dart';
+import '../../../../configs/config/providers.dart';
+import '../../../../search/saved/providers.dart';
+import '../../../../search/saved/types.dart';
 import '../../../../search/search/routes.dart';
 import '../../../../search/search/widgets.dart';
-import '../../../../configs/config/providers.dart';
 import '../../../../search/selected_tags/providers.dart';
 import '../../../../search/selected_tags/types.dart';
-import '../providers/favorite_tags_notifier.dart';
 import '../providers/local_providers.dart';
-import '../types/favorite_picker.dart';
-import '../types/favorite_tag.dart';
-import '../types/favorite_tag_filter_type.dart';
+import '../types/favorite_search_filter.dart';
 import '../types/favorite_tag_group_type.dart';
 import '../types/favorite_tags_sort_type.dart';
+import '../widgets/favorite_options.dart';
 import '../widgets/favorite_tag_actions.dart';
 import '../widgets/favorite_tag_label_chip.dart';
 import '../widgets/favorite_tags_filter_scope.dart';
@@ -33,7 +33,12 @@ class FavoriteTagsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final allTags = ref.watch(favoriteTagsProvider);
+    final allTags = ref.watch(savedSearchesProvider).valueOrNull ?? const [];
+    final siteFilter = ref.watch(selectedFavoriteSiteFilterProvider);
+    final searches = switch (siteFilter) {
+      FavoriteSiteFilter.thisSite => ref.watch(savedSearchesOnSiteProvider),
+      FavoriteSiteFilter.allSites => allTags,
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -67,10 +72,10 @@ class FavoriteTagsPage extends ConsumerWidget {
         child: const KurumiIcon(KurumiIcons.add),
       ),
       body: FavoriteTagsFilterScope(
+        searches: searches,
         initialValue: ref.watch(selectedFavoriteTagLabelProvider),
         sortType: ref.watch(selectedFavoriteTagsSortTypeProvider),
         filterQuery: ref.watch(selectedFavoriteTagQueryProvider),
-        filterType: ref.watch(selectedFavoriteTagFilterTypeProvider),
         builder: (context, tags, labels, selectedLabel) => SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -81,9 +86,7 @@ class FavoriteTagsPage extends ConsumerWidget {
                   _SearchAndFilterControls(
                     labels: labels,
                     selectedLabel: selectedLabel,
-                    selectedType: ref.watch(
-                      selectedFavoriteTagFilterTypeProvider,
-                    ),
+                    siteFilter: siteFilter,
                     groupType: ref.watch(
                       selectedFavoriteTagGroupTypeProvider,
                     ),
@@ -98,8 +101,8 @@ class FavoriteTagsPage extends ConsumerWidget {
                     onLabelSelected: (value) => ref
                         .read(selectedFavoriteTagLabelProvider.notifier)
                         .select(value),
-                    onTypeSelected: (value) => ref
-                        .read(selectedFavoriteTagFilterTypeProvider.notifier)
+                    onSiteFilterSelected: (value) => ref
+                        .read(selectedFavoriteSiteFilterProvider.notifier)
                         .select(value),
                     onGroupSelected: (value) => ref
                         .read(selectedFavoriteTagGroupTypeProvider.notifier)
@@ -140,31 +143,31 @@ class FavoriteTagsPage extends ConsumerWidget {
   }
 
   void _showAddSheet(BuildContext context, WidgetRef ref) =>
-      showFavoritePicker(context, ref, const [], editableQuery: true);
+      showFavoriteEditor(context, ref);
 }
 
 class _SearchAndFilterControls extends StatelessWidget {
   const _SearchAndFilterControls({
     required this.labels,
     required this.selectedLabel,
-    required this.selectedType,
+    required this.siteFilter,
     required this.groupType,
     required this.sortType,
     required this.onQueryChanged,
     required this.onLabelSelected,
-    required this.onTypeSelected,
+    required this.onSiteFilterSelected,
     required this.onGroupSelected,
     required this.onSortSelected,
   });
 
   final List<String> labels;
   final String selectedLabel;
-  final FavoriteTagFilterType selectedType;
+  final FavoriteSiteFilter siteFilter;
   final FavoriteTagGroupType groupType;
   final FavoriteTagsSortType sortType;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<String> onLabelSelected;
-  final ValueChanged<FavoriteTagFilterType> onTypeSelected;
+  final ValueChanged<FavoriteSiteFilter> onSiteFilterSelected;
   final ValueChanged<FavoriteTagGroupType> onGroupSelected;
   final ValueChanged<FavoriteTagsSortType> onSortSelected;
 
@@ -196,8 +199,8 @@ class _SearchAndFilterControls extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(
               children: [
-                KurumiOptionDropDownButton<FavoriteTagFilterType>(
-                  value: selectedType,
+                KurumiOptionDropDownButton<FavoriteSiteFilter>(
+                  value: siteFilter,
                   backgroundColor: Colors.transparent,
                   borderSide: filterButtonBorder,
                   elevation: 0,
@@ -210,19 +213,19 @@ class _SearchAndFilterControls extends StatelessWidget {
                   arrowSpacing: 6,
                   selectedItemFlexible: false,
                   showSelectedCheckmark: true,
-                  selectedItemBuilder: (type) => Text(
-                    _typeLabel(type, context),
+                  selectedItemBuilder: (filter) => Text(
+                    _siteLabel(filter, context),
                     maxLines: 1,
                     style: Kurumi.themeOf(context).textTheme.bodyMedium,
                   ),
                   onChanged: (value) {
-                    if (value != null) onTypeSelected(value);
+                    if (value != null) onSiteFilterSelected(value);
                   },
                   items: [
-                    for (final type in FavoriteTagFilterType.values)
+                    for (final filter in FavoriteSiteFilter.values)
                       DropdownMenuItem(
-                        value: type,
-                        child: Text(_typeLabel(type, context)),
+                        value: filter,
+                        child: Text(_siteLabel(filter, context)),
                       ),
                   ],
                 ),
@@ -344,11 +347,10 @@ class _SearchAndFilterControls extends StatelessWidget {
         FavoriteTagsSortType.nameZA => context.t.sort.name_desc,
       };
 
-  String _typeLabel(FavoriteTagFilterType type, BuildContext context) =>
-      switch (type) {
-        FavoriteTagFilterType.all => context.t.favorite_tags.filter.all_types,
-        FavoriteTagFilterType.tags => context.t.tags.title,
-        FavoriteTagFilterType.rawQueries => context.t.favorite_tags.filter.raw,
+  String _siteLabel(FavoriteSiteFilter filter, BuildContext context) =>
+      switch (filter) {
+        FavoriteSiteFilter.thisSite => context.t.favorite_tags.filter.this_site,
+        FavoriteSiteFilter.allSites => context.t.favorite_tags.filter.all_sites,
       };
 
   String _groupLabel(FavoriteTagGroupType type, BuildContext context) =>
@@ -376,7 +378,7 @@ class _FavoriteTagsList extends ConsumerWidget {
     required this.selectedLabel,
   });
 
-  final List<FavoriteTag> tags;
+  final List<SavedSearch> tags;
   final FavoriteTagGroupType groupType;
   final String selectedLabel;
 
@@ -414,17 +416,17 @@ class _FavoriteTagsList extends ConsumerWidget {
     );
   }
 
-  Map<String, List<FavoriteTag>> _groupByLabel(
-    List<FavoriteTag> tags, {
+  Map<String, List<SavedSearch>> _groupByLabel(
+    List<SavedSearch> tags, {
     required String selectedLabel,
   }) {
     if (selectedLabel.isNotEmpty) {
       return {selectedLabel: tags};
     }
 
-    final groups = <String, List<FavoriteTag>>{};
+    final groups = <String, List<SavedSearch>>{};
     for (final tag in tags) {
-      final labels = tag.labels?.toSet() ?? const <String>{};
+      final labels = tag.collections.toSet();
       if (labels.isEmpty) {
         groups.putIfAbsent('', () => []).add(tag);
         continue;
@@ -453,7 +455,7 @@ class _FavoriteTagGroup extends ConsumerWidget {
   });
 
   final String label;
-  final List<FavoriteTag> tags;
+  final List<SavedSearch> tags;
   final Color dividerColor;
 
   @override
@@ -542,69 +544,97 @@ class _FavoriteTagGroup extends ConsumerWidget {
 class _FavoriteTagTile extends ConsumerWidget {
   const _FavoriteTagTile({required this.tag, this.showLabels = true});
 
-  final FavoriteTag tag;
+  final SavedSearch tag;
   final bool showLabels;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final labels = tag.labels ?? const <String>[];
-    final isRaw = tag.queryType == QueryType.simple;
+    final config = ref.watchConfigAuth;
+    final colorScheme = Kurumi.themeOf(context).colorScheme;
+    final mutedStyle = TextStyle(color: colorScheme.hintColor);
+    final changes = ref.watchFavoriteOptionChanges(context, tag);
+    final onThisSite = tag.isShownOn(savedSearchSiteOf(config.url));
+    final details = [
+      if (tag.name != null)
+        Text(
+          tag.query,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: mutedStyle,
+        ),
+      if (changes.isNotEmpty)
+        Row(
+          spacing: 4,
+          children: [
+            KurumiIcon(
+              KurumiIcons.options,
+              size: 14,
+              color: colorScheme.hintColor,
+            ),
+            Flexible(
+              child: Text(
+                changes.join(' · '),
+                style: mutedStyle.copyWith(fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+      if (showLabels && tag.collections.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final label in tag.collections)
+                FavoriteTagLabelChip(label: label),
+            ],
+          ),
+        ),
+    ];
 
     return Material(
       color: Colors.transparent,
       child: ListTile(
         contentPadding: const EdgeInsets.only(left: 16, right: 4),
         minVerticalPadding: 10,
-        title: Row(
-          children: [
-            Flexible(
-              child: Text(
-                tag.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (isRaw) ...[
-              const SizedBox(width: 8),
-              const _RawQueryChip(),
-            ],
-          ],
+        title: Text(
+          tag.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
-        onTap: () => goToSearchPage(
-          ref,
-          tag: isRaw
-              ? tag.name
-              : typedTagText(
-                  tag.name,
-                  tagsContainSpaces: ref.read(
-                    tagsContainSpacesProvider(ref.readConfigAuth),
-                  ),
-                ),
-        ),
-        subtitle: showLabels && labels.isNotEmpty
-            ? Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final label in labels)
-                      FavoriteTagLabelChip(label: label),
-                  ],
-                ),
+        onTap: onThisSite
+            ? () => goToSearchPage(
+                ref,
+                tags: switch (tag.typed) {
+                  true => SearchTagSet(
+                    tagsContainSpaces: ref.read(
+                      tagsContainSpacesProvider(config),
+                    ),
+                  )..addTypedTags(tag.tags),
+                  false => SearchTagSet()..addTexts(tag.tags),
+                },
+                options: tag.optionsOn(config.booruType.name),
               )
             : null,
+        subtitle: details.isEmpty
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: details,
+              ),
         trailing: KurumiPopupMenuButton(
           items: [
             KurumiPopupMenuItem(
               title: Text(context.t.generic.action.edit),
               icon: const KurumiIcon(KurumiIcons.edit),
-              onTap: () => _edit(context, ref),
+              onTap: () => showFavoriteEditor(context, ref, search: tag),
             ),
             KurumiPopupMenuItem(
               title: Text(context.t.favorite_tags.copy_exact_value),
               icon: const KurumiIcon(KurumiIcons.copy),
-              onTap: () => AppClipboard.copyWithDefaultToast(context, tag.name),
+              onTap: () =>
+                  AppClipboard.copyWithDefaultToast(context, tag.query),
             ),
             KurumiPopupMenuItem(
               title: Text(context.t.generic.action.delete),
@@ -617,64 +647,17 @@ class _FavoriteTagTile extends ConsumerWidget {
     );
   }
 
-  void _edit(BuildContext context, WidgetRef ref) {
-    showFavoritePicker(
-      context,
-      ref,
-      [FavoriteDraft(tag.name, isRaw: tag.queryType == QueryType.simple)],
-      editableQuery: true,
-    );
-  }
-
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final deleted = await ref
-        .read(favoriteTagsProvider.notifier)
-        .remove(tag.name);
-    if (!context.mounted || deleted == null) return;
+    final notifier = ref.read(savedSearchesProvider.notifier);
+    await notifier.remove(tag);
+    if (!context.mounted) return;
 
     Kurumi.showSimpleSnackBar(
       context: context,
       content: Text(context.t.favorite_tags.deleted),
       action: SnackBarAction(
         label: context.t.favorite_tags.undo,
-        onPressed: () =>
-            ref.read(favoriteTagsProvider.notifier).restore(deleted),
-      ),
-    );
-  }
-}
-
-class _RawQueryChip extends StatelessWidget {
-  const _RawQueryChip();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Kurumi.themeOf(context);
-
-    return Semantics(
-      label: context.t.search.raw_query,
-      child: ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: Colors.transparent,
-            shape: StadiumBorder(
-              side: BorderSide(
-                color: theme.colorScheme.outlineVariant,
-              ),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: Text(
-              context.t.favorite_tags.raw_badge,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                height: 1,
-                letterSpacing: 0.4,
-              ),
-            ),
-          ),
-        ),
+        onPressed: () => notifier.restore(tag),
       ),
     );
   }

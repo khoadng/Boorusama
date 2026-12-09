@@ -5,6 +5,8 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../../../../core/cache/providers.dart';
+import '../../../../../../core/search/saved/providers.dart';
+import '../../../../../../core/search/selected_tags/types.dart';
 import '../../../../../../core/tags/favorites/types.dart';
 import '../../../../../../core/tags/favorites/widgets.dart';
 import '../../../../../../foundation/platform.dart';
@@ -38,6 +40,13 @@ class _TagEditFavoriteViewState extends ConsumerState<TagEditFavoriteView> {
 
     return SingleChildScrollView(
       child: FavoriteTagsFilterScope(
+        searches: [
+          for (final search in ref.watch(savedSearchesOnSiteProvider))
+            if (search.tags.length == 1 &&
+                search.name == null &&
+                search.options.isEmpty)
+              search,
+        ],
         initialValue: selectedLabel,
         sortType: FavoriteTagsSortType.nameAZ,
         builder: (_, tags, labels, selected) => Column(
@@ -68,8 +77,15 @@ class _TagEditFavoriteViewState extends ConsumerState<TagEditFavoriteView> {
                   ? Wrap(
                       spacing: 4,
                       runSpacing: isDesktopPlatform() ? 4 : 0,
-                      children: tags.map((tag) {
-                        final selected = widget.isSelected(tag.name);
+                      children: tags.map((search) {
+                        final tag = switch (search.typed) {
+                          true => typedTagText(
+                            search.tags.single,
+                            tagsContainSpaces: false,
+                          ),
+                          false => search.tags.single,
+                        };
+                        final selected = widget.isSelected(tag);
 
                         return KurumiMaterialFilterChip(
                           selected: selected,
@@ -82,10 +98,10 @@ class _TagEditFavoriteViewState extends ConsumerState<TagEditFavoriteView> {
                             context,
                           ).colorScheme.surface,
                           onSelected: (value) => value
-                              ? widget.onAdded(tag.name)
-                              : widget.onRemoved(tag.name),
+                              ? widget.onAdded(tag)
+                              : widget.onRemoved(tag),
                           label: Text(
-                            tag.name,
+                            tag,
                             style: TextStyle(
                               color: selected
                                   ? Kurumi.themeOf(

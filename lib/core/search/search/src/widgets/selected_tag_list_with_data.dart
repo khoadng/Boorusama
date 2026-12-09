@@ -8,6 +8,7 @@ import '../../../../bulk_downloads/routes.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../configs/create/routes.dart';
 import '../../../../settings/providers.dart';
+import '../../../options/types.dart';
 import '../../../queries/providers.dart';
 import '../../../selected_tags/providers.dart';
 import '../types/search_bar_position.dart';
@@ -19,9 +20,11 @@ class SelectedTagListWithData extends ConsumerWidget {
     required this.config,
     super.key,
     this.flexibleBorderPosition = true,
+    this.optionsController,
   });
 
   final SelectedTagController controller;
+  final SearchOptionsController? optionsController;
   final bool flexibleBorderPosition;
   final BooruConfig config;
 
@@ -64,6 +67,7 @@ class SelectedTagListWithData extends ConsumerWidget {
                     );
                   },
                   tags: tags,
+                  optionsController: optionsController,
                   onClear: () {
                     controller.clear();
                   },

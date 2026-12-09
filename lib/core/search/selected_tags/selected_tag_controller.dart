@@ -2,7 +2,6 @@
 import 'package:kurumi/material.dart';
 
 // Project imports:
-import '../../tags/favorites/types.dart';
 import '../../tags/metatag/types.dart';
 import '../histories/types.dart';
 import 'search_tag_set.dart';
@@ -30,8 +29,8 @@ class SelectedTagController extends ValueNotifier<List<TagSearchItem>> {
     value = _tagSet.tags;
   }
 
-  void addTagFromFavTag(FavoriteTag tag) {
-    _tagSet.addTagFromFavTag(tag);
+  void addTexts(List<String> texts) {
+    _tagSet.addTexts(texts);
     value = _tagSet.tags;
   }
 

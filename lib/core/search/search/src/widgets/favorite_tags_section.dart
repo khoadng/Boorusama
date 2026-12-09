@@ -1,5 +1,4 @@
 // Package imports:
-import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
@@ -8,12 +7,15 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../../foundation/platform.dart';
 import '../../../../cache/providers.dart';
+import '../../../../configs/config/providers.dart';
 import '../../../../router.dart';
 import '../../../../tags/favorites/types.dart';
 import '../../../../tags/favorites/widgets.dart';
 import '../../../../themes/colors/providers.dart';
 import '../../../landing/landing.dart';
-import '../../../selected_tags/types.dart';
+import '../../../options/types.dart';
+import '../../../saved/providers.dart';
+import '../../../saved/types.dart';
 import 'constants.dart';
 
 class FavoriteTagsSection extends ConsumerWidget {
@@ -24,7 +26,7 @@ class FavoriteTagsSection extends ConsumerWidget {
   });
 
   final String selectedLabel;
-  final ValueChanged<FavoriteTag>? onTagTap;
+  final void Function(SavedSearch search, SearchOptionValues options)? onTagTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,6 +41,7 @@ class FavoriteTagsSection extends ConsumerWidget {
         bottom: 8,
       ),
       child: FavoriteTagsFilterScope(
+        searches: ref.watch(savedSearchesOnSiteProvider),
         initialValue: selectedLabel,
         sortType: FavoriteTagsSortType.nameAZ,
         builder: (_, tags, labels, selected) => OptionTagsArenaNoEdit(
@@ -61,49 +64,65 @@ class FavoriteTagsSection extends ConsumerWidget {
 
   List<Widget> _buildFavoriteTags(
     WidgetRef ref,
-    List<FavoriteTag> tags,
-  ) {
-    return [
-      ...tags.mapIndexed((index, tag) {
-        final colors = ref
-            .watch(booruChipColorsProvider)
-            .fromColor(
-              Kurumi.themeOf(ref.context).colorScheme.onSurface,
-            );
+    List<SavedSearch> searches,
+  ) => [
+    for (final search in searches)
+      _FavoritePill(
+        search: search,
+        onTap: (options) => onTagTap?.call(search, options),
+      ),
+    if (searches.isEmpty) const ImportTagButton(),
+  ];
+}
 
-        return KurumiMaterialRawChip(
-          visualDensity: VisualDensity.compact,
-          onPressed: () => onTagTap?.call(tag),
-          avatar: tag.queryType == QueryType.simple
-              ? KurumiIcon(
-                  KurumiIcons.code,
-                  size: 16,
-                  color: colors?.foregroundColor,
-                )
-              : null,
-          label: Text(
-            tag.name,
-            style: TextStyle(
-              color: colors?.foregroundColor,
+class _FavoritePill extends ConsumerWidget {
+  const _FavoritePill({required this.search, required this.onTap});
+
+  final SavedSearch search;
+  final ValueChanged<SearchOptionValues> onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref
+        .watch(booruChipColorsProvider)
+        .fromColor(Kurumi.themeOf(context).colorScheme.onSurface);
+    final foreground = colors?.foregroundColor;
+    final muted = foreground?.withValues(alpha: 0.6);
+    final options = search.optionsOn(ref.watchConfigAuth.booruType.name);
+    final changes = ref.watchOptionChanges(context, options);
+
+    return KurumiMaterialRawChip(
+      visualDensity: VisualDensity.compact,
+      onPressed: () => onTap(options),
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              search.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: foreground),
             ),
           ),
-          backgroundColor: colors?.backgroundColor,
-          side: colors != null
-              ? BorderSide(
-                  color: colors.borderColor,
-                )
-              : null,
-          deleteIcon: KurumiIcon(
-            KurumiIcons.close,
-            size: 18,
-            color: colors?.foregroundColor,
-          ),
-        );
-      }),
-      if (tags.isEmpty) ...[
-        const ImportTagButton(),
-      ],
-    ];
+          if (changes.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            KurumiIcon(KurumiIcons.options, size: 14, color: muted),
+            if (search.name == null) ...[
+              const SizedBox(width: 4),
+              Text(
+                changes.join(' · '),
+                maxLines: 1,
+                softWrap: false,
+                style: TextStyle(color: muted),
+              ),
+            ],
+          ],
+        ],
+      ),
+      backgroundColor: colors?.backgroundColor,
+      side: colors != null ? BorderSide(color: colors.borderColor) : null,
+    );
   }
 }
 

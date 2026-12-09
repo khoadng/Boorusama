@@ -6,6 +6,7 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../configs/config/types.dart';
 import '../../../../router.dart';
+import '../../../options/types.dart';
 import '../../../selected_tags/types.dart';
 import '../views/simple_tag_search_view.dart';
 import 'params.dart';
@@ -19,6 +20,7 @@ void goToSearchPage(
   int? position,
   bool? fromSearchBar,
   String? order,
+  SearchOptionValues options = SearchOptionValues.empty,
 }) {
   ref.router.push(
     Uri(
@@ -30,6 +32,7 @@ void goToSearchPage(
         scrollPosition: position,
         fromSearchBar: fromSearchBar,
         order: order,
+        options: options,
       ).toQueryParams()) {
         final params when params.isNotEmpty => params,
         _ => null,

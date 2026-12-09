@@ -949,7 +949,7 @@
     "favorites": "Favorites",
     "import_hint": "Enter your tag string here. Space delimited.",
     "export_notification": "Tag string copied to clipboard",
-    "title": "Favorite tags",
+    "title": "Favorite searches",
     "manage_labels": "Manage collections",
     "add_favorite": "Add favorite",
     "duplicate_error": "This favorite already exists",
@@ -964,7 +964,7 @@
       "lists_info": "Collections group your favorites. A favorite can be in several collections, or none.",
       "new_list": "New collection",
       "remove": "Remove from favorites",
-      "remove_description": "“$name” is removed from your favorite tags and its collections.",
+      "remove_description": "“$name” is removed from your favorites and its collections.",
       "saved_to": "Saved to $list",
       "saved_to_lists": {
         "one": "Saved to $n collection",
@@ -975,13 +975,13 @@
       "export_title": "Export favorites",
       "import_title": "Import favorites",
       "everything": "Everything",
-      "everything_description": "Keeps raw queries and collections. Import it in Boorusama.",
+      "everything_description": "Keeps names, options, sites and collections. Import it in Boorusama.",
       "names_only": "Tag names only",
       "names_only_description": "Separated by spaces, for other apps and sites.",
       "preview": "Preview",
       "paste": "Paste",
       "paste_hint": "Paste favorites exported from Boorusama, or tags separated by spaces",
-      "from_boorusama": "From Boorusama · raw queries and collections included",
+      "from_boorusama": "From Boorusama · names, options and collections included",
       "tag_list": "Tag list · each word becomes a favorite",
       "already_saved": "Already saved",
       "collection_count": {
@@ -989,25 +989,29 @@
         "other": "$n collections"
       },
       "imported": {
-        "one": "Imported $n tag",
-        "other": "Imported $n tags"
+        "one": "Imported $n favorite",
+        "other": "Imported $n favorites"
       }
     },
-    "search_hint": "Find saved tags",
+    "search_hint": "Find favorites",
+    "show_on": "Show on",
+    "everywhere": "Everywhere",
     "unlabelled": "Not in a collection",
     "copy_exact_value": "Copy exact value",
     "deleted": "Favorite deleted",
     "undo": "Undo",
     "raw_badge": "RAW",
-    "filtered_empty": "No saved tags match these filters",
-    "empty": "Save tags and raw queries to reuse them here",
+    "filtered_empty": "No favorites match these filters",
+    "empty": "Save searches to reuse them here",
     "filter": {
       "all_types": "All types",
       "raw": "Raw",
       "any_label": "Any collection",
       "no_group": "No group",
       "by_label": "By collection",
-      "label_picker_title": "Filter by collection"
+      "label_picker_title": "Filter by collection",
+      "this_site": "This site",
+      "all_sites": "All sites"
     },
     "labels": {
       "title": "Collections",
@@ -1019,8 +1023,8 @@
       "merge_into": "Merge into…",
       "remove_from_all": "Delete collection",
       "favorite_count": {
-        "one": "$n tag",
-        "other": "$n tags"
+        "one": "$n search",
+        "other": "$n searches"
       },
       "remove_title": "Delete collection",
       "remove_description": {
@@ -1036,6 +1040,8 @@
     "editor": {
       "enter_value": "Enter a value",
       "edit_title": "Edit favorite",
+      "name_hint": "Name (optional)",
+      "remove_options": "Remove options",
       "tag": "Tag"
     }
   },

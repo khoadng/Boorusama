@@ -24,7 +24,8 @@ class DefaultSearchPage extends ConsumerStatefulWidget {
 }
 
 class _DefaultSearchPageState extends ConsumerState<DefaultSearchPage> {
-  final _options = SearchOptionsController();
+  late final _options = SearchOptionsController()
+    ..restore(widget.params.options);
 
   @override
   void dispose() {

@@ -8,24 +8,24 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../../../configs/config/providers.dart';
+import '../../../../search/options/types.dart';
+import '../../../../search/saved/types.dart';
 import '../../../../search/search/widgets.dart';
 import '../../../../search/syntax/providers.dart';
 import '../types/favorite_picker.dart';
-import '../types/favorite_tag.dart';
+import '../widgets/favorite_options.dart';
 import '../widgets/unsaved_changes_scope.dart';
 import 'create_favorite_list_sheet.dart';
 
 class FavoritePickerSheet extends ConsumerStatefulWidget {
   const FavoritePickerSheet({
-    required this.drafts,
-    required this.favorites,
+    required this.subject,
+    required this.searches,
     super.key,
-    this.editableQuery = false,
   });
 
-  final List<FavoriteDraft> drafts;
-  final List<FavoriteTag> favorites;
-  final bool editableQuery;
+  final FavoritePickerSubject subject;
+  final List<SavedSearch> searches;
 
   @override
   ConsumerState<FavoritePickerSheet> createState() =>
@@ -34,47 +34,67 @@ class FavoritePickerSheet extends ConsumerStatefulWidget {
 
 class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
   late final initial = FavoritePickerState.initial(
-    drafts: widget.drafts,
-    favorites: widget.favorites,
+    subject: widget.subject,
+    searches: widget.searches,
   );
   late var picker = initial;
-  late var lists = FavoriteListSummary.fromFavorites(widget.favorites);
-  late final initialRaw = widget.drafts.firstOrNull?.isRaw ?? false;
-  late var isRaw = initialRaw;
-  late final RichTextController queryController;
+  late var lists = FavoriteListSummary.fromSearches(widget.searches);
+  late final initialName = switch (widget.subject) {
+    FavoritePickerAdd(:final draft) => draft.name,
+    FavoritePickerEdit(:final search) => search?.name,
+  };
+  late final nameController = TextEditingController(text: initialName);
+  late final initialEverywhere = switch (widget.subject) {
+    FavoritePickerEdit(search: final search?) => search.isEverywhere,
+    _ => false,
+  };
+  late var everywhere = initialEverywhere;
+  var dropOptions = false;
+  RichTextController? queryController;
   String? queryError;
+
+  FavoritePickerEdit? get _edit => switch (widget.subject) {
+    final FavoritePickerEdit edit => edit,
+    _ => null,
+  };
 
   @override
   void initState() {
     super.initState();
-    final matcher = ref.read(queryMatcherProvider(ref.readConfigAuth));
-    queryController = RichTextController(
-      text: widget.drafts.firstOrNull?.name ?? '',
-      matchers: [?matcher],
-    );
+    if (_edit case final edit?) {
+      final matcher = ref.read(queryMatcherProvider(ref.readConfigAuth));
+      queryController = RichTextController(
+        text: edit.initialQuery,
+        matchers: [?matcher],
+      );
+    }
   }
 
   @override
   void dispose() {
-    queryController.dispose();
+    nameController.dispose();
+    queryController?.dispose();
     super.dispose();
   }
 
   void _save() {
-    if (!widget.editableQuery) {
-      Navigator.of(context).pop(FavoritePickerSaved(picker.picked));
-      return;
-    }
+    final name = favoriteNameFrom(nameController.text);
 
-    switch (FavoriteDraft.fromInput(queryController.text, isRaw: isRaw)) {
-      case null:
+    switch (queryController?.text.trim()) {
+      case '':
         setState(
           () => queryError = context.t.favorite_tags.editor.enter_value,
         );
-      case final draft:
-        Navigator.of(
-          context,
-        ).pop(FavoritePickerSaved(picker.picked, draft: draft));
+      case final query:
+        Navigator.of(context).pop(
+          FavoritePickerSaved(
+            collections: picker.picked,
+            name: name,
+            query: query,
+            dropOptions: dropOptions,
+            everywhere: _edit != null ? everywhere : null,
+          ),
+        );
     }
   }
 
@@ -97,12 +117,14 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
   Widget build(BuildContext context) {
     final theme = Kurumi.themeOf(context);
     final strings = context.t.favorite_tags.picker;
+    final edit = _edit;
     final hasChanges =
         picker.picked.length != initial.picked.length ||
         !picker.picked.containsAll(initial.picked) ||
-        (widget.editableQuery &&
-            (queryController.text != (widget.drafts.firstOrNull?.name ?? '') ||
-                isRaw != initialRaw));
+        favoriteNameFrom(nameController.text) != initialName ||
+        dropOptions ||
+        everywhere != initialEverywhere ||
+        (edit != null && queryController?.text != edit.initialQuery);
 
     final media = MediaQuery.of(context);
     final maxHeight =
@@ -111,6 +133,20 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
             media.padding.top -
             kToolbarHeight) *
         0.9;
+
+    final nameField = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: KurumiTextField(
+        controller: nameController,
+        maxLength: 255,
+        textInputAction: TextInputAction.done,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: context.t.favorite_tags.editor.name_hint,
+          counterText: '',
+        ),
+      ),
+    );
 
     return UnsavedChangesScope(
       hasChanges: hasChanges,
@@ -122,10 +158,9 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             KurumiBottomSheetHeader(
-              title: switch (widget.drafts.length) {
-                1 when widget.editableQuery && picker.isEditing =>
+              title: switch (edit) {
+                FavoritePickerEdit(search: _?) =>
                   context.t.favorite_tags.editor.edit_title,
-                final n when n > 1 => strings.title_bulk(n: n),
                 _ => strings.title,
               },
               closeTooltip: context.t.generic.action.cancel,
@@ -134,66 +169,80 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
               onConfirm: _save,
               dense: true,
             ),
-            if (widget.editableQuery)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                child: _QueryField(
-                  controller: queryController,
-                  autofocus: widget.drafts.isEmpty,
-                  isRaw: isRaw,
-                  errorText: queryError,
-                  onRawChanged: (value) => setState(() {
-                    isRaw = value;
-                    queryError = null;
-                  }),
-                  onChanged: () => setState(() => queryError = null),
-                ),
-              )
-            else
-              _DraftPreview(drafts: widget.drafts),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Row(
-                children: [
-                  Text(
-                    strings.save_to.toUpperCase(),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Tooltip(
-                    message: strings.lists_info,
-                    triggerMode: TooltipTriggerMode.tap,
-                    showDuration: const Duration(seconds: 5),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: KurumiIcon(
-                        KurumiIcons.info,
-                        size: 16,
-                        color: theme.colorScheme.hintColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (lists.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-                child: BooruSearchBar(
-                  dense: true,
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                  leading: const KurumiIcon(KurumiIcons.search, size: 20),
-                  hintText: context.t.favorite_tags.labels.search_hint,
-                  onChanged: (value) =>
-                      setState(() => picker = picker.withFilter(value)),
-                ),
-              ),
             Flexible(
               child: ListView(
                 shrinkWrap: true,
                 padding: const EdgeInsets.only(bottom: 12),
                 children: [
+                  ...switch (widget.subject) {
+                    FavoritePickerAdd(:final draft) => [
+                      _DraftPreview(tags: draft.tags),
+                      _OptionsText(options: draft.options),
+                      nameField,
+                    ],
+                    final FavoritePickerEdit edit => [
+                      nameField,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                        child: _QueryField(
+                          controller: queryController!,
+                          autofocus: edit.search == null,
+                          errorText: queryError,
+                          onChanged: () => setState(() => queryError = null),
+                        ),
+                      ),
+                      if (edit.search case final search? when !dropOptions)
+                        _OptionsText(
+                          options: search.optionsOn(edit.booruTypeName),
+                          onRemove: () => setState(() => dropOptions = true),
+                        ),
+                      _ShowOnField(
+                        site: edit.siteOfSearch,
+                        everywhere: everywhere,
+                        onChanged: (value) =>
+                            setState(() => everywhere = value),
+                      ),
+                    ],
+                  },
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: Row(
+                      children: [
+                        Text(
+                          strings.save_to.toUpperCase(),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Tooltip(
+                          message: strings.lists_info,
+                          triggerMode: TooltipTriggerMode.tap,
+                          showDuration: const Duration(seconds: 5),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: KurumiIcon(
+                              KurumiIcons.info,
+                              size: 16,
+                              color: theme.colorScheme.hintColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (lists.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                      child: BooruSearchBar(
+                        dense: true,
+                        backgroundColor:
+                            theme.colorScheme.surfaceContainerHighest,
+                        leading: const KurumiIcon(KurumiIcons.search, size: 20),
+                        hintText: context.t.favorite_tags.labels.search_hint,
+                        onChanged: (value) =>
+                            setState(() => picker = picker.withFilter(value)),
+                      ),
+                    ),
                   ListTile(
                     visualDensity: VisualDensity.compact,
                     leading: SizedBox(
@@ -233,23 +282,18 @@ class _QueryField extends StatelessWidget {
   const _QueryField({
     required this.controller,
     required this.autofocus,
-    required this.isRaw,
     required this.errorText,
-    required this.onRawChanged,
     required this.onChanged,
   });
 
   final RichTextController controller;
   final bool autofocus;
-  final bool isRaw;
   final String? errorText;
-  final ValueChanged<bool> onRawChanged;
   final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final tagLabel = context.t.favorite_tags.editor.tag;
-    final rawLabel = context.t.search.raw_query;
+    final hint = context.t.search.raw_query;
 
     return QuickSearchTextField(
       controller: controller,
@@ -258,24 +302,9 @@ class _QueryField extends StatelessWidget {
       textInputAction: TextInputAction.done,
       showInputSelector: false,
       layout: QuickSearchTextFieldLayout.composer,
-      quickSearchInsertMode: isRaw
-          ? QuickSearchInsertMode.insertAtCursor
-          : QuickSearchInsertMode.replace,
-      composerTrailing: KurumiOptionDropDownButton<bool>(
-        backgroundColor: Colors.transparent,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        value: isRaw,
-        items: [
-          DropdownMenuItem(value: false, child: Text(tagLabel)),
-          DropdownMenuItem(value: true, child: Text(rawLabel)),
-        ],
-        onChanged: (value) {
-          if (value != null) onRawChanged(value);
-        },
-      ),
       onChanged: (_) => onChanged(),
       decoration: InputDecoration(
-        hintText: isRaw ? rawLabel : tagLabel,
+        hintText: hint,
         errorText: errorText,
         counterText: '',
       ),
@@ -283,10 +312,107 @@ class _QueryField extends StatelessWidget {
   }
 }
 
-class _DraftPreview extends StatelessWidget {
-  const _DraftPreview({required this.drafts});
+class _OptionsText extends ConsumerWidget {
+  const _OptionsText({required this.options, this.onRemove});
 
-  final List<FavoriteDraft> drafts;
+  final SearchOptionValues options;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colorScheme = Kurumi.themeOf(context).colorScheme;
+
+    return switch (ref.watchOptionChanges(context, options)) {
+      [] => const SizedBox.shrink(),
+      final changes => Padding(
+        padding: EdgeInsets.fromLTRB(16, 2, onRemove != null ? 4 : 16, 2),
+        child: Row(
+          spacing: 6,
+          children: [
+            KurumiIcon(
+              KurumiIcons.options,
+              size: 14,
+              color: colorScheme.hintColor,
+            ),
+            Expanded(
+              child: Text(
+                changes.join(' · '),
+                style: TextStyle(fontSize: 12, color: colorScheme.hintColor),
+              ),
+            ),
+            if (onRemove case final onRemove?)
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: context.t.favorite_tags.editor.remove_options,
+                onPressed: onRemove,
+                icon: KurumiIcon(
+                  KurumiIcons.close,
+                  size: 16,
+                  color: colorScheme.hintColor,
+                ),
+              ),
+          ],
+        ),
+      ),
+    };
+  }
+}
+
+class _ShowOnField extends StatelessWidget {
+  const _ShowOnField({
+    required this.site,
+    required this.everywhere,
+    required this.onChanged,
+  });
+
+  final String site;
+  final bool everywhere;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Kurumi.themeOf(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
+      child: Row(
+        children: [
+          Text(
+            context.t.favorite_tags.show_on,
+            style: theme.textTheme.bodyMedium,
+          ),
+          const Spacer(),
+          Flexible(
+            flex: 3,
+            child: KurumiOptionDropDownButton<bool>(
+              backgroundColor: Colors.transparent,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              value: everywhere,
+              items: [
+                DropdownMenuItem(
+                  value: false,
+                  child: Text(site, overflow: TextOverflow.ellipsis),
+                ),
+                DropdownMenuItem(
+                  value: true,
+                  child: Text(context.t.favorite_tags.everywhere),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) onChanged(value);
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DraftPreview extends StatelessWidget {
+  const _DraftPreview({required this.tags});
+
+  final List<String> tags;
 
   @override
   Widget build(BuildContext context) {
@@ -295,18 +421,18 @@ class _DraftPreview extends StatelessWidget {
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
         scrollDirection: Axis.horizontal,
-        itemCount: drafts.length,
+        itemCount: tags.length,
         separatorBuilder: (_, _) => const SizedBox(width: 6),
-        itemBuilder: (context, index) => _DraftChip(draft: drafts[index]),
+        itemBuilder: (context, index) => _DraftChip(tag: tags[index]),
       ),
     );
   }
 }
 
 class _DraftChip extends StatelessWidget {
-  const _DraftChip({required this.draft});
+  const _DraftChip({required this.tag});
 
-  final FavoriteDraft draft;
+  final String tag;
 
   @override
   Widget build(BuildContext context) {
@@ -322,23 +448,14 @@ class _DraftChip extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            if (draft.isRaw)
-              KurumiIcon(
-                KurumiIcons.code,
-                size: 16,
-                color: colorScheme.outline,
-              ),
-            Text(
-              draft.name,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: colorScheme.onSurface,
-              ),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            tag,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: colorScheme.onSurface,
             ),
-          ],
+          ),
         ),
       ),
     );

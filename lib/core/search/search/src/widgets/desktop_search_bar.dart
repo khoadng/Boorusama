@@ -75,6 +75,7 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
         Consumer(
           builder: (context, ref, child) => SelectedTagListWithData(
             controller: selectedTagController,
+            optionsController: widget.optionsController,
             flexibleBorderPosition: false,
             config: ref.watchConfig,
           ),
@@ -245,8 +246,16 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
                             },
                           ),
                         DefaultFavoriteTagsSection(
-                          onTagTap: (value) {
-                            selectedTagController.addTagFromFavTag(value);
+                          onTagTap: (search, options) {
+                            switch (search.typed) {
+                              case true:
+                                search.tags.forEach(
+                                  selectedTagController.addTypedTag,
+                                );
+                              case false:
+                                selectedTagController.addTexts(search.tags);
+                            }
+                            widget.optionsController?.restore(options);
                             focusNode.unfocus();
                           },
                         ),

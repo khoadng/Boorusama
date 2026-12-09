@@ -91,28 +91,6 @@ DateTime? _parseDate(Object? value) => switch (value) {
   _ => null,
 };
 
-extension FavoriteTagX on FavoriteTag {
-  FavoriteTag ensureValid() {
-    final labels = this.labels ?? [];
-
-    final data = labels.where((e) => e.isNotEmpty).toSet();
-
-    return copyWith(
-      labels: () => data.toList(),
-    );
-  }
-
-  FavoriteTag removeLabel(String label) {
-    final labels = [
-      ...(this.labels ?? <String>[]),
-    ]..remove(label);
-
-    return copyWith(
-      labels: () => labels,
-    );
-  }
-}
-
 abstract class FavoriteTagRepository {
   Future<List<FavoriteTag>> get(String name);
 

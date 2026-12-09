@@ -4,7 +4,6 @@ import 'package:kurumi/material.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
-import '../../../../tags/favorites/types.dart';
 import '../../../../tags/metatag/types.dart';
 import '../../../histories/types.dart';
 import '../../../options/types.dart';
@@ -53,8 +52,18 @@ class SearchPageController extends ChangeNotifier {
     textController.clear();
   }
 
-  void tapFavTag(FavoriteTag tag) {
-    tagsController.addTagFromFavTag(tag);
+  void tapFavorite(
+    List<String> tags,
+    SearchOptionValues options, {
+    bool typed = false,
+  }) {
+    switch (typed) {
+      case true:
+        tags.forEach(tagsController.addTypedTag);
+      case false:
+        tagsController.addTexts(tags);
+    }
+    optionsController?.restore(options);
 
     textController.clear();
   }

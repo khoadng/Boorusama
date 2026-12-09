@@ -7,8 +7,8 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../widgets/confirm_remove_dialog.dart';
 import '../widgets/unsaved_changes_scope.dart';
+import '../../../../search/saved/providers.dart';
 import '../../../../search/search/widgets.dart';
-import '../providers/favorite_tags_notifier.dart';
 
 class FavoriteTagLabelsPage extends ConsumerStatefulWidget {
   const FavoriteTagLabelsPage({super.key});
@@ -23,8 +23,8 @@ class _FavoriteTagLabelsPageState extends ConsumerState<FavoriteTagLabelsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tags = ref.watch(favoriteTagsProvider);
-    final labels = ref.watch(favoriteTagLabelsProvider);
+    final searches = ref.watch(savedSearchesProvider).valueOrNull ?? const [];
+    final labels = ref.watch(savedSearchCollectionsProvider);
     final normalizedQuery = query.toLowerCase();
     final filteredLabels = labels
         .where((label) => label.toLowerCase().contains(normalizedQuery))
@@ -70,9 +70,10 @@ class _FavoriteTagLabelsPageState extends ConsumerState<FavoriteTagLabelsPage> {
                           itemCount: filteredLabels.length,
                           itemBuilder: (context, index) {
                             final label = filteredLabels[index];
-                            final count = tags
+                            final count = searches
                                 .where(
-                                  (tag) => tag.labels?.contains(label) ?? false,
+                                  (search) =>
+                                      search.collections.contains(label),
                                 )
                                 .length;
                             return _LabelTile(
@@ -147,7 +148,9 @@ class _LabelTile extends ConsumerWidget {
     );
 
     if (newLabel == null || newLabel.trim().isEmpty) return;
-    await ref.read(favoriteTagsProvider.notifier).renameLabel(label, newLabel);
+    await ref
+        .read(savedSearchesProvider.notifier)
+        .renameCollection(label, newLabel);
   }
 
   Future<void> _merge(BuildContext context, WidgetRef ref) async {
@@ -162,7 +165,9 @@ class _LabelTile extends ConsumerWidget {
     );
 
     if (target == null) return;
-    await ref.read(favoriteTagsProvider.notifier).mergeLabel(label, target);
+    await ref
+        .read(savedSearchesProvider.notifier)
+        .renameCollection(label, target);
   }
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
@@ -176,7 +181,7 @@ class _LabelTile extends ConsumerWidget {
     );
 
     if (confirmed != true) return;
-    await ref.read(favoriteTagsProvider.notifier).removeLabelFromAll(label);
+    await ref.read(savedSearchesProvider.notifier).removeCollection(label);
   }
 }
 

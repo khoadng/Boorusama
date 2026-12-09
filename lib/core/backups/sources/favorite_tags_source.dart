@@ -5,44 +5,41 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../foundation/info/package_info.dart';
-import '../../tags/favorites/providers.dart';
+import '../../search/saved/providers.dart';
+import '../../search/saved/types.dart';
 import '../../tags/favorites/types.dart';
 import '../../tags/favorites/widgets.dart';
+import '../types/types.dart';
 import '../utils/json_handler.dart';
 import '../widgets/backup_restore_tile.dart';
 import 'json_source.dart';
 
-class FavoriteTagsBackupSource extends JsonBackupSource<List<FavoriteTag>> {
+class FavoriteTagsBackupSource extends JsonBackupSource<List<SavedSearch>> {
   FavoriteTagsBackupSource(Ref ref)
     : super(
         id: 'favorite_tags',
         priority: 1,
-        version: kFavoriteTagsBackupVersion,
+        version: kFavoriteSearchesExportVersion,
         appVersion: ref.read(appVersionProvider),
-        dataGetter: () async {
-          final repo = await ref.read(favoriteTagRepoProvider.future);
-          return repo.getAll();
+        dataGetter: () async =>
+            (await ref.read(savedSearchRepoProvider.future)).getAll(),
+        executor: (searches, _) async {
+          await ref
+              .read(savedSearchesProvider.notifier)
+              .importDrafts(searches.map(SavedSearchDraft.fromSearch).toList());
         },
-        executor: (tags, _) async {
-          final repo = await ref.read(favoriteTagRepoProvider.future);
-          await repo.createFrom(tags);
-          ref.invalidate(favoriteTagsProvider);
-        },
-        handler: ListHandler<FavoriteTag>(
-          parser: FavoriteTag.fromJson,
-          encoder: (tag) => tag.toJson(),
-        ),
+        handler: _FavoritesHandler(),
         ref: ref,
       );
 
   @override
-  String get displayName => 'Favorite tags';
+  String get displayName => 'Favorites';
 
   @override
   Widget buildTile(BuildContext context) {
     return DefaultBackupTile(
       source: this,
-      title: 'Favorite tags',
+      title: 'Favorites',
       icon: KurumiIcons.favorite.data,
       customActions: const {
         'export_simple': Text('Export (simple)'),
@@ -55,4 +52,30 @@ class FavoriteTagsBackupSource extends JsonBackupSource<List<FavoriteTag>> {
       },
     );
   }
+}
+
+class _FavoritesHandler extends JsonHandler<List<SavedSearch>> {
+  @override
+  List<SavedSearch> parse(ExportDataPayload metadata) {
+    final now = DateTime.now();
+
+    return [
+      for (final draft in parseFavoritePayload(metadata))
+        SavedSearch(
+          id: '',
+          name: draft.name,
+          tags: draft.tags,
+          options: draft.options,
+          siteUrl: draft.siteUrl,
+          booruTypeName: draft.booruTypeName,
+          collections: draft.collections,
+          typed: draft.typed,
+          createdAt: draft.createdAt ?? now,
+          updatedAt: draft.updatedAt ?? draft.createdAt ?? now,
+        ),
+    ];
+  }
+
+  @override
+  List<dynamic> encode(List<SavedSearch> data) => encodeFavoritePayload(data);
 }

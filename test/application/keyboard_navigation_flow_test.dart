@@ -30,6 +30,7 @@ import 'package:boorusama/core/search/landing/landing.dart';
 import 'package:boorusama/core/search/search/src/views/search_landing_view.dart';
 import 'package:boorusama/core/search/search/src/widgets/add_tag_button.dart';
 import 'package:boorusama/core/search/search/src/widgets/desktop_search_bar.dart';
+import 'package:boorusama/core/search/search/src/widgets/quick_search_text_field.dart';
 import 'package:boorusama/core/search/suggestions/tag_suggestion_item.dart';
 import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_app_bar.dart';
@@ -510,9 +511,13 @@ void main() {
         final keys = await _mountOnTv(tester, viewport: c.viewport);
         await _openAddFavoriteTagForm(keys);
         final form = find.byType(FavoritePickerSheet);
-        final field = find
-            .descendant(of: form, matching: find.byType(EditableText))
-            .first;
+        final field = find.descendant(
+          of: find.descendant(
+            of: form,
+            matching: find.byType(QuickSearchTextField),
+          ),
+          matching: find.byType(EditableText),
+        );
 
         final rect = tester.getRect(form);
         expect(

@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 // Project imports:
 import '../../../../router.dart';
+import '../../../options/types.dart';
 import '../../../selected_tags/types.dart';
 import 'tag_category_param.dart';
 
@@ -15,6 +16,7 @@ class SearchParams extends Equatable {
     this.fromSearchBar,
     this.tagCategories,
     this.order,
+    this.options = SearchOptionValues.empty,
   });
 
   factory SearchParams.fromUri(Uri uri) {
@@ -36,6 +38,7 @@ class SearchParams extends Equatable {
       },
       tagCategories: tagCategories,
       order: params['order'],
+      options: SearchOptionValues.decode(params['options']),
     );
   }
 
@@ -46,6 +49,7 @@ class SearchParams extends Equatable {
   final bool? fromSearchBar;
   final TagCategoryParam? tagCategories;
   final String? order;
+  final SearchOptionValues options;
 
   Map<String, String> toQueryParams() {
     final categories = TagCategoryParam.fromTagSet(tags);
@@ -58,6 +62,10 @@ class SearchParams extends Equatable {
       'from_search_bar': ?fromSearchBar?.toString(),
       'tag_categories': ?categories.toJson(),
       'order': ?order,
+      'options': ?switch (options.encode()) {
+        '' => null,
+        final encoded => encoded,
+      },
     };
   }
 
@@ -70,6 +78,7 @@ class SearchParams extends Equatable {
     fromSearchBar,
     tagCategories,
     order,
+    options,
   ];
 
   static SearchTagSet? _buildTagSetWithCategories(

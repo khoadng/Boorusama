@@ -5,10 +5,10 @@ import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
-import '../../../../tags/favorites/providers.dart';
-import '../../../../tags/favorites/types.dart';
 import '../../../../tags/favorites/widgets.dart';
 import '../../../../tags/tag/widgets.dart';
+import '../../../options/types.dart';
+import '../../../saved/providers.dart';
 import '../../../selected_tags/types.dart';
 import 'selected_tag_chip.dart';
 
@@ -22,9 +22,11 @@ class SelectedTagList extends StatelessWidget {
     super.key,
     this.extraTagsCount,
     this.onOtherTagsCountTap,
+    this.optionsController,
   });
 
   final List<TagSearchItem> tags;
+  final SearchOptionsController? optionsController;
   final VoidCallback onClear;
   final void Function(TagSearchItem tag) onDelete;
   final void Function(TagSearchItem oldTag, String newTag)? onUpdate;
@@ -47,6 +49,7 @@ class SelectedTagList extends StatelessWidget {
         children: [
           _QueryActionsMenu(
             tags: tags,
+            optionsController: optionsController,
             onClear: onClear,
             onBulkDownload: onBulkDownload,
           ),
@@ -74,22 +77,21 @@ class SelectedTagList extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: item.isFreeText
                               ? SelectedTagContextMenu(
-                                  tag: item.toString(),
+                                  tag: item.originalTag,
+                                  optionsController: optionsController,
                                   child: chip,
                                 )
                               : GeneralTagContextMenu(
                                   tag: item.bareTag,
                                   favoriteItemBuilder: (context, ref) =>
-                                      KurumiContextMenuTile(
-                                        title: favoriteMenuTitle(
+                                      favoriteMenuTile(
+                                        context,
+                                        ref,
+                                        favoriteDraftFor(
                                           context,
                                           ref,
-                                          item.toString(),
-                                        ),
-                                        onTap: () => addOrRemoveFavorite(
-                                          context,
-                                          ref,
-                                          FavoriteDraft(item.toString()),
+                                          [item.originalTag],
+                                          options: optionsController,
                                         ),
                                       ),
                                   child: chip,
@@ -162,20 +164,35 @@ class _QueryActionsMenu extends ConsumerWidget {
     required this.tags,
     required this.onClear,
     required this.onBulkDownload,
+    this.optionsController,
   });
 
   final List<TagSearchItem> tags;
   final VoidCallback onClear;
   final void Function(List<TagSearchItem> tags) onBulkDownload;
+  final SearchOptionsController? optionsController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final draft = tags.toFavoriteDraft();
-    final isSaved = ref.watch(
-      favoriteTagsProvider.select(
-        (favorites) => favorites.any((e) => e.name == draft.name),
+    ref.watch(savedSearchesOnSiteProvider);
+
+    return switch (optionsController) {
+      final controller? => ValueListenableBuilder(
+        valueListenable: controller,
+        builder: (context, _, _) => _buildMenu(context, ref),
       ),
+      null => _buildMenu(context, ref),
+    };
+  }
+
+  Widget _buildMenu(BuildContext context, WidgetRef ref) {
+    final draft = favoriteDraftFor(
+      context,
+      ref,
+      [for (final tag in tags) tag.originalTag],
+      options: optionsController,
     );
+    final isSaved = isFavoriteSaved(ref, draft);
 
     return KurumiPopupMenuButton(
       maxWidth: 250,
@@ -186,11 +203,7 @@ class _QueryActionsMenu extends ConsumerWidget {
           onTap: onClear,
         ),
         KurumiPopupMenuItem(
-          title: Text(
-            isSaved
-                ? context.t.favorite_tags.picker.remove
-                : context.t.post.detail.add_to_favorites,
-          ),
+          title: Text(favoriteMenuTitle(context, ref, draft)),
           icon: Icon(KurumiIcons.star.data, fill: isSaved ? 1 : 0),
           onTap: () => addOrRemoveFavorite(context, ref, draft),
         ),
@@ -210,23 +223,22 @@ class SelectedTagContextMenu extends ConsumerWidget
     required this.tag,
     required this.child,
     super.key,
+    this.optionsController,
   });
 
   final String tag;
   final Widget child;
+  final SearchOptionsController? optionsController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return KurumiContextMenu(
       menuItemsBuilder: (_) => [
         copyButton(context, tag),
-        KurumiContextMenuTile(
-          title: favoriteMenuTitle(context, ref, tag),
-          onTap: () => addOrRemoveFavorite(
-            context,
-            ref,
-            FavoriteDraft(tag, isRaw: true),
-          ),
+        favoriteMenuTile(
+          context,
+          ref,
+          favoriteDraftFor(context, ref, [tag], options: optionsController),
         ),
       ],
       child: child,

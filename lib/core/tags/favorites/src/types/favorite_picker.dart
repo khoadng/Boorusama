@@ -2,23 +2,8 @@
 import 'package:equatable/equatable.dart';
 
 // Project imports:
-import 'favorite_tag.dart';
-
-class FavoriteDraft extends Equatable {
-  const FavoriteDraft(this.name, {this.isRaw = false});
-
-  static FavoriteDraft? fromInput(String input, {required bool isRaw}) =>
-      switch (input.trim()) {
-        '' => null,
-        final name => FavoriteDraft(name, isRaw: isRaw),
-      };
-
-  final String name;
-  final bool isRaw;
-
-  @override
-  List<Object?> get props => [name, isRaw];
-}
+import '../../../../search/options/types.dart';
+import '../../../../search/saved/types.dart';
 
 class FavoriteListSummary extends Equatable {
   const FavoriteListSummary({
@@ -27,17 +12,16 @@ class FavoriteListSummary extends Equatable {
     required this.lastUsed,
   });
 
-  static List<FavoriteListSummary> fromFavorites(List<FavoriteTag> favorites) {
+  static List<FavoriteListSummary> fromSearches(List<SavedSearch> searches) {
     final counts = <String, int>{};
     final lastUsed = <String, DateTime>{};
 
-    for (final favorite in favorites) {
-      final usedAt = favorite.updatedAt ?? favorite.createdAt;
-      for (final list in {...?favorite.labels}) {
+    for (final search in searches) {
+      for (final list in {...search.collections}) {
         counts[list] = (counts[list] ?? 0) + 1;
         lastUsed[list] = switch (lastUsed[list]) {
-          final previous? when previous.isAfter(usedAt) => previous,
-          _ => usedAt,
+          final previous? when previous.isAfter(search.updatedAt) => previous,
+          _ => search.updatedAt,
         };
       }
     }
@@ -65,11 +49,95 @@ class FavoriteListSummary extends Equatable {
   List<Object?> get props => [name, count, lastUsed];
 }
 
-class FavoritePickerSaved {
-  const FavoritePickerSaved(this.lists, {this.draft});
+sealed class FavoritePickerSubject {
+  const FavoritePickerSubject();
+}
 
-  final Set<String> lists;
-  final FavoriteDraft? draft;
+final class FavoritePickerAdd extends FavoritePickerSubject {
+  const FavoritePickerAdd(this.draft);
+
+  final SavedSearchDraft draft;
+}
+
+final class FavoritePickerEdit extends FavoritePickerSubject {
+  const FavoritePickerEdit({
+    required this.site,
+    required this.booruTypeName,
+    this.search,
+  });
+
+  final SavedSearch? search;
+  final String site;
+  final String booruTypeName;
+
+  String get siteOfSearch => switch (search?.siteUrl) {
+    final siteUrl? when siteUrl.isNotEmpty => siteUrl,
+    _ => site,
+  };
+
+  String get initialQuery => search?.query ?? '';
+}
+
+class FavoritePickerSaved extends Equatable {
+  const FavoritePickerSaved({
+    required this.collections,
+    this.name,
+    this.query,
+    this.dropOptions = false,
+    this.everywhere,
+  });
+
+  final Set<String> collections;
+  final String? name;
+  final String? query;
+  final bool dropOptions;
+  final bool? everywhere;
+
+  SavedSearchDraft toDraft(SavedSearchDraft draft) => draft.copyWith(
+    name: () => name,
+    collections: collections.toList(),
+  );
+
+  SavedSearchDraft? toNewDraft(FavoritePickerEdit subject) =>
+      switch (query?.trim()) {
+        null || '' => null,
+        final query => SavedSearchDraft(
+          name: name,
+          tags: [query],
+          siteUrl: (everywhere ?? false) ? '' : subject.site,
+          booruTypeName: subject.booruTypeName,
+          collections: collections.toList(),
+        ),
+      };
+
+  SavedSearch? applyTo(SavedSearch search, FavoritePickerEdit subject) =>
+      switch (query?.trim()) {
+        null || '' => null,
+        final query => search.copyWith(
+          name: () => name,
+          tags: query == search.query ? search.tags : [query],
+          options: dropOptions ? SearchOptionValues.empty : search.options,
+          siteUrl: switch (everywhere) {
+            true => '',
+            false => subject.siteOfSearch,
+            null => search.siteUrl,
+          },
+          booruTypeName: switch (search.booruTypeName) {
+            '' => subject.booruTypeName,
+            final type => type,
+          },
+          collections: collections.toList(),
+        ),
+      };
+
+  @override
+  List<Object?> get props => [
+    collections,
+    name,
+    query,
+    dropOptions,
+    everywhere,
+  ];
 }
 
 class FavoritePickerState extends Equatable {
@@ -80,17 +148,22 @@ class FavoritePickerState extends Equatable {
   });
 
   factory FavoritePickerState.initial({
-    required List<FavoriteDraft> drafts,
-    required List<FavoriteTag> favorites,
+    required FavoritePickerSubject subject,
+    required List<SavedSearch> searches,
   }) {
-    final existing = switch (drafts) {
-      [final draft] => favorites.where((e) => e.name == draft.name).firstOrNull,
-      _ => null,
+    final existing = switch (subject) {
+      FavoritePickerAdd(:final draft) =>
+        searches
+            .where(
+              (e) => e.isSameAs(draft),
+            )
+            .firstOrNull,
+      FavoritePickerEdit(:final search) => search,
     };
 
     return FavoritePickerState(
       isEditing: existing != null,
-      picked: {...?existing?.labels},
+      picked: {...?existing?.collections},
     );
   }
 
@@ -127,3 +200,8 @@ class FavoritePickerState extends Equatable {
   @override
   List<Object?> get props => [isEditing, picked, filter];
 }
+
+String? favoriteNameFrom(String text) => switch (text.trim()) {
+  '' => null,
+  final name => name,
+};

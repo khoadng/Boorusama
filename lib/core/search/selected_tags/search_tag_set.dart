@@ -6,7 +6,6 @@ import 'package:equatable/equatable.dart';
 import 'package:foundation/foundation.dart';
 
 // Project imports:
-import '../../tags/favorites/types.dart';
 import '../../tags/metatag/types.dart';
 import '../histories/types.dart';
 import 'query.dart';
@@ -71,15 +70,6 @@ class SearchTagSet extends Equatable {
     texts.forEach(addText);
   }
 
-  void addTagFromFavTag(FavoriteTag tag) {
-    switch (tag.queryType) {
-      case QueryType.simple:
-        addText(tag.name);
-      case _:
-        addTypedTag(tag.name);
-    }
-  }
-
   void merge(SearchTagSet other) {
     for (final tag in other._tags) {
       addTag(_itemFor(tag.originalTag, category: tag.category));
@@ -93,6 +83,10 @@ class SearchTagSet extends Equatable {
   void addText(String text) {
     addTag(_itemFor(text));
   }
+
+  void addTexts(List<String> texts) => texts.forEach(addText);
+
+  void addTypedTags(List<String> texts) => texts.forEach(addTypedTag);
 
   void addTypedTag(String text) {
     addText(typedTagText(text, tagsContainSpaces: tagsContainSpaces));

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 // Package imports:
 import 'package:archive/archive.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kurumi/material.dart';
 import 'package:oktoast/oktoast.dart';
@@ -19,10 +20,12 @@ import 'package:boorusama/core/backups/servers/server.dart';
 import 'package:boorusama/core/backups/transfer/export/export_data_page.dart';
 import 'package:boorusama/core/backups/types.dart';
 import 'package:boorusama/core/backups/types/backup_data_source.dart';
+import 'package:boorusama/core/backups/sources/providers.dart';
 import 'package:boorusama/core/backups/widgets/backup_restore_tile.dart';
 import 'package:boorusama/core/backups/widgets/data_transfer_card.dart';
 import 'package:boorusama/core/backups/widgets/manual_backup_page.dart';
 import 'package:boorusama/core/backups/zip/backup_notifier.dart';
+import 'package:boorusama/core/search/saved/types.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/settings/src/pages/backup_and_restore_page.dart';
 import 'package:boorusama/core/settings/types.dart';
@@ -142,7 +145,9 @@ void main() {
   });
 
   testWidgets(
-    'exports saved favorite tags in a full backup before opening favorites',
+    'a full backup made before opening favorites carries them, and '
+    'restoring it brings them back with their collections without '
+    'duplicating a favorite that is already there',
     (tester) async {
       final directory = Directory.systemTemp.createTempSync(
         'boorusama_backup_flow_',
@@ -243,10 +248,96 @@ void main() {
       final tagsPayload = jsonDecode(
         utf8.decode(tagsFile.readBytes()!),
       ) as Map<String, dynamic>;
+      final exported = [
+        for (final item in tagsPayload['data'] as List<dynamic>)
+          item as Map<String, dynamic>,
+      ];
       expect(
-        tagsPayload['data'],
-        savedTags.map((tag) => tag.toJson()).toList(),
+        exported.map((e) => e['tags']),
+        unorderedEquals([
+          ['cityscape'],
+          ['rating:safe score:>=20'],
+        ]),
       );
+      expect(
+        {for (final e in exported) e['name']: e['queryType']},
+        {'cityscape': 'null', 'rating:safe score:>=20': 'simple'},
+      );
+      expect(
+        exported.map((e) => e['name']),
+        unorderedEquals(['cityscape', 'rating:safe score:>=20']),
+      );
+
+      await harness.teardown();
+      final favoritesFile = File('${directory.path}/favorites.json')
+        ..writeAsBytesSync(tagsFile.readBytes()!);
+      final restoredStore = MemorySavedSearchRepository();
+      await restoredStore.seed(const [
+        SavedSearchDraft(tags: ['cityscape'], collections: ['mine']),
+      ]);
+      await tester.pumpWidget(
+        BoorusamaAppScope(
+          runtime: createTestBoorusamaRuntime(
+            appFilePicker: TestAppFilePicker(filePath: favoritesFile.path),
+            savedSearchRepository: restoredStore,
+            fileSystem: _BackupFlowFileSystem(directory.path),
+          ),
+          child: OKToast(
+            duration: Duration.zero,
+            child: MaterialApp(
+              home: Scaffold(
+                body: Consumer(
+                  builder: (context, ref, _) => ref
+                      .watch(favoriteTagsBackupSourceProvider)
+                      .buildTile(context),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Import'));
+      for (var i = 0; i < 200 && restoredStore.searches.length < 2; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      dismissAllToast();
+
+      expect(
+        restoredStore.searches.map((e) => e.tags),
+        unorderedEquals([
+          ['cityscape'],
+          ['rating:safe score:>=20'],
+        ]),
+      );
+      expect(
+        restoredStore.searches
+            .singleWhere((e) => e.tags.single == 'rating:safe score:>=20')
+            .collections,
+        unorderedEquals(['daily', 'reference']),
+      );
+      expect(
+        restoredStore.searches
+            .singleWhere((e) => e.tags.single == 'cityscape')
+            .collections,
+        ['mine'],
+      );
+      expect(
+        restoredStore.searches
+            .singleWhere((e) => e.tags.single == 'rating:safe score:>=20')
+            .createdAt
+            .toUtc(),
+        DateTime.utc(2021),
+      );
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 30));
     },
   );
   testWidgets(

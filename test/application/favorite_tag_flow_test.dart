@@ -1,3 +1,6 @@
+// Dart imports:
+import 'dart:convert';
+
 // Flutter imports:
 import 'package:flutter/services.dart';
 
@@ -8,29 +11,46 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Project imports:
+import 'package:boorusama/core/search/options/types.dart';
+import 'package:boorusama/core/search/saved/types.dart';
+import 'package:boorusama/core/search/search/src/widgets/favorite_tags_section.dart';
+import 'package:boorusama/core/search/search/src/widgets/quick_search_text_field.dart';
+import 'package:boorusama/core/search/search/src/widgets/search_button.dart';
 import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart';
 import 'package:boorusama/core/search/search/src/widgets/selected_tag_list.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/tags/favorites/src/pages/create_favorite_list_sheet.dart';
 import 'package:boorusama/core/tags/favorites/src/pages/favorite_picker_sheet.dart';
 import 'package:boorusama/core/tags/favorites/src/pages/favorite_transfer_sheets.dart';
+import 'package:boorusama/core/tags/favorites/types.dart';
 import 'package:boorusama/core/tags/favorites/widgets.dart';
 
 import '../support/boorusama_test_runtime.dart';
+import '../support/fakes/memory_repositories.dart';
 import 'support/fake_booru_backend.dart';
 import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
 import 'support/headless_app_harness.dart';
 
+const _order = PickOneSearchOption(
+  key: 'order',
+  label: 'Order',
+  defaultValue: 'newest',
+  choices: [
+    SearchOptionChoice(value: 'newest', label: 'Newest'),
+    SearchOptionChoice(value: 'oldest', label: 'Oldest'),
+  ],
+);
+
 void main() {
   testWidgets(
-    'creates and removes a favorite tag through the UI',
+    'creates and removes a favorite through the favorites page',
     (tester) async {
-      final repository = MemoryFavoriteTagRepository();
+      final repository = MemorySavedSearchRepository();
       final harness = await HeadlessAppHarness.mount(
         tester,
         createRuntime: (backend) => backend.createRuntime(
-          favoriteTagRepository: repository,
+          savedSearchRepository: repository,
         ),
       );
 
@@ -47,10 +67,11 @@ void main() {
         ),
       );
 
-      await tester.enterText(
-        find.descendant(of: _picker, matching: find.byType(EditableText)),
-        'cat',
+      expect(
+        find.text(appStrings(tester).favorite_tags.title),
+        findsWidgets,
       );
+      await tester.enterText(_queryField, 'cat');
       await tester.pump();
       await tester.tap(
         find.descendant(
@@ -58,10 +79,10 @@ void main() {
           matching: find.byTooltip(appStrings(tester).generic.action.save),
         ),
       );
-      await harness.pumpUntil(() => repository.tags.isNotEmpty);
+      await harness.pumpUntil(() => repository.searches.isNotEmpty);
       await harness.settle();
 
-      expect(repository.tags.single.name, 'cat');
+      expect(repository.searches.single.tags, ['cat']);
       expect(find.text('cat'), findsOneWidget);
       final row = find.byWidgetPredicate(
         (widget) => widget.runtimeType.toString() == '_ListTile',
@@ -75,7 +96,7 @@ void main() {
       );
       expect(find.byType(KurumiPopupMenuItem), findsNWidgets(3));
       await tester.tap(find.byType(KurumiPopupMenuItem).last);
-      await harness.pumpUntil(() => repository.tags.isEmpty);
+      await harness.pumpUntil(() => repository.searches.isEmpty);
       await harness.settle();
       await tester.pump(const Duration(seconds: 5));
       await harness.settle();
@@ -109,8 +130,8 @@ void main() {
   }
 
   testWidgets(
-    'saving a multi-tag search to a new list from the query menu keeps it as '
-    'one raw query',
+    'saving a multi-tag search to a new list from the query menu keeps each '
+    'tag and the site it was saved on',
     (tester) async {
       final flow = await _FavoriteFlow.mount(tester);
       await flow.driver.openSearch();
@@ -140,14 +161,14 @@ void main() {
       );
       expect(_checkedLists(tester), ['animals']);
       await flow.saveInPicker();
-      await flow.harness.pumpUntil(() => flow.repository.tags.isNotEmpty);
+      await flow.harness.pumpUntil(() => flow.searches.isNotEmpty);
 
       await flow.waitForToast();
 
-      final saved = flow.repository.tags.single;
-      expect(saved.name, 'cat -dog');
-      expect(saved.queryType, QueryType.simple);
-      expect(saved.labels, ['animals']);
+      final saved = flow.searches.single;
+      expect(saved.tags, ['cat', '-dog']);
+      expect(saved.collections, ['animals']);
+      expect(saved.siteUrl, _site);
     },
   );
 
@@ -162,10 +183,10 @@ void main() {
     await flow.driver.tapText(appStrings(tester).post.detail.add_to_favorites);
     await flow.harness.pumpUntilFound(_picker);
     await flow.saveInPicker();
-    await flow.harness.pumpUntil(() => flow.repository.tags.isNotEmpty);
+    await flow.harness.pumpUntil(() => flow.searches.isNotEmpty);
     await flow.waitForToast();
 
-    expect(flow.repository.tags.single.name, 'samus aran');
+    expect(flow.searches.single.tags, ['samus aran']);
   });
 
   final saveCases = [
@@ -193,12 +214,11 @@ void main() {
       }
       expect(_picker, findsOneWidget);
       await flow.saveInPicker();
-      await flow.harness.pumpUntil(() => flow.repository.tags.length == 2);
+      await flow.harness.pumpUntil(() => flow.searches.length == 2);
       await flow.waitForToast();
 
       expect(
-        flow.repository.tags.firstWhere((e) => e.name == 'dog').labels ??
-            const <String>[],
+        flow.searches.firstWhere((e) => e.query == 'dog').collections,
         unorderedEquals(c.checked),
       );
       expect(_picker, findsNothing);
@@ -236,7 +256,7 @@ void main() {
       );
 
       expect(_picker, findsNothing);
-      expect(flow.repository.tags.map((e) => e.name), ['cat']);
+      expect(flow.searches.map((e) => e.query), ['cat']);
     },
   );
 
@@ -266,8 +286,15 @@ void main() {
         last,
         200,
         scrollable: find
-            .descendant(of: _picker, matching: find.byType(Scrollable))
-            .last,
+            .descendant(
+              of: _picker,
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is Scrollable &&
+                    widget.axisDirection == AxisDirection.down,
+              ),
+            )
+            .first,
       );
       await flow.tapInPicker('collection_0');
 
@@ -337,11 +364,11 @@ void main() {
               : appStrings(tester).generic.action.cancel,
         );
         if (c.confirm) {
-          await flow.harness.pumpUntil(() => flow.repository.tags.isEmpty);
+          await flow.harness.pumpUntil(() => flow.searches.isEmpty);
           await flow.waitForToast();
         }
 
-        expect(flow.repository.tags.map((e) => e.name), c.kept);
+        expect(flow.searches.map((e) => e.query), c.kept);
         expect(_picker, findsNothing);
       },
     );
@@ -371,18 +398,15 @@ void main() {
       await flow.harness.pumpUntilFound(_picker);
       expect(_checkedLists(tester), ['daily']);
 
-      await tester.enterText(
-        find.descendant(of: _picker, matching: find.byType(EditableText)).first,
-        'cat_ears',
-      );
+      await tester.enterText(_queryField, 'cat_ears');
       await tester.pump();
       await flow.saveInPicker();
       await flow.harness.pumpUntil(
-        () => flow.repository.tags.single.name == 'cat_ears',
+        () => flow.searches.single.query == 'cat_ears',
       );
       await flow.waitForToast();
 
-      expect(flow.repository.tags.single.labels, ['daily']);
+      expect(flow.searches.single.collections, ['daily']);
     },
   );
 
@@ -403,10 +427,10 @@ void main() {
         );
         await flow.harness.pumpUntilFound(_picker);
         await flow.saveInPicker();
-        await flow.harness.pumpUntil(() => flow.repository.tags.isNotEmpty);
+        await flow.harness.pumpUntil(() => flow.searches.isNotEmpty);
         await flow.waitForToast();
 
-        expect(flow.repository.tags.single.name, tag);
+        expect(flow.searches.single.tags, [tag]);
       },
     );
   }
@@ -441,8 +465,8 @@ void main() {
   }
 
   testWidgets(
-    'exporting everything and importing it on another device keeps raw '
-    'queries and collections',
+    'exporting everything and importing it on another device keeps names, '
+    'options, sites and collections',
     (tester) async {
       final clipboard = _mockClipboard(tester);
       final source = await _FavoriteFlow.mount(
@@ -450,9 +474,15 @@ void main() {
         favorites: {
           'cat': ['animals'],
         },
-        raw: {
-          'rating:general order:score': ['daily'],
-        },
+        saved: [
+          const SavedSearchDraft(
+            name: 'oldest cats',
+            tags: ['cat', 'rating:general'],
+            options: SearchOptionValues({'order': 'oldest'}),
+            siteUrl: _site,
+            collections: ['daily'],
+          ),
+        ],
       );
       await source.openFavoritesPage();
       await source.openPageMenu();
@@ -472,19 +502,7 @@ void main() {
           'cat': ['pets'],
         },
       );
-      await target.openFavoritesPage();
-      await target.openPageMenu();
-      await target.driver.tapText(
-        appStrings(tester).settings.backup_and_restore.import,
-      );
-      await tester.enterText(
-        find.descendant(
-          of: find.byType(FavoriteImportSheet),
-          matching: find.byType(EditableText),
-        ),
-        clipboard.text!,
-      );
-      await target.harness.settle();
+      await target.importText(clipboard.text!);
       expect(
         find.text(appStrings(tester).favorite_tags.transfer.already_saved),
         findsOneWidget,
@@ -495,13 +513,55 @@ void main() {
       );
       await target.waitForToast();
 
-      final saved = {for (final t in target.repository.tags) t.name: t};
-      expect(saved['cat']?.labels, unorderedEquals(['pets', 'animals']));
-      expect(saved['rating:general order:score']?.labels, ['daily']);
-      expect(
-        saved['rating:general order:score']?.queryType,
-        QueryType.simple,
+      final cat = target.searches.singleWhere((e) => e.query == 'cat');
+      expect(cat.collections, unorderedEquals(['pets', 'animals']));
+      final named = target.searches.singleWhere((e) => e.name != null);
+      expect(named.name, 'oldest cats');
+      expect(named.tags, ['cat', 'rating:general']);
+      expect(named.options.get('order'), 'oldest');
+      expect(named.siteUrl, _site);
+      expect(named.collections, ['daily']);
+    },
+  );
+
+  testWidgets(
+    'a favorites file exported before favorites became searches still '
+    'imports, shown everywhere',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(tester);
+      await flow.importText(
+        jsonEncode({
+          'version': 1,
+          'data': [
+            {
+              'name': 'cat',
+              'createdAt': '2025-01-01T00:00:00.000',
+              'labels': ['pets'],
+              'queryType': 'null',
+            },
+            {
+              'name': 'rating:general order:score',
+              'labels': null,
+              'queryType': 'simple',
+            },
+          ],
+        }),
       );
+      await flow.confirmSheet(
+        find.byType(FavoriteImportSheet),
+        appStrings(tester).settings.backup_and_restore.import,
+      );
+      await flow.waitForToast();
+
+      final cat = flow.searches.singleWhere((e) => e.query == 'cat');
+      expect(cat.collections, ['pets']);
+      final raw = flow.searches.singleWhere((e) => e.query != 'cat');
+      expect(raw.tags, ['rating:general order:score']);
+      for (final search in flow.searches) {
+        expect(search.isEverywhere, isTrue);
+        expect(search.name, isNull);
+        expect(search.options.isEmpty, isTrue);
+      }
     },
   );
 
@@ -551,19 +611,7 @@ void main() {
     'importing a plain tag list adds each word as a favorite',
     (tester) async {
       final flow = await _FavoriteFlow.mount(tester);
-      await flow.openFavoritesPage();
-      await flow.openPageMenu();
-      await flow.driver.tapText(
-        appStrings(tester).settings.backup_and_restore.import,
-      );
-      await tester.enterText(
-        find.descendant(
-          of: find.byType(FavoriteImportSheet),
-          matching: find.byType(EditableText),
-        ),
-        'cat  dog cat',
-      );
-      await flow.harness.settle();
+      await flow.importText('cat  dog cat');
       await flow.confirmSheet(
         find.byType(FavoriteImportSheet),
         appStrings(tester).settings.backup_and_restore.import,
@@ -571,14 +619,297 @@ void main() {
       await flow.waitForToast();
 
       expect(
-        flow.repository.tags.map((t) => t.name),
+        flow.searches.map((t) => t.query),
         unorderedEquals(['cat', 'dog']),
+      );
+    },
+  );
+
+  testWidgets(
+    'a favorite saved from a search with a changed option shows that option '
+    'on its pill and brings it back when tapped',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(tester, options: [_order]);
+      await flow.driver.openSearch();
+      await flow.chooseOption(current: 'Newest', next: 'Oldest');
+      await flow.driver.addSearchTag('cat');
+      await flow.saveSearchAsFavorite();
+      expect(flow.searches.single.options.get('order'), 'oldest');
+      await flow.closeSearch();
+
+      await flow.driver.openSearch();
+      expect(flow.inSection('Order: Oldest'), findsOneWidget);
+      await flow.tapPill('cat');
+      await flow.runSearch('cat');
+
+      expect(flow.selectedTags(), ['cat']);
+      expect(
+        flow.harness.booruBackend
+            .postRequestsFor(query: 'cat')
+            .last
+            .searchOptions
+            ?.get('order'),
+        'oldest',
+      );
+    },
+  );
+
+  testWidgets(
+    'naming a favorite shows the name on its pill and both the name and the '
+    'query on the favorites page',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(tester);
+      await flow.driver.openSearch();
+      await flow.driver.addSearchTag('cat');
+      await flow.driver.addSearchTag('-dog');
+      await flow.saveSearchAsFavorite(name: 'only cats');
+
+      expect(flow.inSection('only cats'), findsOneWidget);
+      expect(flow.inSection('cat -dog'), findsNothing);
+      await flow.tapPill('only cats');
+      expect(flow.selectedTags(), ['cat', '-dog']);
+
+      await flow.closeSearch();
+      await flow.openFavoritesPage();
+      expect(flow.onPage('only cats'), findsOneWidget);
+      expect(flow.onPage('cat -dog'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    "a favorite saved on another site is not offered on this site's search "
+    'but is listed on the favorites page under all sites',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        onSecondSite: true,
+        saved: [
+          const SavedSearchDraft(
+            tags: ['cat'],
+            siteUrl: _site,
+          ),
+        ],
+      );
+      await flow.driver.openSearch();
+      expect(flow.inSection('cat'), findsNothing);
+      await flow.closeSearch();
+
+      await flow.openFavoritesPage();
+      expect(flow.onPage('cat'), findsNothing);
+      await flow.driver.tapText(
+        appStrings(tester).favorite_tags.filter.this_site,
+      );
+      await flow.driver.tapText(
+        appStrings(tester).favorite_tags.filter.all_sites,
+      );
+
+      expect(flow.onPage('cat'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'favorite tags saved before the update become favorites on every site '
+    'with their collections, and tapping one adds what it added before',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        favorites: {
+          'cat': ['animals'],
+          'blue eyes': [],
+        },
+        raw: {
+          'rating:general order:score': ['daily'],
+        },
+      );
+      await flow.driver.openSearch();
+
+      expect(flow.inSection('cat'), findsOneWidget);
+      await flow.tapPill('rating:general order:score');
+      await flow.tapPill('blue eyes');
+
+      expect(flow.selectedTags(), ['rating:general order:score', 'blue_eyes']);
+      expect(
+        {for (final e in flow.searches) e.query: e.collections.join()},
+        {
+          'cat': 'animals',
+          'blue eyes': '',
+          'rating:general order:score': 'daily',
+        },
+      );
+      expect(flow.searches.every((e) => e.isEverywhere), isTrue);
+    },
+  );
+  testWidgets(
+    'favorites carried over from before the update are not brought back or '
+    'duplicated after restarting the app',
+    (tester) async {
+      final old = MemoryFavoriteTagRepository();
+      await old.create(name: 'cat');
+      await old.create(name: 'dog');
+      final store = MemorySavedSearchRepository();
+
+      final first = await _FavoriteFlow.mount(
+        tester,
+        oldFavorites: old,
+        repository: store,
+      );
+      await first.openFavoritesPage();
+      await first.driver.tapAndSettle(first.rowMenu('cat'));
+      await first.driver.tapText(appStrings(tester).generic.action.delete);
+      await first.harness.pumpUntil(
+        () => first.onPage('cat').evaluate().isEmpty,
+      );
+      await first.waitForToast();
+      await first.harness.teardown();
+
+      final second = await _FavoriteFlow.mount(
+        tester,
+        oldFavorites: old,
+        repository: store,
+      );
+      await second.openFavoritesPage();
+
+      expect(second.rowTitles(), ['dog']);
+    },
+  );
+
+  testWidgets(
+    'favorites carried over from before the update stay in the order they '
+    'were added',
+    (tester) async {
+      final old = MemoryFavoriteTagRepository();
+      await old.createFrom([
+        for (final (name, year) in [
+          ('apple', 2022),
+          ('mango', 2023),
+          ('zebra', 2021),
+        ])
+          FavoriteTag(
+            name: name,
+            createdAt: DateTime.utc(year),
+            updatedAt: null,
+            labels: null,
+          ),
+      ]);
+
+      final flow = await _FavoriteFlow.mount(tester, oldFavorites: old);
+      await flow.openFavoritesPage();
+
+      expect(flow.rowTitles(), ['mango', 'apple', 'zebra']);
+    },
+  );
+
+  testWidgets(
+    'naming a carried-over favorite from its edit sheet does not change '
+    'what tapping it adds',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        favorites: {
+          'blue eyes': ['daily'],
+        },
+      );
+      await flow.openFavoritesPage();
+      await flow.driver.tapAndSettle(flow.rowMenu('blue eyes'));
+      await flow.driver.tapText(appStrings(tester).generic.action.edit);
+      await flow.harness.pumpUntilFound(_picker);
+      await tester.enterText(_nameField, 'Eyes');
+      await tester.pump();
+      await flow.saveInPicker();
+      await flow.harness.pumpUntil(() => flow.searches.single.name == 'Eyes');
+      await flow.waitForToast();
+      await tester.pageBack();
+      await flow.harness.settle();
+
+      await flow.driver.openSearch();
+      await flow.tapPill('Eyes');
+
+      expect(flow.selectedTags(), ['blue_eyes']);
+    },
+  );
+
+  testWidgets(
+    'adding a search on the favorites page that is already a favorite keeps '
+    'one entry with its collections',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        favorites: {
+          'cat': ['animals'],
+        },
+      );
+      await flow.openFavoritesPage();
+      await flow.driver.tapAndSettle(
+        find.descendant(
+          of: find.byType(FavoriteTagsPage),
+          matching: find.byIcon(Symbols.add),
+        ),
+      );
+      await tester.enterText(_queryField, 'cat');
+      await tester.pump();
+      await flow.saveInPicker();
+      await flow.waitForToast();
+
+      expect(flow.searches.single.collections, ['animals']);
+    },
+  );
+
+  testWidgets(
+    'renaming a collection moves its favorites to the new name, and removing '
+    'it keeps the favorites',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        favorites: {
+          'cat': ['daily', 'pets'],
+          'dog': ['daily'],
+          'bird': [],
+        },
+      );
+      final strings = appStrings(tester).favorite_tags;
+      await flow.openFavoritesPage();
+      await flow.driver.tapAndSettle(find.byTooltip(strings.manage_labels));
+
+      await flow.driver.tapAndSettle(flow.rowMenu('daily'));
+      await flow.driver.tapText(strings.labels.rename);
+      await tester.enterText(find.byType(EditableText).last, 'weekly');
+      await tester.pump();
+      await flow.driver.tapAndSettle(find.byTooltip(strings.labels.rename));
+      await flow.harness.pumpUntilFound(find.text('weekly'));
+
+      expect(flow.collectionsOf('cat'), unorderedEquals(['weekly', 'pets']));
+      expect(flow.collectionsOf('dog'), ['weekly']);
+
+      await flow.driver.tapAndSettle(flow.rowMenu('weekly'));
+      await flow.driver.tapText(strings.labels.remove_from_all);
+      await flow.harness.pumpUntilFound(find.byType(KurumiDialog));
+      await flow.driver.tapAndSettle(
+        find.descendant(
+          of: find.byType(KurumiDialog),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      await flow.harness.pumpUntil(() => flow.collectionsOf('dog').isEmpty);
+
+      expect(flow.collectionsOf('cat'), ['pets']);
+      expect(
+        flow.searches.map((e) => e.query),
+        unorderedEquals(['cat', 'dog', 'bird']),
       );
     },
   );
 }
 
+const _site = 'headless.booru.test';
+
 final _picker = find.byType(FavoritePickerSheet);
+final _queryField = find.descendant(
+  of: find.descendant(of: _picker, matching: find.byType(QuickSearchTextField)),
+  matching: find.byType(EditableText),
+);
+final _nameField = find
+    .descendant(of: _picker, matching: find.byType(EditableText))
+    .first;
 final _createListSheet = find.byType(CreateFavoriteListSheet);
 
 List<String> _checkedLists(WidgetTester tester) => [
@@ -596,37 +927,156 @@ final class _FavoriteFlow {
     WidgetTester tester, {
     Map<String, List<String>> favorites = const {},
     Map<String, List<String>> raw = const {},
+    List<SavedSearchDraft> saved = const [],
     Size? viewport,
     bool tagsContainSpaces = false,
+    List<SearchOptionDefinition>? options,
+    bool onSecondSite = false,
+    MemoryFavoriteTagRepository? oldFavorites,
+    MemorySavedSearchRepository? repository,
   }) async {
-    final repository = MemoryFavoriteTagRepository();
+    final favoriteTags = oldFavorites ?? MemoryFavoriteTagRepository();
     for (final MapEntry(key: name, value: lists) in favorites.entries) {
-      await repository.create(name: name, labels: lists);
+      await favoriteTags.create(name: name, labels: lists);
     }
     for (final MapEntry(key: name, value: lists) in raw.entries) {
-      await repository.create(
+      await favoriteTags.create(
         name: name,
         labels: lists,
         queryType: QueryType.simple,
       );
     }
+    final store = repository ?? MemorySavedSearchRepository();
+    for (final draft in saved) {
+      await store.add(draft);
+    }
     final harness = await HeadlessAppHarness.mount(
       tester,
-      booruBackend: FakeBooruBackend(tagsContainSpaces: tagsContainSpaces),
+      booruBackend: FakeBooruBackend(
+        tagsContainSpaces: tagsContainSpaces,
+        searchOptions: options,
+      ),
       createRuntime: (backend) => backend.createRuntime(
-        favoriteTagRepository: repository,
+        configs: onSecondSite ? [backend.configB] : null,
+        favoriteTagRepository: favoriteTags,
+        savedSearchRepository: store,
       ),
       viewportSize: viewport,
     );
-    await harness.waitForListing(postId: 101);
-    return _FavoriteFlow._(tester, harness, repository);
+    await harness.waitForListing(postId: onSecondSite ? 201 : 101);
+    return _FavoriteFlow._(tester, harness, store);
   }
 
   final WidgetTester tester;
   final HeadlessAppHarness harness;
-  final MemoryFavoriteTagRepository repository;
+  final MemorySavedSearchRepository repository;
 
   AppFlowDriver get driver => harness.driver;
+
+  List<SavedSearch> get searches => repository.searches;
+
+  Finder get section => find.byType(FavoriteTagsSection);
+
+  Finder inSection(String text) =>
+      find.descendant(of: section, matching: find.text(text));
+
+  Future<void> tapPill(String text) => driver.tapAndSettle(
+    find.ancestor(
+      of: inSection(text),
+      matching: find.byType(KurumiMaterialRawChip),
+    ),
+  );
+
+  Finder onPage(String text) => find.descendant(
+    of: find.byType(FavoriteTagsPage),
+    matching: find.text(text),
+  );
+
+  Finder rowMenu(String title) => find.descendant(
+    of: find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
+    matching: find.byType(KurumiPopupMenuButton),
+  );
+
+  List<String> rowTitles() => [
+    for (final tile in tester.widgetList<ListTile>(
+      find.descendant(
+        of: find.byType(FavoriteTagsPage),
+        matching: find.byType(ListTile),
+      ),
+    ))
+      (tile.title! as Text).data!,
+  ];
+
+  List<String> collectionsOf(String query) =>
+      searches.singleWhere((e) => e.query == query).collections;
+
+  List<String> selectedTags() => tester
+      .widgetList<SelectedTagChip>(find.byType(SelectedTagChip))
+      .map((chip) => chip.tagSearchItem.originalTag)
+      .toList();
+
+  Future<void> saveSearchAsFavorite({String? name}) async {
+    await openQueryMenu();
+    await driver.tapText(appStrings(tester).post.detail.add_to_favorites);
+    await harness.pumpUntilFound(_picker);
+    if (name != null) {
+      await tester.enterText(_nameField, name);
+      await tester.pump();
+    }
+    final before = searches.length;
+    await saveInPicker();
+    await harness.pumpUntil(() => searches.length > before);
+    await waitForToast();
+  }
+
+  Future<void> chooseOption({
+    required String current,
+    required String next,
+  }) async {
+    await driver.tapAndSettle(
+      find.byTooltip(appStrings(tester).search.options),
+    );
+    await driver.tapAndSettle(find.text(current).last);
+    await driver.tapAndSettle(find.text(next).last);
+    await tester.binding.handlePopRoute();
+    await harness.settle();
+  }
+
+  Future<void> closeSearch() async {
+    await tester.binding.handlePopRoute();
+    await harness.pumpUntil(
+      () => find.byType(SearchButton2).evaluate().isEmpty,
+      description: 'search to close',
+    );
+    await harness.settle();
+  }
+
+  Future<void> runSearch(String query) async {
+    final requests = harness.booruBackend;
+    final before = requests.postRequestsFor(query: query).length;
+    await harness.pumpUntilFound(find.byType(SearchButton2));
+    await tester.tap(find.byType(SearchButton2));
+    await tester.pump();
+    await harness.pumpUntil(
+      () => requests.postRequestsFor(query: query).length > before,
+      description: 'search request for "$query"',
+    );
+    await harness.settle();
+  }
+
+  Future<void> importText(String text) async {
+    await openFavoritesPage();
+    await openPageMenu();
+    await driver.tapText(appStrings(tester).settings.backup_and_restore.import);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(FavoriteImportSheet),
+        matching: find.byType(EditableText),
+      ),
+      text,
+    );
+    await harness.settle();
+  }
 
   Future<void> openQueryMenu() => driver.tapAndSettle(
     find.descendant(

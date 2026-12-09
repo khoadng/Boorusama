@@ -41,6 +41,7 @@ import 'package:boorusama/core/posts/sources/types.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history_repository.dart';
 import 'package:boorusama/core/search/options/types.dart';
 import 'package:boorusama/core/search/queries/tag_query_composer.dart';
+import 'package:boorusama/core/search/saved/types.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/settings/types.dart';
 import 'package:boorusama/core/settings/src/types/settings_repository.dart';
@@ -299,6 +300,7 @@ final class FakeBooruBackend {
     FavoriteTagRepository? favoriteTagRepository,
     PinCredentialRepositoryFactory? pinCredentialRepositoryFactory,
     SearchHistoryRepository? searchHistoryRepository,
+    SavedSearchRepository? savedSearchRepository,
     AppFilePicker? appFilePicker,
     AppFileSystem? fileSystem,
     ExternalUrlLauncher? externalUrlLauncher,
@@ -334,6 +336,7 @@ final class FakeBooruBackend {
       downloadService: downloadService,
       favoriteTagRepository: favoriteTagRepository,
       searchHistoryRepository: searchHistoryRepository,
+      savedSearchRepository: savedSearchRepository,
       appFilePicker: appFilePicker,
       fileSystem: fileSystem,
       externalUrlLauncher: externalUrlLauncher,

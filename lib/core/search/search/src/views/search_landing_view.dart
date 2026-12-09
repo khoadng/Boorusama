@@ -8,11 +8,12 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../cache/providers.dart';
 import '../../../../settings/providers.dart';
-import '../../../../tags/favorites/types.dart';
 import '../../../histories/providers.dart';
 import '../../../histories/routes.dart';
 import '../../../histories/types.dart';
 import '../../../histories/widgets.dart';
+import '../../../options/types.dart';
+import '../../../saved/types.dart';
 import '../../../selected_tags/tag_search_item.dart';
 import '../pages/selected_tag_edit_dialog.dart';
 import '../types/search_bar_position.dart';
@@ -159,7 +160,7 @@ class DefaultFavoriteTagsSection extends ConsumerWidget {
     required this.onTagTap,
   });
 
-  final void Function(FavoriteTag) onTagTap;
+  final void Function(SavedSearch search, SearchOptionValues options) onTagTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -169,9 +170,7 @@ class DefaultFavoriteTagsSection extends ConsumerWidget {
 
     return FavoriteTagsSection(
       selectedLabel: selectedLabel,
-      onTagTap: (value) {
-        onTagTap(value);
-      },
+      onTagTap: onTagTap,
     );
   }
 }

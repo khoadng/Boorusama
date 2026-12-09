@@ -7,15 +7,14 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../../foundation/clipboard.dart';
 import '../../../../../foundation/info/package_info.dart';
-import '../../../../search/selected_tags/types.dart';
-import '../types/favorite_tag.dart';
+import '../../../../search/saved/types.dart';
 import '../types/favorite_transfer.dart';
 import '../widgets/unsaved_changes_scope.dart';
 
 class FavoriteExportSheet extends ConsumerStatefulWidget {
   const FavoriteExportSheet({required this.favorites, super.key});
 
-  final List<FavoriteTag> favorites;
+  final List<SavedSearch> favorites;
 
   @override
   ConsumerState<FavoriteExportSheet> createState() =>
@@ -129,7 +128,7 @@ class _FormatTile extends StatelessWidget {
 class FavoriteImportSheet extends ConsumerStatefulWidget {
   const FavoriteImportSheet({required this.favorites, super.key});
 
-  final List<FavoriteTag> favorites;
+  final List<SavedSearch> favorites;
 
   @override
   ConsumerState<FavoriteImportSheet> createState() =>
@@ -138,7 +137,8 @@ class FavoriteImportSheet extends ConsumerStatefulWidget {
 
 class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
   final textController = TextEditingController();
-  late final saved = {for (final tag in widget.favorites) tag.name};
+  bool _isSaved(SavedSearchDraft draft) =>
+      widget.favorites.any((e) => e.isSameAs(draft));
 
   @override
   void dispose() {
@@ -147,8 +147,8 @@ class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
   }
 
   void _import(FavoriteImport parsed) {
-    if (parsed.tags.isEmpty) return;
-    Navigator.of(context).pop(parsed.tags);
+    if (parsed.drafts.isEmpty) return;
+    Navigator.of(context).pop(parsed.drafts);
   }
 
   Future<void> _paste() async {
@@ -188,7 +188,9 @@ class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
                   closeTooltip: context.t.generic.action.cancel,
                   confirmTooltip: context.t.settings.backup_and_restore.import,
                   onClose: () => Navigator.of(context).maybePop(),
-                  onConfirm: parsed.tags.isEmpty ? null : () => _import(parsed),
+                  onConfirm: parsed.drafts.isEmpty
+                      ? null
+                      : () => _import(parsed),
                   dense: true,
                 ),
                 Padding(
@@ -242,11 +244,11 @@ class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
                       ],
                     ),
                   ),
-                if (parsed.tags.isNotEmpty) ...[
+                if (parsed.drafts.isNotEmpty) ...[
                   _PreviewHeader(
                     trailing: [
                       context.t.favorite_tags.labels.favorite_count(
-                        n: parsed.tags.length,
+                        n: parsed.drafts.length,
                       ),
                       if (parsed.collectionCount > 0)
                         strings.collection_count(n: parsed.collectionCount),
@@ -257,10 +259,10 @@ class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
                       shrinkWrap: true,
                       padding: const EdgeInsets.only(bottom: 12),
                       children: [
-                        for (final tag in parsed.tags)
+                        for (final draft in parsed.drafts)
                           _ImportRow(
-                            tag: tag,
-                            alreadySaved: saved.contains(tag.name),
+                            draft: draft,
+                            alreadySaved: _isSaved(draft),
                           ),
                       ],
                     ),
@@ -277,9 +279,9 @@ class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
 }
 
 class _ImportRow extends StatelessWidget {
-  const _ImportRow({required this.tag, required this.alreadySaved});
+  const _ImportRow({required this.draft, required this.alreadySaved});
 
-  final FavoriteTag tag;
+  final SavedSearchDraft draft;
   final bool alreadySaved;
 
   @override
@@ -289,17 +291,13 @@ class _ImportRow extends StatelessWidget {
 
     return ListTile(
       visualDensity: VisualDensity.compact,
-      leading: KurumiIcon(
-        tag.queryType == QueryType.simple ? KurumiIcons.code : KurumiIcons.tag,
-        size: 18,
-        color: muted,
-      ),
+      leading: KurumiIcon(KurumiIcons.tag, size: 18, color: muted),
       minLeadingWidth: 24,
-      title: Text(tag.name),
+      title: Text(draft.name ?? draft.query),
       subtitle: Text(
-        switch (tag.labels) {
-          final labels? when labels.isNotEmpty => labels.join(', '),
-          _ => context.t.favorite_tags.unlabelled,
+        switch (draft.collections) {
+          [] => context.t.favorite_tags.unlabelled,
+          final collections => collections.join(', '),
         },
         style: TextStyle(color: muted),
       ),

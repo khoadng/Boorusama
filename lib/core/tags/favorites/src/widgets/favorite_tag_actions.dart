@@ -1,41 +1,111 @@
 // Package imports:
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
+import '../../../../configs/config/providers.dart';
 import '../../../../routers/router_page_constant.dart';
+import '../../../../search/options/types.dart';
+import '../../../../search/options/widgets.dart';
+import '../../../../search/saved/providers.dart';
+import '../../../../search/saved/types.dart';
 import '../pages/favorite_picker_sheet.dart';
 import '../pages/favorite_transfer_sheets.dart';
-import '../providers/favorite_tags_notifier.dart';
-import '../providers/providers.dart';
 import '../types/favorite_picker.dart';
-import '../types/favorite_tag.dart';
 import 'confirm_remove_dialog.dart';
+
+SavedSearchDraft favoriteDraftFor(
+  BuildContext context,
+  WidgetRef ref,
+  List<String> tags, {
+  SearchOptionsController? options,
+}) {
+  final config = ref.readConfigAuth;
+
+  return SavedSearchDraft(
+    tags: tags,
+    options: switch (options) {
+      final controller? => ref.readChangedSearchOptions(
+        context,
+        controller.value,
+      ),
+      null => SearchOptionValues.empty,
+    },
+    siteUrl: savedSearchSiteOf(config.url),
+    booruTypeName: config.booruType.name,
+  );
+}
+
+SavedSearch? _findFavorite(WidgetRef ref, SavedSearchDraft draft) => ref
+    .read(savedSearchesOnSiteProvider)
+    .firstWhereOrNull((e) => e.hasSearch(draft.tags, draft.options));
+
+bool isFavoriteSaved(WidgetRef ref, SavedSearchDraft draft) =>
+    _findFavorite(ref, draft) != null;
+
+String favoriteMenuTitle(
+  BuildContext context,
+  WidgetRef ref,
+  SavedSearchDraft draft,
+) => switch (_findFavorite(ref, draft)) {
+  null => context.t.post.detail.add_to_favorites,
+  _ => context.t.favorite_tags.picker.remove,
+};
+
+Future<void> addOrRemoveFavorite(
+  BuildContext context,
+  WidgetRef ref,
+  SavedSearchDraft draft,
+) => switch (_findFavorite(ref, draft)) {
+  null => showFavoritePicker(context, ref, FavoritePickerAdd(draft)),
+  final saved => removeFavorite(context, ref, saved),
+};
+
+Widget favoriteMenuTile(
+  BuildContext context,
+  WidgetRef ref,
+  SavedSearchDraft draft,
+) => KurumiContextMenuTile(
+  title: favoriteMenuTitle(context, ref, draft),
+  onTap: () => addOrRemoveFavorite(context, ref, draft),
+);
+
+Future<void> showFavoriteEditor(
+  BuildContext context,
+  WidgetRef ref, {
+  SavedSearch? search,
+}) {
+  final config = ref.readConfigAuth;
+
+  return showFavoritePicker(
+    context,
+    ref,
+    FavoritePickerEdit(
+      search: search,
+      site: savedSearchSiteOf(config.url),
+      booruTypeName: config.booruType.name,
+    ),
+  );
+}
 
 Future<void> showFavoritePicker(
   BuildContext context,
   WidgetRef ref,
-  List<FavoriteDraft> drafts, {
-  bool editableQuery = false,
-}) async {
-  if (drafts.isEmpty && !editableQuery) return;
-
-  final favorites = ref.read(favoriteTagsProvider);
-  final initial = FavoritePickerState.initial(
-    drafts: drafts,
-    favorites: favorites,
-  );
-  final notifier = ref.read(favoriteTagsProvider.notifier);
+  FavoritePickerSubject subject,
+) async {
+  final notifier = ref.read(savedSearchesProvider.notifier);
   final strings = context.t.favorite_tags;
+  final searches = await ref.read(savedSearchesProvider.future);
+  if (!context.mounted) return;
 
   final result = await _showSheet<FavoritePickerSaved>(
     context,
     builder: (_) => FavoritePickerSheet(
-      drafts: drafts,
-      favorites: favorites,
-      editableQuery: editableQuery,
+      subject: subject,
+      searches: searches,
     ),
   );
 
@@ -45,47 +115,44 @@ Future<void> showFavoritePicker(
     final many => strings.picker.saved_to_lists(n: many.length),
   };
 
-  final message = switch (result) {
-    null => null,
-    FavoritePickerSaved(:final lists, draft: final draft?)
-        when initial.isEditing =>
-      await notifier
-          .saveEdited(drafts.single.name, draft, lists)
-          .then((ok) => ok ? savedMessage(lists) : strings.duplicate_error),
-    FavoritePickerSaved(:final lists, :final draft) =>
-      await notifier
-          .saveToLists(
-            [?draft, if (draft == null) ...drafts],
-            lists,
-            replaceLists: initial.isEditing,
-          )
-          .then((_) => savedMessage(lists)),
+  final saved = switch ((subject, result)) {
+    (_, null) => null,
+    (FavoritePickerAdd(:final draft), final saved?) =>
+      await notifier.saveDraft(saved.toDraft(draft)).then((_) => saved),
+    (final FavoritePickerEdit edit, final saved?) => await _saveEdit(
+      notifier,
+      edit,
+      saved,
+    ),
   };
 
-  if (message == null || !context.mounted) return;
-  _toast(context, message);
+  if (saved == null || !context.mounted) return;
+  _toast(context, savedMessage(saved.collections));
 }
 
-bool isFavoriteSaved(WidgetRef ref, String name) =>
-    ref.read(favoriteTagsProvider).any((e) => e.name == name);
+Future<FavoritePickerSaved?> _saveEdit(
+  SavedSearchesNotifier notifier,
+  FavoritePickerEdit edit,
+  FavoritePickerSaved saved,
+) async {
+  switch (edit.search) {
+    case final search?:
+      final updated = saved.applyTo(search, edit);
+      if (updated == null) return null;
+      await notifier.save(updated);
+    case null:
+      final draft = saved.toNewDraft(edit);
+      if (draft == null) return null;
+      await notifier.addOrMerge(draft);
+  }
 
-Future<void> addOrRemoveFavorite(
-  BuildContext context,
-  WidgetRef ref,
-  FavoriteDraft draft,
-) => isFavoriteSaved(ref, draft.name)
-    ? removeFavorite(context, ref, draft.name)
-    : showFavoritePicker(context, ref, [draft]);
-
-String favoriteMenuTitle(BuildContext context, WidgetRef ref, String name) =>
-    isFavoriteSaved(ref, name)
-    ? context.t.favorite_tags.picker.remove
-    : context.t.post.detail.add_to_favorites;
+  return saved;
+}
 
 Future<void> removeFavorite(
   BuildContext context,
   WidgetRef ref,
-  String name,
+  SavedSearch search,
 ) async {
   final strings = context.t.favorite_tags;
   final confirmed = await showDialog<bool>(
@@ -93,13 +160,13 @@ Future<void> removeFavorite(
     routeSettings: const RouteSettings(name: 'remove_favorite_tag'),
     builder: (_) => ConfirmRemoveDialog(
       title: strings.picker.remove,
-      description: strings.picker.remove_description(name: name),
+      description: strings.picker.remove_description(name: search.title),
     ),
   );
   if (confirmed != true || !context.mounted) return;
 
   final message = strings.deleted;
-  await ref.read(favoriteTagsProvider.notifier).remove(name);
+  await ref.read(savedSearchesProvider.notifier).remove(search);
   if (!context.mounted) return;
   _toast(context, message);
 }
@@ -111,7 +178,7 @@ void _toast(BuildContext context, String message) => Kurumi.showSuccessToast(
 );
 
 Future<void> showFavoriteExport(BuildContext context, WidgetRef ref) async {
-  final favorites = await _loadFavorites(ref);
+  final favorites = await ref.read(savedSearchesProvider.future);
   if (!context.mounted) return;
 
   await _showSheet<void>(
@@ -123,25 +190,22 @@ Future<void> showFavoriteExport(BuildContext context, WidgetRef ref) async {
 
 Future<void> showFavoriteImport(BuildContext context, WidgetRef ref) async {
   final strings = context.t.favorite_tags.transfer;
-  final favorites = await _loadFavorites(ref);
+  final favorites = await ref.read(savedSearchesProvider.future);
   if (!context.mounted) return;
 
-  final tags = await _showSheet<List<FavoriteTag>>(
+  final drafts = await _showSheet<List<SavedSearchDraft>>(
     context,
     routeName: RouterPageConstant.favoriteTagsImport,
     builder: (_) => FavoriteImportSheet(favorites: favorites),
   );
-  if (tags == null) return;
+  if (drafts == null) return;
 
   final count = await ref
-      .read(favoriteTagsProvider.notifier)
-      .importFavorites(tags);
+      .read(savedSearchesProvider.notifier)
+      .importDrafts(drafts);
   if (count == 0 || !context.mounted) return;
   _toast(context, strings.imported(n: count));
 }
-
-Future<List<FavoriteTag>> _loadFavorites(WidgetRef ref) async =>
-    (await ref.read(favoriteTagRepoProvider.future)).getAll();
 
 Future<T?> _showSheet<T>(
   BuildContext context, {
