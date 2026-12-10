@@ -131,6 +131,48 @@ CompletionTarget completionForToken(
   );
 }
 
+CompletionTarget completionAfterComma(
+  String text, {
+  bool multiToken = false,
+  Map<String, FilterOperator> operators = const {},
+  bool ignoreInsideParens = false,
+}) {
+  final suffix = multiToken ? ', ' : '';
+  final comma = _lastComma(text, ignoreInsideParens: ignoreInsideParens);
+
+  if (comma == -1) {
+    return completionForToken(text, suffix: suffix, operators: operators);
+  }
+
+  final prefixRaw = text.substring(0, comma).trimRight();
+  final before = prefixRaw.isEmpty ? '' : '$prefixRaw, ';
+
+  return completionForToken(
+    text.substring(comma + 1),
+    before: before,
+    suffix: suffix,
+    operators: operators,
+  );
+}
+
+int _lastComma(String text, {required bool ignoreInsideParens}) {
+  if (!ignoreInsideParens) return text.lastIndexOf(',');
+
+  var depth = 0;
+  var last = -1;
+  for (var i = 0; i < text.length; i++) {
+    switch (text[i]) {
+      case '(':
+        depth++;
+      case ')':
+        if (depth > 0) depth--;
+      case ',' when depth == 0:
+        last = i;
+    }
+  }
+  return last;
+}
+
 class DefaultQueryLanguage implements QueryLanguage {
   const DefaultQueryLanguage({this.metatags});
 

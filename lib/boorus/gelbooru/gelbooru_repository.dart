@@ -38,6 +38,7 @@ import 'posts/providers.dart';
 import 'posts/types.dart';
 import 'syntax/providers.dart';
 import 'tags/providers.dart';
+import 'tags/query_language.dart';
 
 class GelbooruRepository extends BooruRepositoryDefault {
   const GelbooruRepository({required this.ref});
@@ -184,6 +185,12 @@ class GelbooruRepository extends BooruRepositoryDefault {
   MetatagExtractor getMetatagExtractor(BooruConfigAuth config) {
     return ref.watch(gelbooruMetatagExtractorProvider(config));
   }
+
+  @override
+  QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
+      GelbooruQueryLanguage(
+        metatags: config != null ? getMetatagExtractor(config) : null,
+      );
 }
 
 bool handleGelbooruGestureAction(

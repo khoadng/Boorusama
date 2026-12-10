@@ -20,6 +20,7 @@ import 'client_provider.dart';
 import 'favorites/providers.dart';
 import 'posts/providers.dart';
 import 'tags/providers.dart';
+import 'tags/query_language.dart';
 
 class HydrusRepository extends BooruRepositoryDefault {
   const HydrusRepository({required this.ref});
@@ -93,5 +94,5 @@ class HydrusRepository extends BooruRepositoryDefault {
 
   @override
   QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
-      const PlainTagQueryLanguage(operators: kDefaultTagOperators);
+      const HydrusQueryLanguage();
 }

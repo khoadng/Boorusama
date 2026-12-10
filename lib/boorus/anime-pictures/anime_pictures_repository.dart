@@ -90,5 +90,5 @@ class AnimePicturesRepository extends BooruRepositoryDefault {
 
   @override
   QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
-      const PlainTagQueryLanguage(operators: kDefaultTagOperators);
+      const PlainTagQueryLanguage();
 }

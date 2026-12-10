@@ -23,6 +23,7 @@ import 'downloads/providers.dart';
 import 'posts/providers.dart';
 import 'tags/color.dart';
 import 'tags/providers.dart';
+import 'tags/query_language.dart';
 
 class PhilomenaRepository extends BooruRepositoryDefault {
   const PhilomenaRepository({required this.ref});
@@ -107,8 +108,7 @@ class PhilomenaRepository extends BooruRepositoryDefault {
 
   @override
   QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
-      PlainTagQueryLanguage(
-        operators: kDefaultTagOperators,
-        metatags: config != null ? getMetatagExtractor(config) : null,
+      PhilomenaQueryLanguage(
+        metatags: ref.watch(philomenaMetatagExtractorProvider),
       );
 }

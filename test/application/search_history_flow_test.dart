@@ -10,6 +10,11 @@ import 'package:material_ui/material_ui.dart' show ListTile;
 import 'package:sqlite3/sqlite3.dart';
 
 // Project imports:
+import 'package:boorusama/boorus/gelbooru/tags/query_language.dart';
+import 'package:boorusama/boorus/gelbooru_v2/tags/query_language.dart';
+import 'package:boorusama/boorus/hydrus/tags/query_language.dart';
+import 'package:boorusama/boorus/philomena/tags/query_language.dart';
+import 'package:boorusama/boorus/zerochan/tags/query_language.dart';
 import 'package:boorusama/core/cache/misc_data_store.dart';
 import 'package:boorusama/core/search/histories/src/data/repo_sqlite.dart';
 import 'package:boorusama/core/search/landing/landing.dart';
@@ -18,6 +23,7 @@ import 'package:boorusama/core/search/histories/src/widgets/search_history_secti
 import 'package:boorusama/core/search/search/src/widgets/desktop_search_bar.dart';
 import 'package:boorusama/core/search/search/src/widgets/add_tag_button.dart';
 import 'package:boorusama/core/search/options/types.dart';
+import 'package:boorusama/core/search/queries/types.dart';
 import 'package:boorusama/core/search/search/src/widgets/favorite_tags_section.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_app_bar.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_button.dart';
@@ -40,6 +46,100 @@ const _order = PickOneSearchOption(
 );
 
 void main() {
+  final typedCases = <(String, QueryLanguage, String, List<String>)>[
+    (
+      'braced group',
+      const GelbooruQueryLanguage(),
+      '{cat ~ dog}',
+      ['{cat ~ dog}'],
+    ),
+    (
+      'tag beside a braced group',
+      const GelbooruQueryLanguage(),
+      '1girl {cat ~ dog}',
+      ['1girl', '{cat ~ dog}'],
+    ),
+    (
+      'parenthesized or group',
+      const GelbooruV2QueryLanguage(),
+      '( cat ~ dog )',
+      ['( cat ~ dog )'],
+    ),
+    (
+      'tag with parentheses',
+      const GelbooruV2QueryLanguage(),
+      'saber (fate)',
+      ['saber_(fate)'],
+    ),
+    (
+      'comma separated tags with parentheses support',
+      const PhilomenaQueryLanguage(),
+      'night sky, hu tao',
+      ['night sky', 'hu tao'],
+    ),
+    (
+      'expression with parentheses',
+      const PhilomenaQueryLanguage(),
+      'safe, (pony OR horse)',
+      ['safe', '(pony OR horse)'],
+    ),
+    (
+      'plain comma separated tags',
+      const ZerochanQueryLanguage(),
+      'night sky, hu tao',
+      ['night sky', 'hu tao'],
+    ),
+    ('leading dash', const ZerochanQueryLanguage(), '-tag', ['-tag']),
+    (
+      'line with commas',
+      const HydrusQueryLanguage(),
+      'title:komi-san wa, komyushou desu',
+      ['title:komi-san wa, komyushou desu'],
+    ),
+  ];
+  for (final (name, language, typed, expected) in typedCases) {
+    testWidgets('typing a $name "$typed" adds $expected', (tester) async {
+      final app = await _SearchHistoryApp.mount(tester, language: language);
+
+      await app.openSearch();
+      await app.addTag(typed);
+
+      expect(app.selectedTags(), expected);
+    });
+  }
+
+  testWidgets('a negated tag keeps its bang and shows it on the chip', (
+    tester,
+  ) async {
+    final app = await _SearchHistoryApp.mount(
+      tester,
+      language: const PhilomenaQueryLanguage(),
+    );
+
+    await app.openSearch();
+    await app.addTag('!safe');
+
+    expect(app.selectedTags(), ['!safe']);
+    expect(find.textContaining('!', findRichText: true), findsWidgets);
+    expect(find.textContaining('safe', findRichText: true), findsWidgets);
+  });
+
+  testWidgets('a namespaced tag keeps its underscores on the chip', (
+    tester,
+  ) async {
+    final app = await _SearchHistoryApp.mount(
+      tester,
+      language: const HydrusQueryLanguage(),
+    );
+
+    await app.openSearch();
+    await app.addTag('artist:foo_bar');
+
+    expect(app.selectedTags(), ['artist:foo_bar']);
+    expect(find.textContaining('artist:', findRichText: true), findsWidgets);
+    expect(find.textContaining('foo_bar', findRichText: true), findsWidgets);
+  });
+
   testWidgets(
     'a search run with a changed option is remembered apart from the same '
     'tags without it, and comes back from history with that option',
@@ -493,12 +593,14 @@ final class _SearchHistoryApp {
     Size viewport = kMobileViewport,
     bool tagsContainSpaces = false,
     List<SearchOptionDefinition>? options,
+    QueryLanguage? language,
   }) async {
     final harness = await HeadlessAppHarness.mount(
       tester,
       booruBackend: FakeBooruBackend(
         tagsContainSpaces: tagsContainSpaces,
         searchOptions: options,
+        queryLanguage: language,
       ),
       createRuntime: (backend) => backend.createRuntime(
         searchHistoryRepository: SearchHistoryRepositorySqlite(

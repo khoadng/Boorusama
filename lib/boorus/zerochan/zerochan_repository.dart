@@ -20,6 +20,7 @@ import 'downloads/providers.dart';
 import 'posts/providers.dart';
 import 'tags/color.dart';
 import 'tags/providers.dart';
+import 'tags/query_language.dart';
 
 const kZerochanCustomDownloadFileNameFormat =
     '{id}_{width}x{height}.{extension}';
@@ -107,5 +108,5 @@ class ZerochanRepository extends BooruRepositoryDefault {
 
   @override
   QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
-      const PlainTagQueryLanguage(operators: kDefaultTagOperators);
+      const ZerochanQueryLanguage();
 }
