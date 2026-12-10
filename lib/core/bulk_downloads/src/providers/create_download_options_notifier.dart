@@ -36,21 +36,15 @@ class CreateDownloadOptionsNotifier
   void setSidecarFormat(SidecarFormat? format) =>
       state = state.copyWith(sidecarFormat: () => format);
 
-  void addTag(TagSearchItem tag) {
+  void addTags(List<String> texts) {
     state = state.copyWith(
-      tags: state.tags.clone()..addTag(tag),
+      tags: state.tags.clone()..addTexts(texts),
     );
   }
 
-  void addTags(List<TagSearchItem> tags) {
+  void removeText(String text) {
     state = state.copyWith(
-      tags: state.tags.clone()..addTags(tags),
-    );
-  }
-
-  void removeTag(TagSearchItem tag) {
-    state = state.copyWith(
-      tags: state.tags.clone()..removeTag(tag),
+      tags: state.tags.clone()..removeText(text),
     );
   }
 

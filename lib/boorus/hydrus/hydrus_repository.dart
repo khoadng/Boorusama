@@ -13,6 +13,7 @@ import '../../core/posts/details/types.dart';
 import '../../core/posts/favorites/types.dart';
 import '../../core/posts/post/providers.dart';
 import '../../core/posts/post/types.dart';
+import '../../core/search/queries/types.dart';
 import '../../core/tags/autocompletes/types.dart';
 import '../../core/tags/tag/types.dart';
 import 'client_provider.dart';
@@ -91,5 +92,6 @@ class HydrusRepository extends BooruRepositoryDefault {
   }
 
   @override
-  bool get tagsContainSpaces => true;
+  QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
+      const PlainTagQueryLanguage(operators: kDefaultTagOperators);
 }

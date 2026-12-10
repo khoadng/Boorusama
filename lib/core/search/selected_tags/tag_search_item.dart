@@ -1,103 +1,29 @@
 // Package imports:
 import 'package:equatable/equatable.dart';
-import 'package:foundation/foundation.dart';
 
 // Project imports:
-import '../../tags/metatag/types.dart';
 import '../queries/types.dart';
 
 class TagSearchItem extends Equatable {
-  const TagSearchItem._({
-    required this.tag,
-    required this.operator,
-    required this.originalTag,
-    required this.isFreeText,
-    this.metatag,
-    this.metatagSeparator = ':',
+  const TagSearchItem({
+    required this.parsed,
     this.category,
   });
 
-  const TagSearchItem.freeText({
-    required this.tag,
-  }) : operator = FilterOperator.none,
-       isFreeText = true,
-       originalTag = tag,
-       category = null,
-       metatag = null,
-       metatagSeparator = ':';
-
-  factory TagSearchItem.fromString(
-    String query, {
-    MetatagExtractor? extractor,
-    String? category,
-  }) {
-    final operator = FilterOperator.fromString(query.getFirstCharacter());
-    final tag = stripFilterOperator(query, operator);
-    final metatag = switch (extractor?.fromString(query)) {
-      final name? when tag.startsWith(name) => name,
-      _ => null,
-    };
-
-    if (metatag == null) {
-      return TagSearchItem._(
-        tag: tag.replaceAll('_', ' '),
-        operator: operator,
-        originalTag: query,
-        isFreeText: false,
-        category: category,
-      );
-    }
-
-    final rest = tag.substring(metatag.length);
-    final (separator, value) = switch (rest) {
-      _ when rest.startsWith(':') || rest.startsWith('=') => (
-        rest[0],
-        rest.substring(1),
-      ),
-      _ => ('', rest),
-    };
-
-    return TagSearchItem._(
-      tag: value.replaceAll('_', ' '),
-      operator: operator,
-      metatag: metatag,
-      metatagSeparator: separator,
-      originalTag: query,
-      isFreeText: false,
-      category: category,
-    );
-  }
-
-  final String originalTag;
-  final String tag;
-  final FilterOperator operator;
-  final String? metatag;
-
-  final String metatagSeparator;
-  final bool isFreeText;
+  final ParsedTag parsed;
   final String? category;
 
-  String get bareTag {
-    final unprefixed = stripFilterOperator(originalTag, operator);
-
-    return switch (metatag) {
-      final name? => unprefixed.substring(
-        name.length + metatagSeparator.length,
-      ),
-      _ => unprefixed,
-    };
-  }
+  String get originalTag => parsed.raw;
+  String get tag => parsed.display;
+  String get bareTag => parsed.bare;
+  FilterOperator get operator => parsed.operator;
+  String get operatorSymbol => parsed.operatorSymbol;
+  String? get metatag => parsed.metatag;
+  String get metatagSeparator => parsed.metatagSeparator;
+  bool get isExpression => parsed.isExpression;
 
   @override
-  List<Object?> get props => [
-    tag,
-    operator,
-    metatag,
-    metatagSeparator,
-    isFreeText,
-    originalTag,
-    category,
-  ];
+  List<Object?> get props => [parsed, category];
 
   @override
   String toString() => originalTag;

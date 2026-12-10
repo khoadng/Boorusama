@@ -42,12 +42,7 @@ class SearchPageController extends ChangeNotifier {
 
   void tapTag(String tag) {
     final operatorPrefix = filterOperator.toString();
-    tagsController.addTag(
-      TagSearchItem.fromString(
-        '$operatorPrefix$tag',
-        extractor: metatagExtractor,
-      ),
-    );
+    tagsController.addText('$operatorPrefix$tag');
 
     textController.clear();
   }

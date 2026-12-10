@@ -14,7 +14,7 @@ import '../../../../search/saved/providers.dart';
 import '../../../../search/saved/types.dart';
 import '../../../../search/search/routes.dart';
 import '../../../../search/search/widgets.dart';
-import '../../../../search/selected_tags/providers.dart';
+import '../../../../search/queries/providers.dart';
 import '../../../../search/selected_tags/types.dart';
 import '../providers/local_providers.dart';
 import '../types/favorite_search_filter.dart';
@@ -608,9 +608,7 @@ class _FavoriteTagTile extends ConsumerWidget {
                 ref,
                 tags: switch (tag.typed) {
                   true => SearchTagSet(
-                    tagsContainSpaces: ref.read(
-                      tagsContainSpacesProvider(config),
-                    ),
+                    language: ref.read(queryLanguageProvider(config)),
                   )..addTypedTags(tag.tags),
                   false => SearchTagSet()..addTexts(tag.tags),
                 },

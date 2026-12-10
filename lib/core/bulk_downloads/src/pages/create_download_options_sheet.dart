@@ -16,8 +16,7 @@ import '../../../downloads/sidecar/widgets.dart';
 import '../../../navigation/app_navigation.dart';
 import '../../../router.dart';
 import '../../../search/search/routes.dart';
-import '../../../search/selected_tags/providers.dart';
-import '../../../search/selected_tags/types.dart' hide queryAsList;
+import '../../../search/queries/providers.dart';
 import '../../../settings/providers.dart';
 import '../providers/bulk_download_notifier.dart';
 import '../providers/create_download_options_notifier.dart';
@@ -172,19 +171,14 @@ class _CreateDownloadOptionsRawSheetState
         BulkDownloadTagList(
           tags: options.tags,
           onSubmit: (value) {
-            notifier.addTag(
-              TagSearchItem.fromString(
-                typedTagText(
-                  value,
-                  tagsContainSpaces: ref.read(
-                    tagsContainSpacesProvider(ref.readConfigAuth),
-                  ),
-                ),
-              ),
+            notifier.addTags(
+              ref
+                  .read(queryLanguageProvider(ref.readConfigAuth))
+                  .parseInput(value),
             );
           },
           onRemove: (tag) {
-            notifier.removeTag(TagSearchItem.fromString(tag));
+            notifier.removeText(tag);
           },
           onHistoryTap: notifier.addFromSearchHistory,
         ),

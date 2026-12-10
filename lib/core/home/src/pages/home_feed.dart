@@ -12,11 +12,11 @@ import '../../../posts/listing/providers.dart';
 import '../../../posts/listing/widgets.dart';
 import '../../../posts/post/types.dart';
 import '../../../search/options/types.dart';
+import '../../../search/queries/providers.dart';
 import '../../../search/search/types.dart';
 import '../../../search/selected_tags/providers.dart';
 import '../../../search/selected_tags/types.dart';
 import '../../../settings/providers.dart';
-import '../../../tags/metatag/providers.dart';
 import '../widgets/home_search_bar.dart';
 
 class HomeFeedSearch<T extends Post> {
@@ -70,10 +70,7 @@ class _HomeFeedState<T extends Post> extends ConsumerState<HomeFeed<T>> {
   void initState() {
     super.initState();
     _selectedTags = SelectedTagController(
-      metatagExtractor: ref.read(metatagExtractorProvider(ref.readConfigAuth)),
-      tagsContainSpaces: ref.read(
-        tagsContainSpacesProvider(ref.readConfigAuth),
-      ),
+      language: ref.read(queryLanguageProvider(ref.readConfigAuth)),
     );
     _options.addListener(_onOptionsChanged);
   }

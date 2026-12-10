@@ -6,52 +6,27 @@ import 'package:equatable/equatable.dart';
 import 'package:foundation/foundation.dart';
 
 // Project imports:
-import '../../tags/metatag/types.dart';
 import '../histories/types.dart';
+import '../queries/types.dart';
 import 'query.dart';
 import 'tag_search_item.dart';
 
 class SearchTagSet extends Equatable {
-  SearchTagSet({
-    this.metatagExtractor,
-    this.tagsContainSpaces = false,
-  });
+  SearchTagSet({this.language = const DefaultQueryLanguage()});
 
   factory SearchTagSet.empty() => SearchTagSet();
 
   factory SearchTagSet.fromString(
     String? tags, {
-    MetatagExtractor? metatagExtractor,
-  }) {
-    final tagSet = SearchTagSet(
-      metatagExtractor: metatagExtractor,
-    );
-
-    for (final tag in queryAsList(tags)) {
-      tagSet.addTag(TagSearchItem.fromString(tag, extractor: metatagExtractor));
-    }
-
-    return tagSet;
-  }
+    QueryLanguage language = const DefaultQueryLanguage(),
+  }) => SearchTagSet(language: language)..addTexts(queryAsList(tags));
 
   factory SearchTagSet.fromList(
     List<String>? tags, {
-    MetatagExtractor? metatagExtractor,
-  }) {
-    final tagItems = (tags ?? [])
-        .map(
-          (tag) => TagSearchItem.fromString(tag, extractor: metatagExtractor),
-        )
-        .toList();
-    final tagSet = SearchTagSet(
-      metatagExtractor: metatagExtractor,
-    )..addTags(tagItems);
+    QueryLanguage language = const DefaultQueryLanguage(),
+  }) => SearchTagSet(language: language)..addTexts(tags ?? const []);
 
-    return tagSet;
-  }
-
-  final MetatagExtractor? metatagExtractor;
-  final bool tagsContainSpaces;
+  final QueryLanguage language;
   final Set<TagSearchItem> _tags = {};
 
   List<TagSearchItem> get tags => _tags.toList();
@@ -72,7 +47,7 @@ class SearchTagSet extends Equatable {
 
   void merge(SearchTagSet other) {
     for (final tag in other._tags) {
-      addTag(_itemFor(tag.originalTag, category: tag.category));
+      addText(tag.originalTag, category: tag.category);
     }
   }
 
@@ -80,40 +55,45 @@ class SearchTagSet extends Equatable {
     _tags.add(tag);
   }
 
-  void addText(String text) {
-    addTag(_itemFor(text));
+  void addText(String text, {String? category}) {
+    addTag(TagSearchItem(parsed: language.parseTag(text), category: category));
   }
 
   void addTexts(List<String> texts) => texts.forEach(addText);
 
   void addTypedTags(List<String> texts) => texts.forEach(addTypedTag);
 
-  void addTypedTag(String text) {
-    addText(typedTagText(text, tagsContainSpaces: tagsContainSpaces));
+  void addTypedTag(String text) => addTexts(language.parseInput(text));
+
+  void removeText(String text) {
+    _tags.removeWhere((tag) => tag.originalTag == text);
   }
 
   void editTag(TagSearchItem tag, String text) {
-    final isSingleTag = !tag.isFreeText && !tag.originalTag.contains(' ');
+    final tags = _tags.toList();
+    final index = tags.indexOf(tag);
+    if (index == -1) return;
 
-    updateTag(
-      tag,
-      _itemFor(
-        isSingleTag
-            ? typedTagText(text, tagsContainSpaces: tagsContainSpaces)
-            : text,
-        category: tag.category,
-      ),
-    );
+    final replacement = tag.isExpression
+        ? [
+            TagSearchItem(
+              parsed: language.parseTag(text),
+              category: tag.category,
+            ),
+          ]
+        : [
+            for (final raw in language.parseInput(text))
+              TagSearchItem(
+                parsed: language.parseTag(raw),
+                category: tag.category,
+              ),
+          ];
+
+    tags.replaceRange(index, index + 1, replacement);
+    _tags
+      ..clear()
+      ..addAll(tags);
   }
-
-  TagSearchItem _itemFor(String text, {String? category}) =>
-      !tagsContainSpaces && text.contains(' ')
-      ? TagSearchItem.freeText(tag: text)
-      : TagSearchItem.fromString(
-          text,
-          extractor: metatagExtractor,
-          category: category,
-        );
 
   void addTags(List<TagSearchItem> tags) {
     _tags.addAll(tags);
@@ -139,12 +119,7 @@ class SearchTagSet extends Equatable {
   }
 
   SearchTagSet clone() {
-    final tagSet = SearchTagSet(
-      metatagExtractor: metatagExtractor,
-      tagsContainSpaces: tagsContainSpaces,
-    );
-    tagSet._tags.addAll(_tags);
-    return tagSet;
+    return SearchTagSet(language: language).._tags.addAll(_tags);
   }
 
   bool get isEmpty => toString().isEmpty;
@@ -164,9 +139,6 @@ class SearchTagSet extends Equatable {
   @override
   List<Object?> get props => [toString()];
 }
-
-String typedTagText(String text, {required bool tagsContainSpaces}) =>
-    tagsContainSpaces ? text : text.trim().replaceAll(' ', '_');
 
 List<String> queryAsList(String? query) {
   if (query == null) return [];

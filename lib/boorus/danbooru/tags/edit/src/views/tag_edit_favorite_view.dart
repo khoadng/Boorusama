@@ -6,7 +6,8 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../../../core/cache/providers.dart';
 import '../../../../../../core/search/saved/providers.dart';
-import '../../../../../../core/search/selected_tags/types.dart';
+import '../../../../../../core/configs/config/providers.dart';
+import '../../../../../../core/search/queries/providers.dart';
 import '../../../../../../core/tags/favorites/types.dart';
 import '../../../../../../core/tags/favorites/widgets.dart';
 import '../../../../../../foundation/platform.dart';
@@ -79,10 +80,16 @@ class _TagEditFavoriteViewState extends ConsumerState<TagEditFavoriteView> {
                       runSpacing: isDesktopPlatform() ? 4 : 0,
                       children: tags.map((search) {
                         final tag = switch (search.typed) {
-                          true => typedTagText(
-                            search.tags.single,
-                            tagsContainSpaces: false,
-                          ),
+                          true =>
+                            ref
+                                    .read(
+                                      queryLanguageProvider(
+                                        ref.readConfigAuth,
+                                      ),
+                                    )
+                                    .parseInput(search.tags.single)
+                                    .firstOrNull ??
+                                search.tags.single,
                           false => search.tags.single,
                         };
                         final selected = widget.isSelected(tag);

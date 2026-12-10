@@ -8,9 +8,7 @@ import '../../../../../core/posts/count/widgets.dart';
 import '../../../../../core/search/search/routes.dart';
 import '../../../../../core/search/search/widgets.dart';
 import '../../../../../core/search/syntax/providers.dart';
-import '../../../../../core/search/selected_tags/types.dart';
 import '../../../../../foundation/utils/flutter_utils.dart';
-import '../../../tags/user_metatags/providers.dart';
 import '../../listing/widgets.dart';
 import '../../post/providers.dart';
 import 'widgets/danbooru_metatags_section.dart';
@@ -34,9 +32,6 @@ class _DanbooruSearchPageState extends ConsumerState<DanbooruSearchPage> {
   Widget build(BuildContext context) {
     final config = ref.watchConfigSearch;
     final postRepo = ref.watch(danbooruPostRepoProvider(config));
-    final metatagExtractor = ref.watch(
-      danbooruMetatagExtractorProvider(config.auth),
-    );
 
     return SearchPageScaffold(
       fetcher: (page, controller) =>
@@ -73,22 +68,12 @@ class _DanbooruSearchPageState extends ConsumerState<DanbooruSearchPage> {
                   builder: (context, selectedTags, _) => RelatedTagSection(
                     query: selectedTags,
                     onAdded: (tag) {
-                      selectedTagController.addTag(
-                        TagSearchItem.fromString(
-                          tag.tag,
-                          extractor: metatagExtractor,
-                        ),
-                      );
+                      selectedTagController.addText(tag.tag);
                       postController.refresh();
                       searchController.search();
                     },
                     onNegated: (tag) {
-                      selectedTagController.addTag(
-                        TagSearchItem.fromString(
-                          '-${tag.tag}',
-                          extractor: metatagExtractor,
-                        ),
-                      );
+                      selectedTagController.addText('-${tag.tag}');
                       postController.refresh();
                       searchController.search();
                     },

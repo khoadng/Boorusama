@@ -25,7 +25,7 @@ class SelectedTagChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasOperator = tagSearchItem.operator != FilterOperator.none;
     final hasMeta = tagSearchItem.metatag != null;
-    final isFreeText = tagSearchItem.isFreeText;
+    final isExpression = tagSearchItem.isExpression;
 
     final colorScheme = Kurumi.themeOf(context).colorScheme;
     final tagColors = TagColors.fromBrightness(colorScheme.brightness);
@@ -37,7 +37,7 @@ class SelectedTagChip extends StatelessWidget {
           routeSettings: const RouteSettings(name: 'selected_tag_edit'),
           builder: (c) {
             return SelectedTagEditDialog(
-              tag: tagSearchItem,
+              initialText: tagSearchItem.originalTag,
               onUpdated: (tag) {
                 if (tag.isNotEmpty) {
                   onUpdated?.call(tag);
@@ -69,12 +69,12 @@ class SelectedTagChip extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
             children: [
-              if (!isFreeText && hasOperator)
+              if (!isExpression && hasOperator)
                 TextSpan(
-                  text: switch (tagSearchItem.operator) {
-                    FilterOperator.none => '',
-                    FilterOperator.not => '—',
-                    FilterOperator.or => '⁓',
+                  text: switch (tagSearchItem.operatorSymbol) {
+                    '-' => '—',
+                    '~' => '⁓',
+                    final symbol => symbol,
                   },
                   style: TextStyle(
                     color: tagColors.copyright,
@@ -91,9 +91,7 @@ class SelectedTagChip extends StatelessWidget {
                   ),
                 ),
               TextSpan(
-                text: isFreeText
-                    ? tagSearchItem.tag
-                    : tagSearchItem.tag.replaceAll('_', ' '),
+                text: tagSearchItem.tag,
                 style: TextStyle(
                   color: colorScheme.onSecondaryContainer,
                 ),

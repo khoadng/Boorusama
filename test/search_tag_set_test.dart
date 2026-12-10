@@ -3,28 +3,26 @@ import 'package:test/test.dart';
 
 // Project imports:
 import 'package:boorusama/core/search/selected_tags/search_tag_set.dart';
-import 'package:boorusama/core/search/selected_tags/tag_search_item.dart';
 
 void main() {
   group('SearchTagSet', () {
     test('clone creates an independent copy', () {
       final original = SearchTagSet()
-        ..addTag(TagSearchItem.fromString('tag1'))
-        ..addTag(TagSearchItem.fromString('-tag2'))
-        ..addTag(TagSearchItem.fromString('~tag3'));
+        ..addText('tag1')
+        ..addText('-tag2')
+        ..addText('~tag3');
 
       final cloned = original.clone();
       expect(cloned, equals(original));
 
-      cloned.addTag(TagSearchItem.fromString('tag4'));
+      cloned.addText('tag4');
 
       expect(original.list, equals(['tag1', '-tag2', '~tag3']));
       expect(cloned.list, equals(['tag1', '-tag2', '~tag3', 'tag4']));
     });
 
     test('originalTag preserves spaces after round-trip serialization', () {
-      final original = SearchTagSet()
-        ..addTag(const TagSearchItem.freeText(tag: '{1girl ~ blue_hair}'));
+      final original = SearchTagSet()..addText('{1girl ~ blue_hair}');
 
       final serialized = original.toString();
       final restored = SearchTagSet.fromString(serialized);

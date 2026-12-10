@@ -16,12 +16,10 @@ import '../../../../boorus/booru/types.dart';
 import '../../../../boorus/engine/providers.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../tags/autocompletes/types.dart';
-import '../../../../tags/metatag/providers.dart';
 import '../../../options/types.dart';
 import '../../../options/widgets.dart';
 import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
-import '../../../selected_tags/types.dart';
 import '../../../suggestions/providers.dart';
 import '../../../suggestions/widgets.dart';
 import '../../../syntax/providers.dart';
@@ -154,12 +152,7 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
 
   void _addSuggestion(AutocompleteData tag) {
     final operator = getFilterOperator(textEditingController.text);
-    selectedTagController.addTag(
-      TagSearchItem.fromString(
-        '$operator${tag.value}',
-        extractor: ref.read(metatagExtractorProvider(ref.readConfigAuth)),
-      ),
-    );
+    selectedTagController.addText('$operator${tag.value}');
     textEditingController.clear();
   }
 

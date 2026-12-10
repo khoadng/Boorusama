@@ -2,19 +2,15 @@
 import 'package:kurumi/material.dart';
 
 // Project imports:
-import '../../tags/metatag/types.dart';
 import '../histories/types.dart';
+import '../queries/types.dart';
 import 'search_tag_set.dart';
 import 'tag_search_item.dart';
 
 class SelectedTagController extends ValueNotifier<List<TagSearchItem>> {
   SelectedTagController({
-    required MetatagExtractor? metatagExtractor,
-    bool tagsContainSpaces = false,
-  }) : _tagSet = SearchTagSet(
-         metatagExtractor: metatagExtractor,
-         tagsContainSpaces: tagsContainSpaces,
-       ),
+    QueryLanguage language = const DefaultQueryLanguage(),
+  }) : _tagSet = SearchTagSet(language: language),
        super([]);
 
   final SearchTagSet _tagSet;

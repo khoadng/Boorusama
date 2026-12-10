@@ -86,17 +86,9 @@ class SearchParams extends Equatable {
     TagCategoryParam? categories,
   ) {
     final tagSet = SearchTagSet();
-    final tagList = queryAsList(tags);
 
-    for (final tagString in tagList) {
-      final category = categories?[tagString];
-
-      tagSet.addTag(
-        TagSearchItem.fromString(
-          tagString,
-          category: category,
-        ),
-      );
+    for (final tagString in queryAsList(tags)) {
+      tagSet.addText(tagString, category: categories?[tagString]);
     }
 
     return tagSet;

@@ -7,13 +7,11 @@ import 'package:scroll_to_index/scroll_to_index.dart';
 import '../../../../core/configs/config/providers.dart';
 import '../../../../core/home/widgets.dart';
 import '../../../../core/posts/listing/widgets.dart';
-import '../../../../core/search/selected_tags/types.dart';
 import '../../../../core/tags/tag/types.dart';
 import '../../dmails/widgets.dart';
 import '../../posts/listing/widgets.dart';
 import '../../posts/post/providers.dart';
 import '../../posts/post/types.dart';
-import '../../tags/user_metatags/providers.dart';
 import 'most_search_tag_list.dart';
 
 class LatestView extends ConsumerStatefulWidget {
@@ -38,9 +36,6 @@ class _LatestViewState extends ConsumerState<LatestView> {
   Widget build(BuildContext context) {
     final config = ref.watchConfigSearch;
     final postRepo = ref.watch(danbooruPostRepoProvider(config));
-    final metatagExtractor = ref.watch(
-      danbooruMetatagExtractorProvider(config.auth),
-    );
 
     return HomeFeed<DanbooruPost>(
       fetcher: postRepo.getPostsFromController,
@@ -65,12 +60,7 @@ class _LatestViewState extends ConsumerState<LatestView> {
               search.searchedQuery.value = selected ? tag.rawName : '';
               search.selectedTags.clear();
               if (selected) {
-                search.selectedTags.addTag(
-                  TagSearchItem.fromString(
-                    tag.rawName,
-                    extractor: metatagExtractor,
-                  ),
-                );
+                search.selectedTags.addText(tag.rawName);
               }
               search.posts.refresh();
               _autoScrollController.jumpTo(0);

@@ -11,6 +11,7 @@ import '../../../../analytics/providers.dart';
 import '../../../../boorus/booru/types.dart';
 import '../../../../boorus/engine/providers.dart';
 import '../../../../configs/config/providers.dart';
+import '../../../queries/providers.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../posts/count/widgets.dart';
 import '../../../../posts/listing/providers.dart';
@@ -106,10 +107,7 @@ class _SearchPageScaffoldState<T extends Post>
     );
 
     _tagsController = SelectedTagController(
-      metatagExtractor: extractor,
-      tagsContainSpaces: ref.read(
-        tagsContainSpacesProvider(ref.readConfigAuth),
-      ),
+      language: ref.read(queryLanguageProvider(ref.readConfigAuth)),
     );
 
     _controller = SearchPageController(

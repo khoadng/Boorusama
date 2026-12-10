@@ -46,7 +46,7 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
     switch (controller.tags) {
       case []:
         return;
-      case [final tag] when tag.isFreeText:
+      case [final tag] when tag.isExpression:
         await addHistory(tag.originalTag, options: options);
       case final tags:
         await addHistory(

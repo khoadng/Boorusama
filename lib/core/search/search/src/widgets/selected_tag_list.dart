@@ -75,7 +75,7 @@ class SelectedTagList extends StatelessWidget {
 
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: item.isFreeText
+                          child: item.isExpression
                               ? SelectedTagContextMenu(
                                   tag: item.originalTag,
                                   optionsController: optionsController,

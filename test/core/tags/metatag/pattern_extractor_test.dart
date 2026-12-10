@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
-import 'package:boorusama/core/search/selected_tags/tag_search_item.dart';
+import 'package:boorusama/core/search/queries/types.dart';
 import 'package:boorusama/core/tags/metatag/types.dart';
 
 void main() {
@@ -67,11 +67,13 @@ void main() {
       '${c.style} style splits ${c.query} into ${c.metatag} and ${c.value} '
       'and rebuilds the same query',
       () {
-        final item = TagSearchItem.fromString(c.query, extractor: c.extractor);
+        final parsed = DefaultQueryLanguage(
+          metatags: c.extractor,
+        ).parseTag(c.query);
 
-        expect(item.metatag, c.metatag);
-        expect(item.tag, c.value);
-        expect(item.toString(), c.query);
+        expect(parsed.metatag, c.metatag);
+        expect(parsed.display, c.value);
+        expect(parsed.raw, c.query);
       },
     );
   }
@@ -83,10 +85,12 @@ void main() {
   ];
   for (final c in plainCases) {
     test('treats ${c.query} as a plain tag', () {
-      final item = TagSearchItem.fromString(c.query, extractor: c.extractor);
+      final parsed = DefaultQueryLanguage(
+        metatags: c.extractor,
+      ).parseTag(c.query);
 
-      expect(item.metatag, isNull);
-      expect(item.toString(), c.query);
+      expect(parsed.metatag, isNull);
+      expect(parsed.raw, c.query);
     });
   }
 }

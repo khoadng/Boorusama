@@ -40,7 +40,7 @@ import 'package:boorusama/core/posts/post/types.dart';
 import 'package:boorusama/core/posts/sources/types.dart';
 import 'package:boorusama/core/search/histories/src/types/search_history_repository.dart';
 import 'package:boorusama/core/search/options/types.dart';
-import 'package:boorusama/core/search/queries/tag_query_composer.dart';
+import 'package:boorusama/core/search/queries/types.dart';
 import 'package:boorusama/core/search/saved/types.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/settings/types.dart';
@@ -170,6 +170,7 @@ final class FakeBooruBackend {
     this.showTagsAndRelatedPosts = false,
     this.searchOptions,
     this.tagsContainSpaces = false,
+    this.queryLanguage,
   }) : config = BooruConfig.defaultConfig(
          booruType: BooruType.danbooru,
          url: siteUrl,
@@ -240,6 +241,7 @@ final class FakeBooruBackend {
 
   /// Whether the profile's engine has tags with real spaces in them.
   final bool tagsContainSpaces;
+  final QueryLanguage? queryLanguage;
   late final BooruConfig configB;
   late final List<TestPost> postsB;
   final requests = <Object>[];
@@ -621,7 +623,11 @@ final class _FakeBooruRepository extends BooruRepositoryDefault {
   final FakeBooruBackend backend;
 
   @override
-  bool get tagsContainSpaces => backend.tagsContainSpaces;
+  QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
+      backend.queryLanguage ??
+      (backend.tagsContainSpaces
+          ? const PlainTagQueryLanguage(operators: kDefaultTagOperators)
+          : const DefaultQueryLanguage());
 
   @override
   AutocompleteRepository autocomplete(BooruConfigAuth config) =>

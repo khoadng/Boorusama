@@ -14,7 +14,6 @@ import '../../../histories/types.dart';
 import '../../../histories/widgets.dart';
 import '../../../options/types.dart';
 import '../../../saved/types.dart';
-import '../../../selected_tags/tag_search_item.dart';
 import '../pages/selected_tag_edit_dialog.dart';
 import '../types/search_bar_position.dart';
 import '../widgets/constants.dart';
@@ -266,7 +265,7 @@ class QueryActionsSection extends StatelessWidget {
                           context: context,
                           builder: (c) {
                             return SelectedTagEditDialog(
-                              tag: const TagSearchItem.freeText(tag: ''),
+                              initialText: '',
                               onUpdated: (tag) {
                                 if (tag.isNotEmpty) {
                                   onTagAdded(tag);

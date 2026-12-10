@@ -36,7 +36,7 @@ import '../../../posts/rating/types.dart';
 import '../../../posts/shares/providers.dart';
 import '../../../posts/sources/types.dart';
 import '../../../search/queries/providers.dart';
-import '../../../search/queries/tag_query_composer.dart';
+import '../../../search/queries/types.dart';
 import '../../../settings/providers.dart';
 import '../../../tags/autocompletes/autocomplete_repository.dart';
 import '../../../tags/local/providers.dart';
@@ -137,7 +137,10 @@ abstract class BooruRepositoryDefault implements BooruRepository {
   }
 
   @override
-  bool get tagsContainSpaces => false;
+  QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
+      DefaultQueryLanguage(
+        metatags: config != null ? getMetatagExtractor(config) : null,
+      );
 
   @override
   MetatagCatalog? metatagCatalog(BooruConfigAuth config) => null;

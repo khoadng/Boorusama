@@ -11,6 +11,7 @@ import '../../core/downloads/filename/types.dart';
 import '../../core/downloads/urls/types.dart';
 import '../../core/posts/post/providers.dart';
 import '../../core/posts/post/types.dart';
+import '../../core/search/queries/types.dart';
 import '../../core/tags/autocompletes/types.dart';
 import '../../core/tags/tag/colors.dart';
 import '../../core/tags/tag/types.dart';
@@ -105,5 +106,6 @@ class ZerochanRepository extends BooruRepositoryDefault {
   }
 
   @override
-  bool get tagsContainSpaces => true;
+  QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
+      const PlainTagQueryLanguage(operators: kDefaultTagOperators);
 }

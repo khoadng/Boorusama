@@ -8,19 +8,18 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 // Project imports:
 import '../../../../configs/config/providers.dart';
 import '../../../queries/query_utils.dart';
-import '../../../selected_tags/tag_search_item.dart';
 import '../../../suggestions/suggestions_notifier.dart';
 import '../../../suggestions/tag_suggestion_items.dart';
 import '../../../syntax/providers.dart';
 
 class SelectedTagEditDialog extends ConsumerStatefulWidget {
   const SelectedTagEditDialog({
-    required this.tag,
+    required this.initialText,
     required this.onUpdated,
     super.key,
   });
 
-  final TagSearchItem tag;
+  final String initialText;
   final void Function(String tag)? onUpdated;
 
   @override
@@ -41,7 +40,7 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
     final matcher = ref.read(queryMatcherProvider(ref.readConfigAuth));
 
     controller = RichTextController(
-      text: widget.tag.toString(),
+      text: widget.initialText,
       matchers: matcher != null ? [matcher] : [],
     );
   }

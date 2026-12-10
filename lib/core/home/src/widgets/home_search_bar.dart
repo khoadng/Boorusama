@@ -11,11 +11,11 @@ import '../../../configs/config/types.dart';
 import '../../../search/histories/providers.dart';
 import '../../../search/options/types.dart';
 import '../../../search/options/widgets.dart';
+import '../../../search/queries/providers.dart';
 import '../../../search/search/routes.dart';
 import '../../../search/search/widgets.dart';
 import '../../../search/selected_tags/providers.dart';
 import '../../../settings/providers.dart';
-import '../../../tags/metatag/providers.dart';
 import '../controllers/home_page_controller.dart';
 
 class HomeSearchBar extends ConsumerWidget {
@@ -109,10 +109,7 @@ class _SliverHomeSearchBarState
     selectedTagController =
         widget.selectedTagController ??
         SelectedTagController(
-          metatagExtractor: ref.read(metatagExtractorProvider(widget.config)),
-          tagsContainSpaces: ref.read(
-            tagsContainSpacesProvider(widget.config),
-          ),
+          language: ref.read(queryLanguageProvider(widget.config)),
         );
   }
 

@@ -14,6 +14,7 @@ import '../../core/downloads/urls/types.dart';
 import '../../core/posts/details/types.dart';
 import '../../core/posts/post/providers.dart';
 import '../../core/posts/post/types.dart';
+import '../../core/search/queries/types.dart';
 import '../../core/tags/autocompletes/types.dart';
 import '../../core/tags/metatag/types.dart';
 import '../../core/tags/tag/colors.dart';
@@ -105,5 +106,9 @@ class PhilomenaRepository extends BooruRepositoryDefault {
       ref.watch(philomenaMetatagExtractorProvider);
 
   @override
-  bool get tagsContainSpaces => true;
+  QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
+      PlainTagQueryLanguage(
+        operators: kDefaultTagOperators,
+        metatags: config != null ? getMetatagExtractor(config) : null,
+      );
 }

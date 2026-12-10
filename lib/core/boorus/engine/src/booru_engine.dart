@@ -26,6 +26,13 @@ class BooruEngineRegistry {
 
   BooruRepository? getRepository(BooruType type) => _engines[type]?.repository;
 
+  BooruRepository? getRepositoryByName(String name) {
+    for (final entry in _engines.entries) {
+      if (entry.key.name == name) return entry.value.repository;
+    }
+    return null;
+  }
+
   BooruBuilder? getBuilder(BooruType type) => _engines[type]?.builder;
 
   List<Booru> getAllBoorus() {
