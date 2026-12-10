@@ -10,6 +10,7 @@ import '../../../../configs/config/providers.dart';
 import '../../../../routers/router_page_constant.dart';
 import '../../../../search/options/types.dart';
 import '../../../../search/options/widgets.dart';
+import '../../../../search/queries/providers.dart';
 import '../../../../search/saved/providers.dart';
 import '../../../../search/saved/types.dart';
 import '../pages/favorite_picker_sheet.dart';
@@ -39,9 +40,17 @@ SavedSearchDraft favoriteDraftFor(
   );
 }
 
-SavedSearch? _findFavorite(WidgetRef ref, SavedSearchDraft draft) => ref
-    .read(savedSearchesOnSiteProvider)
-    .firstWhereOrNull((e) => e.hasSearch(draft.tags, draft.options));
+SavedSearch? _findFavorite(WidgetRef ref, SavedSearchDraft draft) {
+  final language = ref.read(
+    queryLanguageByNameProvider(draft.booruTypeName),
+  );
+
+  return ref
+      .read(savedSearchesOnSiteProvider)
+      .firstWhereOrNull(
+        (e) => e.hasSearch(draft.tags, draft.options, language: language),
+      );
+}
 
 bool isFavoriteSaved(WidgetRef ref, SavedSearchDraft draft) =>
     _findFavorite(ref, draft) != null;
@@ -79,6 +88,9 @@ Future<void> showFavoriteEditor(
   SavedSearch? search,
 }) {
   final config = ref.readConfigAuth;
+  final language = ref.read(
+    queryLanguageByNameProvider(search?.booruTypeName ?? ''),
+  );
 
   return showFavoritePicker(
     context,
@@ -87,6 +99,7 @@ Future<void> showFavoriteEditor(
       search: search,
       site: savedSearchSiteOf(config.url),
       booruTypeName: config.booruType.name,
+      language: language,
     ),
   );
 }
@@ -155,12 +168,17 @@ Future<void> removeFavorite(
   SavedSearch search,
 ) async {
   final strings = context.t.favorite_tags;
+  final language = ref.read(
+    queryLanguageByNameProvider(search.booruTypeName),
+  );
   final confirmed = await showDialog<bool>(
     context: context,
     routeSettings: const RouteSettings(name: 'remove_favorite_tag'),
     builder: (_) => ConfirmRemoveDialog(
       title: strings.picker.remove,
-      description: strings.picker.remove_description(name: search.title),
+      description: strings.picker.remove_description(
+        name: search.displayTitle(language),
+      ),
     ),
   );
   if (confirmed != true || !context.mounted) return;

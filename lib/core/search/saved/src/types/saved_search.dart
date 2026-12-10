@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 // Project imports:
 import '../../../../tags/favorites/types.dart';
 import '../../../options/types.dart';
+import '../../../queries/types.dart';
 import '../../../selected_tags/types.dart';
 
 class SavedSearchDraft extends Equatable {
@@ -62,6 +63,10 @@ class SavedSearchDraft extends Equatable {
   bool get isValid => tags.any((tag) => tag.trim().isNotEmpty);
 
   String get query => tags.join(' ');
+
+  String formatQuery(QueryLanguage language) => language.formatQuery(tags);
+
+  String displayTitle(QueryLanguage language) => name ?? formatQuery(language);
 
   SavedSearchDraft copyWith({
     String? Function()? name,
@@ -163,6 +168,10 @@ class SavedSearch extends Equatable {
 
   String get title => name ?? query;
 
+  String formatQuery(QueryLanguage language) => language.formatQuery(tags);
+
+  String displayTitle(QueryLanguage language) => name ?? formatQuery(language);
+
   bool get isEverywhere => siteUrl.isEmpty;
 
   bool isShownOn(String siteUrl) => isEverywhere || this.siteUrl == siteUrl;
@@ -170,11 +179,18 @@ class SavedSearch extends Equatable {
   SearchOptionValues optionsOn(String booruTypeName) =>
       booruTypeName == this.booruTypeName ? options : SearchOptionValues.empty;
 
-  bool hasSearch(List<String> tags, SearchOptionValues options) =>
-      query == tags.join(' ') && this.options == options;
+  bool hasSearch(
+    List<String> tags,
+    SearchOptionValues options, {
+    QueryLanguage language = const DefaultQueryLanguage(),
+  }) => language.sameSearch(this.tags, tags) && this.options == options;
 
-  bool isSameAs(SavedSearchDraft draft) =>
-      hasSearch(draft.tags, draft.options) && siteUrl == draft.siteUrl;
+  bool isSameAs(
+    SavedSearchDraft draft, {
+    QueryLanguage language = const DefaultQueryLanguage(),
+  }) =>
+      hasSearch(draft.tags, draft.options, language: language) &&
+      siteUrl == draft.siteUrl;
 
   Map<String, Object> toMap() => {
     'id': id,

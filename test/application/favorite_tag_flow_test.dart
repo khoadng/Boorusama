@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 // Flutter imports:
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 // Package imports:
@@ -11,7 +12,12 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Project imports:
+import 'package:boorusama/boorus/gelbooru/tags/query_language.dart';
+import 'package:boorusama/boorus/hydrus/tags/query_language.dart';
+import 'package:boorusama/boorus/zerochan/tags/query_language.dart';
+import 'package:boorusama/core/boorus/booru/types.dart';
 import 'package:boorusama/core/search/options/types.dart';
+import 'package:boorusama/core/search/queries/types.dart';
 import 'package:boorusama/core/search/saved/types.dart';
 import 'package:boorusama/core/search/search/src/widgets/favorite_tags_section.dart';
 import 'package:boorusama/core/search/search/src/widgets/quick_search_text_field.dart';
@@ -898,6 +904,246 @@ void main() {
       );
     },
   );
+
+  final queryFormatCases =
+      <
+        ({
+          String format,
+          QueryLanguage? language,
+          List<String> saved,
+          String display,
+          String editorText,
+          String edited,
+          List<String> result,
+          bool multiline,
+        })
+      >[
+        (
+          format: 'whitespace-separated',
+          language: null,
+          saved: ['cat', '-dog'],
+          display: 'cat -dog',
+          editorText: 'cat -dog',
+          edited: 'cat -bird',
+          result: ['cat', '-bird'],
+          multiline: false,
+        ),
+        (
+          format: 'braced-group',
+          language: const GelbooruQueryLanguage(),
+          saved: ['1girl', '{cat ~ dog}'],
+          display: '1girl {cat ~ dog}',
+          editorText: '1girl {cat ~ dog}',
+          edited: '1girl {cat ~ bird}',
+          result: ['1girl', '{cat ~ bird}'],
+          multiline: false,
+        ),
+        (
+          format: 'comma-separated',
+          language: const ZerochanQueryLanguage(),
+          saved: ['night sky', 'moon'],
+          display: 'night sky, moon',
+          editorText: 'night sky, moon',
+          edited: 'night sky, sun',
+          result: ['night sky', 'sun'],
+          multiline: false,
+        ),
+        (
+          format: 'line-per-tag',
+          language: const HydrusQueryLanguage(),
+          saved: ['title:a, b', '-blue eyes'],
+          display: 'title:a, b, -blue eyes',
+          editorText: 'title:a, b\n-blue eyes',
+          edited: 'title:a, b\n-red eyes',
+          result: ['title:a, b', '-red eyes'],
+          multiline: true,
+        ),
+      ];
+  for (final c in queryFormatCases) {
+    testWidgets(
+      'a multi-tag favorite on a ${c.format} site is listed, edited and '
+      "saved in that site's own query format",
+      (tester) async {
+        final flow = await _FavoriteFlow.mount(
+          tester,
+          language: c.language,
+          saved: [SavedSearchDraft(tags: c.saved, siteUrl: _site)],
+        );
+        await flow.openFavoritesPage();
+        expect(flow.onPage(c.display), findsOneWidget);
+
+        await flow.openEditorFor(c.display);
+        expect(
+          tester.widget<EditableText>(_queryField).controller.text,
+          c.editorText,
+        );
+        if (c.multiline) {
+          final field = tester.widget<QuickSearchTextField>(
+            find.descendant(
+              of: _picker,
+              matching: find.byType(QuickSearchTextField),
+            ),
+          );
+          expect(field.keyboardType, TextInputType.multiline);
+          expect(field.textInputAction, TextInputAction.newline);
+        }
+
+        await tester.enterText(_queryField, c.edited);
+        await tester.pump();
+        await flow.saveInPicker();
+        await flow.harness.pumpUntil(
+          () => listEquals(flow.searches.single.tags, c.result),
+        );
+        await flow.waitForToast();
+
+        expect(flow.searches.single.tags, c.result);
+      },
+    );
+  }
+
+  testWidgets(
+    'a favorite saved on another site type is listed and edited in that '
+    "site's query format",
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        extraLanguages: {BooruType.zerochan: const ZerochanQueryLanguage()},
+        saved: [
+          const SavedSearchDraft(
+            tags: ['night sky', 'moon'],
+            siteUrl: 'other.example',
+            booruTypeName: 'zerochan',
+          ),
+        ],
+      );
+      await flow.openFavoritesPage();
+      await flow.driver.tapText(
+        appStrings(tester).favorite_tags.filter.this_site,
+      );
+      await flow.driver.tapText(
+        appStrings(tester).favorite_tags.filter.all_sites,
+      );
+      expect(flow.onPage('night sky, moon'), findsOneWidget);
+
+      await flow.openEditorFor('night sky, moon');
+      expect(
+        tester.widget<EditableText>(_queryField).controller.text,
+        'night sky, moon',
+      );
+      await tester.enterText(_queryField, 'night sky, sun');
+      await tester.pump();
+      await flow.saveInPicker();
+      await flow.harness.pumpUntil(
+        () => listEquals(flow.searches.single.tags, ['night sky', 'sun']),
+      );
+      await flow.waitForToast();
+
+      expect(flow.searches.single.tags, ['night sky', 'sun']);
+      expect(flow.searches.single.booruTypeName, 'zerochan');
+    },
+  );
+
+  testWidgets(
+    'copying the exact value of a favorite copies it in the site query format',
+    (tester) async {
+      final clipboard = _mockClipboard(tester);
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        language: const ZerochanQueryLanguage(),
+        saved: [
+          const SavedSearchDraft(tags: ['night sky', 'moon'], siteUrl: _site),
+        ],
+      );
+      await flow.openFavoritesPage();
+      await flow.driver.tapAndSettle(flow.rowMenu('night sky, moon'));
+      await flow.driver.tapText(
+        appStrings(tester).favorite_tags.copy_exact_value,
+      );
+      await flow.waitForToast();
+
+      expect(clipboard.text, 'night sky, moon');
+    },
+  );
+
+  testWidgets(
+    'saving a favorite whose query has no tags is refused and keeps the '
+    'editor open',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        language: const ZerochanQueryLanguage(),
+      );
+      await flow.openFavoritesPage();
+      await flow.driver.tapAndSettle(
+        find.descendant(
+          of: find.byType(FavoriteTagsPage),
+          matching: find.byIcon(Symbols.add),
+        ),
+      );
+      await tester.enterText(_queryField, ', ');
+      await tester.pump();
+      await flow.saveInPicker();
+
+      expect(
+        find.text(appStrings(tester).favorite_tags.editor.enter_value),
+        findsOneWidget,
+      );
+      expect(_picker, findsOneWidget);
+      expect(flow.searches, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'a search with a spaced tag is not treated as saved when the favorite '
+    'was saved as separate tags',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        tagsContainSpaces: true,
+        saved: [
+          const SavedSearchDraft(tags: ['samus', 'aran'], siteUrl: _site),
+        ],
+      );
+      await flow.driver.openSearch();
+      await flow.driver.addSearchTag('samus aran');
+      await flow.openQueryMenu();
+
+      expect(
+        find.text(appStrings(tester).post.detail.add_to_favorites),
+        findsOneWidget,
+      );
+      expect(
+        find.text(appStrings(tester).favorite_tags.picker.remove),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'a search matches a favorite carried over from before the update that '
+    'was saved as one raw query',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        raw: {
+          'a -b': ['Mine'],
+        },
+      );
+      await flow.driver.openSearch();
+      await flow.driver.addSearchTag('a');
+      await flow.driver.addSearchTag('-b');
+      await flow.openQueryMenu();
+
+      expect(
+        find.text(appStrings(tester).favorite_tags.picker.remove),
+        findsOneWidget,
+      );
+      expect(
+        find.text(appStrings(tester).post.detail.add_to_favorites),
+        findsNothing,
+      );
+    },
+  );
 }
 
 const _site = 'headless.booru.test';
@@ -934,6 +1180,8 @@ final class _FavoriteFlow {
     bool onSecondSite = false,
     MemoryFavoriteTagRepository? oldFavorites,
     MemorySavedSearchRepository? repository,
+    QueryLanguage? language,
+    Map<BooruType, QueryLanguage> extraLanguages = const {},
   }) async {
     final favoriteTags = oldFavorites ?? MemoryFavoriteTagRepository();
     for (final MapEntry(key: name, value: lists) in favorites.entries) {
@@ -955,6 +1203,8 @@ final class _FavoriteFlow {
       booruBackend: FakeBooruBackend(
         tagsContainSpaces: tagsContainSpaces,
         searchOptions: options,
+        queryLanguage: language,
+        extraLanguages: extraLanguages,
       ),
       createRuntime: (backend) => backend.createRuntime(
         configs: onSecondSite ? [backend.configB] : null,
@@ -1094,6 +1344,12 @@ final class _FavoriteFlow {
     find.descendant(of: _picker, matching: find.text(text)).last,
     ensureVisible: true,
   );
+
+  Future<void> openEditorFor(String title) async {
+    await driver.tapAndSettle(rowMenu(title));
+    await driver.tapText(appStrings(tester).generic.action.edit);
+    await harness.pumpUntilFound(_picker);
+  }
 
   Future<void> saveInPicker() => driver.tapAndSettle(
     find.descendant(

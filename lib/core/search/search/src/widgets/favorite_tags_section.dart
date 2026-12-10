@@ -14,6 +14,7 @@ import '../../../../tags/favorites/widgets.dart';
 import '../../../../themes/colors/providers.dart';
 import '../../../landing/landing.dart';
 import '../../../options/types.dart';
+import '../../../queries/providers.dart';
 import '../../../saved/providers.dart';
 import '../../../saved/types.dart';
 import 'constants.dart';
@@ -83,6 +84,9 @@ class _FavoritePill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(
+      queryLanguageByNameProvider(search.booruTypeName),
+    );
     final colors = ref
         .watch(booruChipColorsProvider)
         .fromColor(Kurumi.themeOf(context).colorScheme.onSurface);
@@ -99,7 +103,7 @@ class _FavoritePill extends ConsumerWidget {
         children: [
           Flexible(
             child: Text(
-              search.title,
+              search.displayTitle(language),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: foreground),

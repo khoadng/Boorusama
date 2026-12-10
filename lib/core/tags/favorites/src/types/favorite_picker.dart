@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 // Project imports:
 import '../../../../search/options/types.dart';
+import '../../../../search/queries/types.dart';
 import '../../../../search/saved/types.dart';
 
 class FavoriteListSummary extends Equatable {
@@ -63,19 +64,26 @@ final class FavoritePickerEdit extends FavoritePickerSubject {
   const FavoritePickerEdit({
     required this.site,
     required this.booruTypeName,
+    required this.language,
     this.search,
   });
 
   final SavedSearch? search;
   final String site;
   final String booruTypeName;
+  final QueryLanguage language;
 
   String get siteOfSearch => switch (search?.siteUrl) {
     final siteUrl? when siteUrl.isNotEmpty => siteUrl,
     _ => site,
   };
 
-  String get initialQuery => search?.query ?? '';
+  String get initialQuery => switch (search) {
+    final search? => language.formatForEdit(search.tags),
+    null => '',
+  };
+
+  List<String> readQuery(String query) => language.parseQuery(query);
 }
 
 class FavoritePickerSaved extends Equatable {
@@ -98,37 +106,47 @@ class FavoritePickerSaved extends Equatable {
     collections: collections.toList(),
   );
 
-  SavedSearchDraft? toNewDraft(FavoritePickerEdit subject) =>
-      switch (query?.trim()) {
-        null || '' => null,
-        final query => SavedSearchDraft(
-          name: name,
-          tags: [query],
-          siteUrl: (everywhere ?? false) ? '' : subject.site,
-          booruTypeName: subject.booruTypeName,
-          collections: collections.toList(),
-        ),
-      };
+  SavedSearchDraft? toNewDraft(FavoritePickerEdit subject) {
+    final trimmed = query?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
 
-  SavedSearch? applyTo(SavedSearch search, FavoritePickerEdit subject) =>
-      switch (query?.trim()) {
-        null || '' => null,
-        final query => search.copyWith(
-          name: () => name,
-          tags: query == search.query ? search.tags : [query],
-          options: dropOptions ? SearchOptionValues.empty : search.options,
-          siteUrl: switch (everywhere) {
-            true => '',
-            false => subject.siteOfSearch,
-            null => search.siteUrl,
-          },
-          booruTypeName: switch (search.booruTypeName) {
-            '' => subject.booruTypeName,
-            final type => type,
-          },
-          collections: collections.toList(),
-        ),
-      };
+    final tags = subject.readQuery(trimmed);
+    if (tags.isEmpty) return null;
+
+    return SavedSearchDraft(
+      name: name,
+      tags: tags,
+      siteUrl: (everywhere ?? false) ? '' : subject.site,
+      booruTypeName: subject.booruTypeName,
+      collections: collections.toList(),
+    );
+  }
+
+  SavedSearch? applyTo(SavedSearch search, FavoritePickerEdit subject) {
+    final trimmed = query?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+
+    final tags = trimmed == subject.initialQuery
+        ? search.tags
+        : subject.readQuery(trimmed);
+    if (tags.isEmpty) return null;
+
+    return search.copyWith(
+      name: () => name,
+      tags: tags,
+      options: dropOptions ? SearchOptionValues.empty : search.options,
+      siteUrl: switch (everywhere) {
+        true => '',
+        false => subject.siteOfSearch,
+        null => search.siteUrl,
+      },
+      booruTypeName: switch (search.booruTypeName) {
+        '' => subject.booruTypeName,
+        final type => type,
+      },
+      collections: collections.toList(),
+    );
+  }
 
   @override
   List<Object?> get props => [
@@ -150,12 +168,13 @@ class FavoritePickerState extends Equatable {
   factory FavoritePickerState.initial({
     required FavoritePickerSubject subject,
     required List<SavedSearch> searches,
+    required QueryLanguage language,
   }) {
     final existing = switch (subject) {
       FavoritePickerAdd(:final draft) =>
         searches
             .where(
-              (e) => e.isSameAs(draft),
+              (e) => e.isSameAs(draft, language: language),
             )
             .firstOrNull,
       FavoritePickerEdit(:final search) => search,

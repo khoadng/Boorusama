@@ -171,6 +171,7 @@ final class FakeBooruBackend {
     this.searchOptions,
     this.tagsContainSpaces = false,
     this.queryLanguage,
+    this.extraLanguages = const {},
   }) : config = BooruConfig.defaultConfig(
          booruType: BooruType.danbooru,
          url: siteUrl,
@@ -221,6 +222,29 @@ final class FakeBooruBackend {
         ),
       ),
     );
+    for (final MapEntry(key: type, value: language) in extraLanguages.entries) {
+      final yamlConfig = BooruYamlConfig(
+        name: type.yamlName,
+        type: type,
+        protocol: NetworkProtocol.https_2_0,
+        sites: const [],
+      );
+      registry.register(
+        type,
+        BooruComponents(
+          parser: DefaultBooruParser(config: yamlConfig),
+          createBuilder: () => _FakeBooruBuilder(
+            showTagsAndRelatedPosts: showTagsAndRelatedPosts,
+            searchOptions: searchOptions,
+          ),
+          createRepository: (ref) => _FakeBooruRepository(
+            ref: ref,
+            backend: this,
+            language: language,
+          ),
+        ),
+      );
+    }
   }
 
   static const siteUrl = 'https://headless.booru.test/';
@@ -242,6 +266,7 @@ final class FakeBooruBackend {
   /// Whether the profile's engine has tags with real spaces in them.
   final bool tagsContainSpaces;
   final QueryLanguage? queryLanguage;
+  final Map<BooruType, QueryLanguage> extraLanguages;
   late final BooruConfig configB;
   late final List<TestPost> postsB;
   final requests = <Object>[];
@@ -284,6 +309,15 @@ final class FakeBooruBackend {
         config: _testDanbooruYaml,
         sites: [],
       ),
+      for (final type in extraLanguages.keys)
+        type: BooruScaffold(
+          config: BooruYamlConfig(
+            name: type.yamlName,
+            type: type,
+            protocol: NetworkProtocol.https_2_0,
+            sites: const [],
+          ),
+        ),
     },
   );
 
@@ -615,15 +649,18 @@ final class _FakeBooruRepository extends BooruRepositoryDefault {
   _FakeBooruRepository({
     required this.ref,
     required this.backend,
+    this.language,
   });
 
   @override
   final Ref<Object?> ref;
 
   final FakeBooruBackend backend;
+  final QueryLanguage? language;
 
   @override
   QueryLanguage queryLanguage([BooruConfigAuth? config]) =>
+      language ??
       backend.queryLanguage ??
       (backend.tagsContainSpaces
           ? const PlainTagQueryLanguage(operators: kDefaultTagOperators)

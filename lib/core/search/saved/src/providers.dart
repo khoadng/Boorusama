@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import '../../../configs/config/providers.dart';
 import '../../../tags/favorites/providers.dart';
+import '../../queries/providers.dart';
+import '../../queries/types.dart';
 import 'data/providers.dart';
 import 'types/saved_search.dart';
 import 'types/saved_search_repository.dart';
@@ -51,6 +53,9 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
   Future<SavedSearchRepository> get _repo =>
       ref.read(savedSearchRepoProvider.future);
 
+  QueryLanguage _languageFor(String booruTypeName) =>
+      ref.read(queryLanguageByNameProvider(booruTypeName));
+
   Future<SavedSearch?> add(SavedSearchDraft draft) async {
     final repo = await _repo;
     final saved = await repo.add(draft);
@@ -73,8 +78,11 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
 
   Future<void> saveDraft(SavedSearchDraft draft) async {
     final existing = await _all();
+    final language = _languageFor(draft.booruTypeName);
 
-    await switch (existing.firstWhereOrNull((e) => e.isSameAs(draft))) {
+    await switch (existing.firstWhereOrNull(
+      (e) => e.isSameAs(draft, language: language),
+    )) {
       null => add(draft),
       final saved => save(
         saved.copyWith(
@@ -87,9 +95,10 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
 
   Future<void> addOrMerge(SavedSearchDraft draft) async {
     final existing = await _all();
+    final language = _languageFor(draft.booruTypeName);
     final match = existing.firstWhereOrNull(
       (e) =>
-          e.hasSearch(draft.tags, draft.options) &&
+          e.hasSearch(draft.tags, draft.options, language: language) &&
           (e.isEverywhere || e.siteUrl == draft.siteUrl),
     );
 
@@ -137,21 +146,30 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
 
   Future<int> importDrafts(List<SavedSearchDraft> drafts) async {
     final repo = await _repo;
+    final existing = [...await repo.getAll()];
     var changed = 0;
 
     for (final draft in drafts) {
-      final existing = await repo.getAll();
-      switch (existing.firstWhereOrNull((e) => e.isSameAs(draft))) {
-        case null:
-          if (await repo.add(draft) != null) changed++;
-        case final saved:
-          final collections = {...saved.collections, ...draft.collections};
-          if (collections.length > saved.collections.toSet().length) {
-            await repo.update(
-              saved.copyWith(collections: collections.toList()),
-            );
-            changed++;
-          }
+      final language = _languageFor(draft.booruTypeName);
+      final index = existing.indexWhere(
+        (e) => e.isSameAs(draft, language: language),
+      );
+
+      if (index == -1) {
+        if (await repo.add(draft) case final added?) {
+          existing.add(added);
+          changed++;
+        }
+        continue;
+      }
+
+      final saved = existing[index];
+      final collections = {...saved.collections, ...draft.collections};
+      if (collections.length > saved.collections.toSet().length) {
+        final updated = saved.copyWith(collections: collections.toList());
+        await repo.update(updated);
+        existing[index] = updated;
+        changed++;
       }
     }
 

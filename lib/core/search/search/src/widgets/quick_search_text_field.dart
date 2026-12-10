@@ -29,6 +29,7 @@ class QuickSearchTextField extends ConsumerWidget {
     this.maxLines = 5,
     this.maxLength,
     this.textInputAction,
+    this.keyboardType,
     this.decoration = const InputDecoration(),
     this.showInputSelector = true,
     this.quickSearchInsertMode = QuickSearchInsertMode.insertAtCursor,
@@ -44,6 +45,7 @@ class QuickSearchTextField extends ConsumerWidget {
   final int maxLines;
   final int? maxLength;
   final TextInputAction? textInputAction;
+  final TextInputType? keyboardType;
   final InputDecoration decoration;
   final bool showInputSelector;
   final QuickSearchInsertMode quickSearchInsertMode;
@@ -74,6 +76,7 @@ class QuickSearchTextField extends ConsumerWidget {
           maxLines: maxLines,
           maxLength: maxLength,
           textInputAction: textInputAction,
+          keyboardType: keyboardType,
           onChanged: onChanged,
           onSubmitted: onSubmitted,
           decoration: effectiveDecoration,

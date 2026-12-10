@@ -550,6 +550,7 @@ class _FavoriteTagTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watchConfigAuth;
+    final language = ref.watch(queryLanguageByNameProvider(tag.booruTypeName));
     final colorScheme = Kurumi.themeOf(context).colorScheme;
     final mutedStyle = TextStyle(color: colorScheme.hintColor);
     final changes = ref.watchFavoriteOptionChanges(context, tag);
@@ -557,7 +558,7 @@ class _FavoriteTagTile extends ConsumerWidget {
     final details = [
       if (tag.name != null)
         Text(
-          tag.query,
+          tag.formatQuery(language),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: mutedStyle,
@@ -599,21 +600,26 @@ class _FavoriteTagTile extends ConsumerWidget {
         contentPadding: const EdgeInsets.only(left: 16, right: 4),
         minVerticalPadding: 10,
         title: Text(
-          tag.title,
+          tag.displayTitle(language),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
         onTap: onThisSite
-            ? () => goToSearchPage(
-                ref,
-                tags: switch (tag.typed) {
-                  true => SearchTagSet(
-                    language: ref.read(queryLanguageProvider(config)),
-                  )..addTypedTags(tag.tags),
-                  false => SearchTagSet()..addTexts(tag.tags),
-                },
-                options: tag.optionsOn(config.booruType.name),
-              )
+            ? () {
+                final activeLanguage = ref.read(queryLanguageProvider(config));
+                goToSearchPage(
+                  ref,
+                  tags: switch (tag.typed) {
+                    true => SearchTagSet(
+                      language: activeLanguage,
+                    )..addTypedTags(tag.tags),
+                    false => SearchTagSet(
+                      language: activeLanguage,
+                    )..addTexts(tag.tags),
+                  },
+                  options: tag.optionsOn(config.booruType.name),
+                );
+              }
             : null,
         subtitle: details.isEmpty
             ? null
@@ -631,8 +637,10 @@ class _FavoriteTagTile extends ConsumerWidget {
             KurumiPopupMenuItem(
               title: Text(context.t.favorite_tags.copy_exact_value),
               icon: const KurumiIcon(KurumiIcons.copy),
-              onTap: () =>
-                  AppClipboard.copyWithDefaultToast(context, tag.query),
+              onTap: () => AppClipboard.copyWithDefaultToast(
+                context,
+                tag.formatQuery(language),
+              ),
             ),
             KurumiPopupMenuItem(
               title: Text(context.t.generic.action.delete),

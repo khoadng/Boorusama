@@ -1,13 +1,15 @@
 // Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
+import '../../../../search/queries/providers.dart';
 import '../../../../search/saved/providers.dart';
 import '../../../../search/saved/types.dart';
 import '../types/favorite_search_filter.dart';
 import '../types/favorite_tags_sort_type.dart';
 
-class FavoriteTagsFilterScope extends StatelessWidget {
+class FavoriteTagsFilterScope extends ConsumerWidget {
   const FavoriteTagsFilterScope({
     required this.searches,
     required this.builder,
@@ -31,7 +33,11 @@ class FavoriteTagsFilterScope extends StatelessWidget {
   builder;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final languages = {
+      for (final name in {for (final s in searches) s.booruTypeName})
+        name: ref.watch(queryLanguageByNameProvider(name)),
+    };
     final labels = savedSearchCollectionsOf(searches);
     final selected = switch (initialValue) {
       final label? when labels.contains(label) => label,
@@ -45,6 +51,7 @@ class FavoriteTagsFilterScope extends StatelessWidget {
         collection: selected,
         query: filterQuery ?? '',
         sortType: sortType ?? FavoriteTagsSortType.recentlyAdded,
+        languageOf: (search) => languages[search.booruTypeName]!,
       ),
       labels,
       selected,

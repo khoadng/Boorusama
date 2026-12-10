@@ -1,4 +1,5 @@
 // Project imports:
+import '../../../../search/queries/types.dart';
 import '../../../../search/saved/types.dart';
 import 'favorite_tags_sort_type.dart';
 
@@ -12,13 +13,22 @@ List<SavedSearch> filterFavorites(
   required String collection,
   required String query,
   required FavoriteTagsSortType sortType,
+  QueryLanguage Function(SavedSearch search)? languageOf,
 }) {
   final normalizedQuery = query.toLowerCase();
 
+  String titleOf(SavedSearch search) => languageOf != null
+      ? search.displayTitle(languageOf(search))
+      : search.title;
+
+  String queryOf(SavedSearch search) => languageOf != null
+      ? search.formatQuery(languageOf(search))
+      : search.query;
+
   bool matchesQuery(SavedSearch search) =>
       normalizedQuery.isEmpty ||
-      search.title.toLowerCase().contains(normalizedQuery) ||
-      search.query.toLowerCase().contains(normalizedQuery) ||
+      titleOf(search).toLowerCase().contains(normalizedQuery) ||
+      queryOf(search).toLowerCase().contains(normalizedQuery) ||
       search.collections.any(
         (e) => e.toLowerCase().contains(normalizedQuery),
       );
@@ -34,8 +44,8 @@ List<SavedSearch> filterFavorites(
       FavoriteTagsSortType.recentlyUpdated => b.updatedAt.compareTo(
         a.updatedAt,
       ),
-      FavoriteTagsSortType.nameAZ => a.title.compareTo(b.title),
-      FavoriteTagsSortType.nameZA => b.title.compareTo(a.title),
+      FavoriteTagsSortType.nameAZ => titleOf(a).compareTo(titleOf(b)),
+      FavoriteTagsSortType.nameZA => titleOf(b).compareTo(titleOf(a)),
     },
   );
 }

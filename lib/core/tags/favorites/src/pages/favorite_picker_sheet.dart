@@ -9,6 +9,7 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 // Project imports:
 import '../../../../configs/config/providers.dart';
 import '../../../../search/options/types.dart';
+import '../../../../search/queries/providers.dart';
 import '../../../../search/saved/types.dart';
 import '../../../../search/search/widgets.dart';
 import '../../../../search/syntax/providers.dart';
@@ -36,6 +37,12 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
   late final initial = FavoritePickerState.initial(
     subject: widget.subject,
     searches: widget.searches,
+    language: switch (widget.subject) {
+      FavoritePickerAdd(:final draft) => ref.read(
+        queryLanguageByNameProvider(draft.booruTypeName),
+      ),
+      FavoritePickerEdit(:final language) => language,
+    },
   );
   late var picker = initial;
   late var lists = FavoriteListSummary.fromSearches(widget.searches);
@@ -79,23 +86,27 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
 
   void _save() {
     final name = favoriteNameFrom(nameController.text);
+    final query = queryController?.text.trim();
 
-    switch (queryController?.text.trim()) {
-      case '':
-        setState(
-          () => queryError = context.t.favorite_tags.editor.enter_value,
-        );
-      case final query:
-        Navigator.of(context).pop(
-          FavoritePickerSaved(
-            collections: picker.picked,
-            name: name,
-            query: query,
-            dropOptions: dropOptions,
-            everywhere: _edit != null ? everywhere : null,
-          ),
-        );
+    if (_edit case final edit?
+        when query == null ||
+            query.isEmpty ||
+            (query != edit.initialQuery && edit.readQuery(query).isEmpty)) {
+      setState(
+        () => queryError = context.t.favorite_tags.editor.enter_value,
+      );
+      return;
     }
+
+    Navigator.of(context).pop(
+      FavoritePickerSaved(
+        collections: picker.picked,
+        name: name,
+        query: query,
+        dropOptions: dropOptions,
+        everywhere: _edit != null ? everywhere : null,
+      ),
+    );
   }
 
   Future<void> _createList() async {
@@ -188,6 +199,7 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
                           controller: queryController!,
                           autofocus: edit.search == null,
                           errorText: queryError,
+                          multiline: edit.language.multilineEdit,
                           onChanged: () => setState(() => queryError = null),
                         ),
                       ),
@@ -283,12 +295,14 @@ class _QueryField extends StatelessWidget {
     required this.controller,
     required this.autofocus,
     required this.errorText,
+    required this.multiline,
     required this.onChanged,
   });
 
   final RichTextController controller;
   final bool autofocus;
   final String? errorText;
+  final bool multiline;
   final VoidCallback onChanged;
 
   @override
@@ -299,7 +313,10 @@ class _QueryField extends StatelessWidget {
       controller: controller,
       autofocus: autofocus,
       maxLength: 255,
-      textInputAction: TextInputAction.done,
+      textInputAction: multiline
+          ? TextInputAction.newline
+          : TextInputAction.done,
+      keyboardType: multiline ? TextInputType.multiline : null,
       showInputSelector: false,
       layout: QuickSearchTextFieldLayout.composer,
       onChanged: (_) => onChanged(),

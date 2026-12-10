@@ -7,6 +7,7 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../../foundation/clipboard.dart';
 import '../../../../../foundation/info/package_info.dart';
+import '../../../../search/queries/providers.dart';
 import '../../../../search/saved/types.dart';
 import '../types/favorite_transfer.dart';
 import '../widgets/unsaved_changes_scope.dart';
@@ -137,8 +138,12 @@ class FavoriteImportSheet extends ConsumerStatefulWidget {
 
 class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
   final textController = TextEditingController();
-  bool _isSaved(SavedSearchDraft draft) =>
-      widget.favorites.any((e) => e.isSameAs(draft));
+  bool _isSaved(SavedSearchDraft draft) {
+    final language = ref.read(
+      queryLanguageByNameProvider(draft.booruTypeName),
+    );
+    return widget.favorites.any((e) => e.isSameAs(draft, language: language));
+  }
 
   @override
   void dispose() {
@@ -278,14 +283,17 @@ class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
   }
 }
 
-class _ImportRow extends StatelessWidget {
+class _ImportRow extends ConsumerWidget {
   const _ImportRow({required this.draft, required this.alreadySaved});
 
   final SavedSearchDraft draft;
   final bool alreadySaved;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(
+      queryLanguageByNameProvider(draft.booruTypeName),
+    );
     final theme = Kurumi.themeOf(context);
     final muted = theme.colorScheme.outline;
 
@@ -293,7 +301,7 @@ class _ImportRow extends StatelessWidget {
       visualDensity: VisualDensity.compact,
       leading: KurumiIcon(KurumiIcons.tag, size: 18, color: muted),
       minLeadingWidth: 24,
-      title: Text(draft.name ?? draft.query),
+      title: Text(draft.displayTitle(language)),
       subtitle: Text(
         switch (draft.collections) {
           [] => context.t.favorite_tags.unlabelled,
