@@ -8,7 +8,7 @@ import 'package:kurumi/material.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../tags/autocompletes/types.dart';
-import '../../../queries/query_utils.dart';
+import '../../../queries/providers.dart';
 import '../../../suggestions/suggestions_notifier.dart';
 import '../../../suggestions/tag_suggestion_items.dart';
 import '../widgets/booru_search_bar.dart';
@@ -71,10 +71,6 @@ class _SimpleTagSearchViewState extends ConsumerState<SimpleTagSearchView> {
     super.dispose();
   }
 
-  String _getQuery(String text, isRaw) {
-    return isRaw ? text.lastQuery ?? text : text;
-  }
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Kurumi.themeOf(context).colorScheme;
@@ -88,18 +84,21 @@ class _SimpleTagSearchViewState extends ConsumerState<SimpleTagSearchView> {
         ? selectedInputType
         : InputType.single;
     final isRaw = inputType == InputType.raw;
+    final language = ref.watch(queryLanguageProvider(config));
 
     return ValueListenableBuilder(
       valueListenable: textEditingController,
       builder: (context, query, child) {
-        final q = _getQuery(query.text, isRaw);
-        final suggestionTags = ref.watch(suggestionProvider((config, q)));
+        final target = language.completion(query.text, multiToken: isRaw);
+        final suggestionTags = ref.watch(
+          suggestionProvider((config, '${target.prefix}${target.term}')),
+        );
         final tags = widget.ensureValidTag
             ? suggestionTags.where((e) => e.category != null).toIList()
             : suggestionTags;
 
         return Scaffold(
-          floatingActionButton: widget.floatingActionButton?.call(q),
+          floatingActionButton: widget.floatingActionButton?.call(target.term),
           body: Column(
             children: [
               Padding(
@@ -138,9 +137,15 @@ class _SimpleTagSearchViewState extends ConsumerState<SimpleTagSearchView> {
                         onSubmitted: (text) =>
                             widget.onSubmitted?.call(context, text, isRaw),
                         onChanged: (value) {
-                          final query = _getQuery(value, isRaw);
-
-                          suggestionNotifier.getSuggestions(query);
+                          final target = language.completion(
+                            value,
+                            multiToken: isRaw,
+                          );
+                          if (target.term.isNotEmpty) {
+                            suggestionNotifier.getSuggestions(
+                              '${target.prefix}${target.term}',
+                            );
+                          }
                         },
                       ),
                     ),
@@ -159,9 +164,13 @@ class _SimpleTagSearchViewState extends ConsumerState<SimpleTagSearchView> {
                       padding: EdgeInsets.zero,
                       onItemTap: (tag) {
                         if (isRaw) {
-                          textEditingController.text = textEditingController
-                              .text
-                              .replaceLastQuery(tag.value);
+                          final next =
+                              '${target.before}${target.prefix}${tag.value}${target.suffix}';
+                          textEditingController
+                            ..text = next
+                            ..selection = TextSelection.collapsed(
+                              offset: next.length,
+                            );
                           focus.requestFocus();
                           suggestionNotifier.clear();
                         } else {
@@ -171,9 +180,7 @@ class _SimpleTagSearchViewState extends ConsumerState<SimpleTagSearchView> {
                           widget.onSelected(tag.value, isRaw);
                         }
                       },
-                      currentQuery: isRaw
-                          ? query.text.lastQuery ?? query.text
-                          : query.text,
+                      currentQuery: isRaw ? target.term : query.text,
                     ),
                   ),
                 )

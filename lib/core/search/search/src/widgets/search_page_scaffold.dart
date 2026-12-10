@@ -23,7 +23,6 @@ import '../../../../widgets/widgets.dart';
 import '../../../histories/providers.dart';
 import '../../../options/types.dart';
 import '../../../options/widgets.dart';
-import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../suggestions/providers.dart';
 import '../../../suggestions/widgets.dart';
@@ -102,9 +101,6 @@ class _SearchPageScaffoldState<T extends Post>
     super.initState();
 
     _searchModeController = SelectionModeController();
-    final extractor = ref.read(
-      metatagExtractorProvider(ref.readConfigAuth),
-    );
 
     _tagsController = SelectedTagController(
       language: ref.read(queryLanguageProvider(ref.readConfigAuth)),
@@ -119,7 +115,6 @@ class _SearchPageScaffoldState<T extends Post>
               options: _changedOptions(),
             );
       },
-      metatagExtractor: extractor,
       textMatchers: widget.textMatchers,
       tagsController: _tagsController,
       optionsController: widget.optionsController,
@@ -499,13 +494,11 @@ class DefaultSearchSuggestions extends ConsumerWidget {
                           final catalog = ref.watch(
                             metatagCatalogProvider(config),
                           );
-                          final operator = getFilterOperator(query.text);
-                          final token = stripFilterOperator(
-                            query.text,
-                            operator,
-                          );
+                          final target = ref
+                              .watch(queryLanguageProvider(config))
+                              .completion(query.text);
 
-                          if (catalog?.readValue(token) case final input?
+                          if (catalog?.readValue(target.term) case final input?
                               when input.isPickable) {
                             return SingleChildScrollView(
                               reverse: reverse,
@@ -518,7 +511,7 @@ class DefaultSearchSuggestions extends ConsumerWidget {
                                 dateMetatag: catalog?.dateMetatag,
                                 onChanged: (token) => controller.textController
                                     .setTextAndCollapseSelection(
-                                      '$operator$token',
+                                      '${target.before}${target.prefix}$token',
                                     ),
                                 onCommitted: controller.tapTag,
                               ),

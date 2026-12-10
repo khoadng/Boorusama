@@ -18,7 +18,6 @@ import '../../../../configs/config/providers.dart';
 import '../../../../tags/autocompletes/types.dart';
 import '../../../options/types.dart';
 import '../../../options/widgets.dart';
-import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../suggestions/providers.dart';
 import '../../../suggestions/widgets.dart';
@@ -151,8 +150,12 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
   }
 
   void _addSuggestion(AutocompleteData tag) {
-    final operator = getFilterOperator(textEditingController.text);
-    selectedTagController.addText('$operator${tag.value}');
+    final language = selectedTagController.tagSet.language;
+    final target = language.completion(textEditingController.text);
+    if (target.before.isNotEmpty) {
+      selectedTagController.addTexts(language.parseInput(target.before));
+    }
+    selectedTagController.addText('${target.prefix}${tag.value}');
     textEditingController.clear();
   }
 

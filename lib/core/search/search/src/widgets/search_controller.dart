@@ -7,7 +7,6 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 import '../../../../tags/metatag/types.dart';
 import '../../../histories/types.dart';
 import '../../../options/types.dart';
-import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
 
@@ -15,7 +14,6 @@ class SearchPageController extends ChangeNotifier {
   SearchPageController({
     required this.tagsController,
     required this.textMatchers,
-    required this.metatagExtractor,
     this.optionsController,
     this.onSearch,
   });
@@ -32,7 +30,6 @@ class SearchPageController extends ChangeNotifier {
   final SelectedTagController tagsController;
   final SearchOptionsController? optionsController;
   final List<TextMatcher>? textMatchers;
-  final MetatagExtractor? metatagExtractor;
 
   final void Function()? onSearch;
 
@@ -41,8 +38,12 @@ class SearchPageController extends ChangeNotifier {
   SearchState? _previousState;
 
   void tapTag(String tag) {
-    final operatorPrefix = filterOperator.toString();
-    tagsController.addText('$operatorPrefix$tag');
+    final language = tagsController.tagSet.language;
+    final target = language.completion(textController.text);
+    if (target.before.isNotEmpty) {
+      tagsController.addTexts(language.parseInput(target.before));
+    }
+    tagsController.addText('${target.prefix}$tag');
 
     textController.clear();
   }
@@ -122,8 +123,6 @@ class SearchPageController extends ChangeNotifier {
   void updateQuery(String query) {
     textController.text = query;
   }
-
-  FilterOperator get filterOperator => getFilterOperator(textController.text);
 
   @override
   void dispose() {

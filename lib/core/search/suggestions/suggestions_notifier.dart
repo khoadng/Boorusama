@@ -11,7 +11,7 @@ import '../../tags/autocompletes/providers.dart';
 import '../../tags/autocompletes/types.dart';
 import '../../tags/configs/providers.dart';
 import '../../tags/local/providers.dart';
-import '../queries/types.dart';
+import '../queries/providers.dart';
 
 class SuggestionsNotifier
     extends FamilyNotifier<SuggestionsState, BooruConfigAuth>
@@ -38,10 +38,13 @@ class SuggestionsNotifier
   void getSuggestions(String query) {
     if (query.isEmpty) return;
 
-    final op = getFilterOperator(query);
-    final sanitized = sanitizeQuery(query);
+    final (:prefix, term: sanitized, before: _, suffix: _) = ref
+        .read(queryLanguageProvider(arg))
+        .completion(query);
 
-    if (sanitized.length == 1 && op != FilterOperator.none) return;
+    if (sanitized.isEmpty || (sanitized.length == 1 && prefix.isNotEmpty)) {
+      return;
+    }
 
     final fallback = ref.read(fallbackSuggestionsProvider.notifier);
     final autocompleteRepo = ref.read(autocompleteRepoProvider(arg));
@@ -155,7 +158,11 @@ final suggestionProvider = Provider.autoDispose
       (ref, params) {
         final (config, tag) = params;
         final state = ref.watch(suggestionsNotifierProvider(config));
-        return state.getSuggestionsFor(sanitizeQuery(tag)) ??
+        final term = ref
+            .watch(queryLanguageProvider(config))
+            .completion(tag)
+            .term;
+        return state.getSuggestionsFor(term) ??
             ref.watch(fallbackSuggestionsProvider);
       },
       dependencies: [

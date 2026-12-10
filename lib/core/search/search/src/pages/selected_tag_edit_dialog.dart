@@ -7,7 +7,7 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../../../configs/config/providers.dart';
-import '../../../queries/query_utils.dart';
+import '../../../queries/providers.dart';
 import '../../../suggestions/suggestions_notifier.dart';
 import '../../../suggestions/tag_suggestion_items.dart';
 import '../../../syntax/providers.dart';
@@ -79,9 +79,10 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
                 onSubmitted: (_) => _submit(context),
                 onChanged: (value) {
                   suggestionsListbox.clear();
-                  final query = value.lastQuery;
-
-                  if (query == null || query.isEmpty) return;
+                  final target = ref
+                      .read(queryLanguageProvider(config))
+                      .completion(value, multiToken: true);
+                  if (target.term.isEmpty) return;
 
                   showSuggestions.value = true;
 
@@ -89,7 +90,7 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
                       .read(
                         suggestionsNotifierProvider(config).notifier,
                       )
-                      .getSuggestions(query);
+                      .getSuggestions('${target.prefix}${target.term}');
                 },
                 decoration: InputDecoration(
                   suffixIcon: TextButton(
@@ -104,11 +105,14 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
         ValueListenableBuilder(
           valueListenable: controller,
           builder: (_, query, _) {
-            final currentQuery = query.text.lastQuery;
+            final target = ref
+                .watch(queryLanguageProvider(config))
+                .completion(query.text, multiToken: true);
+            if (target.term.isEmpty) return const SizedBox.shrink();
 
-            if (currentQuery == null) return const SizedBox.shrink();
-
-            final tags = ref.watch(suggestionProvider((config, currentQuery)));
+            final tags = ref.watch(
+              suggestionProvider((config, '${target.prefix}${target.term}')),
+            );
 
             if (tags.isEmpty) return const SizedBox.shrink();
 
@@ -123,13 +127,18 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
                     tags: tags,
                     listbox: suggestionsListbox,
                     onItemTap: (tag) {
-                      // replace the last word with the selected tag
-                      controller.text = query.text.replaceLastQuery(tag.value);
+                      final next =
+                          '${target.before}${target.prefix}${tag.value}${target.suffix}';
+                      controller
+                        ..text = next
+                        ..selection = TextSelection.collapsed(
+                          offset: next.length,
+                        );
                       showSuggestions.value = false;
 
                       focusNode.requestFocus();
                     },
-                    currentQuery: currentQuery,
+                    currentQuery: target.term,
                     borderRadius: const BorderRadius.only(
                       bottomLeft: Radius.circular(8),
                       bottomRight: Radius.circular(8),

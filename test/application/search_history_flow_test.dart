@@ -28,6 +28,7 @@ import 'package:boorusama/core/search/search/src/widgets/favorite_tags_section.d
 import 'package:boorusama/core/search/search/src/widgets/search_app_bar.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_button.dart';
 import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart';
+import 'package:boorusama/core/search/suggestions/tag_suggestion_items.dart';
 
 import '../support/fakes/memory_repositories.dart';
 import 'support/app_flow_finders.dart';
@@ -330,6 +331,76 @@ void main() {
     },
   );
 
+  final autocompleteCases =
+      <(String, QueryLanguage?, bool, String, String, List<String>)>[
+        (
+          'a site with spaces in its tags',
+          null,
+          true,
+          'samus a',
+          'samus aran',
+          ['samus aran'],
+        ),
+        (
+          'a comma separated site',
+          const PhilomenaQueryLanguage(),
+          false,
+          'night sky, hu',
+          'hu tao',
+          ['night sky', 'hu tao'],
+        ),
+        (
+          'a site with a negation prefix',
+          const PhilomenaQueryLanguage(),
+          false,
+          '!sa',
+          'safe',
+          ['!safe'],
+        ),
+      ];
+  for (final (name, language, spaces, typed, suggested, expected)
+      in autocompleteCases) {
+    testWidgets('typing "$typed" on $name suggests "$suggested" and picking it '
+        'adds $expected', (tester) async {
+      final app = await _SearchHistoryApp.mount(
+        tester,
+        language: language,
+        tagsContainSpaces: spaces,
+        suggestions: const ['samus aran', 'hu tao', 'safe'],
+      );
+
+      await app.openSearch();
+      await app.typeSearch(typed);
+      await app.pickSuggestion(suggested);
+
+      expect(app.selectedTags(), expected);
+    });
+  }
+
+  testWidgets(
+    'editing a tag on a site with spaces in its tags completes the typed '
+    'words from a suggestion',
+    (tester) async {
+      final app = await _SearchHistoryApp.mount(
+        tester,
+        tagsContainSpaces: true,
+        suggestions: const ['samus aran'],
+      );
+      await app.openSearch();
+      await app.addTag('samus');
+
+      await tester.tap(find.byType(SelectedTagChip));
+      await app.harness.settle();
+      await tester.enterText(find.byType(EditableText).last, 'samus a');
+      await tester.pump(const Duration(milliseconds: 400));
+      await app.pickSuggestion('samus aran');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await app.harness.settle();
+
+      expect(app.selectedTags(), ['samus aran']);
+    },
+  );
+
   testWidgets(
     'a search mixing a tag and a raw query comes back from history as the '
     'same two chips',
@@ -594,6 +665,7 @@ final class _SearchHistoryApp {
     bool tagsContainSpaces = false,
     List<SearchOptionDefinition>? options,
     QueryLanguage? language,
+    List<String> suggestions = const [],
   }) async {
     final harness = await HeadlessAppHarness.mount(
       tester,
@@ -601,7 +673,7 @@ final class _SearchHistoryApp {
         tagsContainSpaces: tagsContainSpaces,
         searchOptions: options,
         queryLanguage: language,
-      ),
+      )..autocompleteTags.addAll(suggestions),
       createRuntime: (backend) => backend.createRuntime(
         searchHistoryRepository: SearchHistoryRepositorySqlite(
           db: db ?? _openHistoryDb(),
@@ -644,6 +716,27 @@ final class _SearchHistoryApp {
   }
 
   Future<void> addTag(String tag) => harness.driver.addSearchTag(tag);
+
+  Future<void> typeSearch(String text) async {
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(SearchAppBar),
+        matching: find.byType(EditableText),
+      ),
+      text,
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  Finder suggestion(String tag) => find.descendant(
+    of: find.byType(TagSuggestionItems),
+    matching: find.text(tag),
+  );
+
+  Future<void> pickSuggestion(String tag) async {
+    await harness.pumpUntilFound(suggestion(tag));
+    await harness.driver.tapAndSettle(suggestion(tag));
+  }
 
   Future<void> addRawQuery(String query) async {
     await tapText(appStrings(tester).search.raw_query);
