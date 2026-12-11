@@ -1,4 +1,5 @@
 // Dart imports:
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -20,11 +21,13 @@ import 'package:boorusama/core/backups/servers/server.dart';
 import 'package:boorusama/core/backups/transfer/export/export_data_page.dart';
 import 'package:boorusama/core/backups/types.dart';
 import 'package:boorusama/core/backups/types/backup_data_source.dart';
+import 'package:boorusama/core/backups/utils/data_converter.dart';
 import 'package:boorusama/core/backups/sources/providers.dart';
 import 'package:boorusama/core/backups/widgets/backup_restore_tile.dart';
 import 'package:boorusama/core/backups/widgets/data_transfer_card.dart';
 import 'package:boorusama/core/backups/widgets/manual_backup_page.dart';
 import 'package:boorusama/core/backups/zip/backup_notifier.dart';
+import 'package:boorusama/core/search/saved/providers.dart';
 import 'package:boorusama/core/search/saved/types.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/settings/src/pages/backup_and_restore_page.dart';
@@ -341,6 +344,102 @@ void main() {
     },
   );
   testWidgets(
+    'restoring favorites while they are still loading keeps and shows the '
+    'restored favorites immediately',
+    (tester) async {
+      final directory = Directory.systemTemp.createTempSync(
+        'boorusama_backup_flow_',
+      );
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final now = DateTime.utc(2024);
+      final file = File('${directory.path}/favorites.json')
+        ..writeAsStringSync(
+          encodeData(
+            version: kFavoriteSearchesExportVersion,
+            exportDate: now,
+            exportVersion: null,
+            payload: encodeFavoritePayload([
+              SavedSearch(
+                id: '1',
+                tags: const ['cat'],
+                createdAt: now,
+                updatedAt: now,
+              ),
+              SavedSearch(
+                id: '2',
+                tags: const ['dog'],
+                createdAt: now,
+                updatedAt: now,
+              ),
+            ]),
+          ),
+        );
+      final inner = MemorySavedSearchRepository();
+      await inner.seed(const []);
+      final firstReadGate = Completer<void>();
+      final repo = _DelayedFirstReadSavedSearchRepository(inner, firstReadGate);
+
+      await tester.pumpWidget(
+        BoorusamaAppScope(
+          runtime: createTestBoorusamaRuntime(
+            appFilePicker: TestAppFilePicker(filePath: file.path),
+            savedSearchRepository: repo,
+            fileSystem: _BackupFlowFileSystem(directory.path),
+          ),
+          child: OKToast(
+            duration: Duration.zero,
+            child: MaterialApp(
+              home: Scaffold(
+                body: Consumer(
+                  builder: (context, ref, _) => Column(
+                    children: [
+                      ref
+                          .watch(favoriteTagsBackupSourceProvider)
+                          .buildTile(context),
+                      for (final s
+                          in ref.watch(savedSearchesProvider).valueOrNull ??
+                              const <SavedSearch>[])
+                        Text('saved:${s.query}'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      try {
+        await tester.tap(find.byIcon(Icons.more_vert));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Import'));
+        await tester.pump();
+        firstReadGate.complete();
+
+        for (
+          var i = 0;
+          i < 200 && find.text('saved:dog').evaluate().isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+        }
+
+        expect(find.text('saved:cat'), findsOneWidget);
+        expect(find.text('saved:dog'), findsOneWidget);
+      } finally {
+        dismissAllToast();
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+    },
+  );
+
+  testWidgets(
     'sending data broadcasts this device and stops when leaving the page',
     (tester) async {
       final server = _FakeTransferServer();
@@ -374,6 +473,39 @@ void main() {
       expect(server.isRunning, isFalse);
     },
   );
+}
+
+final class _DelayedFirstReadSavedSearchRepository
+    implements SavedSearchRepository {
+  _DelayedFirstReadSavedSearchRepository(this._inner, this._firstReadGate);
+
+  final MemorySavedSearchRepository _inner;
+  final Completer<void> _firstReadGate;
+  var _firstRead = true;
+
+  @override
+  Future<List<SavedSearch>> getAll() async {
+    if (!_firstRead) return _inner.getAll();
+    _firstRead = false;
+    final snapshot = await _inner.getAll();
+    await _firstReadGate.future;
+    return snapshot;
+  }
+
+  @override
+  Future<SavedSearch?> add(SavedSearchDraft draft) => _inner.add(draft);
+
+  @override
+  Future<void> update(SavedSearch search) => _inner.update(search);
+
+  @override
+  Future<void> remove(String id) => _inner.remove(id);
+
+  @override
+  Future<bool> isSeeded() => _inner.isSeeded();
+
+  @override
+  Future<void> seed(List<SavedSearchDraft> drafts) => _inner.seed(drafts);
 }
 
 final class _BackupFlowFileSystem extends IoFileSystem {

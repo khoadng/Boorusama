@@ -915,6 +915,139 @@ void main() {
   );
 
   testWidgets(
+    'editing a favorite to match an existing favorite on the same site merges '
+    'them and keeps all collections instead of creating a duplicate',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        saved: [
+          const SavedSearchDraft(
+            tags: ['cat'],
+            siteUrl: _site,
+            booruTypeName: 'danbooru',
+            collections: ['animals'],
+          ),
+          const SavedSearchDraft(
+            tags: ['dog'],
+            siteUrl: _site,
+            booruTypeName: 'danbooru',
+            collections: ['pets'],
+          ),
+        ],
+      );
+      await flow.openFavoritesPage();
+      await flow.openEditorFor('dog');
+      await tester.enterText(_queryField, 'cat');
+      await tester.pump();
+      await flow.saveInPicker();
+      await flow.harness.pumpUntil(() => flow.searches.length == 1);
+      await flow.waitForToast();
+
+      expect(flow.searches.single.tags, ['cat']);
+      expect(
+        flow.searches.single.collections,
+        unorderedEquals(['animals', 'pets']),
+      );
+    },
+  );
+
+  testWidgets(
+    'tapping undo twice quickly after deleting a favorite brings back only '
+    'one copy',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        saved: [
+          const SavedSearchDraft(tags: ['cat'], siteUrl: _site),
+        ],
+      );
+      await flow.openFavoritesPage();
+      await flow.driver.tapAndSettle(flow.rowMenu('cat'));
+      await flow.driver.tapText(appStrings(tester).generic.action.delete);
+      final undo = find.text(appStrings(tester).favorite_tags.undo);
+      await flow.harness.pumpUntilFound(undo);
+
+      await tester.tap(undo);
+      await tester.tap(undo);
+      await flow.harness.pumpUntil(() => flow.searches.isNotEmpty);
+      await flow.harness.settle();
+      await flow.waitForToast();
+
+      expect(flow.searches.length, 1);
+      expect(flow.searches.single.tags, ['cat']);
+    },
+  );
+
+  testWidgets(
+    'importing an older export over a favorite saved for one site merges its '
+    'collections instead of adding a duplicate entry for every site',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        saved: [
+          const SavedSearchDraft(
+            tags: ['cat'],
+            siteUrl: _site,
+            booruTypeName: 'danbooru',
+            collections: ['pets'],
+          ),
+        ],
+      );
+      await flow.importText(
+        jsonEncode({
+          'version': 1,
+          'data': [
+            {
+              'name': 'cat',
+              'labels': ['animals'],
+              'queryType': 'null',
+            },
+          ],
+        }),
+      );
+      expect(
+        find.text(appStrings(tester).favorite_tags.transfer.already_saved),
+        findsOneWidget,
+      );
+      await flow.confirmSheet(
+        find.byType(FavoriteImportSheet),
+        appStrings(tester).settings.backup_and_restore.import,
+      );
+      await flow.waitForToast();
+
+      expect(flow.searches.length, 1);
+      expect(flow.searches.single.siteUrl, _site);
+      expect(
+        flow.searches.single.collections,
+        unorderedEquals(['pets', 'animals']),
+      );
+    },
+  );
+
+  testWidgets(
+    'saving a favorite query longer than 255 characters keeps the full query',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(tester);
+      await flow.openFavoritesPage();
+      await flow.driver.tapAndSettle(
+        find.descendant(
+          of: find.byType(FavoriteTagsPage),
+          matching: find.byIcon(Symbols.add),
+        ),
+      );
+      final longTags = [for (var i = 0; i < 30; i++) 'long_tag_name_$i'];
+      expect(longTags.join(' ').length, greaterThan(255));
+      await tester.enterText(_queryField, longTags.join(' '));
+      await tester.pump();
+      await flow.saveInPicker();
+      await flow.harness.pumpUntil(() => flow.searches.isNotEmpty);
+      await flow.waitForToast();
+
+      expect(flow.searches.single.tags, longTags);
+    },
+  );
+
+  testWidgets(
     'renaming a collection moves its favorites to the new name, and removing '
     'it keeps the favorites',
     (tester) async {

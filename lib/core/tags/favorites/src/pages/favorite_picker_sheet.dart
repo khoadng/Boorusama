@@ -312,7 +312,6 @@ class _QueryField extends StatelessWidget {
     return QuickSearchTextField(
       controller: controller,
       autofocus: autofocus,
-      maxLength: 255,
       textInputAction: multiline
           ? TextInputAction.newline
           : TextInputAction.done,
@@ -323,7 +322,6 @@ class _QueryField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         errorText: errorText,
-        counterText: '',
       ),
     );
   }

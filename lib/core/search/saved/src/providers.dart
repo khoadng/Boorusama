@@ -50,8 +50,10 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
   Future<List<SavedSearch>> build() async =>
       (await ref.watch(savedSearchRepoProvider.future)).getAll();
 
-  Future<SavedSearchRepository> get _repo =>
-      ref.read(savedSearchRepoProvider.future);
+  Future<SavedSearchRepository> get _repo async {
+    await future;
+    return ref.read(savedSearchRepoProvider.future);
+  }
 
   QueryLanguage _languageFor(String booruTypeName) =>
       ref.read(queryLanguageByNameProvider(booruTypeName));
@@ -66,7 +68,50 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
 
   Future<void> save(SavedSearch search) async {
     final repo = await _repo;
-    await repo.update(search);
+    final existing = await repo.getAll();
+    final duplicates = [
+      for (final e in existing)
+        if (e.id != search.id &&
+            e.hasSearch(
+              search.tags,
+              search.options,
+              language: _languageFor(
+                search.booruTypeName.isNotEmpty
+                    ? search.booruTypeName
+                    : e.booruTypeName,
+              ),
+            ) &&
+            (e.siteUrl == search.siteUrl ||
+                e.isEverywhere ||
+                search.isEverywhere))
+          e,
+    ];
+
+    if (duplicates.isEmpty) {
+      await repo.update(search);
+    } else {
+      final target = duplicates.first;
+      final merged = target.copyWith(
+        name: () =>
+            search.name ?? duplicates.map((e) => e.name).nonNulls.firstOrNull,
+        siteUrl: search.isEverywhere || duplicates.any((e) => e.isEverywhere)
+            ? ''
+            : target.siteUrl,
+        booruTypeName: target.booruTypeName.isNotEmpty
+            ? target.booruTypeName
+            : search.booruTypeName,
+        collections: _cleanCollections([
+          for (final e in duplicates) ...e.collections,
+          ...search.collections,
+        ]),
+      );
+      await repo.update(merged);
+      await repo.remove(search.id);
+      for (final extra in duplicates.skip(1)) {
+        await repo.remove(extra.id);
+      }
+    }
+
     state = AsyncData(await repo.getAll());
   }
 
@@ -116,8 +161,17 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
     };
   }
 
-  Future<void> restore(SavedSearch search) =>
-      add(SavedSearchDraft.fromSearch(search));
+  Future<void> restore(SavedSearch search) async {
+    final repo = await _repo;
+    final draft = SavedSearchDraft.fromSearch(search);
+    final existing = await repo.getAll();
+    final language = _languageFor(draft.booruTypeName);
+
+    if (existing.any((e) => e.isSameAs(draft, language: language))) return;
+
+    await repo.add(draft);
+    state = AsyncData(await repo.getAll());
+  }
 
   Future<void> renameCollection(String from, String to) async {
     final name = to.trim();
@@ -150,12 +204,20 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
     var changed = 0;
 
     for (final draft in drafts) {
-      final language = _languageFor(draft.booruTypeName);
-      final index = existing.indexWhere(
-        (e) => e.isSameAs(draft, language: language),
-      );
+      final matches = [
+        for (var i = 0; i < existing.length; i++)
+          if (existing[i].matchesOnSite(
+            draft,
+            language: _languageFor(
+              draft.booruTypeName.isNotEmpty
+                  ? draft.booruTypeName
+                  : existing[i].booruTypeName,
+            ),
+          ))
+            i,
+      ];
 
-      if (index == -1) {
+      if (matches.isEmpty) {
         if (await repo.add(draft) case final added?) {
           existing.add(added);
           changed++;
@@ -163,14 +225,18 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
         continue;
       }
 
-      final saved = existing[index];
-      final collections = {...saved.collections, ...draft.collections};
-      if (collections.length > saved.collections.toSet().length) {
-        final updated = saved.copyWith(collections: collections.toList());
-        await repo.update(updated);
-        existing[index] = updated;
-        changed++;
+      var updatedAny = false;
+      for (final index in matches) {
+        final saved = existing[index];
+        final collections = {...saved.collections, ...draft.collections};
+        if (collections.length > saved.collections.toSet().length) {
+          final updated = saved.copyWith(collections: collections.toList());
+          await repo.update(updated);
+          existing[index] = updated;
+          updatedAny = true;
+        }
       }
+      if (updatedAny) changed++;
     }
 
     state = AsyncData(await repo.getAll());

@@ -138,12 +138,18 @@ class FavoriteImportSheet extends ConsumerStatefulWidget {
 
 class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
   final textController = TextEditingController();
-  bool _isSaved(SavedSearchDraft draft) {
-    final language = ref.read(
-      queryLanguageByNameProvider(draft.booruTypeName),
-    );
-    return widget.favorites.any((e) => e.isSameAs(draft, language: language));
-  }
+  bool _isSaved(SavedSearchDraft draft) => widget.favorites.any(
+    (e) => e.matchesOnSite(
+      draft,
+      language: ref.read(
+        queryLanguageByNameProvider(
+          draft.booruTypeName.isNotEmpty
+              ? draft.booruTypeName
+              : e.booruTypeName,
+        ),
+      ),
+    ),
+  );
 
   @override
   void dispose() {

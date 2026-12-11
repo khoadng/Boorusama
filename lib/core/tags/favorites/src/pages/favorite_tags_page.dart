@@ -658,12 +658,17 @@ class _FavoriteTagTile extends ConsumerWidget {
     await notifier.remove(tag);
     if (!context.mounted) return;
 
+    var restored = false;
     Kurumi.showSimpleSnackBar(
       context: context,
       content: Text(context.t.favorite_tags.deleted),
       action: SnackBarAction(
         label: context.t.favorite_tags.undo,
-        onPressed: () => notifier.restore(tag),
+        onPressed: () {
+          if (restored) return;
+          restored = true;
+          notifier.restore(tag);
+        },
       ),
     );
   }

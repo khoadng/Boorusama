@@ -64,6 +64,8 @@ class SavedSearchDraft extends Equatable {
 
   String get query => tags.join(' ');
 
+  bool get isEverywhere => siteUrl.isEmpty;
+
   String formatQuery(QueryLanguage language) => language.formatQuery(tags);
 
   String displayTitle(QueryLanguage language) => name ?? formatQuery(language);
@@ -191,6 +193,13 @@ class SavedSearch extends Equatable {
   }) =>
       hasSearch(draft.tags, draft.options, language: language) &&
       siteUrl == draft.siteUrl;
+
+  bool matchesOnSite(
+    SavedSearchDraft draft, {
+    QueryLanguage language = const DefaultQueryLanguage(),
+  }) =>
+      hasSearch(draft.tags, draft.options, language: language) &&
+      (siteUrl == draft.siteUrl || isEverywhere || draft.isEverywhere);
 
   Map<String, Object> toMap() => {
     'id': id,
