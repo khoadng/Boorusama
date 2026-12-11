@@ -19,7 +19,6 @@ import '../../../../posts/listing/widgets.dart';
 import '../../../../posts/post/types.dart';
 import '../../../../settings/providers.dart';
 import '../../../../widgets/widgets.dart';
-import '../../../histories/providers.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
 import '../routes/params.dart';
@@ -127,14 +126,10 @@ class _SearchPageScaffoldState<T extends Post>
       _controller.skipToResultWithTag(widget.initialQuery ?? '');
     } else if (widget.initialQuery case final String query) {
       _controller.skipToResultWithTag(query);
-      ref
-          .read(searchHistoryProvider.notifier)
-          .addHistoryFromController(_tagsController);
+      _recordInitialHistory();
     } else if (widget.params.tags case final SearchTagSet tags) {
       _controller.skipToResultWithTags(tags);
-      ref
-          .read(searchHistoryProvider.notifier)
-          .addHistoryFromController(_tagsController);
+      _recordInitialHistory();
     }
 
     _controller.textController
@@ -152,6 +147,13 @@ class _SearchPageScaffoldState<T extends Post>
     _selectionModeController.addListener(
       _onMultiSelectChanged,
     );
+  }
+
+  void _recordInitialHistory() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _controller.onSearch?.call();
+    });
   }
 
   void _onMultiSelectChanged() {

@@ -65,7 +65,11 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
     // ignore empty history
     if (history.trim().isEmpty) return;
 
-    final currentState = state.value;
+    final currentState = switch (state) {
+      AsyncData(:final value) => value,
+      AsyncLoading() => await future,
+      _ => null,
+    };
 
     if (currentState == null) return;
 
@@ -81,13 +85,14 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
       options: options,
     );
 
+    final latest = state.valueOrNull ?? currentState;
     state = AsyncData(
-      currentState.copyWith(
+      latest.copyWith(
         histories: histories.mergedFor(config.booruType.name),
       ),
     );
 
-    filterHistories(currentState.currentQuery);
+    filterHistories(latest.currentQuery);
   }
 
   Future<void> removeHistory(SearchHistory history) async {

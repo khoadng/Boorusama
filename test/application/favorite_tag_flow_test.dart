@@ -17,6 +17,7 @@ import 'package:boorusama/boorus/hydrus/tags/query_language.dart';
 import 'package:boorusama/boorus/zerochan/tags/query_language.dart';
 import 'package:boorusama/core/boorus/booru/types.dart';
 import 'package:boorusama/core/search/options/types.dart';
+import 'package:boorusama/core/search/histories/widgets.dart';
 import 'package:boorusama/core/search/queries/types.dart';
 import 'package:boorusama/core/search/saved/types.dart';
 import 'package:boorusama/core/search/search/src/widgets/favorite_tags_section.dart';
@@ -661,6 +662,59 @@ void main() {
   );
 
   testWidgets(
+    'opening a favorite with a changed option from the favorites page searches '
+    'with that option and records it in the search history',
+    (tester) async {
+      final history = MemorySearchHistoryRepository();
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        options: [_order],
+        searchHistoryRepository: history,
+        saved: [
+          const SavedSearchDraft(
+            tags: ['cat'],
+            options: SearchOptionValues({'order': 'oldest'}),
+            siteUrl: _site,
+            booruTypeName: 'danbooru',
+          ),
+        ],
+      );
+      await flow.openFavoritesPage();
+      await flow.driver.tapAndSettle(flow.onPage('cat'));
+      await flow.harness.pumpUntil(
+        () =>
+            flow.harness.booruBackend
+                .postRequestsFor(query: 'cat')
+                .isNotEmpty &&
+            history.historiesForTest.isNotEmpty,
+      );
+
+      expect(
+        flow.harness.booruBackend
+            .postRequestsFor(query: 'cat')
+            .last
+            .searchOptions
+            ?.get('order'),
+        'oldest',
+      );
+      expect(history.historiesForTest.single.options.get('order'), 'oldest');
+
+      for (var i = 0; i < 2; i++) {
+        await tester.binding.handlePopRoute();
+        await flow.harness.settle();
+      }
+      await flow.driver.openSearch();
+      expect(
+        find.descendant(
+          of: find.byType(SearchHistorySection),
+          matching: find.text('Order: Oldest'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
     'naming a favorite shows the name on its pill and both the name and the '
     'query on the favorites page',
     (tester) async {
@@ -1180,6 +1234,7 @@ final class _FavoriteFlow {
     bool onSecondSite = false,
     MemoryFavoriteTagRepository? oldFavorites,
     MemorySavedSearchRepository? repository,
+    MemorySearchHistoryRepository? searchHistoryRepository,
     QueryLanguage? language,
     Map<BooruType, QueryLanguage> extraLanguages = const {},
   }) async {
@@ -1210,6 +1265,7 @@ final class _FavoriteFlow {
         configs: onSecondSite ? [backend.configB] : null,
         favoriteTagRepository: favoriteTags,
         savedSearchRepository: store,
+        searchHistoryRepository: searchHistoryRepository,
       ),
       viewportSize: viewport,
     );
