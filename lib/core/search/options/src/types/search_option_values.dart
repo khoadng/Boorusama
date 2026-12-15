@@ -8,21 +8,22 @@ class SearchOptionValues extends Equatable {
   const SearchOptionValues([this._values = const {}]);
 
   factory SearchOptionValues.decode(String? text) {
-    if (text == null || text.isEmpty) return empty;
-
     try {
-      return switch (jsonDecode(text)) {
-        final Map<String, dynamic> map => SearchOptionValues(
-          Map.unmodifiable({
-            for (final MapEntry(:key, :value) in map.entries)
-              if (value case final String value) key: value,
-          }),
-        ),
-        _ => empty,
-      };
+      return SearchOptionValues.parse(text ?? '');
     } on FormatException {
       return empty;
     }
+  }
+
+  /// Persisted options must not silently lose a restrictive filter.
+  factory SearchOptionValues.parse(String text) {
+    if (text.isEmpty) return empty;
+    final map = jsonDecode(text);
+    if (map is! Map<String, dynamic> ||
+        map.values.any((value) => value is! String)) {
+      throw const FormatException('Invalid search options');
+    }
+    return SearchOptionValues(Map<String, String>.unmodifiable(map));
   }
 
   static const empty = SearchOptionValues();

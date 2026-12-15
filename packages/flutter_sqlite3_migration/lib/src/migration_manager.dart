@@ -137,47 +137,42 @@ class DbMigrationManager {
   }
 
   void _validateHistoryTable() {
-    try {
-      // Check if table structure is valid
-      final tableInfo = db.select(
-        "PRAGMA table_info($kMigrationHistoryTable)",
-      );
+    // A read or cleanup error is not evidence that the schema is corrupt.
+    // Propagate it so a transient failure cannot erase migration history.
+    final tableInfo = db.select(
+      "PRAGMA table_info($kMigrationHistoryTable)",
+    );
 
-      final columns = tableInfo.map((row) => row['name'] as String).toSet();
-      final requiredColumns = {
-        'version',
-        'applied_at',
-        'success',
-        'error_message',
-      };
+    final columns = tableInfo.map((row) => row['name'] as String).toSet();
+    final requiredColumns = {
+      'version',
+      'applied_at',
+      'success',
+      'error_message',
+    };
 
-      if (!requiredColumns.every(columns.contains)) {
-        // Table structure is invalid, recreate it
-        db.execute('DROP TABLE IF EXISTS $kMigrationHistoryTable');
-        _createMigrationHistoryTable();
-      }
+    if (!requiredColumns.every(columns.contains)) {
+      // Table structure is invalid, recreate it
+      db.execute('DROP TABLE IF EXISTS $kMigrationHistoryTable');
+      _createMigrationHistoryTable();
+    }
 
-      // Validate data integrity
-      final invalidRecords = db.select('''
-        SELECT version FROM $kMigrationHistoryTable
+    // Validate data integrity
+    final invalidRecords = db.select('''
+      SELECT version FROM $kMigrationHistoryTable
+      WHERE success NOT IN (0, 1)
+      OR applied_at IS NULL
+      OR version IS NULL
+    ''');
+
+    if (invalidRecords.isNotEmpty) {
+      // Remove corrupted records
+      db.execute('''
+        DELETE FROM $kMigrationHistoryTable
         WHERE success NOT IN (0, 1)
         OR applied_at IS NULL
         OR version IS NULL
       ''');
-
-      if (invalidRecords.isNotEmpty) {
-        // Remove corrupted records
-        db.execute('''
-          DELETE FROM $kMigrationHistoryTable
-          WHERE success NOT IN (0, 1)
-          OR applied_at IS NULL
-          OR version IS NULL
-        ''');
-      }
-    } catch (e) {
-      // Table is corrupted or has wrong schema, recreate it
-      db.execute('DROP TABLE IF EXISTS $kMigrationHistoryTable');
-      _createMigrationHistoryTable();
     }
   }
 
@@ -213,7 +208,7 @@ class DbMigrationManager {
     return MigrationState(
       hasHistoryGap: missingVersions.isNotEmpty,
       hasVersionMismatch: appliedVersions.any(
-        (v) => !_migrations.containsKey(v),
+        (v) => v > currentVersion || !_migrations.containsKey(v),
       ),
       missingVersions: missingVersions,
     );
@@ -244,6 +239,9 @@ class DbMigrationManager {
         }
 
       case MigrationMode.repair:
+        if (state.hasVersionMismatch) {
+          throw HistoryInconsistencyException(state.missingVersions);
+        }
         if (state.hasHistoryGap) {
           _repairMigrationHistory(state.missingVersions);
         }
@@ -258,64 +256,60 @@ class DbMigrationManager {
     }
 
     if (currentVersion < targetVersion) {
+      _notifyListeners(
+        MigrationStartedEvent(
+          fromVersion: currentVersion,
+          targetVersion: targetVersion,
+          totalSteps: targetVersion - currentVersion,
+        ),
+      );
+
       var failedVersion = currentVersion;
+      db.execute('BEGIN TRANSACTION');
       try {
-        _notifyListeners(
-          MigrationStartedEvent(
-            fromVersion: currentVersion,
-            targetVersion: targetVersion,
-            totalSteps: targetVersion - currentVersion,
-          ),
-        );
-
-        db.execute('BEGIN TRANSACTION');
-        var step = 1;
-
         for (var v = currentVersion + 1; v <= targetVersion; v++) {
           failedVersion = v;
           final migration = _migrations[v];
-          if (migration == null) {
-            throw MissingMigrationException(v);
-          }
+          if (migration == null) throw MissingMigrationException(v);
 
           _notifyListeners(
             MigrationStepEvent(
               version: v,
-              currentStep: step,
+              currentStep: v - currentVersion,
               totalSteps: targetVersion - currentVersion,
             ),
           );
 
           migration(db);
-          step++;
+          _logMigration(v);
         }
 
         db
           ..execute('PRAGMA user_version = $targetVersion')
           ..execute('COMMIT');
-
-        _notifyListeners(
-          MigrationCompletedEvent(
-            finalVersion: targetVersion,
-            duration: DateTime.now().difference(startTime),
-          ),
-        );
-
-        for (var v = currentVersion + 1; v <= targetVersion; v++) {
-          _logMigration(v);
-        }
       } catch (error) {
-        db.execute('ROLLBACK');
+        // SQLite can automatically roll back a transaction on I/O failure.
+        if (!db.autocommit) db.execute('ROLLBACK');
+        try {
+          _logMigration(failedVersion, errorMessage: error.toString());
+        } on SqliteException {
+          // The original failure is more useful than a second logging failure.
+        }
         _notifyListeners(
           MigrationFailedEvent(
             version: currentVersion,
             error: error.toString(),
           ),
         );
-
-        _logMigration(failedVersion, errorMessage: error.toString());
         rethrow;
       }
+
+      _notifyListeners(
+        MigrationCompletedEvent(
+          finalVersion: targetVersion,
+          duration: DateTime.now().difference(startTime),
+        ),
+      );
     }
   }
 
@@ -327,7 +321,7 @@ class DbMigrationManager {
       }
       db.execute('COMMIT');
     } catch (e) {
-      db.execute('ROLLBACK');
+      if (!db.autocommit) db.execute('ROLLBACK');
       throw RepairFailedException(e);
     }
   }

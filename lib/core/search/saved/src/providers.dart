@@ -1,34 +1,52 @@
 // Package imports:
-import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../../foundation/riverpod/riverpod.dart';
+import '../../../cache/misc_data_store.dart';
 import '../../../configs/config/providers.dart';
 import '../../../tags/favorites/providers.dart';
 import '../../queries/providers.dart';
 import '../../queries/types.dart';
 import 'data/providers.dart';
 import 'types/saved_search.dart';
+import 'types/saved_search_import.dart';
 import 'types/saved_search_repository.dart';
+
+const _migrationKey = 'favorites_copied_to_saved_searches';
+
+class SavedSearchRecoveryRequired extends SavedSearchUnavailable {
+  const SavedSearchRecoveryRequired()
+    : super('Saved searches store is missing');
+}
+
+final _storeProvider = FutureProvider<SavedSearchRepository>((ref) {
+  final factory = ref.watch(savedSearchRepositoryFactoryProvider);
+  return ref.manageResource(factory.create(), factory.dispose);
+});
 
 final savedSearchRepoProvider = FutureProvider<SavedSearchRepository>((
   ref,
 ) async {
-  final factory = ref.watch(savedSearchRepositoryFactoryProvider);
-  final repository = await factory.create();
-  ref.onDispose(() => factory.dispose(repository));
+  final marker = ref.watch(miscDataStoreProvider);
+  final repository = await ref.watch(_storeProvider.future);
+  final migrated = marker.get(_migrationKey) == '1';
 
   if (!await repository.isSeeded()) {
-    final favorites = await (await ref.read(
-      favoriteTagRepoProvider.future,
-    )).getAll();
-    await repository.seed(
-      favorites.map(SavedSearchDraft.fromFavorite).toList(),
-    );
+    // If only the new store disappeared, the retained Hive copy may include
+    // favorites the user subsequently deleted. Recovery must be explicit.
+    if (migrated) throw const SavedSearchRecoveryRequired();
+    await repository.seed(await _legacyDrafts(ref));
   }
-
+  if (!migrated) await marker.put(_migrationKey, '1');
   return repository;
 });
+
+Future<List<SavedSearchDraft>> _legacyDrafts(Ref ref) async {
+  final old = await ref.read(favoriteTagRepoProvider.future);
+  return (await old.getAll()).map(SavedSearchDraft.fromFavorite).toList();
+}
 
 final savedSearchesProvider =
     AsyncNotifierProvider<SavedSearchesNotifier, List<SavedSearch>>(
@@ -50,220 +68,167 @@ class SavedSearchesNotifier extends AsyncNotifier<List<SavedSearch>> {
   Future<List<SavedSearch>> build() async =>
       (await ref.watch(savedSearchRepoProvider.future)).getAll();
 
-  Future<SavedSearchRepository> get _repo async {
+  void retry() => ref.invalidate(_storeProvider);
+
+  Future<void> recover({required bool fromLegacy}) async {
+    final store = await ref.read(_storeProvider.future);
+    if (!await store.isSeeded()) {
+      await store.seed(fromLegacy ? await _legacyDrafts(ref) : const []);
+    }
+    ref.invalidate(savedSearchRepoProvider);
+  }
+
+  Future<T> _write<T>(T Function(SavedSearchBatch batch) edit) async {
     await future;
-    return ref.read(savedSearchRepoProvider.future);
+    final repo = await ref.read(savedSearchRepoProvider.future);
+    try {
+      final result = await repo.write(edit);
+      await _reload(repo);
+      return result;
+    } on SavedSearchChanged {
+      await _reload(repo);
+      rethrow;
+    }
+  }
+
+  var _reloadVersion = 0;
+
+  Future<void> _reload(SavedSearchRepository repo) async {
+    final version = ++_reloadVersion;
+    final result = await AsyncValue.guard(repo.getAll);
+    if (version == _reloadVersion) state = result;
+    if (result.hasError) {
+      Error.throwWithStackTrace(result.error!, result.stackTrace!);
+    }
   }
 
   QueryLanguage _languageFor(String booruTypeName) =>
       ref.read(queryLanguageByNameProvider(booruTypeName));
 
-  Future<SavedSearch?> add(SavedSearchDraft draft) async {
-    final repo = await _repo;
-    final saved = await repo.add(draft);
-    state = AsyncData(await repo.getAll());
-
-    return saved;
-  }
-
-  Future<void> save(SavedSearch search) async {
-    final repo = await _repo;
-    final existing = await repo.getAll();
-    final duplicates = [
-      for (final e in existing)
-        if (e.id != search.id &&
-            e.hasSearch(
-              search.tags,
-              search.options,
-              language: _languageFor(
-                search.booruTypeName.isNotEmpty
-                    ? search.booruTypeName
-                    : e.booruTypeName,
-              ),
-            ) &&
-            (e.siteUrl == search.siteUrl ||
-                e.isEverywhere ||
-                search.isEverywhere))
-          e,
-    ];
-
-    if (duplicates.isEmpty) {
-      await repo.update(search);
-    } else {
-      final target = duplicates.first;
-      final merged = target.copyWith(
-        name: () =>
-            search.name ?? duplicates.map((e) => e.name).nonNulls.firstOrNull,
-        siteUrl: search.isEverywhere || duplicates.any((e) => e.isEverywhere)
-            ? ''
-            : target.siteUrl,
-        booruTypeName: target.booruTypeName.isNotEmpty
-            ? target.booruTypeName
-            : search.booruTypeName,
-        collections: _cleanCollections([
-          for (final e in duplicates) ...e.collections,
-          ...search.collections,
-        ]),
-      );
-      await repo.update(merged);
-      await repo.remove(search.id);
-      for (final extra in duplicates.skip(1)) {
-        await repo.remove(extra.id);
-      }
+  Future<void> save(SavedSearch search, {SavedSearch? original}) => _write((
+    batch,
+  ) {
+    final previous = batch[search.id];
+    if (previous == null || (original != null && original != previous)) {
+      throw const SavedSearchChanged();
     }
 
-    state = AsyncData(await repo.getAll());
-  }
+    // A metadata edit must never absorb another record. Only a deliberate
+    // query edit within one scope can coalesce otherwise identical favorites.
+    final queryChanged =
+        !listEquals(search.tags, previous.tags) ||
+        search.typed != previous.typed ||
+        search.options != previous.options;
+    if (queryChanged &&
+        search.siteUrl == previous.siteUrl &&
+        search.booruTypeName == previous.booruTypeName) {
+      final draft = SavedSearchDraft.fromSearch(search);
+      final language = _languageFor(search.booruTypeName);
+      final target = batch.rows
+          .where(
+            (e) =>
+                e.id != search.id &&
+                e.name == search.name &&
+                e.isSameAs(draft, language: language),
+          )
+          .singleOrNull;
+      if (target != null) {
+        batch
+          ..update(
+            target.copyWith(
+              collections: [...target.collections, ...search.collections],
+            ),
+          )
+          ..remove(search.id);
+        return;
+      }
+    }
+    batch.update(search);
+  });
 
-  Future<void> remove(SavedSearch search) async {
-    final repo = await _repo;
-    await repo.remove(search.id);
-    state = AsyncData(await repo.getAll());
-  }
+  Future<void> remove(SavedSearch search) => _write((batch) {
+    if (batch[search.id] != search) throw const SavedSearchChanged();
+    batch.remove(search.id);
+  });
 
-  Future<void> saveDraft(SavedSearchDraft draft) async {
-    final existing = await _all();
+  Future<void> saveDraft(SavedSearchDraft draft) => addOrMerge(draft);
+
+  Future<void> addOrMerge(SavedSearchDraft draft) => _write((batch) {
     final language = _languageFor(draft.booruTypeName);
-
-    await switch (existing.firstWhereOrNull(
-      (e) => e.isSameAs(draft, language: language),
-    )) {
-      null => add(draft),
-      final saved => save(
-        saved.copyWith(
-          name: () => draft.name ?? saved.name,
-          collections: _cleanCollections(draft.collections),
-        ),
-      ),
-    };
-  }
-
-  Future<void> addOrMerge(SavedSearchDraft draft) async {
-    final existing = await _all();
-    final language = _languageFor(draft.booruTypeName);
-    final match = existing.firstWhereOrNull(
-      (e) =>
-          e.hasSearch(draft.tags, draft.options, language: language) &&
-          (e.isEverywhere || e.siteUrl == draft.siteUrl),
+    final matches = batch.rows.where(
+      (e) => e.name == draft.name && e.isSameAs(draft, language: language),
     );
+    if (matches.firstOrNull case final match?) {
+      final additions = draft.collections.where(
+        (name) => !match.collections.contains(name),
+      );
+      if (additions.isEmpty) return;
+      if (matches.singleOrNull == null) throw const SavedSearchChanged();
+      // Two simultaneous additions must both keep their memberships.
+      batch.update(
+        match.copyWith(collections: [...match.collections, ...additions]),
+      );
+      return;
+    }
+    // An unchanged, unnamed legacy tag is already available on this site.
+    if (draft.name == null &&
+        draft.collections.isEmpty &&
+        batch.rows.any(
+          (e) =>
+              e.isEverywhere &&
+              e.booruTypeName.isEmpty &&
+              e.name == null &&
+              e.hasSearch(
+                draft.tags,
+                draft.options,
+                typed: draft.typed,
+                language: language,
+              ),
+        )) {
+      return;
+    }
+    batch.add(draft);
+  });
 
-    await switch (match) {
-      null => add(draft),
-      final saved => save(
-        saved.copyWith(
-          name: () => draft.name ?? saved.name,
-          collections: _cleanCollections([
-            ...saved.collections,
-            ...draft.collections,
-          ]),
-        ),
-      ),
-    };
-  }
-
-  Future<void> restore(SavedSearch search) async {
-    final repo = await _repo;
+  Future<void> restore(SavedSearch search) => _write((batch) {
     final draft = SavedSearchDraft.fromSearch(search);
-    final existing = await repo.getAll();
-    final language = _languageFor(draft.booruTypeName);
-
-    if (existing.any((e) => e.isSameAs(draft, language: language))) return;
-
-    await repo.add(draft);
-    state = AsyncData(await repo.getAll());
-  }
+    SavedSearchImportIndex(batch.rows).apply(batch, [draft]);
+  });
 
   Future<void> renameCollection(String from, String to) async {
     final name = to.trim();
     if (from.isEmpty || name.isEmpty || from == name) return;
-
-    await _updateCollections(
-      from,
-      (collections) => {
-        for (final collection in collections)
-          if (collection == from) name else collection,
-      }.toList(),
-    );
+    await _updateCollections(from, name);
   }
 
-  Future<void> removeCollection(String collection) async {
-    if (collection.isEmpty) return;
-
-    await _updateCollections(
-      collection,
-      (collections) => [
-        for (final e in collections)
-          if (e != collection) e,
-      ],
-    );
-  }
+  Future<void> removeCollection(String collection) =>
+      _updateCollections(collection, null);
 
   Future<int> importDrafts(List<SavedSearchDraft> drafts) async {
-    final repo = await _repo;
-    final existing = [...await repo.getAll()];
-    var changed = 0;
-
-    for (final draft in drafts) {
-      final matches = [
-        for (var i = 0; i < existing.length; i++)
-          if (existing[i].matchesOnSite(
-            draft,
-            language: _languageFor(
-              draft.booruTypeName.isNotEmpty
-                  ? draft.booruTypeName
-                  : existing[i].booruTypeName,
-            ),
-          ))
-            i,
-      ];
-
-      if (matches.isEmpty) {
-        if (await repo.add(draft) case final added?) {
-          existing.add(added);
-          changed++;
-        }
-        continue;
-      }
-
-      var updatedAny = false;
-      for (final index in matches) {
-        final saved = existing[index];
-        final collections = {...saved.collections, ...draft.collections};
-        if (collections.length > saved.collections.toSet().length) {
-          final updated = saved.copyWith(collections: collections.toList());
-          await repo.update(updated);
-          existing[index] = updated;
-          updatedAny = true;
-        }
-      }
-      if (updatedAny) changed++;
-    }
-
-    state = AsyncData(await repo.getAll());
-    return changed;
+    final result = await importWithReport(drafts);
+    return result.inserted + result.updated;
   }
 
-  Future<List<SavedSearch>> _all() async => (await _repo).getAll();
+  Future<SavedSearchImportResult> importWithReport(
+    List<SavedSearchDraft> drafts,
+  ) => _write(
+    (batch) => SavedSearchImportIndex(batch.rows).apply(batch, drafts),
+  );
 
-  Future<void> _updateCollections(
-    String collection,
-    List<String> Function(List<String> collections) update,
-  ) async {
-    final repo = await _repo;
-    for (final search in await repo.getAll()) {
-      if (!search.collections.contains(collection)) continue;
-      await repo.update(
-        search.copyWith(collections: update(search.collections)),
+  Future<void> _updateCollections(String from, String? to) => _write((batch) {
+    for (final search in batch.rows) {
+      if (!search.collections.contains(from)) continue;
+      batch.update(
+        search.copyWith(
+          collections: [
+            for (final name in search.collections)
+              if (name != from) name else ?to,
+          ],
+        ),
       );
     }
-    state = AsyncData(await repo.getAll());
-  }
+  });
 }
-
-List<String> _cleanCollections(List<String> collections) => {
-  for (final collection in collections)
-    if (collection.trim().isNotEmpty) collection.trim(),
-}.toList();
 
 final savedSearchCollectionsProvider = Provider<List<String>>(
   (ref) => savedSearchCollectionsOf(

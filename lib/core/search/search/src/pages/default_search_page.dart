@@ -41,10 +41,10 @@ class _DefaultSearchPageState extends ConsumerState<DefaultSearchPage> {
       params: widget.params,
       optionsController: _options,
       textMatchers: [?ref.watch(queryMatcherProvider(ref.watchConfigAuth))],
-      fetcher: (page, controler) => postRepo.getPostsFromController(
-        controler.tagSet,
+      fetcher: (page, search) => postRepo.getPostsFromController(
+        search.tagSet,
         page,
-        options: PostFetchOptions(searchOptions: _options.value),
+        options: PostFetchOptions(searchOptions: search.options),
       ),
     );
   }

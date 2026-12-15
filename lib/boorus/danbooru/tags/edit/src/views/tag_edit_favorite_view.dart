@@ -5,15 +5,36 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../../../../core/cache/providers.dart';
-import '../../../../../../core/search/saved/providers.dart';
 import '../../../../../../core/configs/config/providers.dart';
 import '../../../../../../core/search/queries/providers.dart';
+import '../../../../../../core/search/queries/types.dart';
+import '../../../../../../core/search/saved/providers.dart';
+import '../../../../../../core/search/saved/types.dart';
 import '../../../../../../core/tags/favorites/types.dart';
 import '../../../../../../core/tags/favorites/widgets.dart';
 import '../../../../../../foundation/platform.dart';
 
 const kTagEditFavoriteViewSelectedLabelKey =
     'tag_edit_favorite_view_selected_label';
+
+/// Only positive tag literals can be inserted into an edit. A search chip
+/// may contain a whole expression, including removal instructions.
+String? editableFavoriteTag(SavedSearch search, QueryLanguage language) {
+  if (search.name != null || !search.options.isEmpty) return null;
+  final input = search.tags.singleOrNull;
+  if (input == null || input.contains(RegExp(r'(^|\s)[~-]'))) return null;
+  final tag = search.typed ? language.parseInput(input).singleOrNull : input;
+  if (tag == null || tag.isEmpty || tag.contains(RegExp(r'[\s:*]'))) {
+    return null;
+  }
+  final parsed = language.parseTag(tag);
+  if (parsed.isExpression ||
+      parsed.operator != FilterOperator.none ||
+      parsed.metatag != null) {
+    return null;
+  }
+  return tag;
+}
 
 class TagEditFavoriteView extends ConsumerStatefulWidget {
   const TagEditFavoriteView({
@@ -35,6 +56,7 @@ class TagEditFavoriteView extends ConsumerStatefulWidget {
 class _TagEditFavoriteViewState extends ConsumerState<TagEditFavoriteView> {
   @override
   Widget build(BuildContext context) {
+    final language = ref.watch(queryLanguageProvider(ref.watchConfigAuth));
     final selectedLabel = ref.watch(
       miscDataProvider(kTagEditFavoriteViewSelectedLabelKey),
     );
@@ -43,10 +65,8 @@ class _TagEditFavoriteViewState extends ConsumerState<TagEditFavoriteView> {
       child: FavoriteTagsFilterScope(
         searches: [
           for (final search in ref.watch(savedSearchesOnSiteProvider))
-            if (search.tags.length == 1 &&
-                search.name == null &&
-                search.options.isEmpty)
-              search,
+            if (editableFavoriteTag(search, language) case final tag?)
+              search.copyWith(tags: [tag]),
         ],
         initialValue: selectedLabel,
         sortType: FavoriteTagsSortType.nameAZ,
@@ -79,19 +99,7 @@ class _TagEditFavoriteViewState extends ConsumerState<TagEditFavoriteView> {
                       spacing: 4,
                       runSpacing: isDesktopPlatform() ? 4 : 0,
                       children: tags.map((search) {
-                        final tag = switch (search.typed) {
-                          true =>
-                            ref
-                                    .read(
-                                      queryLanguageProvider(
-                                        ref.readConfigAuth,
-                                      ),
-                                    )
-                                    .parseInput(search.tags.single)
-                                    .firstOrNull ??
-                                search.tags.single,
-                          false => search.tags.single,
-                        };
+                        final tag = search.tags.single;
                         final selected = widget.isSelected(tag);
 
                         return KurumiMaterialFilterChip(

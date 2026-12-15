@@ -128,14 +128,29 @@ HydrusSort _sortOf(SearchOptionValues? values) =>
       null => _kDefaultSort,
     };
 
-HydrusFileQuery hydrusFileQueryFrom(SearchOptionValues? values) => (
-  fileSortType: _sortOf(values).type,
-  fileSortAsc: values?.get(kHydrusOrderKey) == _kAsc,
-  fileServiceKey: switch (values?.get(kHydrusFilesKey)) {
-    null || _kAllMyFiles => null,
-    final key => key,
-  },
-);
+class HydrusFileDomainUnavailable implements Exception {
+  const HydrusFileDomainUnavailable();
+
+  @override
+  String toString() =>
+      'File domain unavailable. Choose another domain or reset.';
+}
+
+HydrusFileQuery hydrusFileQueryFrom(
+  SearchOptionValues? values, {
+  List<HydrusFileDomain> fileDomains = const [],
+}) {
+  final key = values?.get(kHydrusFilesKey) ?? _kAllMyFiles;
+  if (key != _kAllMyFiles && !fileDomains.any((domain) => domain.key == key)) {
+    // Omitting the key would silently search all local files.
+    throw const HydrusFileDomainUnavailable();
+  }
+  return (
+    fileSortType: _sortOf(values).type,
+    fileSortAsc: values?.get(kHydrusOrderKey) == _kAsc,
+    fileServiceKey: key == _kAllMyFiles ? null : key,
+  );
+}
 
 List<SearchOptionDefinition> hydrusSearchOptionDefinitions(
   SearchOptionValues values, {
@@ -143,6 +158,11 @@ List<SearchOptionDefinition> hydrusSearchOptionDefinitions(
   List<HydrusFileDomain>? fileDomains,
 }) {
   final sort = _sortOf(values);
+  final selected = values.get(kHydrusFilesKey) ?? _kAllMyFiles;
+  final domains = fileDomains ?? const <HydrusFileDomain>[];
+  final unresolved =
+      selected != _kAllMyFiles &&
+      !domains.any((domain) => domain.key == selected);
 
   return [
     PickOneSearchOption(
@@ -166,7 +186,7 @@ List<SearchOptionDefinition> hydrusSearchOptionDefinitions(
         SearchOptionChoice(value: _kAsc, label: sort.ascLabel(t)),
       ],
     ),
-    if (fileDomains case final domains?)
+    if (fileDomains != null || unresolved)
       PickOneSearchOption(
         key: kHydrusFilesKey,
         label: t.hydrus.search_options.files,
@@ -176,6 +196,13 @@ List<SearchOptionDefinition> hydrusSearchOptionDefinitions(
             value: _kAllMyFiles,
             label: t.hydrus.search_options.all_my_files,
           ),
+          if (unresolved)
+            SearchOptionChoice(
+              value: selected,
+              label: fileDomains == null
+                  ? t.hydrus.search_options.checking_domain
+                  : t.hydrus.search_options.unavailable_domain,
+            ),
           for (final domain in domains)
             SearchOptionChoice(value: domain.key, label: domain.name),
         ],

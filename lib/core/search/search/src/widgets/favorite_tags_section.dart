@@ -31,6 +31,9 @@ class FavoriteTagsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(savedSearchesProvider).hasError) {
+      return const FavoriteStorageError();
+    }
     final notifier = ref.watch(
       miscDataProvider(kSearchSelectedFavoriteTagLabelKey).notifier,
     );

@@ -13,9 +13,14 @@ import '../types/favorite_transfer.dart';
 import '../widgets/unsaved_changes_scope.dart';
 
 class FavoriteExportSheet extends ConsumerStatefulWidget {
-  const FavoriteExportSheet({required this.favorites, super.key});
+  const FavoriteExportSheet({
+    required this.favorites,
+    this.thisSiteOnly = false,
+    super.key,
+  });
 
   final List<SavedSearch> favorites;
+  final bool thisSiteOnly;
 
   @override
   ConsumerState<FavoriteExportSheet> createState() =>
@@ -76,9 +81,15 @@ class _FavoriteExportSheetState extends ConsumerState<FavoriteExportSheet> {
           ),
         ),
         _PreviewHeader(
-          trailing: context.t.favorite_tags.labels.favorite_count(
-            n: widget.favorites.length,
-          ),
+          trailing: [
+            if (widget.thisSiteOnly)
+              context.t.favorite_tags.filter.this_site
+            else
+              context.t.favorite_tags.filter.all_sites,
+            context.t.favorite_tags.labels.favorite_count(
+              n: widget.favorites.length,
+            ),
+          ].join(' · '),
         ),
         Container(
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -138,18 +149,7 @@ class FavoriteImportSheet extends ConsumerStatefulWidget {
 
 class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
   final textController = TextEditingController();
-  bool _isSaved(SavedSearchDraft draft) => widget.favorites.any(
-    (e) => e.matchesOnSite(
-      draft,
-      language: ref.read(
-        queryLanguageByNameProvider(
-          draft.booruTypeName.isNotEmpty
-              ? draft.booruTypeName
-              : e.booruTypeName,
-        ),
-      ),
-    ),
-  );
+  late final _existing = SavedSearchImportIndex(widget.favorites);
 
   @override
   void dispose() {
@@ -227,6 +227,16 @@ class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
                     ),
                   ),
                 ),
+                if (parsed is FavoriteImportInvalid)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      strings.invalid,
+                      style: context.kurumiText.bodySmall.copyWith(
+                        color: context.kurumiColors.dangerText,
+                      ),
+                    ),
+                  ),
                 if (parsed case FavoriteImportFull() || FavoriteImportPlain())
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -266,16 +276,17 @@ class _FavoriteImportSheetState extends ConsumerState<FavoriteImportSheet> {
                     ].join(' · '),
                   ),
                   Flexible(
-                    child: ListView(
+                    child: ListView.builder(
                       shrinkWrap: true,
                       padding: const EdgeInsets.only(bottom: 12),
-                      children: [
-                        for (final draft in parsed.drafts)
-                          _ImportRow(
-                            draft: draft,
-                            alreadySaved: _isSaved(draft),
-                          ),
-                      ],
+                      itemCount: parsed.drafts.length,
+                      itemBuilder: (context, index) {
+                        final draft = parsed.drafts[index];
+                        return _ImportRow(
+                          draft: draft,
+                          alreadySaved: _existing.match(draft) != null,
+                        );
+                      },
                     ),
                   ),
                 ] else

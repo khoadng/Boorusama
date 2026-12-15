@@ -391,7 +391,7 @@ class BackupNotifier extends AutoDisposeNotifier<BackupState> {
         },
       );
 
-      if (result.success) {
+      if (result.success && !result.hasFailures) {
         logger.verbose(
           'Backup.Auto',
           'Auto backup completed successfully - updating last backup time',
@@ -410,7 +410,7 @@ class BackupNotifier extends AutoDisposeNotifier<BackupState> {
       } else {
         logger.warn(
           'Backup.Auto',
-          'Auto backup completed but with no success',
+          'Automatic backup did not complete all sources',
         );
       }
 

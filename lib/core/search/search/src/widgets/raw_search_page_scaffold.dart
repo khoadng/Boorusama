@@ -77,7 +77,7 @@ class RawSearchPageScaffold<T extends Post> extends ConsumerStatefulWidget {
 
   final PostsOrErrorCore<T> Function(
     int page,
-    SelectedTagController selectedTagController,
+    SubmittedSearch search,
   )
   fetcher;
 
@@ -349,7 +349,7 @@ class _SearchPageScaffoldState<T extends Post>
       child: PostScope(
         fetcher: (page) => widget.fetcher(
           page,
-          _controller.tagsController,
+          _controller.submitted,
         ),
         pageMode: widget.initialPage != null ? PageMode.paginated : null,
         initialPage: widget.initialPage,

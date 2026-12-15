@@ -365,6 +365,7 @@
     },
     "history": {
       "history": "History",
+      "unavailable": "Couldn’t load search history.",
       "clear": "Clear"
     },
     "trending": "Trending",
@@ -954,6 +955,12 @@
     "add_favorite": "Add favorite",
     "duplicate_error": "This favorite already exists",
     "saved": "Saved to favorites",
+    "unavailable": "Couldn’t open favorites. Retry before saving or backing up.",
+    "save_failed": "Couldn’t save changes to favorites. Please try again.",
+    "changed": "This favorite changed. Check the updated list and try again.",
+    "recovery": "The favorites database is missing. The original copy may contain favorites you’ve since deleted. You can recover that copy or start empty and import a backup.",
+    "recover_original": "Recover original favorites",
+    "start_empty": "Start empty",
     "picker": {
       "title": "Add to favorites",
       "title_bulk": {
@@ -979,11 +986,16 @@
       "names_only": "Tag names only",
       "names_only_description": "Separated by spaces, for other apps and sites.",
       "preview": "Preview",
+      "invalid": "This favorites backup is incomplete or unsupported. Check the file and try again.",
       "paste": "Paste",
       "paste_hint": "Paste favorites exported from Boorusama, or tags separated by spaces",
       "from_boorusama": "From Boorusama · names, options and collections included",
       "tag_list": "Tag list · each word becomes a favorite",
       "already_saved": "Already saved",
+      "kept_both": {
+        "one": "Kept both versions of $n favorite",
+        "other": "Kept both versions of $n favorites"
+      },
       "collection_count": {
         "one": "$n collection",
         "other": "$n collections"
@@ -1357,6 +1369,9 @@
     "donate": "Donate"
   },
   "bulk_downloads": {
+    "tags_only_title": "Use tags only?",
+    "tags_only_description": "Bulk downloads ignore all search options, including file domains and sort order. This may download files outside the selected domain.",
+    "tags_only_confirm": "Use tags only",
     "created": "Created",
     "completed_with_no_new_files": "Completed with no new files",
     "scanning_page": {
@@ -1592,6 +1607,8 @@
       "order": "Order",
       "files": "Files",
       "all_my_files": "All my files",
+      "checking_domain": "Checking file domain…",
+      "unavailable_domain": "Unavailable file domain. Choose another domain or reset.",
       "sorts": {
         "import_time": "Import time",
         "modified_time": "Modified time",

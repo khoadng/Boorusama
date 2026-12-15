@@ -7,12 +7,15 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../../cache/providers.dart';
+import '../../../../configs/config/providers.dart';
 import '../../../../settings/providers.dart';
 import '../../../histories/providers.dart';
 import '../../../histories/routes.dart';
 import '../../../histories/types.dart';
 import '../../../histories/widgets.dart';
 import '../../../options/types.dart';
+import '../../../options/widgets.dart';
+import '../../../queries/types.dart';
 import '../../../saved/types.dart';
 import '../pages/selected_tag_edit_dialog.dart';
 import '../types/search_bar_position.dart';
@@ -186,24 +189,38 @@ class DefaultSearchHistorySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final config = ref.watchConfigAuth;
+    final engine = config.booruType.name;
+    final site = searchSiteOf(config.url);
+
+    void select(SearchHistory item) {
+      final options = item.optionsOn(engine, site);
+      onHistoryTap(
+        item.copyWith(
+          options: options.isEmpty
+              ? options
+              : ref.readChangedSearchOptions(context, options),
+        ),
+      );
+    }
+
     return ref
         .watch(searchHistoryProvider)
         .maybeWhen(
+          error: (_, _) => const SearchHistoryError(),
           data: (histories) => Column(
             children: [
               SearchHistorySection(
                 foldable: true,
                 reverseScheme: reverseScheme,
-                histories: histories.histories,
-                onHistoryTap: (history) {
-                  onHistoryTap(history);
-                },
+                histories: histories.histories.mergedFor(engine, site),
+                onHistoryTap: select,
                 onFullHistoryRequested: () {
                   goToSearchHistoryPage(
                     context,
                     onTap: (context, value) {
                       Navigator.of(context).pop();
-                      onHistoryTap(value);
+                      select(value);
                     },
                   );
                 },

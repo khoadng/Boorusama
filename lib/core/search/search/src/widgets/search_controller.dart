@@ -10,6 +10,11 @@ import '../../../options/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
 
+typedef SubmittedSearch = ({
+  SearchTagSet tagSet,
+  SearchOptionValues options,
+});
+
 class SearchPageController extends ChangeNotifier {
   SearchPageController({
     required this.tagsController,
@@ -36,6 +41,18 @@ class SearchPageController extends ChangeNotifier {
   final didSearchOnce = ValueNotifier(false);
 
   SearchState? _previousState;
+  late SearchTagSet _submittedTags;
+
+  SubmittedSearch get submitted => (
+    tagSet: _submittedTags,
+    options: optionsController?.submitted ?? SearchOptionValues.empty,
+  );
+
+  void _submit() {
+    _submittedTags = tagsController.tagSet.clone();
+    optionsController?.submit();
+    didSearchOnce.value = true;
+  }
 
   void tapTag(String tag) {
     final language = tagsController.tagSet.language;
@@ -71,24 +88,22 @@ class SearchPageController extends ChangeNotifier {
 
   void skipToResultWithTag(String tag) {
     tagString.value = tag;
-    didSearchOnce.value = true;
-
     tagsController
       ..clear()
       ..addText(tag);
+    _submit();
   }
 
   void skipToResultWithTags(SearchTagSet tags) {
     tagString.value = tags.spaceDelimitedOriginalTags;
-    didSearchOnce.value = true;
-
     tagsController
       ..clear()
       ..merge(tags);
+    _submit();
   }
 
   void search() {
-    didSearchOnce.value = true;
+    _submit();
     changeState(SearchState.initial);
     tagString.value = tagsController.rawTagsString;
     onSearch?.call();

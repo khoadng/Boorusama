@@ -476,7 +476,7 @@ void main() {
 }
 
 final class _DelayedFirstReadSavedSearchRepository
-    implements SavedSearchRepository {
+    extends SavedSearchRepository {
   _DelayedFirstReadSavedSearchRepository(this._inner, this._firstReadGate);
 
   final MemorySavedSearchRepository _inner;
@@ -493,13 +493,8 @@ final class _DelayedFirstReadSavedSearchRepository
   }
 
   @override
-  Future<SavedSearch?> add(SavedSearchDraft draft) => _inner.add(draft);
-
-  @override
-  Future<void> update(SavedSearch search) => _inner.update(search);
-
-  @override
-  Future<void> remove(String id) => _inner.remove(id);
+  Future<T> write<T>(T Function(SavedSearchBatch batch) edit) =>
+      _inner.write(edit);
 
   @override
   Future<bool> isSeeded() => _inner.isSeeded();

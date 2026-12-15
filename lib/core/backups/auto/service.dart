@@ -31,7 +31,6 @@ class AutoBackupService {
     logger.verbose('AutoBackup', 'Starting auto backup');
 
     final backupDirPath = await _getBackupDirectoryPath(settings);
-    await _cleanupOldBackups(backupDirPath, settings.maxBackups);
 
     // Get all available source IDs
     final allSources = registry.getAllSources();
@@ -46,7 +45,8 @@ class AutoBackupService {
     );
 
     if (result.success) {
-      await _updateManifest(backupDirPath, result.filePath);
+      final latest = await _updateManifest(backupDirPath, result);
+      await _cleanupOldBackups(backupDirPath, settings.maxBackups, latest);
 
       logger.verbose(
         'AutoBackup',
@@ -86,18 +86,19 @@ class AutoBackupService {
     await repository.saveManifest(backupDirPath, manifest);
   }
 
-  Future<void> _updateManifest(
+  Future<AutoBackupEntry> _updateManifest(
     String backupDirPath,
-    String newBackupPath,
+    BulkExportResult result,
   ) async {
     final manifest = await _loadManifest(backupDirPath);
-    final fileName = p.basename(newBackupPath);
-    final fileSize = await repository.getFileSize(newBackupPath);
+    final fileName = p.basename(result.filePath);
+    final fileSize = await repository.getFileSize(result.filePath);
 
     final newEntry = AutoBackupEntry(
       fileName: fileName,
       createdAt: DateTime.now(),
       fileSize: fileSize,
+      complete: !result.hasFailures,
     );
 
     final updatedManifest = manifest.copyWith(
@@ -105,47 +106,35 @@ class AutoBackupService {
     );
 
     await _saveManifest(backupDirPath, updatedManifest);
+    return newEntry;
   }
 
-  Future<void> _reconcileManifest(String backupDirPath) async {
-    final manifest = await _loadManifest(backupDirPath);
-    final actualFiles = repository.listZipFiles(backupDirPath).toSet();
-
-    // Remove missing files from manifest
-    final validBackups = manifest.backups
-        .where((backup) => actualFiles.contains(backup.fileName))
-        .toList();
-
-    if (validBackups.length != manifest.backups.length) {
-      final removedCount = manifest.backups.length - validBackups.length;
-      logger.verbose(
-        'AutoBackup',
-        'Reconciled manifest: removed $removedCount missing entries',
-      );
-      await _saveManifest(
-        backupDirPath,
-        AutoBackupManifest(backups: validBackups),
-      );
-    }
-  }
-
-  Future<void> _cleanupOldBackups(String backupDirPath, int maxBackups) async {
+  Future<void> _cleanupOldBackups(
+    String backupDirPath,
+    int maxBackups,
+    AutoBackupEntry latest,
+  ) async {
     try {
-      await _reconcileManifest(backupDirPath);
       final manifest = await _loadManifest(backupDirPath);
+      final files = repository.listZipFiles(backupDirPath).toSet();
+      if (!files.contains(latest.fileName)) return;
 
-      if (manifest.backups.length <= maxBackups) return;
-
-      // Sort by creation time (oldest first)
-      final sortedBackups = [...manifest.backups]
-        ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-
-      final backupsToDelete = sortedBackups.take(
-        sortedBackups.length - maxBackups,
-      );
-      final remainingBackups = sortedBackups
-          .skip(sortedBackups.length - maxBackups)
-          .toList();
+      // Keep at most one partial archive in addition to the complete set.
+      // A failed source must never displace a complete backup.
+      final remainingBackups = <AutoBackupEntry>[latest];
+      final backupsToDelete = <AutoBackupEntry>[];
+      final seen = {latest.fileName};
+      for (final backup in manifest.backups.reversed) {
+        if (!files.contains(backup.fileName) || !seen.add(backup.fileName)) {
+          continue;
+        }
+        if (backup.complete &&
+            (!latest.complete || remainingBackups.length < maxBackups)) {
+          remainingBackups.add(backup);
+        } else {
+          backupsToDelete.add(backup);
+        }
+      }
 
       // Delete old backup files
       for (final backup in backupsToDelete) {
@@ -160,7 +149,9 @@ class AutoBackupService {
       }
 
       // Update manifest with remaining backups
-      final updatedManifest = manifest.copyWith(backups: remainingBackups);
+      final updatedManifest = manifest.copyWith(
+        backups: remainingBackups.reversed.toList(),
+      );
       await _saveManifest(backupDirPath, updatedManifest);
     } catch (e) {
       logger.warn('AutoBackup', 'Failed to cleanup old backups: $e');

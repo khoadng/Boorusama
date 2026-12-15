@@ -54,7 +54,7 @@ class FullHistoryView extends ConsumerWidget {
                         curve: Curves.easeInOut,
                         animation: animation,
                         child: ListTile(
-                          key: ValueKey(history.query),
+                          key: ValueKey(history),
                           title: SearchHistoryQueryWidget(history: history),
                           subtitle: DateTooltip(
                             date: history.createdAt,
@@ -88,6 +88,7 @@ class FullHistoryView extends ConsumerWidget {
                       ),
                 ),
               ),
+              error: (_, _) => const SearchHistoryError(),
               orElse: () => const SizedBox.shrink(),
             ),
       ],

@@ -16,7 +16,9 @@ import 'package:boorusama/boorus/gelbooru/tags/query_language.dart';
 import 'package:boorusama/boorus/hydrus/tags/query_language.dart';
 import 'package:boorusama/boorus/zerochan/tags/query_language.dart';
 import 'package:boorusama/core/boorus/booru/types.dart';
+import 'package:boorusama/core/bulk_downloads/src/pages/create_download_options_sheet.dart';
 import 'package:boorusama/core/search/options/types.dart';
+import 'package:boorusama/core/search/saved/providers.dart';
 import 'package:boorusama/core/search/histories/widgets.dart';
 import 'package:boorusama/core/search/queries/types.dart';
 import 'package:boorusama/core/search/saved/types.dart';
@@ -50,6 +52,113 @@ const _order = PickOneSearchOption(
 );
 
 void main() {
+  testWidgets('retry opens the real store after favorites fail to load', (
+    tester,
+  ) async {
+    final factory = _RetryFavoriteStore();
+    final harness = await HeadlessAppHarness.mount(
+      tester,
+      additionalOverrides: [
+        savedSearchRepositoryFactoryProvider.overrideWithValue(factory),
+      ],
+    );
+    await harness.waitForListing(postId: 101);
+    await harness.driver.openSearch();
+    final strings = appStrings(tester);
+    await harness.pumpUntilFound(find.text(strings.favorite_tags.unavailable));
+    await harness.driver.tapText(strings.generic.action.retry);
+    await harness.pumpUntilFound(find.text('recovered'));
+    expect(factory.attempts, 2);
+    expect(find.text(strings.favorite_tags.unavailable), findsNothing);
+  });
+
+  testWidgets('a filtered clipboard export excludes other sites', (
+    tester,
+  ) async {
+    final clipboard = _mockClipboard(tester);
+    final flow = await _FavoriteFlow.mount(
+      tester,
+      saved: const [
+        SavedSearchDraft(tags: ['here'], siteUrl: _site),
+        SavedSearchDraft(tags: ['public']),
+        SavedSearchDraft(tags: ['private_elsewhere'], siteUrl: 'other.test'),
+      ],
+    );
+    await flow.openFavoritesPage();
+    await flow.openPageMenu();
+    final strings = appStrings(tester);
+    await flow.driver.tapText(strings.settings.backup_and_restore.export);
+    await flow.confirmSheet(
+      find.byType(FavoriteExportSheet),
+      strings.post.action.copy,
+    );
+    await flow.waitForToast();
+    expect(clipboard.text, isNot(contains('private_elsewhere')));
+    expect(
+      FavoriteImport.parse(clipboard.text!).drafts.map((e) => e.query),
+      unorderedEquals(['here', 'public']),
+    );
+  });
+
+  testWidgets(
+    'a bulk job requires consent to discard the selected search options',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(tester, options: [_order]);
+      await flow.driver.openSearch();
+      await flow.chooseOption(current: 'Newest', next: 'Oldest');
+      await flow.driver.addSearchTag('cat');
+      final strings = appStrings(tester);
+      Future<void> openDialog() async {
+        await flow.openQueryMenu();
+        await flow.driver.tapText(strings.sideMenu.bulk_download);
+        expect(
+          find.text(strings.bulk_downloads.tags_only_title),
+          findsOneWidget,
+        );
+        expect(find.text('Order: Oldest'), findsOneWidget);
+        expect(find.byType(CreateDownloadOptionsSheet), findsNothing);
+      }
+
+      await openDialog();
+      await flow.driver.tapText(strings.generic.action.cancel);
+      expect(find.byType(CreateDownloadOptionsSheet), findsNothing);
+      await openDialog();
+      await flow.driver.tapText(strings.bulk_downloads.tags_only_confirm);
+      await flow.harness.pumpUntilFound(
+        find.byType(CreateDownloadOptionsSheet),
+      );
+    },
+  );
+
+  testWidgets(
+    'removing a search with two scopes asks which favorite to delete',
+    (tester) async {
+      final flow = await _FavoriteFlow.mount(
+        tester,
+        saved: const [
+          SavedSearchDraft(
+            tags: ['cat'],
+            siteUrl: _site,
+            booruTypeName: 'danbooru',
+          ),
+          SavedSearchDraft(tags: ['cat'], booruTypeName: 'danbooru'),
+        ],
+      );
+      await flow.driver.openSearch();
+      await flow.driver.addSearchTag('cat');
+      await flow.openQueryMenu();
+      final strings = appStrings(tester).favorite_tags;
+      await flow.driver.tapText(strings.picker.remove);
+      expect(find.text('cat · $_site'), findsOneWidget);
+      expect(find.text('cat · ${strings.everywhere}'), findsOneWidget);
+      await flow.driver.tapText('cat · ${strings.everywhere}');
+      await flow.harness.pumpUntilFound(find.byType(KurumiDialog));
+      await flow.driver.tapText(strings.picker.remove);
+      await flow.waitForToast();
+      expect(flow.searches.single.siteUrl, _site);
+    },
+  );
+
   testWidgets(
     'creates and removes a favorite through the favorites page',
     (tester) async {
@@ -1588,4 +1697,21 @@ _Clipboard _mockClipboard(WidgetTester tester) {
     () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
   );
   return clipboard;
+}
+
+class _RetryFavoriteStore implements SavedSearchRepositoryFactory {
+  var attempts = 0;
+
+  @override
+  Future<SavedSearchRepository> create() async {
+    if (++attempts == 1) throw const SavedSearchUnavailable('injected');
+    final store = MemorySavedSearchRepository();
+    await store.seed(const [
+      SavedSearchDraft(tags: ['recovered']),
+    ]);
+    return store;
+  }
+
+  @override
+  Future<void> dispose(SavedSearchRepository repository) async {}
 }

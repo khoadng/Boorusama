@@ -32,6 +32,78 @@ void main() {
       expect(tables, isNotEmpty);
     });
 
+    for (final failure in ['ABORT', 'ROLLBACK']) {
+      test(
+        'a $failure on a success log rolls back all steps and allows retry',
+        () {
+          final manager = DbMigrationManager.create(
+            db: db,
+            targetVersion: 2,
+            migrations: [
+              for (final version in [1, 2])
+                BasicMigration(
+                  version: version,
+                  onUp: (context) =>
+                      context.execute('CREATE TABLE v$version (id INTEGER)'),
+                ),
+            ],
+          );
+          db.execute('''
+          CREATE TRIGGER fail_log BEFORE INSERT ON migrations_history
+          WHEN NEW.version = 2 AND NEW.success = 1
+          BEGIN SELECT RAISE($failure, 'log failed'); END;
+        ''');
+          expect(
+            manager.runMigrations,
+            throwsA(
+              isA<SqliteException>().having(
+                (e) => e.message,
+                'message',
+                contains('log failed'),
+              ),
+            ),
+          );
+          expect(db.autocommit, isTrue);
+          expect(db.userVersion, 0);
+          expect(
+            db.select(
+              "SELECT name FROM sqlite_master WHERE name IN ('v1','v2')",
+            ),
+            isEmpty,
+          );
+          expect(manager.getMigrationHistory().single['success'], 0);
+          db.execute('DROP TRIGGER fail_log');
+          manager
+            ..runMigrations()
+            ..runMigrations();
+          expect(db.userVersion, 2);
+          expect(manager.getMigrationHistory().map((r) => r['success']), [
+            1,
+            1,
+          ]);
+        },
+      );
+    }
+
+    test('a temporary failure validating history never drops the log', () {
+      DbMigrationManager open() => DbMigrationManager.create(
+        db: db,
+        targetVersion: 1,
+        migrations: [BasicMigration(version: 1, onUp: (_) {})],
+      );
+      final manager = open()..runMigrations();
+      db.execute('''
+        INSERT INTO migrations_history VALUES (2,0,5,NULL);
+        CREATE TRIGGER fail_delete BEFORE DELETE ON migrations_history
+        BEGIN SELECT RAISE(ABORT, 'cleanup failed'); END;
+      ''');
+      expect(open, throwsA(isA<SqliteException>()));
+      expect(manager.getMigrationHistory(), hasLength(2));
+      db.execute('DROP TRIGGER fail_delete');
+      open().runMigrations();
+      expect(manager.getMigrationHistory().single['version'], 1);
+    });
+
     test('logs successful migrations', () {
       final manager = DbMigrationManager.create(
         db: db,

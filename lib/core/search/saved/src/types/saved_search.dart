@@ -4,6 +4,7 @@ import 'dart:convert';
 // Package imports:
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
 
 // Project imports:
 import '../../../../tags/favorites/types.dart';
@@ -14,6 +15,8 @@ import '../../../selected_tags/types.dart';
 class SavedSearchDraft extends Equatable {
   const SavedSearchDraft({
     required this.tags,
+    this.id,
+    this.legacy = false,
     this.name,
     this.options = SearchOptionValues.empty,
     this.siteUrl = '',
@@ -26,6 +29,7 @@ class SavedSearchDraft extends Equatable {
 
   factory SavedSearchDraft.fromFavorite(FavoriteTag favorite) =>
       SavedSearchDraft(
+        legacy: true,
         tags: switch (favorite.queryType) {
           QueryType.list => favorite.queryAsList(),
           _ => [favorite.name],
@@ -39,6 +43,7 @@ class SavedSearchDraft extends Equatable {
       );
 
   factory SavedSearchDraft.fromSearch(SavedSearch search) => SavedSearchDraft(
+    id: search.id,
     name: search.name,
     tags: search.tags,
     options: search.options,
@@ -50,6 +55,8 @@ class SavedSearchDraft extends Equatable {
     updatedAt: search.updatedAt,
   );
 
+  final String? id;
+  final bool legacy;
   final String? name;
   final List<String> tags;
   final SearchOptionValues options;
@@ -60,7 +67,11 @@ class SavedSearchDraft extends Equatable {
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
-  bool get isValid => tags.any((tag) => tag.trim().isNotEmpty);
+  bool get isValid =>
+      tags.isNotEmpty &&
+      tags.every((tag) => tag.trim().isNotEmpty) &&
+      (id == null || isSavedSearchId(id)) &&
+      (siteUrl.isEmpty || searchSiteOf(siteUrl) == siteUrl);
 
   String get query => tags.join(' ');
 
@@ -71,9 +82,12 @@ class SavedSearchDraft extends Equatable {
   String displayTitle(QueryLanguage language) => name ?? formatQuery(language);
 
   SavedSearchDraft copyWith({
+    String? Function()? id,
     String? Function()? name,
     List<String>? collections,
   }) => SavedSearchDraft(
+    id: id != null ? id() : this.id,
+    legacy: legacy,
     name: name != null ? name() : this.name,
     tags: tags,
     options: options,
@@ -87,6 +101,8 @@ class SavedSearchDraft extends Equatable {
 
   @override
   List<Object?> get props => [
+    id,
+    legacy,
     name,
     tags,
     options,
@@ -113,43 +129,57 @@ class SavedSearch extends Equatable {
     this.typed = false,
   });
 
+  factory SavedSearch.fromDraft(SavedSearchDraft draft, {String? id}) {
+    if (!draft.isValid) throw const FormatException('Invalid favorite');
+    final created = draft.createdAt ?? DateTime.now();
+    return SavedSearch(
+      id: id ?? draft.id ?? const Uuid().v4(),
+      name: switch (draft.name?.trim()) {
+        final name? when name.isNotEmpty => name,
+        _ => null,
+      },
+      tags: List.unmodifiable(draft.tags),
+      options: draft.options,
+      siteUrl: draft.siteUrl,
+      booruTypeName: draft.booruTypeName,
+      collections: cleanSearchCollections(draft.collections),
+      typed: draft.typed,
+      createdAt: created,
+      updatedAt: draft.updatedAt ?? created,
+    );
+  }
+
   factory SavedSearch.fromMap(
     Map<Object?, Object?> map, {
     List<String>? collections,
   }) => SavedSearch(
-    id: switch (map['id']) {
-      final int id => id.toString(),
-      final String id => id,
-      _ => '',
+    id: switch (map['stable_id'] ?? map['id']) {
+      final String id when isSavedSearchId(id) => id,
+      _ => throw const FormatException('Missing favorite ID'),
     },
     name: switch (map['name']) {
       final String name when name.trim().isNotEmpty => name.trim(),
-      _ => null,
+      null || '' => null,
+      _ => throw const FormatException('Invalid favorite name'),
     },
-    tags: decodeSavedSearchTags(map['tags']),
-    options: SearchOptionValues.decode(
-      switch (map['options']) {
-        final String value => value,
-        _ => null,
-      },
-    ),
+    tags: _decodeTags(map['tags']),
+    options: switch (map['options']) {
+      final String value => SearchOptionValues.parse(value),
+      _ => throw const FormatException('Invalid favorite options'),
+    },
     siteUrl: switch (map['site_url']) {
-      final String value => value,
-      _ => '',
+      final String site when site.isEmpty || searchSiteOf(site) == site => site,
+      _ => throw const FormatException('Invalid favorite site'),
     },
     booruTypeName: switch (map['booru_type_name']) {
       final String value => value,
-      _ => '',
+      _ => throw const FormatException('Invalid favorite engine'),
     },
-    collections:
-        collections ??
-        switch (map['collections']) {
-          final List<Object?> values => values.whereType<String>().toList(),
-          _ => const [],
-        },
+    collections: _strings(collections ?? map['collections']),
     typed: switch (map['typed']) {
       1 || true => true,
-      _ => false,
+      0 || false => false,
+      _ => throw const FormatException('Invalid favorite input mode'),
     },
     createdAt: _date(map['created_at']),
     updatedAt: _date(map['updated_at']),
@@ -185,21 +215,30 @@ class SavedSearch extends Equatable {
     List<String> tags,
     SearchOptionValues options, {
     QueryLanguage language = const DefaultQueryLanguage(),
-  }) => language.sameSearch(this.tags, tags) && this.options == options;
+    bool typed = false,
+  }) {
+    List<String> resolve(List<String> terms, bool typed) =>
+        typed ? terms.expand(language.parseInput).toList() : terms;
+
+    return this.options == options &&
+        language.sameSearch(
+          resolve(this.tags, this.typed),
+          resolve(tags, typed),
+        );
+  }
 
   bool isSameAs(
     SavedSearchDraft draft, {
     QueryLanguage language = const DefaultQueryLanguage(),
   }) =>
-      hasSearch(draft.tags, draft.options, language: language) &&
-      siteUrl == draft.siteUrl;
-
-  bool matchesOnSite(
-    SavedSearchDraft draft, {
-    QueryLanguage language = const DefaultQueryLanguage(),
-  }) =>
-      hasSearch(draft.tags, draft.options, language: language) &&
-      (siteUrl == draft.siteUrl || isEverywhere || draft.isEverywhere);
+      siteUrl == draft.siteUrl &&
+      booruTypeName == draft.booruTypeName &&
+      hasSearch(
+        draft.tags,
+        draft.options,
+        typed: draft.typed,
+        language: language,
+      );
 
   Map<String, Object> toMap() => {
     'id': id,
@@ -250,29 +289,33 @@ class SavedSearch extends Equatable {
   ];
 }
 
-String savedSearchSiteOf(String url) => switch (Uri.tryParse(url)) {
-  Uri(:final host, :final hasPort, :final port) when host.isNotEmpty =>
-    hasPort ? '$host:$port' : host,
-  _ => url.trim(),
-};
+String savedSearchSiteOf(String url) => searchSiteOf(url);
 
-List<String> decodeSavedSearchTags(Object? value) {
-  if (value is! String) return const [];
+final _validId = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$');
 
-  try {
-    return switch (jsonDecode(value)) {
-      final List<Object?> tags => [
-        for (final tag in tags.whereType<String>())
-          if (tag.trim().isNotEmpty) tag.trim(),
-      ],
-      _ => const [],
-    };
-  } on FormatException {
-    return const [];
+bool isSavedSearchId(Object? id) => id is String && _validId.hasMatch(id);
+
+List<String> _decodeTags(Object? value) {
+  if (value is! String) throw const FormatException('Missing favorite tags');
+  final tags = _strings(jsonDecode(value));
+  if (tags.isEmpty) throw const FormatException('Empty favorite tags');
+  return tags;
+}
+
+List<String> _strings(Object? value) {
+  if (value is! List || value.any((s) => s is! String || s.trim().isEmpty)) {
+    throw const FormatException('Invalid favorite list');
   }
+  return List<String>.unmodifiable(value);
 }
 
 DateTime _date(Object? value) => switch (value) {
-  final int ms => DateTime.fromMillisecondsSinceEpoch(ms),
-  _ => DateTime.now(),
+  final int ms when ms.abs() <= 8640000000000000 =>
+    DateTime.fromMillisecondsSinceEpoch(ms),
+  _ => throw const FormatException('Invalid favorite date'),
 };
+
+List<String> cleanSearchCollections(Iterable<String> names) => {
+  for (final name in names)
+    if (name.trim().isNotEmpty) name.trim(),
+}.toList();

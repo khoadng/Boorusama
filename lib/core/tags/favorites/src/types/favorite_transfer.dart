@@ -1,16 +1,16 @@
 // Package imports:
-import 'package:collection/collection.dart';
 import 'package:coreutils/coreutils.dart';
 
 // Project imports:
 import '../../../../backups/types/types.dart';
 import '../../../../backups/utils/data_converter.dart';
 import '../../../../search/options/types.dart';
+import '../../../../search/queries/types.dart';
 import '../../../../search/saved/types.dart';
 import 'favorite_tag.dart';
 
 const kFavoriteTagsBackupVersion = 1;
-const kFavoriteSearchesExportVersion = 2;
+const kFavoriteSearchesExportVersion = 3;
 
 enum FavoriteExportFormat { everything, namesOnly }
 
@@ -31,38 +31,64 @@ String encodeFavorites(
 };
 
 List<Map<String, Object>> encodeFavoritePayload(List<SavedSearch> searches) => [
-  for (final search in searches) _encodeSearch(search),
+  for (final search in searches)
+    encodeFavoriteRecord(SavedSearchDraft.fromSearch(search)),
 ];
 
-List<SavedSearchDraft> parseFavoritePayload(ExportDataPayload payload) =>
-    _merge(
-      payload.data
-          .map(
-            (item) => switch (payload.version) {
-              >= kFavoriteSearchesExportVersion => _parseSearch(item),
-              _ => _parseFavoriteTag(item),
-            },
-          )
-          .nonNulls,
-    );
+List<SavedSearchDraft> parseFavoritePayload(ExportDataPayload payload) {
+  if (payload.version < kFavoriteTagsBackupVersion ||
+      payload.version > kFavoriteSearchesExportVersion) {
+    throw const InvalidBackupFormatException();
+  }
+  final drafts = <SavedSearchDraft>[];
+  final ids = <String>{};
+  try {
+    for (final item in payload.data) {
+      if (item is! Map<String, dynamic>) {
+        throw const InvalidBackupFormatException();
+      }
+      final draft = switch (payload.version) {
+        kFavoriteTagsBackupVersion => _parseFavoriteTag(item),
+        _ => _parseSearch(item, payload.version),
+      };
+      if (!draft.isValid || (draft.id != null && !ids.add(draft.id!))) {
+        throw const InvalidBackupFormatException();
+      }
+      drafts.add(draft);
+    }
+  } on FormatException {
+    throw const InvalidBackupFormatException();
+  }
+  return drafts;
+}
 
-Map<String, Object> _encodeSearch(SavedSearch search) => {
-  'name': search.query,
-  'labels': search.collections,
-  'queryType': switch (search.tags) {
-    [final tag] when search.typed || !tag.contains(RegExp(r'\s')) => 'null',
-    _ => 'simple',
-  },
-  'typed': search.typed,
-  'displayName': ?search.name,
-  'tags': search.tags,
-  'options': search.options.encode(),
-  'siteUrl': search.siteUrl,
-  'booruTypeName': search.booruTypeName,
-  'collections': search.collections,
-  'createdAt': search.createdAt.toIso8601String(),
-  'updatedAt': search.updatedAt.toIso8601String(),
-};
+Map<String, Object> encodeFavoriteRecord(SavedSearchDraft search) {
+  final id = search.id;
+  final created = search.createdAt;
+  final updated = search.updatedAt;
+  if (id == null || created == null || updated == null || !search.isValid) {
+    throw const InvalidBackupFormatException();
+  }
+  return {
+    'id': id,
+    'scope': search.isEverywhere ? 'everywhere' : 'site',
+    'name': search.query,
+    'labels': search.collections,
+    'queryType': switch (search.tags) {
+      [final tag] when search.typed || !tag.contains(RegExp(r'\s')) => 'null',
+      _ => 'simple',
+    },
+    'typed': search.typed,
+    'displayName': ?search.name,
+    'tags': search.tags,
+    'options': search.options.encode(),
+    'siteUrl': search.siteUrl,
+    'booruTypeName': search.booruTypeName,
+    'collections': search.collections,
+    'createdAt': created.toUtc().toIso8601String(),
+    'updatedAt': updated.toUtc().toIso8601String(),
+  };
+}
 
 sealed class FavoriteImport {
   const FavoriteImport();
@@ -71,15 +97,20 @@ sealed class FavoriteImport {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return const FavoriteImportEmpty();
 
-    return switch (_tryDecode(trimmed)) {
-      final ExportDataPayload payload => FavoriteImportFull(
-        parseFavoritePayload(payload),
-      ),
-      null => FavoriteImportPlain([
-        for (final name in trimmed.split(RegExp(r'\s+')).toSet())
-          if (name.length <= 255) SavedSearchDraft(tags: [name]),
-      ]),
-    };
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      try {
+        return FavoriteImportFull(
+          parseFavoritePayload(decodeData(data: trimmed)),
+        );
+      } on InvalidBackupFormatException {
+        return const FavoriteImportInvalid();
+      }
+    }
+
+    return FavoriteImportPlain([
+      for (final name in trimmed.split(RegExp(r'\s+')).toSet())
+        SavedSearchDraft(tags: [name], legacy: true),
+    ]);
   }
 
   List<SavedSearchDraft> get drafts => const [];
@@ -107,96 +138,84 @@ final class FavoriteImportPlain extends FavoriteImport {
   final List<SavedSearchDraft> drafts;
 }
 
-ExportDataPayload? _tryDecode(String text) {
-  if (!text.startsWith('{') && !text.startsWith('[')) return null;
-  try {
-    return decodeData(data: text);
-  } on Exception {
-    return null;
-  }
+final class FavoriteImportInvalid extends FavoriteImport {
+  const FavoriteImportInvalid();
 }
 
-SavedSearchDraft? _parseSearch(Object? json) {
-  if (json is! Map<String, dynamic>) return null;
+SavedSearchDraft _parseSearch(Map<String, dynamic> json, int version) {
+  final site = json['siteUrl'];
+  final engine = json['booruTypeName'];
+  final name = json['displayName'];
+  final options = json['options'];
+  final typed = json['typed'];
+  if (site is! String ||
+      (site.isNotEmpty && searchSiteOf(site) != site) ||
+      engine is! String ||
+      (name != null && name is! String) ||
+      options is! String ||
+      typed is! bool) {
+    throw const InvalidBackupFormatException();
+  }
 
-  final draft = SavedSearchDraft(
-    name: switch (json['displayName']) {
-      final String name when name.trim().isNotEmpty => name.trim(),
+  String? id;
+  if (version == 2 && (json.containsKey('id') || json.containsKey('scope'))) {
+    throw const InvalidBackupFormatException();
+  }
+  if (version == kFavoriteSearchesExportVersion) {
+    final key = json['id'];
+    if (key is! String ||
+        !isSavedSearchId(key) ||
+        json['createdAt'] is! String ||
+        json['updatedAt'] is! String ||
+        json['scope'] != (site.isEmpty ? 'everywhere' : 'site')) {
+      throw const InvalidBackupFormatException();
+    }
+    id = key;
+  }
+
+  return SavedSearchDraft(
+    id: id,
+    name: switch (name) {
+      final String value when value.trim().isNotEmpty => value.trim(),
       _ => null,
     },
-    tags: switch (json['tags']) {
-      final List<dynamic> tags => [
-        for (final tag in tags.whereType<String>())
-          if (tag.trim().isNotEmpty) tag.trim(),
-      ],
-      _ => const [],
-    },
-    options: SearchOptionValues.decode(
-      switch (json['options']) {
-        final String options => options,
-        _ => null,
-      },
-    ),
-    siteUrl: switch (json['siteUrl']) {
-      final String site => site,
-      _ => '',
-    },
-    booruTypeName: switch (json['booruTypeName']) {
-      final String type => type,
-      _ => '',
-    },
+    tags: _strings(json['tags']),
+    options: SearchOptionValues.parse(options),
+    siteUrl: site,
+    booruTypeName: engine,
     collections: _strings(json['collections']),
-    typed: json['typed'] == true,
+    typed: typed,
     createdAt: _date(json['createdAt']),
     updatedAt: _date(json['updatedAt']),
   );
-
-  return draft.isValid ? draft : null;
 }
 
-SavedSearchDraft? _parseFavoriteTag(Object? json) {
-  if (json is! Map<String, dynamic>) return null;
-  try {
-    return switch (FavoriteTag.fromJson(json)) {
-      final tag when tag.name.trim().isNotEmpty && tag.name.length <= 255 =>
-        SavedSearchDraft.fromFavorite(tag),
-      _ => null,
-    };
-  } on FormatException {
-    return null;
+SavedSearchDraft _parseFavoriteTag(Map<String, dynamic> json) {
+  if (json.containsKey('version') ||
+      json.containsKey('data') ||
+      json.containsKey('id') ||
+      json.containsKey('siteUrl') ||
+      json.containsKey('scope') ||
+      json.containsKey('tags') ||
+      json.containsKey('options')) {
+    throw const InvalidBackupFormatException();
   }
-}
-
-List<String> _strings(Object? value) => switch (value) {
-  final List<dynamic> values => [
-    for (final value in values.whereType<String>())
-      if (value.trim().isNotEmpty) value.trim(),
-  ],
-  _ => const [],
-};
-
-List<SavedSearchDraft> _merge(Iterable<SavedSearchDraft> drafts) {
-  final merged = <SavedSearchDraft>[];
-  for (final draft in drafts) {
-    final index = merged.indexWhere((e) => _sameSearch(e, draft));
-    if (index == -1) {
-      merged.add(draft);
-    } else {
-      final first = merged[index];
-      merged[index] = first.copyWith(
-        collections: {...first.collections, ...draft.collections}.toList(),
-      );
-    }
+  if (!const {null, 'null', 'simple', 'list'}.contains(json['queryType'])) {
+    throw const InvalidBackupFormatException();
   }
-  return merged;
+  if (json['labels'] case final labels?) _strings(labels);
+  return SavedSearchDraft.fromFavorite(FavoriteTag.fromJson(json));
 }
 
-bool _sameSearch(SavedSearchDraft a, SavedSearchDraft b) =>
-    const ListEquality<String>().equals(a.tags, b.tags) &&
-    a.options == b.options &&
-    a.siteUrl == b.siteUrl;
+List<String> _strings(Object? values) {
+  if (values is! List || values.any((s) => s is! String || s.trim().isEmpty)) {
+    throw const InvalidBackupFormatException();
+  }
+  return values.cast<String>().toList();
+}
 
 DateTime? _date(Object? value) => switch (value) {
-  final String date => DateTime.tryParse(date),
-  _ => null,
+  null => null,
+  final String date => DateTime.parse(date),
+  _ => throw const InvalidBackupFormatException(),
 };

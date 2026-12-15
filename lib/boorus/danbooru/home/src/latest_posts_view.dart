@@ -62,7 +62,7 @@ class _LatestViewState extends ConsumerState<LatestView> {
               if (selected) {
                 search.selectedTags.addText(tag.rawName);
               }
-              search.posts.refresh();
+              search.submit();
               _autoScrollController.jumpTo(0);
             },
           ),

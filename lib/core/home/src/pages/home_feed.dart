@@ -19,17 +19,17 @@ import '../../../search/selected_tags/types.dart';
 import '../../../settings/providers.dart';
 import '../widgets/home_search_bar.dart';
 
-class HomeFeedSearch<T extends Post> {
+class HomeFeedSearch {
   const HomeFeedSearch({
     required this.selectedTags,
     required this.searchedQuery,
-    required this.posts,
+    required this.submit,
   });
 
   final SelectedTagController selectedTags;
 
   final ValueNotifier<String> searchedQuery;
-  final PostGridController<T> posts;
+  final VoidCallback submit;
 }
 
 class HomeFeed<T extends Post> extends ConsumerStatefulWidget {
@@ -53,7 +53,7 @@ class HomeFeed<T extends Post> extends ConsumerStatefulWidget {
 
   final List<Widget> banners;
 
-  final Widget Function(BuildContext context, HomeFeedSearch<T> search)?
+  final Widget Function(BuildContext context, HomeFeedSearch search)?
   compactHeaderBuilder;
 
   @override
@@ -64,6 +64,7 @@ class _HomeFeedState<T extends Post> extends ConsumerState<HomeFeed<T>> {
   final _searchedQuery = ValueNotifier('');
   final _options = SearchOptionsController();
   late final SelectedTagController _selectedTags;
+  late SearchTagSet _submittedTags;
   PostGridController<T>? _posts;
 
   @override
@@ -72,28 +73,33 @@ class _HomeFeedState<T extends Post> extends ConsumerState<HomeFeed<T>> {
     _selectedTags = SelectedTagController(
       language: ref.read(queryLanguageProvider(ref.readConfigAuth)),
     );
-    _options.addListener(_onOptionsChanged);
+    _submittedTags = _selectedTags.tagSet.clone();
+    _options.onLiveChange = _refresh;
   }
 
   @override
   void dispose() {
-    _options
-      ..removeListener(_onOptionsChanged)
-      ..dispose();
+    _options.dispose();
     _searchedQuery.dispose();
     _selectedTags.dispose();
     super.dispose();
   }
 
-  void _onOptionsChanged() => _posts?.refresh();
+  void _refresh() => _posts?.refresh();
+
+  void _submit() {
+    _submittedTags = _selectedTags.tagSet.clone();
+    _options.submit();
+    _refresh();
+  }
 
   PostsOrError<T> _fetch(int page) => widget.fetcher(
-    _selectedTags.tagSet,
+    _submittedTags,
     page,
-    options: switch (mounted && context.isLargeScreen) {
-      true => PostFetchOptions(searchOptions: _options.value),
-      false => null,
-    },
+    // Resizing must not remove a file-domain restriction on the next page.
+    options: _options.submitted.isEmpty
+        ? null
+        : PostFetchOptions(searchOptions: _options.submitted),
   );
 
   @override
@@ -112,7 +118,7 @@ class _HomeFeedState<T extends Post> extends ConsumerState<HomeFeed<T>> {
           selectedTagController: _selectedTags,
           selectedTagString: _searchedQuery,
           optionsController: _options,
-          onSearch: posts.refresh,
+          onSearch: _submit,
         );
 
         return Column(
@@ -137,7 +143,7 @@ class _HomeFeedState<T extends Post> extends ConsumerState<HomeFeed<T>> {
                       HomeFeedSearch(
                         selectedTags: _selectedTags,
                         searchedQuery: _searchedQuery,
-                        posts: posts,
+                        submit: _submit,
                       ),
                     ),
                 ],

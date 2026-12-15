@@ -235,8 +235,12 @@ class BulkBackupService {
     await BackupUtils.ensureStoragePermissions(ref);
 
     final timestamp = DateFormat('yyyy.MM.dd.HH.mm.ss').format(DateTime.now());
-    final zipFileName = 'boorusama_backup_$timestamp.zip';
-    final zipPath = p.join(directoryPath, zipFileName);
+    final baseName = 'boorusama_backup_$timestamp';
+    var zipPath = p.join(directoryPath, '$baseName.zip');
+    // A retry in the same second must not truncate the last good archive.
+    for (var suffix = 1; fs.fileExistsSync(zipPath); suffix++) {
+      zipPath = p.join(directoryPath, '${baseName}_$suffix.zip');
+    }
 
     logger.verbose('Backup.Export', 'Export target: $zipPath');
 

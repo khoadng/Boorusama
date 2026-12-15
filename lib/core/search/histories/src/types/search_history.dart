@@ -27,7 +27,7 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     query: query,
     createdAt: DateTime.now(),
     updatedAt: DateTime.now(),
-    searchCount: 0,
+    searchCount: 1,
     queryType: queryType,
     booruTypeName: booruTypeName,
     siteUrl: siteUrl,
@@ -65,12 +65,11 @@ class SearchHistory extends Equatable with QueryTypeMixin {
       final String value => value,
       _ => '',
     },
-    options: SearchOptionValues.decode(
-      switch (map['options']) {
-        final String value => value,
-        _ => null,
-      },
-    ),
+    options: switch (map['options']) {
+      final String value => SearchOptionValues.parse(value),
+      null => SearchOptionValues.empty,
+      _ => throw const FormatException('Invalid history options'),
+    },
   );
 
   Map<String, Object> toMap() => {
@@ -95,8 +94,10 @@ class SearchHistory extends Equatable with QueryTypeMixin {
   final String siteUrl;
   final SearchOptionValues options;
 
-  SearchOptionValues optionsOn(String booruTypeName) =>
-      booruTypeName == this.booruTypeName ? options : SearchOptionValues.empty;
+  SearchOptionValues optionsOn(String engine, String site) =>
+      engine == booruTypeName && site.isNotEmpty && site == siteUrl
+      ? options
+      : SearchOptionValues.empty;
 
   SearchHistory copyWith({
     String? query,
@@ -132,7 +133,7 @@ class SearchHistory extends Equatable with QueryTypeMixin {
 }
 
 extension SearchHistoriesX on List<SearchHistory> {
-  List<SearchHistory> mergedFor(String booruTypeName) {
+  List<SearchHistory> mergedFor(String booruTypeName, String site) {
     final seen = <(String, QueryType?, SearchOptionValues)>{};
 
     return [
@@ -140,7 +141,7 @@ extension SearchHistoriesX on List<SearchHistory> {
         if (seen.add((
           history.query,
           history.queryType,
-          history.optionsOn(booruTypeName),
+          history.optionsOn(booruTypeName, site),
         )))
           history,
     ];

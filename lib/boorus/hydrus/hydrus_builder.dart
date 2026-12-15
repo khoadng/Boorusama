@@ -78,13 +78,16 @@ class HydrusBuilder extends BaseBooruBuilder {
 
   @override
   SearchOptionDefinitionsBuilder get searchOptionDefinitionsBuilder =>
-      (context, ref, values) => hydrusSearchOptionDefinitions(
-        values,
-        t: context.t,
-        fileDomains: ref
-            .watch(hydrusFileDomainsProvider(ref.watchConfigAuth))
-            .valueOrNull,
-      );
+      (context, ref, values) {
+        final domains = ref.watch(
+          hydrusFileDomainsProvider(ref.watchConfigAuth),
+        );
+        return hydrusSearchOptionDefinitions(
+          values,
+          t: context.t,
+          fileDomains: domains.hasError ? const [] : domains.valueOrNull,
+        );
+      };
 
   @override
   QuickFavoriteButtonBuilder get quickFavoriteButtonBuilder =>

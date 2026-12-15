@@ -33,7 +33,18 @@ class FavoriteTagsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final allTags = ref.watch(savedSearchesProvider).valueOrNull ?? const [];
+    final favorites = ref.watch(savedSearchesProvider);
+    if (favorites.hasError || !favorites.hasValue) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.t.favorite_tags.title)),
+        body: Center(
+          child: favorites.hasError
+              ? const SingleChildScrollView(child: FavoriteStorageError())
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
+    final allTags = favorites.requireValue;
     final siteFilter = ref.watch(selectedFavoriteSiteFilterProvider);
     final searches = switch (siteFilter) {
       FavoriteSiteFilter.thisSite => ref.watch(savedSearchesOnSiteProvider),
@@ -56,11 +67,15 @@ class FavoriteTagsPage extends ConsumerWidget {
                 icon: const KurumiIcon(KurumiIcons.upload),
                 onTap: () => showFavoriteImport(context, ref),
               ),
-              if (allTags.isNotEmpty)
+              if (searches.isNotEmpty)
                 KurumiPopupMenuItem(
                   title: Text(context.t.settings.backup_and_restore.export),
                   icon: const KurumiIcon(KurumiIcons.download),
-                  onTap: () => showFavoriteExport(context, ref),
+                  onTap: () => showFavoriteExport(
+                    context,
+                    ref,
+                    thisSiteOnly: siteFilter == FavoriteSiteFilter.thisSite,
+                  ),
                 ),
             ],
           ),
@@ -655,8 +670,11 @@ class _FavoriteTagTile extends ConsumerWidget {
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final notifier = ref.read(savedSearchesProvider.notifier);
-    await notifier.remove(tag);
-    if (!context.mounted) return;
+    final success = await runFavoriteAction(
+      context,
+      () => notifier.remove(tag),
+    );
+    if (!success || !context.mounted) return;
 
     var restored = false;
     Kurumi.showSimpleSnackBar(
@@ -667,7 +685,7 @@ class _FavoriteTagTile extends ConsumerWidget {
         onPressed: () {
           if (restored) return;
           restored = true;
-          notifier.restore(tag);
+          runFavoriteAction(context, () => notifier.restore(tag));
         },
       ),
     );

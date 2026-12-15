@@ -9,10 +9,26 @@ import 'package:kurumi/material.dart';
 import '../../../../../../core/widgets/widgets.dart';
 import '../../../../../foundation/display/media_query_utils.dart';
 import '../../../../../foundation/platform.dart';
+import '../../../../configs/config/providers.dart';
 import '../../../landing/landing.dart';
+import '../../../queries/types.dart';
 import '../../../options/widgets.dart';
 import '../../../selected_tags/types.dart';
+import '../data/providers.dart';
 import '../types/search_history.dart';
+
+class SearchHistoryError extends ConsumerWidget {
+  const SearchHistoryError({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
+    title: Text(context.t.search.history.unavailable),
+    trailing: TextButton(
+      onPressed: () => ref.invalidate(searchHistoryRepoProvider),
+      child: Text(context.t.generic.action.retry),
+    ),
+  );
+}
 
 class SearchHistorySection extends ConsumerWidget {
   const SearchHistorySection({
@@ -115,7 +131,7 @@ class SearchHistorySection extends ConsumerWidget {
   }
 }
 
-class SearchHistoryQueryWidget extends StatelessWidget {
+class SearchHistoryQueryWidget extends ConsumerWidget {
   const SearchHistoryQueryWidget({
     required this.history,
     super.key,
@@ -128,7 +144,10 @@ class SearchHistoryQueryWidget extends StatelessWidget {
   final bool showOptions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final config = ref.watchConfigAuth;
+    final site = searchSiteOf(config.url);
+    final options = history.optionsOn(config.booruType.name, site);
     final texts = switch (history.queryType) {
       QueryType.list => history.queryAsList(),
       _ => [history.query],
@@ -156,8 +175,13 @@ class SearchHistoryQueryWidget extends StatelessWidget {
             ),
           ),
         ),
-        if (showOptions && !history.options.isEmpty)
-          SearchOptionsSummary(values: history.options),
+        if (history.siteUrl.isNotEmpty && history.siteUrl != site)
+          Text(
+            history.siteUrl,
+            style: context.kurumiText.caption,
+          ),
+        if (showOptions && !options.isEmpty)
+          SearchOptionsSummary(values: options),
       ],
     );
   }

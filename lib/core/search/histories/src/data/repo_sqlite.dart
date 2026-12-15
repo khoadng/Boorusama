@@ -9,7 +9,8 @@ import '../../../selected_tags/types.dart';
 import '../types/search_history.dart';
 import '../types/search_history_repository.dart';
 
-const _kSearchHistoryVersion = 1;
+const _kSearchHistoryVersion = 2;
+const _kIdentity = 'query, type, options, booru_type_name, site_url';
 
 const _kCreateTable =
     '''
@@ -23,7 +24,7 @@ const _kCreateTable =
       updated_at INTEGER NOT NULL,
       search_count INTEGER DEFAULT 1,
       options TEXT NOT NULL DEFAULT '',
-      UNIQUE(query, type, options)
+      UNIQUE($_kIdentity)
     );
   ''';
 
@@ -44,30 +45,46 @@ class SearchHistoryRepositorySqlite
   void close() => db.close();
 
   void initialize() {
-    _createTableIfNotExists();
+    final previousVersion = db.userVersion;
+    final recoverV1 = previousVersion == 1 && _hasV1Schema();
     DbMigrationManager.create(
       db: db,
       targetVersion: _kSearchHistoryVersion,
+      // The former migration manager could commit v1 before recording success.
+      mode: recoverV1 ? MigrationMode.repair : MigrationMode.strict,
       migrations: [
         BasicMigration(
           version: 1,
           description: 'Remember search options with each history entry',
           onUp: (context) {
-            final columns = context
-                .select('PRAGMA table_info($kSearchHistoryTable)')
-                .map((row) => row['name'])
-                .toSet();
-            if (columns.contains('options')) return;
-
+            context
+              ..execute(_kCreateTable)
+              ..execute(_kCreateIndex);
+            final columns = context.select(
+              'PRAGMA table_info($kSearchHistoryTable)',
+            );
+            if (!columns.any((row) => row['name'] == 'options')) {
+              context.execute(
+                "ALTER TABLE $kSearchHistoryTable ADD COLUMN options TEXT NOT NULL DEFAULT ''",
+              );
+            }
+          },
+        ),
+        BasicMigration(
+          version: 2,
+          description: 'Keep option variants separate across sites and engines',
+          onUp: (context) {
+            if (_hasUniqueKey(_kIdentity)) return;
+            const columns =
+                'id, query, type, booru_type_name, site_url, created_at, updated_at, search_count, options';
             context
               ..execute(
                 'ALTER TABLE $kSearchHistoryTable RENAME TO ${kSearchHistoryTable}_old',
               )
               ..execute(_kCreateTable)
               ..execute('''
-                INSERT INTO $kSearchHistoryTable (id, query, type, booru_type_name, site_url, created_at, updated_at, search_count)
-                SELECT id, query, type, booru_type_name, site_url, created_at, updated_at, search_count
-                FROM ${kSearchHistoryTable}_old
+                INSERT INTO $kSearchHistoryTable ($columns)
+                SELECT $columns FROM ${kSearchHistoryTable}_old
               ''')
               ..execute('DROP TABLE ${kSearchHistoryTable}_old')
               ..execute(_kCreateIndex);
@@ -77,16 +94,60 @@ class SearchHistoryRepositorySqlite
     ).runMigrations();
   }
 
-  void _createTableIfNotExists() {
-    db
-      ..execute(_kCreateTable)
-      ..execute(_kCreateIndex);
+  bool _hasUniqueKey(String columns) => db
+      .select(
+        'PRAGMA index_list($kSearchHistoryTable)',
+      )
+      .any(
+        (index) =>
+            index['unique'] == 1 &&
+            index['partial'] == 0 &&
+            db
+                    .select(
+                      'SELECT name FROM pragma_index_info(?) ORDER BY seqno',
+                      [index['name']],
+                    )
+                    .map((row) => row['name'])
+                    .join(', ') ==
+                columns,
+      );
+
+  bool _hasV1Schema() {
+    final columns = db.select('PRAGMA table_info($kSearchHistoryTable)');
+    const expected = [
+      ('id', 'INTEGER', 0, 1, null),
+      ('query', 'TEXT', 1, 0, null),
+      ('type', 'TEXT', 1, 0, null),
+      ('booru_type_name', 'TEXT', 1, 0, null),
+      ('site_url', 'TEXT', 1, 0, null),
+      ('created_at', 'INTEGER', 1, 0, null),
+      ('updated_at', 'INTEGER', 1, 0, null),
+      ('search_count', 'INTEGER', 0, 0, '1'),
+      ('options', 'TEXT', 1, 0, "''"),
+    ];
+    return columns.length == expected.length &&
+        columns.indexed.every((entry) {
+          final (i, row) = entry;
+          return (
+                row['name'],
+                row['type'],
+                row['notnull'],
+                row['pk'],
+                row['dflt_value'],
+              ) ==
+              expected[i];
+        }) &&
+        _hasUniqueKey('query, type, options') &&
+        db
+                .select('PRAGMA index_info(idx_search_history_updated_at)')
+                .singleOrNull?['name'] ==
+            'updated_at';
   }
 
   @override
   Future<List<SearchHistory>> getHistories() async {
     final result = db.select(
-      'SELECT * FROM $kSearchHistoryTable ORDER BY updated_at DESC',
+      'SELECT * FROM $kSearchHistoryTable ORDER BY updated_at DESC, id DESC',
     );
 
     return result.map((row) {
@@ -102,7 +163,7 @@ class SearchHistoryRepositorySqlite
         queryType: parseQueryType(row['type'] as String?),
         booruTypeName: row['booru_type_name'] as String,
         siteUrl: row['site_url'] as String,
-        options: SearchOptionValues.decode(row['options'] as String?),
+        options: SearchOptionValues.parse(row['options'] as String),
       );
     }).toList();
   }
@@ -124,9 +185,9 @@ class SearchHistoryRepositorySqlite
         '''
         INSERT INTO $kSearchHistoryTable (query, created_at, updated_at, search_count, type, booru_type_name, site_url, options)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(query, type, options) DO UPDATE SET
+        ON CONFLICT($_kIdentity) DO UPDATE SET
           search_count = search_count + 1,
-          updated_at = ? 
+          updated_at = ?
         ''',
         [
           query,
@@ -149,8 +210,17 @@ class SearchHistoryRepositorySqlite
   Future<List<SearchHistory>> removeHistory(SearchHistory history) {
     transaction(() {
       db.execute(
-        'DELETE FROM $kSearchHistoryTable WHERE query = ? AND type = ? AND options = ?',
-        [history.query, history.queryType?.name, history.options.encode()],
+        '''
+        DELETE FROM $kSearchHistoryTable
+        WHERE query = ? AND type = ? AND options = ? AND booru_type_name = ? AND site_url = ?
+        ''',
+        [
+          history.query,
+          history.queryType?.name,
+          history.options.encode(),
+          history.booruTypeName,
+          history.siteUrl,
+        ],
       );
     });
 

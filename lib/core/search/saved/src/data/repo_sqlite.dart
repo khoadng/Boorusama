@@ -10,14 +10,13 @@ import '../../../../../foundation/database/utils.dart';
 import '../types/saved_search.dart';
 import '../types/saved_search_repository.dart';
 
-const _kVersion = 0;
+const _kVersion = 1;
 const _kCollectionTable = 'saved_search_collections';
 const _kMetaTable = 'saved_search_meta';
 const _kSeededKey = 'seeded';
 
-class SavedSearchRepositorySqlite
-    with DatabaseUtilsMixin
-    implements SavedSearchRepository {
+class SavedSearchRepositorySqlite extends SavedSearchRepository
+    with DatabaseUtilsMixin {
   SavedSearchRepositorySqlite({required this.db});
 
   @override
@@ -26,10 +25,42 @@ class SavedSearchRepositorySqlite
   void close() => db.close();
 
   void initialize() {
-    db
+    DbMigrationManager.create(
+      db: db,
+      targetVersion: _kVersion,
+      migrations: [
+        BasicMigration(
+          version: 1,
+          description: 'Give favorites a portable identity for backup and undo',
+          onUp: (context) {
+            _createTables(context);
+            final columns = context.select(
+              'PRAGMA table_info($kSavedSearchTable)',
+            );
+            if (!columns.any((row) => row['name'] == 'stable_id')) {
+              context
+                ..execute(
+                  'ALTER TABLE $kSavedSearchTable ADD COLUMN stable_id TEXT',
+                )
+                ..execute(
+                  'UPDATE $kSavedSearchTable SET stable_id = lower(hex(randomblob(16)))',
+                );
+            }
+            context.execute(
+              'CREATE UNIQUE INDEX IF NOT EXISTS saved_search_id ON $kSavedSearchTable(stable_id)',
+            );
+          },
+        ),
+      ],
+    ).runMigrations();
+  }
+
+  void _createTables(MigrationContext context) {
+    context
       ..execute('''
         CREATE TABLE IF NOT EXISTS $kSavedSearchTable (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
+          stable_id TEXT NOT NULL,
           name TEXT,
           tags TEXT NOT NULL,
           options TEXT NOT NULL DEFAULT '',
@@ -53,15 +84,12 @@ class SavedSearchRepositorySqlite
           value TEXT NOT NULL
         );
       ''');
-    DbMigrationManager.create(
-      db: db,
-      targetVersion: _kVersion,
-      migrations: [],
-    ).runMigrations();
   }
 
   @override
-  Future<List<SavedSearch>> getAll() async {
+  Future<List<SavedSearch>> getAll() async => transaction(_readAll);
+
+  List<SavedSearch> _readAll() {
     final collections = <int, List<String>>{};
     for (final row in db.select(
       'SELECT saved_search_id, name FROM $_kCollectionTable ORDER BY name',
@@ -71,6 +99,8 @@ class SavedSearchRepositorySqlite
         final String name,
       )) {
         collections.putIfAbsent(id, () => []).add(name);
+      } else {
+        throw const FormatException('Invalid favorite collection');
       }
     }
 
@@ -86,59 +116,29 @@ class SavedSearchRepositorySqlite
   }
 
   @override
-  Future<SavedSearch?> add(SavedSearchDraft draft) async {
-    if (!draft.isValid) return null;
-
-    late final int id;
-    transaction(() => id = _insert(draft));
-
-    return (await getAll()).where((e) => e.id == id.toString()).firstOrNull;
-  }
-
-  @override
-  Future<void> update(SavedSearch search) async {
-    final id = int.tryParse(search.id);
-    if (id == null) return;
-
-    transaction(() {
-      db.execute(
-        '''
-        UPDATE $kSavedSearchTable
-        SET name = ?, tags = ?, options = ?, site_url = ?, booru_type_name = ?, typed = ?, updated_at = ?
-        WHERE id = ?
-        ''',
-        [
-          search.name,
-          jsonEncode(search.tags),
-          search.options.encode(),
-          search.siteUrl,
-          search.booruTypeName,
-          if (search.typed) 1 else 0,
-          DateTime.now().millisecondsSinceEpoch,
-          id,
-        ],
-      );
-      _replaceCollections(id, search.collections);
-    });
-  }
+  Future<T> write<T>(T Function(SavedSearchBatch batch) edit) async =>
+      transaction(() {
+        final batch = SavedSearchBatch(_readAll());
+        final result = edit(batch);
+        for (final id in batch.removed) {
+          db
+            ..execute(
+              'DELETE FROM $_kCollectionTable WHERE saved_search_id IN '
+              '(SELECT id FROM $kSavedSearchTable WHERE stable_id = ?)',
+              [id],
+            )
+            ..execute('DELETE FROM $kSavedSearchTable WHERE stable_id = ?', [
+              id,
+            ]);
+        }
+        _save(batch.changed);
+        return result;
+      }, immediate: true);
 
   @override
-  Future<void> remove(String id) async {
-    final key = int.tryParse(id);
-    if (key == null) return;
+  Future<bool> isSeeded() async => _isSeeded;
 
-    transaction(() {
-      db
-        ..execute('DELETE FROM $kSavedSearchTable WHERE id = ?', [key])
-        ..execute(
-          'DELETE FROM $_kCollectionTable WHERE saved_search_id = ?',
-          [key],
-        );
-    });
-  }
-
-  @override
-  Future<bool> isSeeded() async => db.select(
+  bool get _isSeeded => db.select(
     'SELECT 1 FROM $_kMetaTable WHERE key = ?',
     [_kSeededKey],
   ).isNotEmpty;
@@ -146,54 +146,76 @@ class SavedSearchRepositorySqlite
   @override
   Future<void> seed(List<SavedSearchDraft> drafts) async {
     transaction(() {
-      drafts.where((draft) => draft.isValid).forEach(_insert);
+      if (_isSeeded) return;
+      final batch = SavedSearchBatch(_readAll());
+      drafts.forEach(batch.add);
+      _save(batch.changed);
+      final counts = db.select('''
+        SELECT (SELECT COUNT(*) FROM $kSavedSearchTable) AS favorites,
+               (SELECT COUNT(*) FROM $_kCollectionTable) AS memberships
+      ''').single;
+      final memberships = batch.rows.fold<int>(
+        0,
+        (total, search) => total + search.collections.length,
+      );
+      if (counts['favorites'] != batch.rows.length ||
+          counts['memberships'] != memberships) {
+        throw const SavedSearchUnavailable('Incomplete favorite migration');
+      }
       db.execute(
-        'INSERT OR REPLACE INTO $_kMetaTable (key, value) VALUES (?, ?)',
+        'INSERT INTO $_kMetaTable (key, value) VALUES (?, ?)',
         [_kSeededKey, '1'],
       );
-    });
+    }, immediate: true);
   }
 
-  int _insert(SavedSearchDraft draft) {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    db.execute(
-      '''
-      INSERT INTO $kSavedSearchTable (name, tags, options, site_url, booru_type_name, typed, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      ''',
-      [
-        switch (draft.name?.trim()) {
-          final name? when name.isNotEmpty => name,
-          _ => null,
-        },
-        jsonEncode(draft.tags),
-        draft.options.encode(),
-        draft.siteUrl,
-        draft.booruTypeName,
-        if (draft.typed) 1 else 0,
-        draft.createdAt?.millisecondsSinceEpoch ?? now,
-        (draft.updatedAt ?? draft.createdAt)?.millisecondsSinceEpoch ?? now,
-      ],
-    );
-    final id = db.lastInsertRowId;
-    _replaceCollections(id, draft.collections);
+  void _save(Iterable<SavedSearch> changes) {
+    if (changes.isEmpty) return;
+    final statements = <PreparedStatement>[];
+    PreparedStatement prepare(String sql) {
+      final statement = db.prepare(sql);
+      statements.add(statement);
+      return statement;
+    }
 
-    return id;
-  }
-
-  void _replaceCollections(int id, List<String> collections) {
-    db.execute(
-      'DELETE FROM $_kCollectionTable WHERE saved_search_id = ?',
-      [id],
-    );
-    for (final name in {
-      for (final name in collections)
-        if (name.trim().isNotEmpty) name.trim(),
-    }) {
-      db.execute(
-        'INSERT INTO $_kCollectionTable (saved_search_id, name) VALUES (?, ?)',
-        [id, name],
+    try {
+      final save = prepare('''
+        INSERT INTO $kSavedSearchTable
+          (stable_id, name, tags, options, site_url, booru_type_name, typed, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(stable_id) DO UPDATE SET
+          name = excluded.name, tags = excluded.tags, options = excluded.options,
+          site_url = excluded.site_url, booru_type_name = excluded.booru_type_name,
+          typed = excluded.typed, updated_at = excluded.updated_at
+        RETURNING id
+      ''');
+      final clear = prepare(
+        'DELETE FROM $_kCollectionTable WHERE saved_search_id = ?',
       );
+      final add = prepare(
+        'INSERT INTO $_kCollectionTable (saved_search_id, name) VALUES (?, ?)',
+      );
+      for (final search in changes) {
+        final id = save.select([
+          search.id,
+          search.name,
+          jsonEncode(search.tags),
+          search.options.encode(),
+          search.siteUrl,
+          search.booruTypeName,
+          if (search.typed) 1 else 0,
+          search.createdAt.millisecondsSinceEpoch,
+          search.updatedAt.millisecondsSinceEpoch,
+        ]).single['id'];
+        clear.execute([id]);
+        for (final name in search.collections) {
+          add.execute([id, name]);
+        }
+      }
+    } finally {
+      for (final statement in statements) {
+        statement.close();
+      }
     }
   }
 }

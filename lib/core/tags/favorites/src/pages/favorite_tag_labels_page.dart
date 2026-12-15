@@ -6,6 +6,7 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../widgets/confirm_remove_dialog.dart';
+import '../widgets/favorite_tag_actions.dart';
 import '../widgets/unsaved_changes_scope.dart';
 import '../../../../search/saved/providers.dart';
 import '../../../../search/search/widgets.dart';
@@ -147,10 +148,13 @@ class _LabelTile extends ConsumerWidget {
       ),
     );
 
-    if (newLabel == null || newLabel.trim().isEmpty) return;
-    await ref
-        .read(savedSearchesProvider.notifier)
-        .renameCollection(label, newLabel);
+    if (newLabel == null || newLabel.trim().isEmpty || !context.mounted) return;
+    await runFavoriteAction(
+      context,
+      () => ref
+          .read(savedSearchesProvider.notifier)
+          .renameCollection(label, newLabel),
+    );
   }
 
   Future<void> _merge(BuildContext context, WidgetRef ref) async {
@@ -164,10 +168,13 @@ class _LabelTile extends ConsumerWidget {
       ),
     );
 
-    if (target == null) return;
-    await ref
-        .read(savedSearchesProvider.notifier)
-        .renameCollection(label, target);
+    if (target == null || !context.mounted) return;
+    await runFavoriteAction(
+      context,
+      () => ref
+          .read(savedSearchesProvider.notifier)
+          .renameCollection(label, target),
+    );
   }
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
@@ -180,8 +187,11 @@ class _LabelTile extends ConsumerWidget {
       ),
     );
 
-    if (confirmed != true) return;
-    await ref.read(savedSearchesProvider.notifier).removeCollection(label);
+    if (confirmed != true || !context.mounted) return;
+    await runFavoriteAction(
+      context,
+      () => ref.read(savedSearchesProvider.notifier).removeCollection(label),
+    );
   }
 }
 

@@ -69,13 +69,13 @@ class _DanbooruSearchPageState extends ConsumerState<DanbooruSearchPage> {
                     query: selectedTags,
                     onAdded: (tag) {
                       selectedTagController.addText(tag.tag);
-                      postController.refresh();
                       searchController.search();
+                      postController.refresh();
                     },
                     onNegated: (tag) {
                       selectedTagController.addText('-${tag.tag}');
-                      postController.refresh();
                       searchController.search();
+                      postController.refresh();
                     },
                   ),
                 ),

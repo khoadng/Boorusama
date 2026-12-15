@@ -1,5 +1,4 @@
 // Package imports:
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' show join;
 
 // Project imports:
@@ -7,19 +6,10 @@ import '../../../../../foundation/database/utils.dart';
 import '../../../../../foundation/filesystem.dart';
 import '../../../../../foundation/loggers.dart';
 import '../types/saved_search_repository.dart';
-import 'repo_empty.dart';
 import 'repo_sqlite.dart';
 
 const _kServiceName = 'Saved Searches';
 const kSavedSearchDbName = 'saved_searches.db';
-
-final savedSearchRepositoryFactoryProvider =
-    Provider<SavedSearchRepositoryFactory>(
-      (_) => throw UnimplementedError(
-        'savedSearchRepositoryFactoryProvider must be overridden',
-      ),
-      name: 'savedSearchRepositoryFactoryProvider',
-    );
 
 final class SqliteSavedSearchRepositoryFactory
     implements SavedSearchRepositoryFactory {
@@ -41,22 +31,18 @@ final class SqliteSavedSearchRepositoryFactory
     );
 
     if (db == null) {
-      logger.warn(_kServiceName, 'Fallback to empty saved search repository');
-      return EmptySavedSearchRepository();
+      throw const SavedSearchUnavailable('Could not open saved searches');
     }
 
     try {
       return SavedSearchRepositorySqlite(db: db)..initialize();
-    } on Exception catch (e) {
-      logger
-        ..error(
-          _kServiceName,
-          'Failed to initialize SQLite database for saved searches: $e',
-        )
-        ..warn(_kServiceName, 'Fallback to empty saved search repository');
-
+    } catch (error) {
       db.close();
-      return EmptySavedSearchRepository();
+      logger.error(
+        _kServiceName,
+        'Failed to initialize saved searches: $error',
+      );
+      rethrow;
     }
   }
 

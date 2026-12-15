@@ -346,6 +346,8 @@ final class MemorySearchHistoryRepository implements SearchHistoryRepository {
         (item) =>
             item.query == query &&
             item.queryType == queryType &&
+            item.booruTypeName == booruTypeName &&
+            item.siteUrl == siteUrl &&
             item.options == options,
       )
       ..insert(0, history);
@@ -542,47 +544,21 @@ final class MemorySavedSearchRepositoryFactory
   Future<void> dispose(SavedSearchRepository repository) async {}
 }
 
-final class MemorySavedSearchRepository implements SavedSearchRepository {
-  final _searches = <SavedSearch>[];
+final class MemorySavedSearchRepository extends SavedSearchRepository {
+  List<SavedSearch> _searches = [];
   var _seeded = false;
-  var _nextId = 1;
 
   List<SavedSearch> get searches => List.unmodifiable(_searches);
 
   @override
-  Future<List<SavedSearch>> getAll() async => List.unmodifiable(_searches);
+  Future<List<SavedSearch>> getAll() async => searches;
 
   @override
-  Future<SavedSearch?> add(SavedSearchDraft draft) async {
-    if (!draft.isValid) return null;
-
-    final now = DateTime.now();
-    final search = SavedSearch(
-      id: '${_nextId++}',
-      name: draft.name,
-      tags: draft.tags,
-      options: draft.options,
-      siteUrl: draft.siteUrl,
-      booruTypeName: draft.booruTypeName,
-      collections: draft.collections,
-      typed: draft.typed,
-      createdAt: draft.createdAt ?? now,
-      updatedAt: draft.updatedAt ?? draft.createdAt ?? now,
-    );
-    _searches.insert(0, search);
-    return search;
-  }
-
-  @override
-  Future<void> update(SavedSearch search) async {
-    final index = _searches.indexWhere((e) => e.id == search.id);
-    if (index == -1) return;
-    _searches[index] = search;
-  }
-
-  @override
-  Future<void> remove(String id) async {
-    _searches.removeWhere((e) => e.id == id);
+  Future<T> write<T>(T Function(SavedSearchBatch batch) edit) async {
+    final batch = SavedSearchBatch(_searches.reversed);
+    final result = edit(batch);
+    _searches = batch.rows.toList().reversed.toList();
+    return result;
   }
 
   @override
@@ -590,9 +566,8 @@ final class MemorySavedSearchRepository implements SavedSearchRepository {
 
   @override
   Future<void> seed(List<SavedSearchDraft> drafts) async {
-    for (final draft in drafts) {
-      await add(draft);
-    }
+    if (_seeded) return;
+    await write((batch) => drafts.forEach(batch.add));
     _seeded = true;
   }
 }

@@ -9,6 +9,7 @@ import '../../../core/posts/post/types.dart';
 import '../../../core/search/queries/providers.dart';
 import '../../../core/settings/providers.dart';
 import '../client_provider.dart';
+import '../search/providers.dart';
 import '../search/types.dart';
 import 'parser.dart';
 import 'types.dart';
@@ -25,7 +26,14 @@ final hydrusPostRepoProvider =
           int? limit,
           PostFetchOptions? options,
         }) async {
-          final query = hydrusFileQueryFrom(options?.searchOptions);
+          final values = options?.searchOptions;
+          final restricted = values?.get(kHydrusFilesKey)?.isNotEmpty ?? false;
+          final query = hydrusFileQueryFrom(
+            values,
+            fileDomains: restricted
+                ? await ref.read(hydrusFileDomainsProvider(config.auth).future)
+                : const [],
+          );
           final files = await client.getFiles(
             tags: tags,
             page: page,

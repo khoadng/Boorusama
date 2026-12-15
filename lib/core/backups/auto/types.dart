@@ -37,6 +37,7 @@ class AutoBackupEntry {
     required this.fileName,
     required this.createdAt,
     required this.fileSize,
+    this.complete = true,
   });
 
   factory AutoBackupEntry.fromJson(Map<String, dynamic> json) {
@@ -49,6 +50,7 @@ class AutoBackupEntry {
         final String v when DateTime.tryParse(v) != null => DateTime.parse(v),
         _ => DateTime.fromMillisecondsSinceEpoch(0),
       },
+      complete: json['complete'] != false,
       fileSize: switch (json['fileSize']) {
         final int v => v,
         _ => 0,
@@ -59,11 +61,13 @@ class AutoBackupEntry {
   final String fileName;
   final DateTime createdAt;
   final int fileSize;
+  final bool complete;
 
   Map<String, dynamic> toJson() => {
     'fileName': fileName,
     'createdAt': createdAt.toIso8601String(),
     'fileSize': fileSize,
+    'complete': complete,
   };
 }
 

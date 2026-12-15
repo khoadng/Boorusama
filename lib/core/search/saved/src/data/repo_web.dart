@@ -1,6 +1,3 @@
-// Package imports:
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 // Project imports:
 import '../../../../../foundation/database/indexed_db_store.dart';
 import '../../../../../foundation/filesystem.dart';
@@ -11,14 +8,6 @@ import '../types/saved_search_repository.dart';
 const kSavedSearchDbName = 'saved_searches_db';
 const _kIdIndex = 'id';
 const _kSeedId = '__seeded__';
-
-final savedSearchRepositoryFactoryProvider =
-    Provider<SavedSearchRepositoryFactory>(
-      (_) => throw UnimplementedError(
-        'savedSearchRepositoryFactoryProvider must be overridden',
-      ),
-      name: 'savedSearchRepositoryFactoryProvider',
-    );
 
 final class IndexedDbSavedSearchRepositoryFactory
     implements SavedSearchRepositoryFactory {
@@ -32,7 +21,9 @@ final class IndexedDbSavedSearchRepositoryFactory
   }
 
   @override
-  Future<void> dispose(SavedSearchRepository repository) async {}
+  Future<void> dispose(SavedSearchRepository repository) async {
+    if (repository is SavedSearchRepositoryIndexedDb) repository.close();
+  }
 }
 
 SavedSearchRepositoryFactory createProductionSavedSearchRepositoryFactory({
@@ -42,9 +33,9 @@ SavedSearchRepositoryFactory createProductionSavedSearchRepositoryFactory({
 
 Future<String> getSavedSearchDbPath(AppFileSystem fs) async => '';
 
-class SavedSearchRepositoryIndexedDb implements SavedSearchRepository {
+class SavedSearchRepositoryIndexedDb extends SavedSearchRepository {
   late final IndexedDbStore _store;
-  var _sequence = 0;
+  void close() => _store.close();
 
   Future<void> initialize() async {
     _store = IndexedDbStore(
@@ -70,64 +61,39 @@ class SavedSearchRepositoryIndexedDb implements SavedSearchRepository {
   }
 
   @override
-  Future<SavedSearch?> add(SavedSearchDraft draft) async {
-    if (!draft.isValid) return null;
-
-    final search = _fromDraft(draft);
-    await _store.add(search.toMap());
-
-    return search;
-  }
-
-  @override
-  Future<void> update(SavedSearch search) async {
-    final key = await _store.findKey(_kIdIndex, search.id);
-    if (key == null) return;
-
-    await _store.put(
-      search.copyWith(updatedAt: DateTime.now()).toMap(),
-      key,
-    );
-  }
-
-  @override
-  Future<void> remove(String id) async {
-    final key = await _store.findKey(_kIdIndex, id);
-    if (key == null) return;
-
-    await _store.delete(key);
-  }
+  Future<T> write<T>(T Function(SavedSearchBatch batch) edit) =>
+      _store.write((tx) {
+        final keys = {
+          for (final entry in tx.rows.entries) entry.value['id']: entry.key,
+        };
+        final batch = SavedSearchBatch([
+          for (final row in tx.rows.values)
+            if (row['id'] != _kSeedId) SavedSearch.fromMap(row),
+        ]);
+        final result = edit(batch);
+        for (final id in batch.removed) {
+          tx.delete(keys[id]!);
+        }
+        for (final search in batch.changed) {
+          if (keys[search.id] case final key?) {
+            tx.put(key, search.toMap());
+          } else {
+            tx.add(search.toMap());
+          }
+        }
+        return result;
+      });
 
   @override
   Future<bool> isSeeded() async =>
       await _store.getByIndex(_kIdIndex, _kSeedId) != null;
 
   @override
-  Future<void> seed(List<SavedSearchDraft> drafts) async {
-    await _store.addAll([
-      for (final draft in drafts.where((draft) => draft.isValid))
-        _fromDraft(draft).toMap(),
-      {'id': _kSeedId},
-    ]);
-  }
-
-  SavedSearch _fromDraft(SavedSearchDraft draft) {
-    final now = DateTime.now();
-
-    return SavedSearch(
-      id: '${now.microsecondsSinceEpoch}-${_sequence++}',
-      name: switch (draft.name?.trim()) {
-        final name? when name.isNotEmpty => name,
-        _ => null,
-      },
-      tags: draft.tags,
-      options: draft.options,
-      siteUrl: draft.siteUrl,
-      booruTypeName: draft.booruTypeName,
-      collections: draft.collections,
-      typed: draft.typed,
-      createdAt: draft.createdAt ?? now,
-      updatedAt: draft.updatedAt ?? draft.createdAt ?? now,
-    );
-  }
+  Future<void> seed(List<SavedSearchDraft> drafts) => _store.write((tx) {
+    if (tx.rows.values.any((row) => row['id'] == _kSeedId)) return;
+    for (final draft in drafts) {
+      tx.add(SavedSearch.fromDraft(draft).toMap());
+    }
+    tx.add({'id': _kSeedId});
+  });
 }

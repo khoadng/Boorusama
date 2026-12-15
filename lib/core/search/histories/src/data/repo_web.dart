@@ -1,6 +1,3 @@
-// Package imports:
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 // Project imports:
 import '../../../../../foundation/database/indexed_db_store.dart';
 import '../../../../../foundation/filesystem.dart';
@@ -15,23 +12,6 @@ const kSearchHistoryDbName = 'search_history_db';
 const _kQueryTypeIndex = 'query_type';
 const _kUpdatedAtIndex = 'updated_at';
 
-final searchHistoryRepositoryFactoryProvider =
-    Provider<SearchHistoryRepositoryFactory>(
-      (_) => throw UnimplementedError(
-        'searchHistoryRepositoryFactoryProvider must be overridden',
-      ),
-      name: 'searchHistoryRepositoryFactoryProvider',
-    );
-
-final searchHistoryRepoProvider = FutureProvider<SearchHistoryRepository>(
-  (ref) async {
-    final factory = ref.watch(searchHistoryRepositoryFactoryProvider);
-    final repository = await factory.create();
-    ref.onDispose(() => factory.dispose(repository));
-    return repository;
-  },
-);
-
 final class IndexedDbSearchHistoryRepositoryFactory
     implements SearchHistoryRepositoryFactory {
   const IndexedDbSearchHistoryRepositoryFactory();
@@ -44,7 +24,9 @@ final class IndexedDbSearchHistoryRepositoryFactory
   }
 
   @override
-  Future<void> dispose(SearchHistoryRepository repository) async {}
+  Future<void> dispose(SearchHistoryRepository repository) async {
+    if (repository is SearchHistoryRepositoryIndexedDb) repository.close();
+  }
 }
 
 SearchHistoryRepositoryFactory createProductionSearchHistoryRepositoryFactory({
@@ -59,17 +41,21 @@ Future<String> getSearchHistoryDbPath(AppFileSystem fs) async {
 class SearchHistoryRepositoryIndexedDb implements SearchHistoryRepository {
   late final IndexedDbStore _store;
 
+  void close() => _store.close();
+
   Future<void> initialize() async {
     _store = IndexedDbStore(
       dbName: kSearchHistoryDbName,
+      version: 2,
       storeName: kSearchHistoryTable,
     );
 
     await _store.initialize(
+      backfill: const {'options': '', 'booru_type_name': '', 'site_url': ''},
       indexes: [
         const IndexConfig(
           name: _kQueryTypeIndex,
-          keyPath: ['query', 'type'],
+          keyPath: ['query', 'type', 'options', 'booru_type_name', 'site_url'],
           unique: true,
         ),
         const IndexConfig(
@@ -99,55 +85,57 @@ class SearchHistoryRepositoryIndexedDb implements SearchHistoryRepository {
   }) async {
     if (query.isEmpty) return getHistories();
 
-    final existing = await _store.getByIndex(
-      _kQueryTypeIndex,
-      [query, queryType.name],
+    final history = SearchHistory.now(
+      query,
+      queryType,
+      booruTypeName: booruTypeName,
+      siteUrl: siteUrl,
+      options: options,
     );
-
-    if (existing != null) {
-      final history = SearchHistory.fromMap(existing);
-      final updated = history
-          .copyWith(
-            searchCount: history.searchCount + 1,
-            updatedAt: DateTime.now().toUtc(),
-            options: options,
-          )
-          .toMap();
-
-      final key = await _store.findKey(
-        _kQueryTypeIndex,
-        [query, queryType.name],
-      );
-      if (key != null) {
-        await _store.put(updated, key);
-      }
-    } else {
-      final newHistory = SearchHistory.now(
-        query,
-        queryType,
-        booruTypeName: booruTypeName,
-        siteUrl: siteUrl,
-        options: options,
-      ).toMap();
-      await _store.add(newHistory);
-    }
+    await _store.write<void>(
+      (tx) {
+        final entry = tx.rows.entries.singleOrNull;
+        if (entry == null) {
+          tx.add(history.toMap());
+        } else {
+          final existing = SearchHistory.fromMap(entry.value);
+          tx.put(
+            entry.key,
+            existing
+                .copyWith(
+                  updatedAt: history.updatedAt,
+                  searchCount: existing.searchCount + 1,
+                )
+                .toMap(),
+          );
+        }
+      },
+      indexName: _kQueryTypeIndex,
+      indexKey: _key(history),
+    );
 
     return getHistories();
   }
 
   @override
   Future<List<SearchHistory>> removeHistory(SearchHistory history) async {
-    final key = await _store.findKey(
-      _kQueryTypeIndex,
-      [history.query, history.queryType?.name ?? ''],
+    await _store.write<void>(
+      (tx) {
+        tx.rows.keys.forEach(tx.delete);
+      },
+      indexName: _kQueryTypeIndex,
+      indexKey: _key(history),
     );
-
-    if (key != null) {
-      await _store.delete(key);
-    }
-
     return getHistories();
   }
+
+  List<String> _key(SearchHistory history) => [
+    history.query,
+    history.queryType?.name ?? '',
+    history.options.encode(),
+    history.booruTypeName,
+    history.siteUrl,
+  ];
 
   @override
   Future<bool> clearAll() async {

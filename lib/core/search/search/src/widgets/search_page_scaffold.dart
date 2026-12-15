@@ -62,7 +62,7 @@ class SearchPageScaffold<T extends Post> extends ConsumerStatefulWidget {
 
   final PostsOrErrorCore<T> Function(
     int page,
-    SelectedTagController selectedTagController,
+    SubmittedSearch search,
   )
   fetcher;
 
@@ -121,7 +121,7 @@ class _SearchPageScaffoldState<T extends Post>
     );
 
     _postController = ValueNotifier(null);
-    widget.optionsController?.addListener(_onOptionsChanged);
+    widget.optionsController?.onLiveChange = _onOptionsChanged;
   }
 
   SearchOptionValues _changedOptions() => switch (widget.optionsController) {
@@ -140,7 +140,7 @@ class _SearchPageScaffoldState<T extends Post>
 
   @override
   void dispose() {
-    widget.optionsController?.removeListener(_onOptionsChanged);
+    widget.optionsController?.onLiveChange = null;
     _tagsController.dispose();
     _controller.dispose();
     _searchModeController.dispose();

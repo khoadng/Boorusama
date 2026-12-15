@@ -16,40 +16,80 @@ class IndexedDbStore {
   final String storeName;
   final int version;
 
-  web.IDBDatabase? _db;
+  late final web.IDBDatabase _db;
+
+  void close() => _db.close();
 
   Future<void> initialize({
-    List<IndexConfig>? indexes,
+    List<IndexConfig> indexes = const [],
     bool autoIncrement = true,
+    Map<String, Object> backfill = const {},
   }) async {
     final request = web.window.indexedDB.open(dbName, version);
-
+    final opened = Completer<web.IDBDatabase>();
+    request.onblocked = (web.Event event) {
+      if (opened.isCompleted) return;
+      opened.completeError(
+        Exception('Another tab is blocking the database upgrade'),
+      );
+    }.toJS;
+    request.onerror = (web.Event event) {
+      if (opened.isCompleted) return;
+      opened.completeError(Exception('IndexedDB error: ${request.error}'));
+    }.toJS;
+    request.onsuccess = (web.Event event) {
+      final db = request.result! as web.IDBDatabase;
+      if (opened.isCompleted) {
+        db.close();
+        return;
+      }
+      opened.complete(db);
+    }.toJS;
     request.onupgradeneeded = (web.IDBVersionChangeEvent event) {
-      if (event.target case final web.IDBOpenDBRequest target) {
-        if (target.result case final web.IDBDatabase db) {
-          if (!db.objectStoreNames.contains(storeName)) {
-            final objectStore = db.createObjectStore(
+      // A previously blocked open may resume after the error was displayed.
+      if (opened.isCompleted) {
+        request.transaction!.abort();
+        return;
+      }
+      final db = request.result! as web.IDBDatabase;
+      final existing = db.objectStoreNames.contains(storeName);
+      final store = existing
+          ? request.transaction!.objectStore(storeName)
+          : db.createObjectStore(
               storeName,
               web.IDBObjectStoreParameters(autoIncrement: autoIncrement),
             );
 
-            if (indexes != null) {
-              for (final index in indexes) {
-                objectStore.createIndex(
-                  index.name,
-                  index.keyPath.length == 1
-                      ? index.keyPath.first.toJS
-                      : index.keyPath.map((k) => k.toJS).toList().toJS,
-                  web.IDBIndexParameters(unique: index.unique),
-                );
-              }
-            }
-          }
+      for (final index in indexes) {
+        if (store.indexNames.contains(index.name)) {
+          store.deleteIndex(index.name);
         }
+        store.createIndex(
+          index.name,
+          index.keyPath.length == 1
+              ? index.keyPath.first.toJS
+              : index.keyPath.map((k) => k.toJS).toList().toJS,
+          web.IDBIndexParameters(unique: index.unique),
+        );
+      }
+
+      // IndexedDB skips rows that lack any part of a compound index key.
+      if (existing && backfill.isNotEmpty) {
+        final rows = store.openCursor();
+        rows.onsuccess = (web.Event event) {
+          final cursor = rows.result as web.IDBCursorWithValue?;
+          if (cursor == null) return;
+          final value = cursor.value.dartify()! as Map<Object?, Object?>;
+          if (backfill.keys.any((key) => !value.containsKey(key))) {
+            cursor.update({...backfill, ...value}.jsify());
+          }
+          cursor.continue_();
+        }.toJS;
       }
     }.toJS;
 
-    _db = await _promiseToFuture<web.IDBDatabase>(request);
+    _db = await opened.future;
+    _db.onversionchange = ((web.Event event) => close()).toJS;
   }
 
   JSAny _toJsKey(Object key) => switch (key) {
@@ -58,30 +98,17 @@ class IndexedDbStore {
     _ => key.toString().toJS,
   };
 
-  Future<Map<Object?, Object?>?> get(Object key) async {
-    if (_db == null) return null;
-
-    final transaction = _db!.transaction(storeName.toJS, 'readonly');
-    final objectStore = transaction.objectStore(storeName);
-    final request = objectStore.get(_toJsKey(key));
-
-    final result = await _promiseToFuture<JSAny?>(request);
-    return result.dartify() as Map<Object?, Object?>?;
-  }
-
   /// Get a value by index.
   Future<Map<Object?, Object?>?> getByIndex(
     String indexName,
     Object key,
   ) async {
-    if (_db == null) return null;
-
-    final transaction = _db!.transaction(storeName.toJS, 'readonly');
+    final transaction = _db.transaction(storeName.toJS, 'readonly');
     final objectStore = transaction.objectStore(storeName);
     final index = objectStore.index(indexName);
     final request = index.get(_toJsKey(key));
 
-    final result = await _promiseToFuture<JSAny?>(request);
+    final result = await _requestResult(request);
     return result.dartify() as Map<Object?, Object?>?;
   }
 
@@ -90,153 +117,86 @@ class IndexedDbStore {
     String? indexName,
     String direction = 'next',
   }) async {
-    if (_db == null) return [];
-
-    final transaction = _db!.transaction(storeName.toJS, 'readonly');
+    final transaction = _db.transaction(storeName.toJS, 'readonly');
     final objectStore = transaction.objectStore(storeName);
 
-    final web.IDBRequest request;
-    if (indexName != null) {
-      final index = objectStore.index(indexName);
-      request = index.openCursor(null, direction);
-    } else {
-      request = objectStore.openCursor(null, direction);
-    }
+    final request = indexName == null
+        ? objectStore.getAll()
+        : objectStore.index(indexName).getAll();
+    final result = await _requestResult(request);
+    final values = result.dartify()! as List<Object?>;
+    return [
+      for (final item in direction == 'prev' ? values.reversed : values)
+        if (item is Map<Object?, Object?>)
+          item
+        else
+          throw const FormatException('Invalid database record'),
+    ];
+  }
 
-    final items = <Map<Object?, Object?>>[];
-    await for (final cursor in _cursorStream(request)) {
-      if (cursor.value.dartify() case final Map<Object?, Object?> value) {
-        items.add(value);
+  /// The read and all edits run in the same readwrite transaction. Queue the
+  /// writes inside the success callback before returning to the event loop.
+  Future<T> write<T>(
+    T Function(IndexedDbWrite batch) edit, {
+    String? indexName,
+    Object? indexKey,
+  }) async {
+    final transaction = _db.transaction(storeName.toJS, 'readwrite');
+    final store = transaction.objectStore(storeName);
+    final index = indexName == null ? null : store.index(indexName);
+    final key = indexKey == null ? null : _toJsKey(indexKey);
+    final keys = index?.getAllKeys(key) ?? store.getAllKeys();
+    final rows = index?.getAll(key) ?? store.getAll();
+    late T result;
+    Object? failure;
+    StackTrace? trace;
+
+    // Requests in a transaction finish in order, so keys is ready here.
+    rows.onsuccess = (web.Event event) {
+      try {
+        final ids = keys.result.dartify()! as List<Object?>;
+        final values = rows.result.dartify()! as List<Object?>;
+        result = edit(
+          IndexedDbWrite._(store, {
+            for (var i = 0; i < values.length; i++)
+              ids[i]!: values[i]! as Map<Object?, Object?>,
+          }),
+        );
+      } catch (e, stack) {
+        failure = e;
+        trace = stack;
+        transaction.abort();
       }
+    }.toJS;
+
+    try {
+      await _transactionComplete(transaction);
+    } catch (error) {
+      if (failure case final original?) {
+        Error.throwWithStackTrace(original, trace!);
+      }
+      rethrow;
     }
-
-    return items;
-  }
-
-  /// Add a new value to the store.
-  Future<void> add(Map<String, Object> value) async {
-    if (_db == null) return;
-
-    final transaction = _db!.transaction(storeName.toJS, 'readwrite');
-    final objectStore = transaction.objectStore(storeName);
-    objectStore.add(value.jsify());
-
-    await _transactionComplete(transaction);
-  }
-
-  Future<void> addAll(List<Map<String, Object>> values) async {
-    if (_db == null) return;
-
-    final transaction = _db!.transaction(storeName.toJS, 'readwrite');
-    final objectStore = transaction.objectStore(storeName);
-    for (final value in values) {
-      objectStore.add(value.jsify());
-    }
-
-    await _transactionComplete(transaction);
-  }
-
-  /// Update an existing value in the store.
-  Future<void> put(Map<String, Object> value, Object key) async {
-    if (_db == null) return;
-
-    final transaction = _db!.transaction(storeName.toJS, 'readwrite');
-    final objectStore = transaction.objectStore(storeName);
-    objectStore.put(value.jsify(), _toJsKey(key));
-
-    await _transactionComplete(transaction);
-  }
-
-  /// Delete a value by key.
-  Future<void> delete(Object key) async {
-    if (_db == null) return;
-
-    final transaction = _db!.transaction(storeName.toJS, 'readwrite');
-    final objectStore = transaction.objectStore(storeName);
-    objectStore.delete(_toJsKey(key));
-
-    await _transactionComplete(transaction);
+    return result;
   }
 
   /// Clear all values from the store.
   Future<void> clear() async {
-    if (_db == null) return;
-
-    final transaction = _db!.transaction(storeName.toJS, 'readwrite');
+    final transaction = _db.transaction(storeName.toJS, 'readwrite');
     final objectStore = transaction.objectStore(storeName);
     objectStore.clear();
 
     await _transactionComplete(transaction);
   }
 
-  /// Find the primary key for a value using an index.
-  Future<Object?> findKey(String indexName, Object indexKey) async {
-    if (_db == null) return null;
-
-    final transaction = _db!.transaction(storeName.toJS, 'readonly');
-    final objectStore = transaction.objectStore(storeName);
-    final index = objectStore.index(indexName);
-    final request = index.openCursor(_toJsKey(indexKey));
-
-    final cursor = await _waitForCursor(request);
-    return cursor?.primaryKey.dartify();
-  }
-
-  Future<T> _promiseToFuture<T extends JSAny?>(web.IDBRequest request) {
-    final completer = Completer<T>();
-
+  Future<JSAny?> _requestResult(web.IDBRequest request) {
+    final completer = Completer<JSAny?>();
     request.onsuccess = (web.Event event) {
-      if (event.target case final web.IDBRequest target) {
-        if (target.result case final T result) {
-          completer.complete(result);
-        }
-      }
+      completer.complete(request.result);
     }.toJS;
-
     request.onerror = (web.Event event) {
-      final error = switch (event.target) {
-        final web.IDBRequest target => target.error,
-        _ => null,
-      };
-      completer.completeError(Exception('IndexedDB error: $error'));
+      completer.completeError(Exception('IndexedDB error: ${request.error}'));
     }.toJS;
-
-    return completer.future;
-  }
-
-  Stream<web.IDBCursorWithValue> _cursorStream(web.IDBRequest request) async* {
-    while (true) {
-      final cursor = await _waitForCursor(request);
-      if (cursor == null) break;
-      yield cursor;
-      cursor.continue_();
-    }
-  }
-
-  Future<web.IDBCursorWithValue?> _waitForCursor(web.IDBRequest request) {
-    final completer = Completer<web.IDBCursorWithValue?>();
-
-    request.onsuccess = (web.Event event) {
-      if (!completer.isCompleted) {
-        final cursor = switch (event.target) {
-          final web.IDBRequest target =>
-            target.result as web.IDBCursorWithValue?,
-          _ => null,
-        };
-        completer.complete(cursor);
-      }
-    }.toJS;
-
-    request.onerror = (web.Event event) {
-      if (!completer.isCompleted) {
-        final error = switch (event.target) {
-          final web.IDBRequest target => target.error,
-          _ => null,
-        };
-        completer.completeError(Exception('Cursor error: $error'));
-      }
-    }.toJS;
-
     return completer.future;
   }
 
@@ -247,7 +207,7 @@ class IndexedDbStore {
       completer.complete();
     }.toJS;
 
-    transaction.onerror = (web.Event event) {
+    transaction.onabort = (web.Event event) {
       completer.completeError(
         Exception('Transaction error: ${transaction.error}'),
       );
@@ -255,6 +215,18 @@ class IndexedDbStore {
 
     return completer.future;
   }
+}
+
+class IndexedDbWrite {
+  IndexedDbWrite._(this._store, this.rows);
+
+  final web.IDBObjectStore _store;
+  final Map<Object, Map<Object?, Object?>> rows;
+
+  void add(Map<String, Object> value) => _store.add(value.jsify());
+  void put(Object key, Map<String, Object> value) =>
+      _store.put(value.jsify(), key.jsify());
+  void delete(Object key) => _store.delete(key.jsify());
 }
 
 class IndexConfig {

@@ -79,8 +79,10 @@ class SelectedTagListWithData extends ConsumerWidget {
                   },
                   onBulkDownload: (tags) => goToBulkDownloadPage(
                     context,
-                    tags.map((e) => e.toString()).toList(),
+                    tags.map((e) => e.originalTag).toList(),
                     ref: ref,
+                    options:
+                        optionsController?.value ?? SearchOptionValues.empty,
                   ),
                 )
               : const SizedBox.shrink();

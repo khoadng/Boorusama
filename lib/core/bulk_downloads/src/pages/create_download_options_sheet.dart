@@ -16,7 +16,6 @@ import '../../../downloads/sidecar/widgets.dart';
 import '../../../navigation/app_navigation.dart';
 import '../../../router.dart';
 import '../../../search/search/routes.dart';
-import '../../../search/queries/providers.dart';
 import '../../../settings/providers.dart';
 import '../providers/bulk_download_notifier.dart';
 import '../providers/create_download_options_notifier.dart';
@@ -170,13 +169,7 @@ class _CreateDownloadOptionsRawSheetState
       children: [
         BulkDownloadTagList(
           tags: options.tags,
-          onSubmit: (value) {
-            notifier.addTags(
-              ref
-                  .read(queryLanguageProvider(ref.readConfigAuth))
-                  .parseInput(value),
-            );
-          },
+          onSubmit: notifier.addTags,
           onRemove: (tag) {
             notifier.removeText(tag);
           },

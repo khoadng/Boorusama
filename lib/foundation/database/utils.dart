@@ -9,13 +9,14 @@ import '../loggers/logger.dart';
 mixin DatabaseUtilsMixin {
   Database get db;
 
-  void transaction(void Function() action) {
-    db.execute('BEGIN TRANSACTION');
+  T transaction<T>(T Function() action, {bool immediate = false}) {
+    db.execute(immediate ? 'BEGIN IMMEDIATE' : 'BEGIN TRANSACTION');
     try {
-      action();
+      final result = action();
       db.execute('COMMIT');
+      return result;
     } catch (e) {
-      db.execute('ROLLBACK');
+      if (!db.autocommit) db.execute('ROLLBACK');
       rethrow;
     }
   }

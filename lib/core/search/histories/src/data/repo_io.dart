@@ -1,5 +1,4 @@
 // Package imports:
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' show join;
 
 // Project imports:
@@ -8,28 +7,10 @@ import '../../../../../foundation/filesystem.dart';
 import '../../../../../foundation/loggers.dart';
 import '../types/search_history_repository.dart';
 import '../types/search_history_repository_factory.dart';
-import 'repo_empty.dart';
 import 'repo_sqlite.dart';
 
 const _kServiceName = 'Search History';
 const kSearchHistoryDbName = 'search_history.db';
-
-final searchHistoryRepositoryFactoryProvider =
-    Provider<SearchHistoryRepositoryFactory>(
-      (_) => throw UnimplementedError(
-        'searchHistoryRepositoryFactoryProvider must be overridden',
-      ),
-      name: 'searchHistoryRepositoryFactoryProvider',
-    );
-
-final searchHistoryRepoProvider = FutureProvider<SearchHistoryRepository>(
-  (ref) async {
-    final factory = ref.watch(searchHistoryRepositoryFactoryProvider);
-    final repository = await factory.create();
-    ref.onDispose(() => factory.dispose(repository));
-    return repository;
-  },
-);
 
 final class SqliteSearchHistoryRepositoryFactory
     implements SearchHistoryRepositoryFactory {
@@ -52,22 +33,18 @@ final class SqliteSearchHistoryRepositoryFactory
     );
 
     if (db == null) {
-      logger.warn(_kServiceName, 'Fallback to empty search history repository');
-      return EmptySearchHistoryRepository();
+      throw Exception('Could not open search history');
     }
 
     try {
       return SearchHistoryRepositorySqlite(db: db)..initialize();
-    } on Exception catch (e) {
-      logger
-        ..error(
-          _kServiceName,
-          'Failed to initialize SQLite database for search history: $e',
-        )
-        ..warn(_kServiceName, 'Fallback to empty search history repository');
-
+    } catch (error) {
       db.close();
-      return EmptySearchHistoryRepository();
+      logger.error(
+        _kServiceName,
+        'Failed to initialize search history: $error',
+      );
+      rethrow;
     }
   }
 
