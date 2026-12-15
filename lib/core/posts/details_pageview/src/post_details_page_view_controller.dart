@@ -378,12 +378,12 @@ class PostDetailsPageViewController extends ChangeNotifier {
     _pageController.jumpToPage(page);
   }
 
-  // After the post list changes, the pager may already sit at the target
-  // offset (it clamps when the list shrinks), so jumping alone may not
-  // report the new index.
+  // The pager can still report the old list's bounds during a page turn.
+  // Keep both positions in sync even when the jump is clamped or silent.
   void showPage(int page) {
     _pageController.jumpToPage(page);
     currentPage.value = page;
+    precisePage.value = page.toDouble();
   }
 
   bool canTurnPast(PageEdge edge) =>

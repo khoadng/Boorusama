@@ -12,7 +12,7 @@ import '../../../details_pageview/widgets.dart';
 import '../../../post/types.dart';
 import '../types/post_details_swipe_mode.dart';
 
-typedef PageTurnTarget = ({PageEdge edge, int page});
+typedef PageTurnTarget = ({PageEdge edge, int from, int page});
 
 class PageTurnIndicator extends ConsumerWidget {
   const PageTurnIndicator({
@@ -51,10 +51,10 @@ class PageTurnIndicator extends ConsumerWidget {
         builder: (context, _) {
           final imageArea = EdgeInsets.only(right: controller.sideSheetInset);
 
-          if (turning case (:final page, edge: _)) {
+          if (turning case final target?) {
             return Padding(
               padding: imageArea,
-              child: _TurningMessage(feed: feed, page: page),
+              child: _TurningMessage(feed: feed, page: target.page),
             );
           }
 

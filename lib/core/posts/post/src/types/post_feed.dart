@@ -17,6 +17,7 @@ abstract interface class PostFeed<T extends Post> implements Listenable {
   void retryLoadMore();
   bool get canGoToNextPage;
   bool get canGoToPreviousPage;
+  Future<void> jumpToPage(int page);
   Future<void> goToNextPage();
   Future<void> goToPreviousPage();
 }
@@ -48,6 +49,9 @@ final class FixedPostFeed<T extends Post> extends ChangeNotifier
 
   @override
   bool get canGoToPreviousPage => false;
+
+  @override
+  Future<void> jumpToPage(int page) async {}
 
   @override
   Future<void> goToNextPage() async {}
@@ -114,6 +118,9 @@ final class _CastPostFeed<R extends Post> implements PostFeed<R> {
 
   @override
   bool get canGoToPreviousPage => _source.canGoToPreviousPage;
+
+  @override
+  Future<void> jumpToPage(int page) => _source.jumpToPage(page);
 
   @override
   Future<void> goToNextPage() => _source.goToNextPage();

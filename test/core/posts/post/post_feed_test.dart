@@ -150,6 +150,9 @@ final class _MutableFeed extends ChangeNotifier implements PostFeed<Post> {
   bool get canGoToPreviousPage => false;
 
   @override
+  Future<void> jumpToPage(int page) async {}
+
+  @override
   Future<void> goToNextPage() async {}
 
   @override

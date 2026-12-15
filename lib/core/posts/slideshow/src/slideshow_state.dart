@@ -82,6 +82,12 @@ final class SlideshowRunning extends SlideshowState {
   final List<int>? randomSequence;
   final int randomIndex;
 
+  bool get isLastSlide => switch (direction) {
+    SlideshowDirection.forward => currentPage == totalPages - 1,
+    SlideshowDirection.backward => currentPage == 0,
+    SlideshowDirection.random => randomIndex == totalPages - 1,
+  };
+
   ({int index, int length})? get deckPosition =>
       switch ((direction, randomSequence)) {
         (SlideshowDirection.random, final sequence?) => (

@@ -381,13 +381,7 @@ void main() {
       await flow.driver.openPost(102);
       await flow.startSlideshow();
 
-      final seen = <int>[];
-      for (var i = 0; i < 3; i++) {
-        await flow.waitForSlideshowToLeave(currentDetailPost(tester).id);
-        seen.add(currentDetailPost(tester).id);
-      }
-
-      expect(seen, [103, 101, 102]);
+      expect(await flow.nextSlides(3), [103, 101, 102]);
 
       await flow.driver.goBack();
       await tester.pump(const Duration(seconds: 3));
@@ -421,7 +415,7 @@ void main() {
 
       await flow.driver.openPost(101);
       expect(flow.listingPages, [1]);
-      await flow.startSlideshow(settle: false);
+      await flow.startSlideshow();
 
       final seen = <int>[];
       int? fetchedAfter;
@@ -446,6 +440,220 @@ void main() {
       await flow.driver.goBack();
       await tester.pump(const Duration(seconds: 3));
       await flow.harness.settle();
+    },
+  );
+
+  testWidgets(
+    'a paginated slideshow waits on the last post and continues from the '
+    'first post of the next page with the toolbar hidden',
+    (tester) async {
+      final flow = await _mountPaginated(
+        tester,
+        pages: [(1, testPostRange(101, 103))],
+      );
+      final gate = flow.gatePage(2);
+      final grid = postController(tester);
+
+      await flow.driver.openPost(102);
+      final viewer = _viewerController(tester);
+      await flow.startSlideshow();
+      await flow.waitForSlideshowToLeave(102);
+      expect(currentDetailPost(tester).id, 103);
+      await flow.harness.pumpUntilFound(
+        find.text(appStrings(tester).infinite_scroll.loading_page(page: 2)),
+      );
+      await tester.pump(const Duration(seconds: 3));
+      expect(currentDetailPost(tester).id, 103);
+      expect(flow.listingPages, [1, 2]);
+      expect(viewer.overlay.value, isFalse);
+
+      gate.completeSuccess(testPostResult(testPostRange(104, 105), maxPage: 3));
+      await flow.waitForSlideshowToLeave(103);
+      expect(currentDetailPost(tester).id, 104);
+      expect(viewer.overlay.value, isFalse);
+      await flow.waitForSlideshowToLeave(104);
+      expect(currentDetailPost(tester).id, 105);
+      expect(grid.page, 2);
+      expect(grid.focusedPostId.value, 105);
+
+      await flow.driver.goBack();
+      await flow.harness.settle();
+      expect(flow.isOnScreen(postTile(105)), isTrue);
+    },
+  );
+
+  testWidgets(
+    'stopping a slideshow during a page turn keeps it stopped when the '
+    'new page arrives',
+    (tester) async {
+      final flow = await _mountPaginated(
+        tester,
+        pages: [(1, testPostRange(101, 103))],
+      );
+      final gate = flow.gatePage(2);
+      await flow.driver.openPost(103);
+      await flow.startSlideshow();
+      await flow.harness.pumpUntilFound(
+        find.text(appStrings(tester).infinite_scroll.loading_page(page: 2)),
+      );
+
+      const position = Offset(100, 200);
+      await tester.tapAt(position);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(position);
+      await tester.pump();
+      expect(_viewerController(tester).slideshowController.isRunning, isFalse);
+
+      gate.completeSuccess(testPostResult(testPostRange(104, 106), maxPage: 3));
+      await flow.waitForSlideshowToLeave(103);
+      await tester.pump(const Duration(seconds: 2));
+      await flow.harness.settle();
+      expect(currentDetailPost(tester).id, 104);
+      expect(flow.listingPages, [1, 2]);
+    },
+  );
+
+  for (final c in [
+    (interval: 1.0, transition: 'with transitions'),
+    (interval: 0.1, transition: 'without transitions'),
+  ]) {
+    testWidgets(
+      'a backward slideshow continues from the last post of the previous page '
+      '${c.transition}',
+      (tester) async {
+        final flow = await _mountPaginated(
+          tester,
+          pages: [
+            (1, testPostRange(101, 103)),
+            (2, testPostRange(104, 105)),
+            (1, testPostRange(101, 103)),
+            (2, testPostRange(104, 105)),
+          ],
+          slideshowDirection: SlideshowDirection.backward,
+          slideshowInterval: c.interval,
+        );
+        await flow.openGridPage(2);
+        await flow.driver.openPost(105);
+        await flow.startSlideshow();
+
+        expect(await flow.nextSlides(5), [104, 103, 102, 101, 105]);
+        expect(flow.listingPages, [1, 2, 1, 2]);
+      },
+    );
+  }
+
+  testWidgets(
+    'a random slideshow shows every post once on each results page '
+    'before turning to the next',
+    (tester) async {
+      final flow = await _mountPaginated(
+        tester,
+        pages: [
+          (1, testPostRange(101, 103)),
+          (2, testPostRange(104, 106)),
+          (3, testPostRange(107, 107)),
+        ],
+        slideshowDirection: SlideshowDirection.random,
+      );
+      await flow.driver.openPost(102);
+      await flow.startSlideshow();
+
+      expect(await flow.nextSlides(2), unorderedEquals([101, 103]));
+      expect(flow.listingPages, [1]);
+      expect(await flow.nextSlides(3), unorderedEquals([104, 105, 106]));
+      expect(await flow.nextSlides(1), [107]);
+      expect(flow.listingPages, [1, 2, 3]);
+    },
+  );
+
+  testWidgets(
+    'a paginated slideshow loops back to its starting page and remembers '
+    'where the results ended',
+    (tester) async {
+      final flow = await _mountPaginated(
+        tester,
+        pages: [
+          (1, testPostRange(101, 102)),
+          (2, testPostRange(103, 103)),
+          (3, const []),
+          (1, testPostRange(101, 102)),
+          (2, testPostRange(103, 103)),
+          (1, testPostRange(101, 102)),
+        ],
+      );
+      await flow.driver.openPost(102);
+      await flow.startSlideshow();
+
+      expect(await flow.nextSlides(5), [103, 101, 102, 103, 101]);
+      expect(flow.listingPages, [1, 2, 3, 1, 2, 1]);
+    },
+  );
+
+  testWidgets(
+    'the slideshow progress bar restarts when consecutive pages have '
+    'one post each',
+    (tester) async {
+      final flow = await _mountPaginated(
+        tester,
+        pages: [(1, testPostRange(101, 101)), (2, testPostRange(102, 102))],
+      );
+      await flow.driver.openPost(101);
+      await flow.startSlideshow();
+      await flow.waitForSlideshowToLeave(101);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      final progress = tester.widget<km.LinearProgressIndicator>(
+        find.byType(km.LinearProgressIndicator),
+      );
+      expect(currentDetailPost(tester).id, 102);
+      expect(progress.value, inExclusiveRange(0, 0.5));
+    },
+  );
+
+  testWidgets(
+    'a paginated slideshow loops at the site page limit without '
+    'requesting an inaccessible page',
+    (tester) async {
+      final flow = await _mountPaginated(
+        tester,
+        pages: [
+          (1, testPostRange(101, 103)),
+          (2, testPostRange(104, 106)),
+          (3, testPostRange(107, 107)),
+          (2, testPostRange(104, 106)),
+        ],
+      );
+      await flow.openGridPage(2);
+      await flow.driver.openPost(106);
+      await flow.startSlideshow();
+
+      expect(await flow.nextSlides(3), [107, 104, 105]);
+      expect(flow.listingPages, [1, 2, 3, 2]);
+    },
+  );
+
+  testWidgets(
+    'a paginated slideshow holds the current slide on failure and '
+    'continues after retrying',
+    (tester) async {
+      final flow = await _mountPaginated(
+        tester,
+        pages: [(1, testPostRange(101, 103))],
+      );
+      flow.failPageTwoOnce();
+      final retry = appStrings(tester).generic.action.retry;
+
+      await flow.driver.openPost(103);
+      await flow.startSlideshow();
+      await flow.harness.pumpUntilFound(find.text(retry));
+      await tester.pump(const Duration(seconds: 3));
+      expect(currentDetailPost(tester).id, 103);
+      expect(flow.listingPages, [1, 2]);
+
+      await tester.tap(find.text(retry));
+      expect(await flow.nextSlides(2), [104, 105]);
+      expect(flow.listingPages, [1, 2, 2]);
     },
   );
 
@@ -872,11 +1080,7 @@ void main() {
         tester,
         pages: [(1, testPostRange(101, 103))],
       );
-      final gate = flow.harness.booruBackend.enqueuePostGate(
-        siteUrl: FakeBooruBackend.siteUrl,
-        query: '',
-        page: 2,
-      );
+      final gate = flow.gatePage(2);
 
       final t = appStrings(tester);
 
@@ -1204,26 +1408,7 @@ void main() {
         tester,
         pages: [(1, testPostRange(101, 103))],
       );
-      flow.harness.booruBackend
-        ..enqueuePostFailure(
-          siteUrl: FakeBooruBackend.siteUrl,
-          query: '',
-          page: 2,
-          error: AppError(
-            type: AppErrorType.cannotReachServer,
-            message: 'page two unavailable',
-          ),
-        )
-        ..enqueuePostSuccess(
-          siteUrl: FakeBooruBackend.siteUrl,
-          query: '',
-          page: 2,
-          result: PostResult<Post>(
-            posts: testPostRange(104, 106),
-            total: 9,
-            maxPage: 3,
-          ),
-        );
+      flow.failPageTwoOnce();
       final t = appStrings(tester);
 
       await flow.driver.openPost(103);
@@ -1292,6 +1477,8 @@ Future<_ViewerFlow> _mountPaginated(
   WidgetTester tester, {
   required List<(int, List<TestPost>)> pages,
   PostDetailsSwipeMode? swipeMode,
+  SlideshowDirection? slideshowDirection,
+  double slideshowInterval = 1,
   Size viewport = kMobileViewport,
   AppPlatform platform = AppPlatform.unknown,
 }) {
@@ -1318,10 +1505,11 @@ Future<_ViewerFlow> _mountPaginated(
         pageMode: PageMode.paginated,
         postsPerPage: 3,
       ),
-      viewer: switch (swipeMode) {
-        final mode? => settings.viewer.copyWith(swipeMode: mode),
-        null => settings.viewer,
-      },
+      viewer: settings.viewer.copyWith(
+        swipeMode: swipeMode,
+        slideshowDirection: slideshowDirection,
+        slideshowInterval: slideshowInterval,
+      ),
     ),
   );
 }
@@ -1378,6 +1566,35 @@ final class _ViewerFlow {
     matching: find.byType(CircularProgressIndicator),
   );
 
+  FakeBooruPostGate gatePage(int page) => harness.booruBackend.enqueuePostGate(
+    siteUrl: FakeBooruBackend.siteUrl,
+    query: '',
+    page: page,
+  );
+
+  void failPageTwoOnce() {
+    harness.booruBackend
+      ..enqueuePostFailure(
+        siteUrl: FakeBooruBackend.siteUrl,
+        query: '',
+        page: 2,
+        error: AppError(
+          type: AppErrorType.cannotReachServer,
+          message: 'page two unavailable',
+        ),
+      )
+      ..enqueuePostSuccess(
+        siteUrl: FakeBooruBackend.siteUrl,
+        query: '',
+        page: 2,
+        result: PostResult<Post>(
+          posts: testPostRange(104, 106),
+          total: 9,
+          maxPage: 3,
+        ),
+      );
+  }
+
   Future<void> openGridPage(int page) async {
     final button = find.descendant(
       of: find.byType(PageSelector),
@@ -1394,7 +1611,7 @@ final class _ViewerFlow {
     );
   }
 
-  Future<void> startSlideshow({bool settle = true}) async {
+  Future<void> startSlideshow() async {
     await tester.tap(
       find
           .descendant(
@@ -1406,7 +1623,6 @@ final class _ViewerFlow {
     await tester.pump();
     await harness.settle();
     final label = appStrings(tester).post.action.slideshow;
-    if (settle) return driver.tapText(label, ensureVisible: true);
 
     final item = find.text(label).last;
     await tester.ensureVisible(item);
@@ -1418,6 +1634,15 @@ final class _ViewerFlow {
     () => currentDetailPost(tester).id != id,
     description: 'slideshow to move past post $id',
   );
+
+  Future<List<int>> nextSlides(int count) async {
+    final seen = <int>[];
+    for (var i = 0; i < count; i++) {
+      await waitForSlideshowToLeave(currentDetailPost(tester).id);
+      seen.add(currentDetailPost(tester).id);
+    }
+    return seen;
+  }
 
   Future<void> openInfo() async {
     await tester.tap(find.byType(KurumiInfoCircleIcon).last);

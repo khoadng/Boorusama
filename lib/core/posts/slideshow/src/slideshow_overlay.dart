@@ -35,8 +35,7 @@ class _SlideshowOverlayState extends State<SlideshowOverlay>
   late final AnimationController _animationController;
   late final Animation<double> _fadeAnimation;
   late final AnimationController _progressController;
-  var _wasRunning = false;
-  var _lastPage = 0;
+  int? _lastSlide;
 
   @override
   void initState() {
@@ -64,13 +63,7 @@ class _SlideshowOverlayState extends State<SlideshowOverlay>
 
     _showStopIcon.addListener(_onIconVisibilityChanged);
     widget.controller.state.addListener(_onSlideshowStateChanged);
-
-    if (widget.controller.isRunning) {
-      _showStopIcon.value = true;
-      _startHideTimer();
-      _lastPage = widget.controller.state.value.currentPage;
-      _progressController.forward(from: 0);
-    }
+    _onSlideshowStateChanged();
   }
 
   @override
@@ -79,12 +72,8 @@ class _SlideshowOverlayState extends State<SlideshowOverlay>
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.state.removeListener(_onSlideshowStateChanged);
       widget.controller.state.addListener(_onSlideshowStateChanged);
-      _progressController.duration = widget.controller.options.duration;
-      if (widget.controller.isRunning) {
-        _progressController.forward(from: 0);
-      } else {
-        _progressController.stop();
-      }
+      _lastSlide = null;
+      _onSlideshowStateChanged();
     }
   }
 
@@ -108,31 +97,24 @@ class _SlideshowOverlayState extends State<SlideshowOverlay>
   }
 
   void _onSlideshowStateChanged() {
-    final isRunning = widget.controller.isRunning;
-    final currentPage = widget.controller.state.value.currentPage;
-
-    // Transitioned from not running to running
-    if (isRunning && !_wasRunning) {
-      _showStopIcon.value = true;
-      _startHideTimer();
-      _lastPage = currentPage;
-      _progressController
-        ..duration = widget.controller.options.duration
-        ..forward(from: 0);
-      // Transitioned from running to not running
-    } else if (!isRunning && _wasRunning) {
+    final controller = widget.controller;
+    if (!controller.isRunning) {
+      _lastSlide = null;
       _hideTimer?.cancel();
       _showStopIcon.value = false;
       _progressController.stop();
-      // Page changed while running, restart progress
-    } else if (isRunning && currentPage != _lastPage) {
-      _lastPage = currentPage;
-      _progressController
-        ..duration = widget.controller.options.duration
-        ..forward(from: 0);
+      return;
     }
 
-    _wasRunning = isRunning;
+    if (_lastSlide == controller.slideNumber) return;
+    if (_lastSlide == null) {
+      _showStopIcon.value = true;
+      _startHideTimer();
+    }
+    _lastSlide = controller.slideNumber;
+    _progressController
+      ..duration = controller.options.duration
+      ..forward(from: 0);
   }
 
   void _startHideTimer({Duration? duration}) {

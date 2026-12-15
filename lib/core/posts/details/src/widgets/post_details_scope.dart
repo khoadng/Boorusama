@@ -1,5 +1,6 @@
 // Dart imports:
 import 'dart:async';
+import 'dart:math';
 
 // Flutter imports:
 import 'package:flutter/semantics.dart';
@@ -47,6 +48,7 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
     extends ConsumerState<PostDetailsScope<T>> {
   late final PostDetailsController<T> _controller;
   late final PostDetailsPageViewController _pageViewController;
+  SlideshowController get _slideshow => _pageViewController.slideshowController;
   PostFeed<T> get _feed => widget.feed;
   late List<T> _posts = List.unmodifiable(_feed.posts);
 
@@ -54,6 +56,22 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
   var _reachedEnd = false;
   var _stepWhenLoaded = false;
   int? _lastPage;
+  int? _slideshowStartPage;
+  Completer<void>? _waitingForMore;
+
+  void _onSlideshowChanged() {
+    if (_slideshow.isRunning) {
+      _slideshowStartPage ??= _feed.page;
+    } else {
+      _slideshowStartPage = null;
+      _finishWait();
+    }
+  }
+
+  void _finishWait() {
+    _waitingForMore?.complete();
+    _waitingForMore = null;
+  }
 
   void _setTurning(PageTurnTarget? value) {
     _turning = value;
@@ -61,30 +79,16 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
   }
 
   void _onFeedChanged() {
+    if (_feed.loadState != PostFeedLoadState.loading) _finishWait();
     final next = _feed.posts;
-    switch ((_turning, _feed.loadState)) {
-      case (_, PostFeedLoadState.loading) || (null, _):
-        break;
-      case ((:final edge, page: _), _) when next.isNotEmpty:
-        _showNewPage(next, edge);
-        return;
-      case ((:final edge, :final page), PostFeedLoadState.fixed):
-        // The page came back empty, so the one we left was the last. Return
-        // the grid to it rather than leave it on an empty page.
-        _lastPage = page - 1;
-        setState(() {
-          _setTurning(null);
-          _reachedEnd = true;
-        });
-        switch (edge) {
-          case PageEdge.end:
-            _feed.goToPreviousPage();
-          case PageEdge.start:
-            _feed.goToNextPage();
-        }
-        return;
-      case _:
-        break;
+    if (_turning case final target?) {
+      if (_feed.loadState != PostFeedLoadState.fixed) return;
+      if (next.isEmpty) {
+        _onEmptyPage(target);
+      } else {
+        _showNewPage(next, target.edge);
+      }
+      return;
     }
 
     if (_feed.loadState
@@ -102,7 +106,7 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
     if (step) _stepWhenLoaded = false;
 
     setState(() => _posts = List.unmodifiable(next));
-    _pageViewController.slideshowController.resize(next.length);
+    _slideshow.resize(next.length);
     if (index != previousIndex || step) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -122,6 +126,27 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
     _loadMoreIfNearEnd();
   }
 
+  void _onEmptyPage(PageTurnTarget target) {
+    if (target.edge == PageEdge.end && target.page > target.from) {
+      _lastPage = target.from;
+    }
+
+    if (_slideshowStartPage case final start?) {
+      if (start != target.page) {
+        _turnPast(target.edge, page: start);
+        return;
+      }
+      // The starting page itself disappeared while the slideshow was running.
+      _pageViewController.stopSlideshow();
+    }
+
+    setState(() {
+      _setTurning(null);
+      _reachedEnd = true;
+    });
+    if (target.page != target.from) _feed.jumpToPage(target.from);
+  }
+
   void _onStepPastEdge(PageEdge edge) {
     if (edge != PageEdge.end) return;
 
@@ -139,16 +164,16 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
   }
 
   void _showNewPage(List<T> posts, PageEdge turnedPast) {
-    final index = switch (turnedPast) {
-      PageEdge.end => 0,
-      PageEdge.start => posts.length - 1,
+    final index = switch (_slideshow.state.value) {
+      SlideshowRunning(direction: SlideshowDirection.random) =>
+        Random().nextInt(posts.length),
+      _ => turnedPast == PageEdge.end ? 0 : posts.length - 1,
     };
 
     setState(() {
       _setTurning(null);
       _posts = List.unmodifiable(posts);
     });
-    _pageViewController.slideshowController.resize(posts.length);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _pageViewController.showPage(index);
@@ -156,6 +181,7 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
         ..setPage(index)
         ..updateCurrentPost(index)
         ..onPageSettled(index);
+      _slideshow.replaceSlides(index, posts.length);
     });
   }
 
@@ -172,24 +198,24 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
               },
       };
 
-  void _turnPast(PageEdge edge) {
-    final feed = _feed;
-    _pageViewController.showOverlay(includeSystemStatus: false);
-    setState(() {
-      _setTurning((
-        edge: edge,
-        page: switch (edge) {
-          PageEdge.start => feed.page - 1,
-          PageEdge.end => feed.page + 1,
-        },
-      ));
-    });
-    switch (edge) {
-      case PageEdge.start:
-        feed.goToPreviousPage();
-      case PageEdge.end:
-        feed.goToNextPage();
+  int _pagePast(PageEdge edge) => switch (edge) {
+    PageEdge.start => _feed.page - 1,
+    PageEdge.end => _feed.page + 1,
+  };
+
+  void _turnPast(PageEdge edge, {int? page}) {
+    if (_slideshow.isRunning) {
+      _slideshow.hold();
+    } else {
+      _pageViewController.showOverlay(includeSystemStatus: false);
     }
+    final target = (
+      edge: edge,
+      from: _turning?.from ?? _feed.page,
+      page: page ?? _pagePast(edge),
+    );
+    setState(() => _setTurning(target));
+    _feed.jumpToPage(target.page);
   }
 
   Map<CustomSemanticsAction, VoidCallback> _pageTurnActions(T post) {
@@ -213,19 +239,39 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
     _loadMoreIfNearEnd();
   }
 
-  Future<void> _waitForNextPage() {
-    final arrived = Completer<void>();
-    void onFeedChanged() {
-      if (_feed.loadState != PostFeedLoadState.loading &&
-          !arrived.isCompleted) {
-        arrived.complete();
-      }
+  Future<void> _beforeSlideshowAdvance(int currentPage, int _) async {
+    final post = _posts[currentPage];
+    if (post.isVideo &&
+        ref
+            .read(imageViewerSettingsProvider)
+            .slideshowVideoBehavior
+            .isWaitForCompletion) {
+      final slide = _slideshow.slideNumber;
+      await _controller.waitForVideoCompletion(post.id);
+      if (!mounted || slide != _slideshow.slideNumber) return;
     }
 
-    _feed.addListener(onFeedChanged);
-    return arrived.future
-        .timeout(const Duration(seconds: 30), onTimeout: () {})
-        .whenComplete(() => _feed.removeListener(onFeedChanged));
+    final state = _slideshow.state.value;
+    if (state is! SlideshowRunning || !state.isLastSlide) return;
+
+    final edge = switch (state.direction) {
+      SlideshowDirection.backward => PageEdge.start,
+      SlideshowDirection.forward || SlideshowDirection.random => PageEdge.end,
+    };
+    if (_canTurnPast(edge)) {
+      _turnPast(edge);
+    } else if (_slideshowStartPage case final start?
+        when _feed.loadState == PostFeedLoadState.fixed &&
+            start != _feed.page) {
+      _turnPast(edge, page: start);
+    } else if (edge == PageEdge.end &&
+        _feed.loadState == PostFeedLoadState.loading) {
+      final arrived = _waitingForMore ??= Completer<void>();
+      await arrived.future.timeout(
+        const Duration(seconds: 30),
+        onTimeout: () {},
+      );
+    }
   }
 
   void _loadMoreIfNearEnd() {
@@ -233,7 +279,7 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
     final (
       :index,
       :length,
-    ) = switch (_pageViewController.slideshowController.state.value) {
+    ) = switch (_slideshow.state.value) {
       SlideshowRunning(:final deckPosition?) => deckPosition,
       _ => (
         index: _posts.indexWhere((post) => post.id == id),
@@ -277,31 +323,11 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
       onTurnPastEdge: _turnPast,
       onStepPastEdge: _onStepPastEdge,
       edgeTurnLabel: (edge) => context.t.infinite_scroll.page_label(
-        page: switch (edge) {
-          PageEdge.start => _feed.page - 1,
-          PageEdge.end => _feed.page + 1,
-        },
+        page: _pagePast(edge),
       ),
-      onBeforeSlideshowAdvance: (currentPage, nextPage) async {
-        if (viewerSettings.slideshowVideoBehavior.isWaitForCompletion) {
-          final currentPost = _posts[currentPage];
-
-          if (currentPost.isVideo) {
-            await _controller.waitForVideoCompletion(currentPost.id);
-          }
-        }
-
-        final wrapsAround =
-            switch (_pageViewController.slideshowController.state.value) {
-              SlideshowRunning(deckPosition: (:final index, :final length)) =>
-                index == length - 1,
-              _ => currentPage == _posts.length - 1 && nextPage == 0,
-            };
-        if (wrapsAround && _feed.loadState == PostFeedLoadState.loading) {
-          await _waitForNextPage();
-        }
-      },
+      onBeforeSlideshowAdvance: _beforeSlideshowAdvance,
     );
+    _slideshow.state.addListener(_onSlideshowChanged);
     _onCurrentPostChanged();
   }
 
@@ -309,6 +335,7 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
   void didUpdateWidget(PostDetailsScope<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.feed != widget.feed) {
+      _finishWait();
       oldWidget.feed.removeListener(_onFeedChanged);
       widget.feed.addListener(_onFeedChanged);
     }
@@ -317,6 +344,8 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
   @override
   void dispose() {
     _feed.removeListener(_onFeedChanged);
+    _slideshow.state.removeListener(_onSlideshowChanged);
+    _finishWait();
     _controller.dispose();
     _pageViewController.dispose();
 

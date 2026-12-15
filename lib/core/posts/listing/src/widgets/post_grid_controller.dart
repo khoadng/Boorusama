@@ -401,6 +401,7 @@ class PostGridController<T extends Post> extends ChangeNotifier
   }
 
   // Jump to a specific page without knowing the total pages and allowing page skips
+  @override
   Future<void> jumpToPage(int targetPage) async {
     if (_pageMode != PageMode.paginated || _loading || _refreshing) {
       return;
@@ -442,10 +443,11 @@ class PostGridController<T extends Post> extends ChangeNotifier
     return _pageMode == PageMode.paginated && _page > _kFirstPage;
   }
 
-  // Check if there is a next page
   bool hasNextPage() {
-    // Check if the current mode is paginated and there are more items to fetch
-    return _pageMode == PageMode.paginated && _hasMore;
+    final limit = maxPage.value;
+    return _pageMode == PageMode.paginated &&
+        _hasMore &&
+        (limit == null || _page < limit);
   }
 
   // Moves and inserts an item

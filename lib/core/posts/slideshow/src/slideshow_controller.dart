@@ -65,34 +65,50 @@ class SlideshowController {
 
   final ValueNotifier<SlideshowState> _state;
   Timer? _timer;
-  var _skipOnBeforeAdvance = false;
-  var _disposed = false;
+  var _slideNumber = 0;
 
   ValueListenable<SlideshowState> get state => _state;
   bool get isRunning => _state.value.isRunning;
 
+  // A new slide can occupy the same index on a different results page.
+  int get slideNumber => _slideNumber;
+
   void start(int startPage, int totalPages) {
-    switch (_state.value) {
-      case SlideshowRunning():
-        return;
-      case SlideshowIdle() || SlideshowPaused():
-        _timer?.cancel();
-        _transitionTo(
-          SlideshowRunning.initial(
-            startPage: startPage,
-            totalPages: totalPages,
-            direction: options.direction,
-          ),
-        );
-        _scheduleNextAdvance();
+    if (isRunning) return;
+    _setSlides(startPage, totalPages, play: true);
+  }
+
+  void replaceSlides(int startPage, int totalPages) {
+    if (_state.value.isIdle) return;
+    _setSlides(startPage, totalPages, play: isRunning);
+  }
+
+  void _setSlides(int startPage, int totalPages, {required bool play}) {
+    hold();
+    final slides = SlideshowRunning.initial(
+      startPage: startPage,
+      totalPages: totalPages,
+      direction: options.direction,
+    );
+    if (play) {
+      _showSlide(slides);
+      _scheduleNextAdvance();
+    } else {
+      _state.value = slides.pause();
     }
+  }
+
+  // Keep slideshow mode active while the viewer loads a replacement page.
+  void hold() {
+    _timer?.cancel();
+    _timer = null;
   }
 
   void stop() {
     switch (_state.value) {
       case SlideshowRunning() && final running:
-        _timer?.cancel();
-        _transitionTo(running.pause());
+        hold();
+        _state.value = running.pause();
       case SlideshowIdle() || SlideshowPaused():
         return;
     }
@@ -101,7 +117,7 @@ class SlideshowController {
   void resume() {
     switch (_state.value) {
       case SlideshowPaused() && final paused:
-        _transitionTo(paused.resume(options.direction));
+        _showSlide(paused.resume(options.direction));
         _scheduleNextAdvance();
       case SlideshowIdle() || SlideshowRunning():
         return;
@@ -111,59 +127,50 @@ class SlideshowController {
   void resize(int totalPages) {
     switch (_state.value) {
       case SlideshowRunning() && final running:
-        _transitionTo(running.resize(totalPages));
+        _state.value = running.resize(totalPages);
       case SlideshowPaused() && final paused:
-        _transitionTo(paused.resize(totalPages));
+        _state.value = paused.resize(totalPages);
       case SlideshowIdle():
         return;
     }
   }
 
   void dispose() {
-    _disposed = true;
-    _timer?.cancel();
+    hold();
     _state.dispose();
   }
 
   void _scheduleNextAdvance() {
-    _timer = _createTimer(options.duration, () async {
-      await _advance();
-      if (!_disposed && _state.value.isRunning) {
-        _scheduleNextAdvance();
-      }
-    });
+    _timer = _createTimer(options.duration, _advance);
   }
 
   Future<void> _advance() async {
-    switch (_state.value) {
-      case SlideshowRunning() && final running:
-        final skipAnimation = running.shouldSkipAnimation(
-          options,
-        );
+    final timer = _timer;
+    final running = _state.value;
+    if (timer == null || running is! SlideshowRunning) return;
 
-        if (!_skipOnBeforeAdvance) {
-          await onBeforeAdvance?.call(
-            running.currentPage,
-            running.advance().currentPage,
-          );
-        } else {
-          _skipOnBeforeAdvance = false;
-        }
+    await onBeforeAdvance?.call(
+      running.currentPage,
+      running.advance().currentPage,
+    );
 
-        if (_disposed) return;
-        final latest = _state.value;
-        if (latest is! SlideshowRunning) return;
+    // A page turn or a stop cancels this advance. Appending posts only
+    // resizes the current slideshow, so advance using its latest count.
+    if (_timer != timer) return;
+    final latest = _state.value;
+    if (latest is! SlideshowRunning) return;
 
-        final nextState = latest.advance();
-        _transitionTo(nextState);
-        await onNavigateToPage(nextState.currentPage, skipAnimation);
-
-      case SlideshowIdle() || SlideshowPaused():
-        return;
-    }
+    final next = latest.advance();
+    _showSlide(next);
+    await onNavigateToPage(
+      next.currentPage,
+      latest.shouldSkipAnimation(options),
+    );
+    if (_timer == timer) _scheduleNextAdvance();
   }
 
-  void _transitionTo(SlideshowState newState) {
-    _state.value = newState;
+  void _showSlide(SlideshowRunning slide) {
+    _slideNumber++;
+    _state.value = slide;
   }
 }
