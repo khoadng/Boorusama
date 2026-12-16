@@ -36,6 +36,7 @@ import 'favorites/providers.dart';
 import 'notes/providers.dart';
 import 'posts/providers.dart';
 import 'posts/types.dart';
+import 'restoration/utils.dart';
 import 'syntax/providers.dart';
 import 'tags/providers.dart';
 
@@ -103,6 +104,10 @@ class GelbooruRepository extends BooruRepositoryDefault {
   ImageUrlResolver imageUrlResolver() {
     return const GelbooruImageUrlResolver();
   }
+
+  @override
+  NewerPostsQueryBuilder newerPostsQueryBuilder(BooruConfigAuth config) =>
+      buildNewerPostsQuery;
 
   @override
   TextMatcher? queryMatcher(BooruConfigAuth config) {

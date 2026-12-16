@@ -9,6 +9,8 @@ import '../../../../foundation/url_launcher.dart';
 import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
 import '../../../premiums/providers.dart';
+import '../../../search/search/routes.dart';
+import '../../../search/selected_tags/query.dart';
 import '../../../settings/routes.dart';
 import '../../../tags/show/routes.dart';
 import '../../../widgets/adaptive_button_row.dart';
@@ -50,6 +52,11 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
         ? ref.watch(booruLoginDetailsProvider(config))
         : null;
     final hasStrictSFW = loginDetails?.hasStrictSFW ?? true;
+
+    final newerPostsQueryBuilder =
+        config != null && config == ref.watchConfigAuth
+        ? ref.watch(newerPostsQueryBuilderProvider(config))
+        : null;
 
     final commonButtons = [
       if (copy)
@@ -94,6 +101,20 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
           icon: KurumiIcons.fullscreenLegacy.data,
           title: context.t.post.action.view_original,
           onPressed: () => goToOriginalImagePage(ref, post),
+        ),
+      if ((newerPostsQueryBuilder, post.sitePostId) case (
+        final buildQuery?,
+        final sitePostId?,
+      ))
+        SimpleButtonData(
+          icon: KurumiIcons.sortLegacy.data,
+          title: context.t.post.action.view_newer_posts,
+          placement: ButtonPlacement.menuOnly,
+          onPressed: () => goToSearchPage(
+            ref,
+            tag: buildQuery(sitePostId),
+            queryType: QueryType.simple,
+          ),
         ),
       SimpleButtonData(
         icon: KurumiIcons.slideshowLegacy.data,
