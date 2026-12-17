@@ -411,6 +411,7 @@
       "appearance": "Appearance",
       "customize": "Customize",
       "show_scores": "Show scores",
+      "mark_bookmarked_posts": "Mark bookmarked posts",
       "show_post_list_config_header": "Show posts configuration header",
       "auto_play_gif": "Auto-play GIF",
       "blur_explicit_media": "Blur explicit content",
