@@ -7,10 +7,14 @@ class ImageOverlayIcon extends StatelessWidget {
     required this.icon,
     super.key,
     this.size,
+    this.color,
+    this.fill,
   });
 
   final IconData icon;
   final double? size;
+  final Color? color;
+  final double? fill;
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +29,9 @@ class ImageOverlayIcon extends StatelessWidget {
       ),
       child: Icon(
         icon,
-        color: colors.onOverlayDim,
+        color: color ?? colors.onOverlayDim,
         size: size ?? 18,
+        fill: fill,
         weight: 700,
       ),
     );
