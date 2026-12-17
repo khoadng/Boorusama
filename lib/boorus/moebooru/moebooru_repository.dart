@@ -103,6 +103,10 @@ class MoebooruRepository extends BooruRepositoryDefault {
   }
 
   @override
+  NewerPostsQueryBuilder newerPostsQueryBuilder(BooruConfigAuth config) =>
+      (sitePostId) => 'id:>=$sitePostId order:id';
+
+  @override
   TextMatcher queryMatcher(BooruConfigAuth config) =>
       ref.watch(moebooruQueryMatcherProvider);
 }

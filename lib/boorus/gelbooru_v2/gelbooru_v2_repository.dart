@@ -37,6 +37,7 @@ import 'gelbooru_v2_provider.dart';
 import 'notes/providers.dart';
 import 'posts/providers.dart';
 import 'posts/types.dart';
+import 'restoration/utils.dart';
 import 'syntax/providers.dart';
 import 'tags/providers.dart';
 
@@ -89,6 +90,10 @@ class GelbooruV2Repository extends BooruRepositoryDefault {
   PostLinkGenerator postLinkGenerator(BooruConfigAuth config) {
     return IndexPhpPostLinkGenerator(baseUrl: config.url);
   }
+
+  @override
+  NewerPostsQueryBuilder newerPostsQueryBuilder(BooruConfigAuth config) =>
+      buildNewerPostsQuery;
 
   @override
   TextMatcher? queryMatcher(BooruConfigAuth config) {

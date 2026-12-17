@@ -40,6 +40,7 @@ abstract class BooruRepository {
   BooruSiteValidator? siteValidator(BooruConfigAuth config);
   TagQueryComposer tagComposer(BooruConfigSearch config);
   PostLinkGenerator postLinkGenerator(BooruConfigAuth config);
+  NewerPostsQueryBuilder? newerPostsQueryBuilder(BooruConfigAuth config);
   ImageUrlResolver imageUrlResolver();
   GridThumbnailUrlGenerator gridThumbnailUrlGenerator(BooruConfigAuth config);
   TagColorGenerator tagColorGenerator();

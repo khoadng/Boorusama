@@ -156,6 +156,12 @@ class _ImageListingSettingsSectionState
               _onUpdate(settings.copyWith(showScoresInGrid: value)),
         ),
         KurumiSwitchListTile(
+          title: Text(context.t.settings.appearance.mark_bookmarked_posts),
+          value: settings.markBookmarkedPosts,
+          onChanged: (value) =>
+              _onUpdate(settings.copyWith(markBookmarkedPosts: value)),
+        ),
+        KurumiSwitchListTile(
           title: Text(
             context.t.settings.appearance.show_post_list_config_header,
           ),

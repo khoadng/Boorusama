@@ -281,6 +281,7 @@ class _BookmarkScrollViewState extends ConsumerState<BookmarkScrollView> {
                     : post.sampleImageUrl,
                 imageCacheManager: ref.watch(bookmarkImageCacheManagerProvider),
                 useHero: false,
+                showBookmarkIndicator: false,
                 config: auth,
                 imageConfig: ref
                     .watch(

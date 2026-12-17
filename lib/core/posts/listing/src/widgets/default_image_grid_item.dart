@@ -33,6 +33,7 @@ class DefaultImageGridItem<T extends Post> extends StatelessWidget {
     this.imageUrl,
     this.imageCacheManager,
     this.imageConfig,
+    this.showBookmarkIndicator = true,
   });
 
   final int index;
@@ -45,6 +46,7 @@ class DefaultImageGridItem<T extends Post> extends StatelessWidget {
   final ImageCacheManager? imageCacheManager;
   final BooruConfigAuth config;
   final BooruConfigAuth? imageConfig;
+  final bool showBookmarkIndicator;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +120,7 @@ class DefaultImageGridItem<T extends Post> extends StatelessWidget {
                             config: imageConfig,
                           ),
                           leadingIcons: leadingIcons,
+                          showBookmarkIndicator: showBookmarkIndicator,
                         );
                       },
                     );
