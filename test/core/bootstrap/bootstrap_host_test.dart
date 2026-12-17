@@ -99,6 +99,8 @@ void main() {
       expect(find.text('android'), findsOneWidget);
       await tester.tap(find.byType(ElevatedButton));
       await tester.pump();
+      expect(find.byType(_RestartProbe), findsNothing);
+      await tester.pump();
 
       expect(find.text('android'), findsOneWidget);
       expect(tester.takeException(), isNull);

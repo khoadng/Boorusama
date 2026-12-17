@@ -36,6 +36,8 @@ class BackgroundDownloadRuntime extends ConsumerStatefulWidget {
 class _BackgroundDownloadRuntimeState
     extends ConsumerState<BackgroundDownloadRuntime> {
   final _attempts = <String, ProtectionAttempt>{};
+  final _taskQueue = MemoryTaskQueue()
+    ..minInterval = const Duration(milliseconds: 50);
 
   late StreamSubscription<TaskUpdate> downloadUpdates;
 
@@ -172,10 +174,7 @@ class _BackgroundDownloadRuntimeState
   @override
   void initState() {
     super.initState();
-    final tq = MemoryTaskQueue()
-      ..minInterval = const Duration(milliseconds: 50);
-
-    FileDownloader().addTaskQueue(tq);
+    FileDownloader().addTaskQueue(_taskQueue);
 
     FileDownloader().configure(
       globalConfig: (
@@ -192,10 +191,11 @@ class _BackgroundDownloadRuntimeState
 
   @override
   void dispose() {
-    super.dispose();
     downloadUpdates.cancel();
+    FileDownloader().removeTaskQueue(_taskQueue);
     _attempts.clear();
     FileDownloader().resetUpdates();
+    super.dispose();
   }
 
   @override

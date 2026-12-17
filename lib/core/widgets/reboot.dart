@@ -49,7 +49,7 @@ class Reboot extends StatefulWidget {
 }
 
 class _RebootState extends State<Reboot> {
-  Key _key = UniqueKey();
+  Key? _key = UniqueKey();
   late var _rebootData = widget.initialData;
 
   void restartApp(RebootData? rebootData) {
@@ -57,15 +57,25 @@ class _RebootState extends State<Reboot> {
       if (rebootData != null) {
         _rebootData = rebootData;
       }
-      _key = UniqueKey();
+      _key = null;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final key = _key;
+    if (key == null) {
+      // Flutter disposes the old subtree at the end of the frame. Mounting its
+      // replacement in that same frame would share Hive boxes and overlap the
+      // downloader's single-subscription stream with the outgoing scope.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _key = UniqueKey());
+      });
+      return const SizedBox.shrink();
+    }
     return KeyedSubtree(
-      key: _key,
-      child: widget.builder(context, _rebootData, _key),
+      key: key,
+      child: widget.builder(context, _rebootData, key),
     );
   }
 }
