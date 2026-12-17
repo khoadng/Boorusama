@@ -147,6 +147,7 @@ class Settings extends Equatable {
       pageMode: PageMode.defaultValue,
       pageIndicatorPosition: PageIndicatorPosition.defaultValue,
       showScoresInGrid: false,
+      markBookmarkedPosts: false,
       showPostListConfigHeader: true,
       mediaBlurCondition: MediaBlurCondition.defaultValue,
       imageGridSpacing: 4,
@@ -670,6 +671,7 @@ class ImageListingSettings extends Equatable {
     required this.pageMode,
     required this.pageIndicatorPosition,
     required this.showScoresInGrid,
+    required this.markBookmarkedPosts,
     required this.showPostListConfigHeader,
     required this.mediaBlurCondition,
     required this.imageGridSpacing,
@@ -688,6 +690,7 @@ class ImageListingSettings extends Equatable {
         json['contentOrganizationCategory'],
       ),
       showScoresInGrid = json['showScoresInGrid'] ?? false,
+      markBookmarkedPosts = json['markBookmarkedPosts'] ?? false,
       showPostListConfigHeader = json['showPostListConfigHeader'] ?? true,
       imageBorderRadius = json['imageBorderRadius'],
       pageIndicatorPosition = PageIndicatorPosition.parse(
@@ -710,6 +713,7 @@ class ImageListingSettings extends Equatable {
   final PageMode pageMode;
   final PageIndicatorPosition pageIndicatorPosition;
   final bool showScoresInGrid;
+  final bool markBookmarkedPosts;
   final bool showPostListConfigHeader;
   final MediaBlurCondition mediaBlurCondition;
   final double imageGridSpacing;
@@ -726,6 +730,7 @@ class ImageListingSettings extends Equatable {
     PageMode? pageMode,
     PageIndicatorPosition? pageIndicatorPosition,
     bool? showScoresInGrid,
+    bool? markBookmarkedPosts,
     bool? showPostListConfigHeader,
     MediaBlurCondition? mediaBlurCondition,
     bool? enableDynamicColoring,
@@ -745,6 +750,7 @@ class ImageListingSettings extends Equatable {
       pageIndicatorPosition:
           pageIndicatorPosition ?? this.pageIndicatorPosition,
       showScoresInGrid: showScoresInGrid ?? this.showScoresInGrid,
+      markBookmarkedPosts: markBookmarkedPosts ?? this.markBookmarkedPosts,
       showPostListConfigHeader:
           showPostListConfigHeader ?? this.showPostListConfigHeader,
       mediaBlurCondition: mediaBlurCondition ?? this.mediaBlurCondition,
@@ -765,6 +771,7 @@ class ImageListingSettings extends Equatable {
     'contentOrganizationCategory': pageMode.toData(),
     'pageIndicatorPosition': pageIndicatorPosition.toData(),
     'showScoresInGrid': showScoresInGrid,
+    'markBookmarkedPosts': markBookmarkedPosts,
     'showPostListConfigHeader': showPostListConfigHeader,
     'mediaBlurCondition': mediaBlurCondition.toData(),
     'imageGridSpacing': imageGridSpacing,
@@ -783,6 +790,7 @@ class ImageListingSettings extends Equatable {
     pageMode,
     pageIndicatorPosition,
     showScoresInGrid,
+    markBookmarkedPosts,
     showPostListConfigHeader,
     mediaBlurCondition,
     imageGridSpacing,
