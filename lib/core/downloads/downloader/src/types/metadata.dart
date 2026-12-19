@@ -13,6 +13,7 @@ class DownloaderMetadata extends Equatable {
     required this.group,
     this.profileIconUrl,
     this.isVideo = false,
+    this.destinationExisted = false,
     this.sidecarId,
     this.mediaHostOverridden = false,
   });
@@ -24,6 +25,7 @@ class DownloaderMetadata extends Equatable {
       siteUrl: json['siteUrl'],
       group: json['group'],
       profileIconUrl: json['profileIconUrl'],
+      destinationExisted: json['destinationExisted'] == true,
       isVideo: json['isVideo'] ?? false,
       sidecarId: json['sidecarId'] as String?,
       mediaHostOverridden: json['mediaHostOverridden'] as bool? ?? false,
@@ -43,6 +45,7 @@ class DownloaderMetadata extends Equatable {
   final String? group;
   final String? profileIconUrl;
   final bool isVideo;
+  final bool destinationExisted;
   final String? sidecarId;
   final bool mediaHostOverridden;
 
@@ -61,6 +64,7 @@ class DownloaderMetadata extends Equatable {
       'group': group,
       'profileIconUrl': profileIconUrl,
       'isVideo': isVideo,
+      if (destinationExisted) 'destinationExisted': true,
       if (sidecarId != null) 'sidecarId': sidecarId,
       if (mediaHostOverridden) 'mediaHostOverridden': true,
     };
@@ -78,6 +82,7 @@ class DownloaderMetadata extends Equatable {
     group,
     profileIconUrl,
     isVideo,
+    destinationExisted,
     sidecarId,
     mediaHostOverridden,
   ];

@@ -178,6 +178,11 @@ void main() {
           fileDownloader: queue,
           logger: log,
         );
+        final target = File(
+          p.join(await fs.getDownloadPath(), 'album_video.mp4'),
+        );
+        await target.parent.create(recursive: true);
+        await target.writeAsString('previous');
         final result = await downloader.download(
           DownloadOptions(
             url: url,
@@ -200,6 +205,7 @@ void main() {
           final metadata = DownloaderMetadata.fromJsonString(
             queue.task.metaData,
           );
+          expect(metadata.destinationExisted, isTrue);
           await File(path).writeAsString('media');
           await store.complete(metadata.sidecarId!, path);
           expect(await File('$path.txt').readAsString(), 'artist:one\n');

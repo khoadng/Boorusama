@@ -121,6 +121,17 @@ class BackgroundDownloader implements DownloadService {
         filename: options.filename,
       );
       final skipIfExists = options.skipIfExists ?? false;
+      final metadata = options.metadata;
+      final replacing =
+          !skipIfExists &&
+          metadata?.group == null &&
+          fs.fileExistsSync(destination.path);
+      final taskMetadata = replacing
+          ? DownloaderMetadata.fromJson({
+              ...?metadata?.toJson(),
+              'destinationExisted': true,
+            })
+          : metadata;
       var task = DownloadTask(
         url: options.url,
         filename: destination.filename,
@@ -129,7 +140,7 @@ class BackgroundDownloader implements DownloadService {
         baseDirectory: baseDirectory,
         directory: targetDir == null ? '' : destination.directory,
         updates: Updates.statusAndProgress,
-        metaData: options.metadata?.toJsonString() ?? '',
+        metaData: taskMetadata?.toJsonString() ?? '',
         headers: options.headers,
         group: options.metadata?.group ?? FileDownloader.defaultGroup,
         requiresWiFi: options.networkConstraint.requiresWiFi,
@@ -160,7 +171,7 @@ class BackgroundDownloader implements DownloadService {
         } else {
           task = task.copyWith(
             metaData: DownloaderMetadata.fromJson({
-              ...?options.metadata?.toJson(),
+              ...?taskMetadata?.toJson(),
               'sidecarId': task.taskId,
             }).toJsonString(),
             options: TaskOptions(onTaskFinished: onBackgroundSidecarFinished),

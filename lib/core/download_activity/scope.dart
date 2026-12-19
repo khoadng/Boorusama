@@ -80,9 +80,17 @@ class _DownloadActivityScopeState extends ConsumerState<DownloadActivityScope> {
           if (_startsSingleDownload(old, activity)) {
             showDownloadStartToast(
               context,
-              message: activity.phase == DownloadActivityPhase.waitingForWifi
-                  ? context.t.download.status.waiting_for_wifi
-                  : null,
+              message: switch (activity.phase) {
+                DownloadActivityPhase.waitingForWifi =>
+                  context.t.download.status.waiting_for_wifi,
+                DownloadActivityPhase.skipped =>
+                  context.t.download.notification.already_saved,
+                DownloadActivityPhase.completed =>
+                  context.t.download.notification.from_cache,
+                _ when activity.destinationExisted =>
+                  context.t.download.notification.downloading_again,
+                _ => null,
+              },
             );
           }
 

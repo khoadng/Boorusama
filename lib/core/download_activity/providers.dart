@@ -147,6 +147,7 @@ DownloadActivity downloadActivityFromTaskUpdate(
       _ => null,
     },
     thumbnailUrl: metadata.thumbnailUrl,
+    destinationExisted: metadata.destinationExisted,
     error: switch (update) {
       TaskStatusUpdate(:final exception?) => exception.description,
       _ => null,

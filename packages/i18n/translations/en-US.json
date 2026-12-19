@@ -858,6 +858,9 @@
     "nothing_to_show": "Nothing to show, download updates are empty",
     "notification": {
       "started": "Download started",
+      "already_saved": "Already saved. Download skipped.",
+      "from_cache": "Saved from cache",
+      "downloading_again": "Downloading again to replace the existing file.",
       "queued": "Download queued"
     },
     "status": {
