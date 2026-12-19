@@ -169,6 +169,7 @@ class FavoritePickerState extends Equatable {
     required FavoritePickerSubject subject,
     required List<SavedSearch> searches,
     required QueryLanguage language,
+    String initialCollection = '',
   }) {
     final existing = switch (subject) {
       FavoritePickerAdd(:final draft) =>
@@ -182,7 +183,10 @@ class FavoritePickerState extends Equatable {
 
     return FavoritePickerState(
       isEditing: existing != null,
-      picked: {...?existing?.collections},
+      picked: {
+        ...?existing?.collections,
+        if (existing == null && initialCollection.isNotEmpty) initialCollection,
+      },
     );
   }
 

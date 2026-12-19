@@ -16,10 +16,10 @@ import '../../../histories/widgets.dart';
 import '../../../options/types.dart';
 import '../../../options/widgets.dart';
 import '../../../queries/types.dart';
+import '../../../saved/providers.dart';
 import '../../../saved/types.dart';
 import '../pages/selected_tag_edit_dialog.dart';
 import '../types/search_bar_position.dart';
-import '../widgets/constants.dart';
 import '../widgets/favorite_tags_section.dart';
 
 class SearchLandingView extends ConsumerStatefulWidget {

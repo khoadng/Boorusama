@@ -7,13 +7,17 @@ import 'package:kurumi/material.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
+import '../../../../cache/providers.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../search/options/types.dart';
 import '../../../../search/queries/providers.dart';
+import '../../../../search/saved/providers.dart';
 import '../../../../search/saved/types.dart';
 import '../../../../search/search/widgets.dart';
 import '../../../../search/syntax/providers.dart';
+import '../providers/local_providers.dart';
 import '../types/favorite_picker.dart';
+import '../types/favorite_search_filter.dart';
 import '../widgets/favorite_options.dart';
 import '../widgets/unsaved_changes_scope.dart';
 import 'create_favorite_list_sheet.dart';
@@ -34,9 +38,25 @@ class FavoritePickerSheet extends ConsumerStatefulWidget {
 }
 
 class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
+  String get _initialCollection {
+    final fromSearch = widget.subject is FavoritePickerAdd;
+    final label = fromSearch
+        ? ref.read(miscDataProvider(kSearchSelectedFavoriteTagLabelKey))
+        : ref.read(selectedFavoriteTagLabelProvider);
+    if (label.isEmpty) return '';
+    final searches =
+        fromSearch ||
+            ref.read(selectedFavoriteSiteFilterProvider) ==
+                FavoriteSiteFilter.thisSite
+        ? ref.read(savedSearchesOnSiteProvider)
+        : widget.searches;
+    return searches.any((s) => s.collections.contains(label)) ? label : '';
+  }
+
   late final initial = FavoritePickerState.initial(
     subject: widget.subject,
     searches: widget.searches,
+    initialCollection: _initialCollection,
     language: switch (widget.subject) {
       FavoritePickerAdd(:final draft) => ref.read(
         queryLanguageByNameProvider(draft.booruTypeName),

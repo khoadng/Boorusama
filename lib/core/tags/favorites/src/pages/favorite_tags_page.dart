@@ -28,11 +28,24 @@ import 'favorite_tag_labels_page.dart';
 
 const kFavoriteTagsSelectedLabelKey = 'favorite_tags_selected_label';
 
-class FavoriteTagsPage extends ConsumerWidget {
+class FavoriteTagsPage extends ConsumerStatefulWidget {
   const FavoriteTagsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FavoriteTagsPage> createState() => _FavoriteTagsPageState();
+}
+
+class _FavoriteTagsPageState extends ConsumerState<FavoriteTagsPage> {
+  final _query = TextEditingController();
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final favorites = ref.watch(savedSearchesProvider);
     if (favorites.hasError || !favorites.hasValue) {
       return Scaffold(
@@ -55,10 +68,12 @@ class FavoriteTagsPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(context.t.favorite_tags.title),
         actions: [
-          IconButton(
-            tooltip: context.t.favorite_tags.manage_labels,
-            onPressed: () => _goToLabelsPage(context),
-            icon: const KurumiIcon(KurumiIcons.bulletedList, size: 20),
+          Tooltip(
+            message: context.t.favorite_tags.manage_labels,
+            child: TextButton(
+              onPressed: () => _goToLabelsPage(context),
+              child: Text(context.t.favorite_tags.labels.title),
+            ),
           ),
           KurumiPopupMenuButton(
             items: [
@@ -90,7 +105,7 @@ class FavoriteTagsPage extends ConsumerWidget {
         searches: searches,
         initialValue: ref.watch(selectedFavoriteTagLabelProvider),
         sortType: ref.watch(selectedFavoriteTagsSortTypeProvider),
-        filterQuery: ref.watch(selectedFavoriteTagQueryProvider),
+        filterQuery: _query.text,
         builder: (context, tags, labels, selectedLabel) => SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -106,13 +121,8 @@ class FavoriteTagsPage extends ConsumerWidget {
                       selectedFavoriteTagGroupTypeProvider,
                     ),
                     sortType: ref.watch(selectedFavoriteTagsSortTypeProvider),
-                    onQueryChanged: (value) =>
-                        ref
-                                .read(
-                                  selectedFavoriteTagQueryProvider.notifier,
-                                )
-                                .state =
-                            value,
+                    query: _query,
+                    onQueryChanged: (_) => setState(() {}),
                     onLabelSelected: (value) => ref
                         .read(selectedFavoriteTagLabelProvider.notifier)
                         .select(value),
@@ -148,13 +158,27 @@ class FavoriteTagsPage extends ConsumerWidget {
     );
   }
 
-  void _goToLabelsPage(BuildContext context) {
-    Navigator.of(context).push(
-      CupertinoPageRoute(
+  Future<void> _goToLabelsPage(BuildContext context) async {
+    final label = await Navigator.of(context).push<String>(
+      CupertinoPageRoute<String>(
         settings: const RouteSettings(name: 'favorite_tag_labels'),
         builder: (context) => const FavoriteTagLabelsPage(),
       ),
     );
+    if (label == null || !mounted) return;
+    setState(_query.clear);
+    final onSite = ref.read(savedSearchesOnSiteProvider);
+    if (!onSite.any((search) => search.collections.contains(label))) {
+      await ref
+          .read(selectedFavoriteSiteFilterProvider.notifier)
+          .select(FavoriteSiteFilter.allSites);
+      if (!mounted) return;
+    }
+    if (ref.read(foldedFavoriteGroupsProvider).contains(label)) {
+      await ref.read(foldedFavoriteGroupsProvider.notifier).toggle(label);
+      if (!mounted) return;
+    }
+    await ref.read(selectedFavoriteTagLabelProvider.notifier).select(label);
   }
 
   void _showAddSheet(BuildContext context, WidgetRef ref) =>
@@ -168,6 +192,7 @@ class _SearchAndFilterControls extends StatelessWidget {
     required this.siteFilter,
     required this.groupType,
     required this.sortType,
+    required this.query,
     required this.onQueryChanged,
     required this.onLabelSelected,
     required this.onSiteFilterSelected,
@@ -180,6 +205,7 @@ class _SearchAndFilterControls extends StatelessWidget {
   final FavoriteSiteFilter siteFilter;
   final FavoriteTagGroupType groupType;
   final FavoriteTagsSortType sortType;
+  final TextEditingController query;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<String> onLabelSelected;
   final ValueChanged<FavoriteSiteFilter> onSiteFilterSelected;
@@ -199,6 +225,7 @@ class _SearchAndFilterControls extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: BooruSearchBar(
+            controller: query,
             hintText: context.t.favorite_tags.search_hint,
             leading: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),

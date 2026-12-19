@@ -14,6 +14,8 @@ import 'types/saved_search.dart';
 import 'types/saved_search_import.dart';
 import 'types/saved_search_repository.dart';
 
+const kSearchSelectedFavoriteTagLabelKey = 'search_selected_favorite_tag';
+
 const _migrationKey = 'favorites_copied_to_saved_searches';
 
 class SavedSearchRecoveryRequired extends SavedSearchUnavailable {

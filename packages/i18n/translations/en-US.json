@@ -973,7 +973,7 @@
       "lists_info": "Collections group your favorites. A favorite can be in several collections, or none.",
       "new_list": "New collection",
       "remove": "Remove from favorites",
-      "remove_description": "“$name” is removed from your favorites and its collections.",
+      "remove_description": "Remove “$name” from your favorites and its collections?",
       "saved_to": "Saved to $list",
       "saved_to_lists": {
         "one": "Saved to $n collection",

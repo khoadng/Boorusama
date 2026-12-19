@@ -253,6 +253,50 @@ void main() {
     );
   }
 
+  testWidgets('a new favorite stays in the selected search collection', (
+    tester,
+  ) async {
+    final flow = await _FavoriteFlow.mount(
+      tester,
+      favorites: {
+        'cat': ['animals'],
+      },
+    );
+    await flow.driver.openSearch();
+    await flow.harness.pumpUntilFound(find.text('cat'));
+    await flow.driver.tapAndSettle(find.byType(FavoriteTagLabelSelectorField));
+    await flow.driver.tapText('animals');
+    await flow.driver.addSearchTag('dog');
+    await flow.driver.tapAndSettle(
+      find.byTooltip(appStrings(tester).favorite_tags.save_search),
+    );
+    await flow.harness.pumpUntilFound(_picker);
+    expect(_checkedLists(tester), ['animals']);
+    await flow.saveInPicker();
+    await flow.harness.pumpUntil(() => flow.searches.length == 2);
+    await flow.waitForToast();
+    expect(flow.collectionsOf('dog'), ['animals']);
+  });
+
+  testWidgets('tapping a collection opens its favorite searches', (
+    tester,
+  ) async {
+    final flow = await _FavoriteFlow.mount(
+      tester,
+      favorites: {
+        'cat': ['animals'],
+        'winter': ['seasons'],
+      },
+    );
+    await flow.openFavoritesPage();
+    await flow.driver.tapAndSettle(
+      find.byTooltip(appStrings(tester).favorite_tags.manage_labels),
+    );
+    await flow.driver.tapText('animals');
+    await flow.harness.pumpUntilFound(find.text('cat'));
+    expect(find.text('winter'), findsNothing);
+  });
+
   testWidgets('the search star saves the full query and shows the site', (
     tester,
   ) async {

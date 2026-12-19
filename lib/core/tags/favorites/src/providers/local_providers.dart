@@ -8,12 +8,6 @@ import '../types/favorite_search_filter.dart';
 import '../types/favorite_tag_group_type.dart';
 import '../types/favorite_tags_sort_type.dart';
 
-final selectedFavoriteTagQueryProvider = StateProvider.autoDispose<String>((
-  ref,
-) {
-  return '';
-});
-
 final selectedFavoriteTagsSortTypeProvider =
     AutoDisposeNotifierProvider<
       RememberedOptionNotifier<FavoriteTagsSortType>,

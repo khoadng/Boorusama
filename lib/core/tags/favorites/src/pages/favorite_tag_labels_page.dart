@@ -108,6 +108,7 @@ class _LabelTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListTile(
+      onTap: () => Navigator.of(context).pop(label),
       contentPadding: const EdgeInsets.only(left: 16, right: 4),
       title: Text(label),
       subtitle: Text(

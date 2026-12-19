@@ -17,7 +17,6 @@ import '../../../options/types.dart';
 import '../../../queries/providers.dart';
 import '../../../saved/providers.dart';
 import '../../../saved/types.dart';
-import 'constants.dart';
 
 class FavoriteTagsSection extends ConsumerWidget {
   const FavoriteTagsSection({
