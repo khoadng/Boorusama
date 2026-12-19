@@ -72,7 +72,7 @@ class DownloadActivityScopeHarness {
                 child: child!,
               ),
               home: const DownloadActivityScope(
-                child: SizedBox(),
+                child: Scaffold(),
               ),
             ),
           ),

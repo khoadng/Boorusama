@@ -8,9 +8,39 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:boorusama/core/download_activity/activity.dart';
 import 'package:boorusama/core/downloads/downloader/types.dart';
 
+import 'package:boorusama/foundation/networking.dart';
+
 import 'support/download_activity_scope_harness.dart';
 
 void main() {
+  testWidgets('offline feedback groups only tasks that are still queued', (
+    tester,
+  ) async {
+    final harness = DownloadActivityScopeHarness(
+      overrides: [
+        networkStateProvider.overrideWithValue(NetworkDisconnectedState()),
+      ],
+    );
+    addTearDown(harness.dispose);
+    await harness.pump(tester);
+    final queued = [
+      for (final id in ['a', 'b', 'c'])
+        DownloadActivity(
+          id: id,
+          label: id,
+          kind: DownloadActivityKind.single,
+          phase: DownloadActivityPhase.queued,
+        ),
+    ];
+    harness.setActivities(queued);
+    await tester.pump();
+    harness.setActivities(queued.take(2).toList());
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 downloads queued'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
+  });
+
   testWidgets('requests notification permission once on first activity', (
     tester,
   ) async {

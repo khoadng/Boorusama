@@ -163,8 +163,10 @@ class _SearchPageScaffoldState<T extends Post>
       _ => null,
     };
 
-    return Material(
-      child: RawSearchPageScaffold(
+    return Scaffold(
+      // The search region already positions itself above the keyboard.
+      resizeToAvoidBottomInset: false,
+      body: RawSearchPageScaffold(
         fetcher: widget.fetcher,
         params: widget.params,
         tagsController: _tagsController,

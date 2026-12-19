@@ -9,6 +9,7 @@ enum DownloadFilter {
 
 DownloadFilter convertFilter(String? filter) => switch (filter) {
   'error' => DownloadFilter.failed,
+  'pending' => DownloadFilter.pending,
   'running' => DownloadFilter.inProgress,
   _ => DownloadFilter.inProgress,
 };

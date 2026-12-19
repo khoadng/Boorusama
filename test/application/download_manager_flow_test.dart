@@ -15,6 +15,8 @@ import 'package:boorusama/core/downloads/downloader/providers.dart';
 import 'package:boorusama/core/http/client/providers.dart';
 import 'package:boorusama/core/posts/details/widgets.dart';
 import 'package:boorusama/core/posts/details_parts/widgets.dart';
+import 'package:boorusama/foundation/networking.dart';
+import 'package:boorusama/foundation/permissions.dart';
 
 import 'support/app_flow_finders.dart';
 import 'support/controlled_download_service.dart';
@@ -24,6 +26,29 @@ import 'support/fake_download_task_client.dart';
 import 'support/headless_app_harness.dart';
 
 void main() {
+  testWidgets(
+    'an offline download opens its Pending row from the queue message',
+    (tester) async {
+      final flow = await _DownloadFlow.mount(tester, offline: true);
+      flow.harness.container
+              .read(notificationPermissionManagerProvider)
+              .status =
+          PermissionStatus.granted;
+      await flow.enqueuePost(101);
+      final task = flow.downloads.taskAt(0);
+      await flow.harness.driver.goBack();
+      await flow.harness.driver.openSearch();
+      await flow.harness.driver.submitSearch('cat');
+      flow.events.status(task, bg.TaskStatus.enqueued);
+      await flow.harness.pumpUntilFound(find.byType(SnackBarAction));
+      await flow.harness.settle();
+      await tester.tap(find.byType(SnackBarAction));
+      await flow.harness.pumpUntilFound(find.byType(DownloadManagerPage));
+      await flow.expectTaskVisible(task.taskId);
+      await flow.harness.settle();
+    },
+  );
+
   testWidgets('downloads a post, tracks progress and reopens completed task', (
     tester,
   ) async {
@@ -288,7 +313,10 @@ final class _DownloadFlow {
     required this.harness,
   });
 
-  static Future<_DownloadFlow> mount(WidgetTester tester) async {
+  static Future<_DownloadFlow> mount(
+    WidgetTester tester, {
+    bool offline = false,
+  }) async {
     final backend = FakeBooruBackend();
     final downloads = ControlledDownloadService();
     final client = FakeDownloadTaskClient();
@@ -300,6 +328,8 @@ final class _DownloadFlow {
       runtime: backend.createRuntime(downloadService: downloads),
       viewportSize: kMobileViewport,
       additionalOverrides: [
+        if (offline)
+          networkStateProvider.overrideWithValue(NetworkDisconnectedState()),
         downloadServiceProvider.overrideWithValue(downloads),
         downloadTaskClientProvider.overrideWithValue(client),
         httpHeadersProvider.overrideWith(

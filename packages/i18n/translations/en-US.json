@@ -861,7 +861,11 @@
       "already_saved": "Already saved. Download skipped.",
       "from_cache": "Saved from cache",
       "downloading_again": "Downloading again to replace the existing file.",
-      "queued": "Download queued"
+      "queued": "Download queued",
+      "offline_queue": {
+        "one": "1 download queued. It will start when you’re online.",
+        "other": "$n downloads queued. They’ll start when you’re online."
+      }
     },
     "status": {
       "in_progress": "In Progress",

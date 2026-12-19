@@ -7,6 +7,7 @@ import 'package:i18n/i18n.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
+import '../../foundation/networking.dart';
 import '../../foundation/permissions.dart';
 import '../../foundation/platform.dart';
 import '../bulk_downloads/routes.dart';
@@ -40,13 +41,12 @@ class _DownloadActivityScopeState extends ConsumerState<DownloadActivityScope> {
   bool? _configuredNotifications;
   Future<void>? _permissionRequest;
   final _notificationUpdates = <String, Future<void>>{};
-  final _queuedToastTimers = <String, Timer>{};
+  final _queuedIds = <String>{};
+  Timer? _queueTimer;
 
   @override
   void dispose() {
-    for (final timer in _queuedToastTimers.values) {
-      timer.cancel();
-    }
+    _queueTimer?.cancel();
     super.dispose();
   }
 
@@ -158,24 +158,46 @@ class _DownloadActivityScopeState extends ConsumerState<DownloadActivityScope> {
   }
 
   void _scheduleQueuedToast(String id) {
-    _queuedToastTimers[id]?.cancel();
-    _queuedToastTimers[id] = Timer(_queuedToastDelay, () {
-      _queuedToastTimers.remove(id);
-      if (!mounted) return;
-
-      final stillQueued = ref
+    _queuedIds.add(id);
+    _queueTimer?.cancel();
+    _queueTimer = Timer(_queuedToastDelay, () async {
+      // A selection can enqueue many files while Android asks for permission.
+      await _permissionRequest;
+      if (!mounted || _queueTimer!.isActive) return;
+      final count = ref
           .read(downloadActivitiesProvider)
-          .any(
+          .where(
             (activity) =>
-                activity.id == id &&
+                _queuedIds.contains(activity.id) &&
                 activity.phase == DownloadActivityPhase.queued,
-          );
-      if (stillQueued) {
-        showDownloadStartToast(
-          context,
-          message: context.t.download.notification.queued,
-        );
+          )
+          .length;
+      _queuedIds.clear();
+      if (count == 0) return;
+      final strings = context.t.download;
+      if (ref.read(networkStateProvider) is! NetworkDisconnectedState) {
+        showDownloadStartToast(context, message: strings.notification.queued);
+        return;
       }
+      final colors = Theme.of(context).colorScheme;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: colors.inverseSurface,
+          content: Text(
+            strings.notification.offline_queue(n: count),
+            style: TextStyle(color: colors.onInverseSurface),
+          ),
+          duration: const Duration(seconds: 6),
+          persist: false,
+          action: SnackBarAction(
+            label: strings.status.pending,
+            textColor: colors.onInverseSurface,
+            onPressed: () {
+              if (mounted) ref.router.push('/download_manager?filter=pending');
+            },
+          ),
+        ),
+      );
     });
   }
 
