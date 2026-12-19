@@ -10,6 +10,7 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../configs/config/providers.dart';
 import '../../../../downloads/downloader/providers.dart';
+import '../../../../downloads/downloader/types.dart';
 import '../../../../downloads/urls/providers.dart';
 import '../../../post/types.dart';
 
@@ -38,16 +39,14 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
 
   @override
   Widget build(BuildContext context) {
-    final notifier = ref.watch(
-      downloadNotifierProvider(
-        ref.watch(
-          downloadNotifierParamsProvider((
-            ref.watchConfigAuth,
-            ref.watchConfigDownload,
-          )),
-        ),
-      ).notifier,
+    final params = ref.watch(
+      downloadNotifierParamsProvider((
+        ref.watchConfigAuth,
+        ref.watchConfigDownload,
+      )),
     );
+    final notifier = ref.watch(downloadNotifierProvider(params).notifier);
+    final qualities = context.t.settings.download.qualities;
     final downloadSources = ref.watch(
       downloadSourceProvider(
         ref.watchConfigAuth,
@@ -73,9 +72,16 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
         if (widget.post.hasPages)
           KurumiPopupMenuItem(
             title: Text(
-              context.t.post.detail.pages.download_all(
-                n: widget.post.pageCount,
-              ),
+              [
+                context.t.post.detail.pages.download_all(
+                  n: widget.post.pageCount,
+                ),
+                switch (params.settings.downloadQuality) {
+                  DownloadQuality.original => qualities.original,
+                  DownloadQuality.sample => qualities.sample,
+                  DownloadQuality.preview => qualities.preview,
+                },
+              ].join(' · '),
             ),
             onTap: () async {
               for (final page in widget.post.allPages) {
@@ -84,142 +90,61 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
             },
           ),
       ],
-      child: KurumiTooltip(
-        message: context.t.download.download,
-        child: !widget.small
-            ? IconButton(
-                splashRadius: 16,
-                onPressed: () {
-                  notifier.download(widget.post);
-                },
-                onLongPress: () {
-                  _controller.show();
-                },
-                icon: _buildIcon(
-                  hasMenu,
-                  iconColor,
-                ),
-              )
-            : Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () {
-                    notifier.download(widget.post);
-                  },
-                  onLongPress: () {},
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: _buildIcon(
-                      hasMenu,
-                      iconColor,
-                    ),
-                  ),
+      child: _downloadControls(
+        context,
+        hasMenu,
+        iconColor,
+        () => notifier.download(widget.post),
+      ),
+    );
+  }
+
+  Widget _downloadControls(
+    BuildContext context,
+    bool hasMenu,
+    Color color,
+    VoidCallback downloadPost,
+  ) {
+    final download = KurumiTooltip(
+      message: context.t.download.download,
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        onPressed: downloadPost,
+        onLongPress: hasMenu ? _controller.show : null,
+        icon: KurumiIcon(
+          KurumiIcons.download,
+          size: widget.small ? 18 : 24,
+          color: color,
+        ),
+      ),
+    );
+    if (!hasMenu) return download;
+
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: SizedBox(
+        width: widget.small ? 48 : 72,
+        child: Row(
+          children: [
+            Expanded(flex: 3, child: download),
+            Expanded(
+              flex: 2,
+              child: IconButton(
+                tooltip: context.t.settings.download.quality,
+                onPressed: _controller.show,
+                padding: EdgeInsets.zero,
+                icon: KurumiIcon(
+                  KurumiIcons.chevronDown,
+                  size: 18,
+                  color: color,
                 ),
               ),
+            ),
+          ],
+        ),
       ),
     );
-  }
-
-  Widget _buildIcon(bool hasMenu, Color iconColor) => switch (hasMenu) {
-    true => CustomPaint(
-      size: const Size(24, 24),
-      painter: DownloadWithDropdownIconPainter(
-        color: iconColor,
-      ),
-    ),
-    false => const KurumiIcon(
-      KurumiIcons.download,
-    ),
-  };
-}
-
-class DownloadWithDropdownIconPainter extends CustomPainter {
-  const DownloadWithDropdownIconPainter({
-    required this.color,
-  });
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final centerX = size.width / 2;
-    final centerY = size.height / 2;
-
-    const trayHalfWidth = 8.0;
-    const gap = 5.0;
-    const chevronWidth = 10.0;
-    const totalWidth = trayHalfWidth * 2 + gap + chevronWidth;
-    final iconCenterX = centerX - (totalWidth / 2) + trayHalfWidth;
-
-    // Arrow shaft
-    final arrowTop = centerY - 8;
-    final arrowBottom = centerY + 3;
-
-    canvas.drawLine(
-      Offset(iconCenterX, arrowTop),
-      Offset(iconCenterX, arrowBottom),
-      paint,
-    );
-
-    // Arrow head
-    const arrowHeadSize = 5.0;
-    canvas.drawLine(
-      Offset(iconCenterX - arrowHeadSize, arrowBottom - arrowHeadSize),
-      Offset(iconCenterX, arrowBottom),
-      paint,
-    );
-    canvas.drawLine(
-      Offset(iconCenterX + arrowHeadSize, arrowBottom - arrowHeadSize),
-      Offset(iconCenterX, arrowBottom),
-      paint,
-    );
-
-    // Tray/base (U shape)
-    final trayTop = centerY + 5;
-    final trayBottom = centerY + 9;
-
-    final trayPath = Path()
-      ..moveTo(iconCenterX - trayHalfWidth, trayTop)
-      ..lineTo(iconCenterX - trayHalfWidth, trayBottom)
-      ..lineTo(iconCenterX + trayHalfWidth, trayBottom)
-      ..lineTo(iconCenterX + trayHalfWidth, trayTop);
-
-    canvas.drawPath(trayPath, paint);
-
-    // Dropdown chevron
-    final dropdownPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.75
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final chevronX = iconCenterX + trayHalfWidth + gap + (chevronWidth / 2);
-    const chevronHalfW = 4;
-    const chevronH = 2.0;
-
-    canvas.drawLine(
-      Offset(chevronX - chevronHalfW, centerY - chevronH),
-      Offset(chevronX, centerY + chevronH),
-      dropdownPaint,
-    );
-    canvas.drawLine(
-      Offset(chevronX + chevronHalfW, centerY - chevronH),
-      Offset(chevronX, centerY + chevronH),
-      dropdownPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant DownloadWithDropdownIconPainter oldDelegate) {
-    return oldDelegate.color != color;
   }
 }
 

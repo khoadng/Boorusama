@@ -1,7 +1,6 @@
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kurumi/kurumi.dart';
-import 'package:material_ui/material_ui.dart' as material_ui;
 import 'package:material_ui/material_ui.dart';
 
 // Project imports:
@@ -56,28 +55,32 @@ void main() {
 
       await harness.openFirstPost();
 
-      final infoButtons = find.byType(KurumiInfoCircleIcon);
-      await tester.tap(infoButtons.first);
-      await harness.settle();
-      await tester.pump(const Duration(milliseconds: 500));
-      final downloadControl = find
-          .byWidgetPredicate(
-            (widget) =>
-                widget is material_ui.IconButton && widget.onLongPress != null,
-          )
-          .first;
-
+      final strings = appStrings(tester);
       Future<void> selectSource(int index) async {
         final expectedRequestCount = service.requests.length + 1;
-        await tester.ensureVisible(downloadControl);
-        tester
-            .widget<material_ui.IconButton>(downloadControl)
-            .onLongPress!
-            .call();
+        await harness.settle();
+        if (index == 1) {
+          await tester.tap(
+            find
+                .byTooltip(strings.settings.download.quality)
+                .hitTestable()
+                .first,
+          );
+        } else {
+          await tester.longPress(
+            find
+                .byWidgetPredicate(
+                  (w) => w is IconButton && w.onLongPress != null,
+                )
+                .hitTestable()
+                .first,
+          );
+        }
         await tester.pump();
         await harness.settle();
         final items = find.byType(KurumiPopupMenuItem);
         expect(items, findsNWidgets(sources.length));
+        expect(service.requests.length, expectedRequestCount - 1);
         await tester.tap(items.at(index));
         await harness.pumpUntil(
           () => service.requests.length >= expectedRequestCount,
