@@ -887,6 +887,7 @@
       "no_downloads": "No downloads"
     },
     "invalid_folder_name_error": "A folder cannot contain any of the following characters: ",
+    "folder_hint": "Choose a folder in $folders.",
     "folder_select_warning": "The app can only download files inside public directories <b>({0})</b> for Android 11+. <br><br> Valid location examples:<br><b>[Internal]</b> /storage/emulated/0/Download <br><b>[SD card]</b> /storage/A1B2-C3D4/Download<br><br>Please choose another directory or create a new one if it doesn't exist. <br>This device's version is <b>{1}</b>.",
     "storage_permission_explanation": "Storage permission is needed to store download files."
   },

@@ -1,10 +1,12 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:foundation/foundation.dart' show hasScopedStorage;
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
+import '../../../../foundation/filesystem.dart';
 import '../../../../foundation/html.dart';
 import '../../../../foundation/info/device_info.dart';
 import '../../../../foundation/picker.dart';
@@ -48,6 +50,10 @@ class _DownloadFolderSelectorSectionState
       });
     }
   }
+
+  bool get _scopedStorage =>
+      hasScopedStorage(widget.deviceInfo.androidDeviceInfo?.version.sdkInt) ??
+      false;
 
   bool _shouldDisplayWarning() {
     return switch (PathInfo.from(storagePath)) {
@@ -120,6 +126,16 @@ class _DownloadFolderSelectorSectionState
             ),
           ),
         ),
+        if (_scopedStorage && !_shouldDisplayWarning())
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              context.t.download.folder_hint(
+                folders: AndroidPathInfo.allowedDownloadFolders.join(', '),
+              ),
+              style: Kurumi.themeOf(context).textTheme.bodySmall,
+            ),
+          ),
         if (_shouldDisplayWarning())
           DownloadPathWarning(
             padding: const EdgeInsets.only(
@@ -137,11 +153,20 @@ class _DownloadFolderSelectorSectionState
 
   bool showPath() => storagePath != null && storagePath!.isNotEmpty;
 
-  Future<void> _pickFolder() => pickDirectoryPathToastOnError(
-    context: context,
-    picker: ref.read(appFilePickerProvider),
-    onPick: (path) => widget.onPathChanged(path),
-  );
+  Future<void> _pickFolder() async {
+    final initial = !_scopedStorage
+        ? null
+        : showPath() && !_shouldDisplayWarning()
+        ? storagePath
+        : await ref.read(appFileSystemProvider).getDownloadPath();
+    if (!mounted) return;
+    await pickDirectoryPathToastOnError(
+      context: context,
+      picker: ref.read(appFilePickerProvider),
+      initialDirectory: initial,
+      onPick: (path) => widget.onPathChanged(path),
+    );
+  }
 }
 
 class DownloadPathWarning extends StatelessWidget {
