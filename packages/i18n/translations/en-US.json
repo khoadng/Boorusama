@@ -1503,6 +1503,10 @@
       "edit_profile_blacklist": "Edit Profile Blacklist",
       "stats": "Stats"
     },
+    "loaded_count": {
+      "one": "$n post loaded",
+      "other": "$n posts loaded"
+    },
     "hidden_count": "$hidden of $total",
     "counter": {
       "one": "$n post",
