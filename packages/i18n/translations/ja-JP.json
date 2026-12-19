@@ -551,7 +551,9 @@
     "favorites": "お気に入り",
     "import_hint": "タグをスペースで区切って入力",
     "export_notification": "タグをクリップボードにコピーしました",
-    "title": "お気に入りタグ"
+    "title": "お気に入りの検索",
+    "save_search": "検索を保存",
+    "query_hint": "タグまたは検索条件"
   },
   "rating": {
     "rate_request": "このアプリを評価",

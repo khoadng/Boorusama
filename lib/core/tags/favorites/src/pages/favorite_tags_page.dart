@@ -216,7 +216,9 @@ class _SearchAndFilterControls extends StatelessWidget {
               children: [
                 KurumiOptionDropDownButton<FavoriteSiteFilter>(
                   value: siteFilter,
-                  backgroundColor: Colors.transparent,
+                  backgroundColor: siteFilter != FavoriteSiteFilter.thisSite
+                      ? colorScheme.primary.withValues(alpha: 0.14)
+                      : Colors.transparent,
                   borderSide: filterButtonBorder,
                   elevation: 0,
                   margin: EdgeInsets.zero,
@@ -247,7 +249,9 @@ class _SearchAndFilterControls extends StatelessWidget {
                 const SizedBox(width: 8),
                 KurumiOptionDropDownButton<String>(
                   value: selectedLabel,
-                  backgroundColor: Colors.transparent,
+                  backgroundColor: selectedLabel.isNotEmpty
+                      ? colorScheme.primary.withValues(alpha: 0.14)
+                      : Colors.transparent,
                   borderSide: filterButtonBorder,
                   elevation: 0,
                   margin: EdgeInsets.zero,
@@ -287,7 +291,9 @@ class _SearchAndFilterControls extends StatelessWidget {
                 const SizedBox(width: 8),
                 KurumiOptionDropDownButton<FavoriteTagGroupType>(
                   value: groupType,
-                  backgroundColor: Colors.transparent,
+                  backgroundColor: groupType != FavoriteTagGroupType.none
+                      ? colorScheme.primary.withValues(alpha: 0.14)
+                      : Colors.transparent,
                   borderSide: filterButtonBorder,
                   elevation: 0,
                   margin: EdgeInsets.zero,
@@ -318,7 +324,10 @@ class _SearchAndFilterControls extends StatelessWidget {
                 const SizedBox(width: 8),
                 KurumiOptionDropDownButton<FavoriteTagsSortType>(
                   value: sortType,
-                  backgroundColor: Colors.transparent,
+                  backgroundColor:
+                      sortType != FavoriteTagsSortType.recentlyAdded
+                      ? colorScheme.primary.withValues(alpha: 0.14)
+                      : Colors.transparent,
                   borderSide: filterButtonBorder,
                   elevation: 0,
                   margin: EdgeInsets.zero,

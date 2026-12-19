@@ -338,6 +338,9 @@
     }
   },
   "favorite_tags": {
+    "title": "收藏的搜尋",
+    "save_search": "儲存搜尋",
+    "query_hint": "標籤或搜尋條件",
     "favorites": "最愛",
     "import_hint": "在此輸入標籤，以空格分隔",
     "export_notification": "標籤已複製到剪貼簿"

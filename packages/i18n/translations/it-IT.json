@@ -389,7 +389,9 @@
   "favorite_tags": {
     "import_hint": "Inserisci qui la tua stringa di tag. Delimitata da spazi.",
     "export_notification": "Stringa di tag copiata",
-    "title": "Tag preferiti"
+    "title": "Ricerche preferite",
+    "save_search": "Salva ricerca",
+    "query_hint": "Tag o query di ricerca"
   },
   "rating": {
     "rate_request": "Valuta questa App",

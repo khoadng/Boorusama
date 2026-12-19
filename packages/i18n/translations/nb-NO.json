@@ -210,6 +210,9 @@
     "create_group_confirm": "OK"
   },
   "favorite_tags": {
+    "title": "Favorittsøk",
+    "save_search": "Lagre søk",
+    "query_hint": "Tagger eller søkeuttrykk",
     "favorites": "Favoritter"
   },
   "rating": {

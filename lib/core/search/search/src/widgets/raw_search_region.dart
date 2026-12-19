@@ -19,7 +19,6 @@ class RawSearchRegion extends StatelessWidget {
     required this.controller,
     required this.tagList,
     super.key,
-    this.initialQuery,
     this.trailingSearchButton,
     this.searchOptionsButton,
     this.autoFocusSearchBar,
@@ -27,7 +26,6 @@ class RawSearchRegion extends StatelessWidget {
   });
 
   final Widget innerSearchButton;
-  final String? initialQuery;
   final SearchPageController controller;
   final Widget tagList;
   final Widget? trailingSearchButton;
@@ -65,7 +63,7 @@ class RawSearchRegion extends StatelessWidget {
               innerSearchButton: innerSearchButton,
               focusNode: controller.focus,
               listbox: controller.suggestionsListbox,
-              autofocus: initialQuery == null ? autoFocusSearchBar : false,
+              autofocus: autoFocusSearchBar,
               controller: controller.textController,
               leading: (parentRoute?.impliesAppBarDismissal ?? false)
                   ? const SearchAppBarBackButton()

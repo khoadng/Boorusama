@@ -778,7 +778,9 @@
     "favorites": "Yêu thích",
     "import_hint": "Nhập thẻ vào đây. Mỗi thẻ cách nhau bằng khoảng trắng.",
     "export_notification": "Thẻ đã được sao chép vào bảng nhớ tạm",
-    "title": "Thẻ yêu thích"
+    "title": "Tìm kiếm yêu thích",
+    "save_search": "Lưu tìm kiếm",
+    "query_hint": "Thẻ hoặc truy vấn tìm kiếm"
   },
   "rating": {
     "rate_request": "Đánh giá ứng dụng",

@@ -51,7 +51,7 @@ class _NozomiSearchPageState extends ConsumerState<NozomiSearchPage> {
 
         return DefaultSearchRegion(
           controller: controller,
-          initialQuery: widget.params.query,
+          hasInitialSearch: widget.params.hasInitialSearch,
           postController: postController,
         );
       },

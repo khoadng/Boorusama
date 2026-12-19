@@ -1,4 +1,9 @@
 {
+  "favorite_tags": {
+    "title": "पसंदीदा खोजें",
+    "save_search": "खोज सेव करें",
+    "query_hint": "टैग या खोज क्वेरी"
+  },
   "generic": {
     "done": "पूर्ण",
     "errors": {

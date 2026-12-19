@@ -766,7 +766,9 @@
     "favorites": "즐겨찾기",
     "import_hint": "여기에 태그를 입력하세요. 공백으로 구분합니다.",
     "export_notification": "태그 문자열을 클립보드에 복사했습니다",
-    "title": "즐겨찾기 태그"
+    "title": "즐겨찾는 검색",
+    "save_search": "검색 저장",
+    "query_hint": "태그 또는 검색어"
   },
   "rating": {
     "rate_request": "이 앱을 평가해주세요",

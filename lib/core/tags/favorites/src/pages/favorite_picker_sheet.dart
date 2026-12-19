@@ -177,7 +177,9 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
               closeTooltip: context.t.generic.action.cancel,
               confirmTooltip: context.t.generic.action.save,
               onClose: () => Navigator.of(context).maybePop(),
-              onConfirm: _save,
+              onConfirm: (queryController?.text.trim().isEmpty ?? false)
+                  ? null
+                  : _save,
               dense: true,
             ),
             Flexible(
@@ -189,6 +191,27 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
                     FavoritePickerAdd(:final draft) => [
                       _DraftPreview(tags: draft.tags),
                       _OptionsText(options: draft.options),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          children: [
+                            Text(context.t.favorite_tags.show_on),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                draft.siteUrl.isEmpty
+                                    ? context.t.favorite_tags.everywhere
+                                    : draft.siteUrl,
+                                textAlign: TextAlign.end,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                       nameField,
                     ],
                     final FavoritePickerEdit edit => [
@@ -197,6 +220,10 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                         child: _QueryField(
                           controller: queryController!,
+                          example: edit.language.formatForEdit(const [
+                            'mountain',
+                            'sunset',
+                          ]),
                           autofocus: edit.search == null,
                           errorText: queryError,
                           multiline: edit.language.multilineEdit,
@@ -297,8 +324,10 @@ class _QueryField extends StatelessWidget {
     required this.errorText,
     required this.multiline,
     required this.onChanged,
+    required this.example,
   });
 
+  final String example;
   final RichTextController controller;
   final bool autofocus;
   final String? errorText;
@@ -307,7 +336,7 @@ class _QueryField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hint = context.t.search.raw_query;
+    final hint = context.t.favorite_tags.query_hint;
 
     return QuickSearchTextField(
       controller: controller,
@@ -320,7 +349,8 @@ class _QueryField extends StatelessWidget {
       layout: QuickSearchTextFieldLayout.composer,
       onChanged: (_) => onChanged(),
       decoration: InputDecoration(
-        hintText: hint,
+        hintText: '$hint ($example)',
+        hintMaxLines: 2,
         errorText: errorText,
       ),
     );

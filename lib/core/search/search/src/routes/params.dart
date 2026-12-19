@@ -51,6 +51,8 @@ class SearchParams extends Equatable {
   final String? order;
   final SearchOptionValues options;
 
+  bool get hasInitialSearch => query != null || tags?.isEmpty == false;
+
   Map<String, String> toQueryParams() {
     final categories = TagCategoryParam.fromTagSet(tags);
 

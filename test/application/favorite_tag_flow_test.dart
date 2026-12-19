@@ -187,6 +187,14 @@ void main() {
         find.text(appStrings(tester).favorite_tags.title),
         findsWidgets,
       );
+      final header = find.descendant(
+        of: _picker,
+        matching: find.byType(KurumiBottomSheetHeader),
+      );
+      expect(tester.widget<KurumiBottomSheetHeader>(header).onConfirm, isNull);
+      await tester.enterText(_queryField, '   ');
+      await tester.pump();
+      expect(tester.widget<KurumiBottomSheetHeader>(header).onConfirm, isNull);
       await tester.enterText(_queryField, 'cat');
       await tester.pump();
       await tester.tap(
@@ -244,6 +252,28 @@ void main() {
       },
     );
   }
+
+  testWidgets('the search star saves the full query and shows the site', (
+    tester,
+  ) async {
+    final flow = await _FavoriteFlow.mount(tester);
+    await flow.driver.openSearch();
+    await flow.driver.addSearchTag('cat');
+    await flow.driver.addSearchTag('-dog');
+    final strings = appStrings(tester).favorite_tags;
+    await flow.driver.tapAndSettle(find.byTooltip(strings.save_search));
+    await flow.harness.pumpUntilFound(_picker);
+    expect(
+      find.descendant(of: _picker, matching: find.text(_site)),
+      findsOneWidget,
+    );
+    await flow.saveInPicker();
+    await flow.harness.pumpUntil(() => flow.searches.isNotEmpty);
+    await flow.waitForToast();
+    expect(flow.searches.single.tags, ['cat', '-dog']);
+    expect(flow.searches.single.siteUrl, _site);
+    expect(find.byTooltip(strings.picker.remove), findsOneWidget);
+  });
 
   testWidgets(
     'saving a multi-tag search to a new list from the query menu keeps each '
@@ -807,6 +837,7 @@ void main() {
         'oldest',
       );
       expect(history.historiesForTest.single.options.get('order'), 'oldest');
+      expect(tester.testTextInput.isVisible, isFalse);
 
       for (var i = 0; i < 2; i++) {
         await tester.binding.handlePopRoute();

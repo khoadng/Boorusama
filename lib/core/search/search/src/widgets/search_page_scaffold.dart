@@ -50,7 +50,6 @@ class SearchPageScaffold<T extends Post> extends ConsumerStatefulWidget {
 
   final SearchParams params;
 
-  String? get initialQuery => params.query;
   int? get initialPage => params.page;
   int? get initialScrollPosition => params.scrollPosition;
 
@@ -207,7 +206,7 @@ class _SearchPageScaffoldState<T extends Post>
             ) ??
             DefaultSearchRegion(
               controller: _controller,
-              initialQuery: widget.initialQuery,
+              hasInitialSearch: widget.params.hasInitialSearch,
               postController: _postController,
               searchOptionsButton: searchOptionsButton,
             ),
@@ -302,14 +301,14 @@ class DefaultSearchRegion extends ConsumerWidget {
     required this.controller,
     required this.postController,
     this.innerSearchButton,
-    this.initialQuery,
+    required this.hasInitialSearch,
     this.searchOptionsButton,
     super.key,
   });
 
   final SearchPageController controller;
   final ValueNotifier<PostGridController?> postController;
-  final String? initialQuery;
+  final bool hasInitialSearch;
   final Widget? innerSearchButton;
   final Widget? searchOptionsButton;
 
@@ -325,7 +324,7 @@ class DefaultSearchRegion extends ConsumerWidget {
       builder: (context, postControllerValue, _) {
         return RawSearchRegion(
           searchBarPosition: searchBarPosition,
-          autoFocusSearchBar: autoFocusSearchBar,
+          autoFocusSearchBar: !hasInitialSearch && autoFocusSearchBar,
           controller: controller,
           tagList: SelectedTagListWithData(
             controller: controller.tagsController,
@@ -338,7 +337,6 @@ class DefaultSearchRegion extends ConsumerWidget {
                 controller: controller,
                 postController: postControllerValue,
               ),
-          initialQuery: initialQuery,
           searchOptionsButton: searchOptionsButton,
         );
       },

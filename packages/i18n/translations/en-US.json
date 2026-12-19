@@ -951,6 +951,8 @@
     "import_hint": "Enter your tag string here. Space delimited.",
     "export_notification": "Tag string copied to clipboard",
     "title": "Favorite searches",
+    "save_search": "Save search",
+    "query_hint": "Tags or search query",
     "manage_labels": "Manage collections",
     "add_favorite": "Add favorite",
     "duplicate_error": "This favorite already exists",

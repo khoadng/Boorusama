@@ -766,7 +766,9 @@
     "favorites": "喜爱",
     "import_hint": "在此输入标签。使用空格分隔。",
     "export_notification": "标签已复制到剪切板",
-    "title": "喜爱tag"
+    "title": "收藏的搜索",
+    "save_search": "保存搜索",
+    "query_hint": "标签或搜索条件"
   },
   "rating": {
     "rate_request": "评价此应用",

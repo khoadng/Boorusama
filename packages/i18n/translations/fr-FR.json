@@ -380,7 +380,9 @@
     "favorites": "Favories",
     "import_hint": "Entrez votre série de tags ici. Espace limité.",
     "export_notification": "Série de tags copiée dans le presse-papiers",
-    "title": "Tags favoris"
+    "title": "Recherches favorites",
+    "save_search": "Enregistrer la recherche",
+    "query_hint": "Tags ou requête"
   },
   "rating": {
     "rate_request": "Noter cette application",

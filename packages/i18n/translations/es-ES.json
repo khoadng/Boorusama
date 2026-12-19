@@ -766,7 +766,9 @@
     "favorites": "Favoritos",
     "import_hint": "Introduzca su etiqueta aqui. Espacio delimitado.",
     "export_notification": "Etiquetas copiadas a tu portapapeles",
-    "title": "Etiquetas favoritas"
+    "title": "Búsquedas favoritas",
+    "save_search": "Guardar búsqueda",
+    "query_hint": "Etiquetas o consulta"
   },
   "rating": {
     "rate_request": "Calificanos",

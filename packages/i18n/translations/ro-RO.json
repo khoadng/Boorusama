@@ -361,7 +361,9 @@
     "favorites": "Favorite",
     "import_hint": "Introduceți seria de etichete aici. Spațiu delimitat.",
     "export_notification": "Seria de etichete copiată în clipboard",
-    "title": "Etichete favorite"
+    "title": "Căutări favorite",
+    "save_search": "Salvează căutarea",
+    "query_hint": "Etichete sau expresie de căutare"
   },
   "rating": {
     "rate_request": "Dați o notă acestei aplicații",

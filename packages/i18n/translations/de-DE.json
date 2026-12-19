@@ -749,7 +749,9 @@
     "favorites": "Favoriten",
     "import_hint": "Tag-String hier eingeben. Durch Leerzeichen getrennt.",
     "export_notification": "Tag-String in die Zwischenablage kopiert",
-    "title": "Gespeicherte Tags"
+    "title": "Favorisierte Suchen",
+    "save_search": "Suche speichern",
+    "query_hint": "Tags oder Suchanfrage"
   },
   "rating": {
     "rate_request": "Diese App Bewerten",

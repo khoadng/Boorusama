@@ -820,7 +820,9 @@
     "favorites": "Favoritos",
     "import_hint": "Insira a string de etiqueta aqui. Delimitada por espaço.",
     "export_notification": "String de etiqueta copiada para a área de transferência",
-    "title": "Etiquetas favoritas"
+    "title": "Pesquisas favoritas",
+    "save_search": "Guardar pesquisa",
+    "query_hint": "Etiquetas ou consulta"
   },
   "rating": {
     "rate_request": "Avalie esta aplicação",
