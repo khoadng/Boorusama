@@ -336,6 +336,12 @@ class _PostDetailPageScaffoldState<T extends Post>
             true => PostPagesCounter(
               current: post.pageIndex,
               total: post.pageCount,
+              axis:
+                  swipeMode == PostDetailsSwipeMode.vertical &&
+                      !context.isLargeScreen
+                  ? Axis.horizontal
+                  : Axis.vertical,
+              onStep: _stepPostPage,
             ),
             false => const SizedBox.shrink(),
           },

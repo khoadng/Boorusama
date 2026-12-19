@@ -19,6 +19,23 @@ import 'support/keyboard_flow_driver.dart';
 import 'support/paged_posts.dart';
 
 void main() {
+  testWidgets('the counter arrows move within the same post', (tester) async {
+    final flow = await _mount(tester, pageCount: 3);
+    await flow.driver.openPost(101);
+    await flow.harness.settle();
+    for (final (action, page) in [
+      ('Next image', 2),
+      ('Next image', 3),
+      ('Previous image', 2),
+      ('Previous image', 1),
+    ]) {
+      await tester.tap(find.byTooltip(action).hitTestable().first);
+      await flow.harness.settle();
+      expect(find.text('$page / 3'), findsOneWidget);
+      expect(currentDetailPost(tester).pageIndex, page - 1);
+    }
+  });
+
   testWidgets(
     'a gradual upward drag advances the image before opening details',
     (tester) async {

@@ -78,7 +78,8 @@ class PostDetailsOverlay extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           _buildActions(context),
-          ?center,
+          if (center case final counter?)
+            LockDim(controller: controller, child: counter),
         ],
       ),
     );
