@@ -9,7 +9,6 @@ import '../../../core/search/search/widgets.dart';
 import '../../../core/search/syntax/providers.dart';
 import '../../../core/tags/metatag/providers.dart';
 import '../../../core/tags/metatag/types.dart';
-import '../../../foundation/utils/flutter_utils.dart';
 import '../posts/providers.dart';
 import '../tags/metatags.dart';
 import '../tags/widgets.dart';
@@ -36,13 +35,7 @@ class GelbooruSearchPage extends ConsumerWidget {
           children: [
             DefaultMobileQueryActionSection(controller: controller),
             GelbooruMetatagsSection(
-              onOptionTap: (value) {
-                controller.tapRawMetaTag(value);
-                controller.focus.requestFocus();
-                controller.textController.setTextAndCollapseSelection(
-                  '$value:',
-                );
-              },
+              onOptionTap: controller.tapRawMetaTag,
             ),
             DefaultMobileFavoriteTagsSection(controller: controller),
             DefaultMobileSearchHistorySection(controller: controller),

@@ -49,6 +49,7 @@ sealed class MetatagValueFormat extends Equatable {
           _ => null,
         },
       ),
+      'number' => const MetatagNumberFormat(),
       'relative-time' => const MetatagRelativeTimeFormat(),
       _ => null,
     },
@@ -61,6 +62,52 @@ sealed class MetatagValueFormat extends Equatable {
     Metatag tag, {
     MetatagComparison? comparison,
   });
+}
+
+class MetatagNumberFormat extends MetatagValueFormat {
+  const MetatagNumberFormat();
+
+  static final _pattern = RegExp(r'^(>=|<=|>|<)?(-?[0-9]*)$');
+
+  @override
+  MetatagNumberInput? read(
+    String token,
+    Metatag tag, {
+    MetatagComparison? comparison,
+  }) {
+    final parts = _readNamed(token, tag);
+    if (parts == null) return null;
+    final (name, raw) = parts;
+    final match = _pattern.firstMatch(raw);
+    if (match == null) return null;
+    return MetatagNumberInput(
+      tag: tag,
+      raw: raw,
+      name: name,
+      comparator: match[1] ?? '',
+      number: match[2]!,
+    );
+  }
+
+  @override
+  List<Object?> get props => const [];
+}
+
+final class MetatagNumberInput extends MetatagValueInput {
+  const MetatagNumberInput({
+    required super.tag,
+    required super.raw,
+    required this.name,
+    required this.comparator,
+    required this.number,
+  });
+
+  final String name;
+  final String comparator;
+  final String number;
+
+  @override
+  bool get isPickable => true;
 }
 
 class MetatagDateFormat extends MetatagValueFormat {

@@ -185,6 +185,24 @@ void main() {
     }
   });
 
+  test('numeric comparisons keep signed scores and leave ranges as text', () {
+    final catalog = MetatagCatalog.fromYaml(const {
+      'groups': {
+        'filter': [
+          {
+            'name': 'score',
+            'value': {'type': 'number'},
+          },
+        ],
+      },
+    });
+    expect(catalog.readValue('score:')?.isPickable, isTrue);
+    final input = catalog.readValue('score:>=-10')! as MetatagNumberInput;
+    expect(input.comparator, '>=');
+    expect(input.number, '-10');
+    expect(catalog.readValue('score:10..20'), isNull);
+  });
+
   group('typed tokens', () {
     final catalog = MetatagCatalog.fromYaml(
       const {

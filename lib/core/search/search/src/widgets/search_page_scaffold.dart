@@ -106,6 +106,8 @@ class _SearchPageScaffoldState<T extends Post>
     );
 
     _controller = SearchPageController(
+      metatagCatalog: () =>
+          ref.read(metatagCatalogProvider(ref.readConfigAuth)),
       onSearch: () {
         ref
             .read(searchHistoryProvider.notifier)

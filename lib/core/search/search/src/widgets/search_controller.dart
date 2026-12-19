@@ -4,6 +4,7 @@ import 'package:kurumi/material.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
+import '../../../../../foundation/utils/flutter_utils.dart';
 import '../../../../tags/metatag/types.dart';
 import '../../../histories/types.dart';
 import '../../../options/types.dart';
@@ -21,6 +22,7 @@ class SearchPageController extends ChangeNotifier {
     required this.textMatchers,
     this.optionsController,
     this.onSearch,
+    this.metatagCatalog,
   });
 
   final state = ValueNotifier(SearchState.initial);
@@ -37,6 +39,7 @@ class SearchPageController extends ChangeNotifier {
   final List<TextMatcher>? textMatchers;
 
   final void Function()? onSearch;
+  final MetatagCatalog? Function()? metatagCatalog;
 
   final didSearchOnce = ValueNotifier(false);
 
@@ -133,7 +136,15 @@ class SearchPageController extends ChangeNotifier {
     optionsController?.restore(history.options);
   }
 
-  void tapRawMetaTag(String tag) => textController.text = metatagQueryText(tag);
+  void tapRawMetaTag(String tag) {
+    final prefix = metatagQueryText(tag);
+    // Put the suggested minimum in the editable query so typing a number
+    // in either field keeps the same comparison.
+    final numeric =
+        metatagCatalog?.call()?.readValue(prefix) is MetatagNumberInput;
+    focus.requestFocus();
+    textController.setTextAndCollapseSelection(numeric ? '$prefix>=' : prefix);
+  }
 
   void updateQuery(String query) {
     textController.text = query;

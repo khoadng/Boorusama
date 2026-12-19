@@ -33,7 +33,7 @@
           - {name: id, description: "Post ID or range", example: "id:100..200", free: true}
           - {name: date, description: "Upload date", example: "date:2024-01-01", free: true, value: {type: date, syntax: range}}
           - {name: age, description: "Uploaded within", example: "age:<1w", free: true, value: {type: relative-time}}
-          - {name: score, description: "Score", example: "score:>100", free: true}
+          - {name: score, description: "Score", example: "score:>100", free: true, value: {type: number}}
           - {name: upvotes, description: "Upvote count", example: "upvotes:>50"}
           - {name: downvotes, description: "Downvote count", example: "downvotes:0", free: true}
           - {name: favcount, description: "Favorite count", example: "favcount:>50", free: true}
@@ -129,7 +129,7 @@
       groups:
         filter:
           - {name: rating, description: "Content rating", example: "rating:general"}
-          - {name: score, description: "Score, updated daily", example: "score:>=10"}
+          - {name: score, description: "Score, updated daily", example: "score:>=10", value: {type: number}}
           - {name: width, description: "Image width", example: "width:>=1000"}
           - {name: height, description: "Image height", example: "height:>1000"}
           - {name: id, description: "Post ID", example: "id:>1000"}
@@ -303,7 +303,7 @@
       groups:
         filter:
           - {name: rating, description: "Content rating", example: "rating:questionable"}
-          - {name: score, description: "Score, updated daily", example: "score:>=10"}
+          - {name: score, description: "Score, updated daily", example: "score:>=10", value: {type: number}}
           - {name: width, description: "Image width", example: "width:>=1000"}
           - {name: height, description: "Image height", example: "height:>=1000"}
           - {name: parent, description: "Child posts of a post", example: "parent:1234"}
@@ -347,7 +347,7 @@
       groups:
         filter:
           - {name: rating, description: "Content rating", example: "rating:safe"}
-          - {name: score, description: "Post score", example: "score:>=100"}
+          - {name: score, description: "Post score", example: "score:>=100", value: {type: number}}
           - {name: width, description: "Image width", example: "width:>=1920"}
           - {name: height, description: "Image height", example: "height:>=1080"}
           - {name: mpixels, description: "Image size in megapixels", example: "mpixels:2.5.."}
@@ -399,7 +399,7 @@
           - {name: note, description: "Note text", example: "note:hello"}
           - {name: md5, description: "File MD5 hash", example: "md5:d41d8cd98f00b204e9800998ecf8427e"}
           - {name: id, description: "Post ID", example: "id:>1000"}
-          - {name: score, description: "Score", example: "score:>=100"}
+          - {name: score, description: "Score", example: "score:>=100", value: {type: number}}
           - {name: favcount, description: "Favorite count", example: "favcount:>=50"}
           - {name: parent, description: "Child posts of a post", example: "parent:1234"}
           - {name: child, description: "Has child posts", example: "child:any"}
@@ -464,7 +464,7 @@
         filter:
           - {name: rating, description: "Content rating: s, q, e", example: "rating:s"}
           - {name: id, description: "Post ID", example: "id:>1000"}
-          - {name: score, description: "Post score", example: "score:>=10"}
+          - {name: score, description: "Post score", example: "score:>=10", value: {type: number}}
           - {name: width, description: "Image width", example: "width:>=1920"}
           - {name: height, description: "Image height", example: "height:>=1080"}
           - {name: mpixels, description: "Image size in megapixels", example: "mpixels:>=2"}

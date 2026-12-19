@@ -7,6 +7,9 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 
 // Project imports:
 import '../../../../configs/config/providers.dart';
+import '../../../../tags/metatag/providers.dart';
+import '../../../../tags/metatag/types.dart';
+import '../../../../tags/metatag/widgets.dart';
 import '../../../queries/providers.dart';
 import '../../../suggestions/suggestions_notifier.dart';
 import '../../../suggestions/tag_suggestion_items.dart';
@@ -47,6 +50,7 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
 
   @override
   void dispose() {
+    showSuggestions.dispose();
     controller.dispose();
     focusNode.dispose();
     suggestionsListbox.dispose();
@@ -63,6 +67,13 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
   @override
   Widget build(BuildContext context) {
     final config = ref.watchConfigAuth;
+    final catalog = ref.watch(metatagCatalogProvider(config));
+    final language = ref.watch(queryLanguageProvider(config));
+    MetatagNumberInput? scoreOf(String text) {
+      final target = language.completion(text, multiToken: true);
+      final value = catalog?.readValue(target.term);
+      return value is MetatagNumberInput ? value : null;
+    }
 
     return Column(
       children: [
@@ -76,14 +87,20 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
                 autocorrect: false,
                 autofocus: true,
                 controller: controller,
-                onSubmitted: (_) => _submit(context),
+                onSubmitted: (text) {
+                  final score = scoreOf(text);
+                  if (score == null || int.tryParse(score.number) != null) {
+                    _submit(context);
+                  }
+                },
                 onChanged: (value) {
                   suggestionsListbox.clear();
-                  final target = ref
-                      .read(queryLanguageProvider(config))
-                      .completion(value, multiToken: true);
+                  final target = language.completion(value, multiToken: true);
                   if (target.term.isEmpty) return;
 
+                  if (catalog?.readValue(target.term) is MetatagNumberInput) {
+                    return;
+                  }
                   showSuggestions.value = true;
 
                   ref
@@ -93,9 +110,18 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
                       .getSuggestions('${target.prefix}${target.term}');
                 },
                 decoration: InputDecoration(
-                  suffixIcon: TextButton(
-                    child: Text(context.t.generic.action.ok),
-                    onPressed: () => _submit(context),
+                  suffixIcon: ValueListenableBuilder(
+                    valueListenable: controller,
+                    builder: (_, query, _) => scoreOf(query.text) != null
+                        ? IconButton(
+                            tooltip: context.t.generic.action.cancel,
+                            icon: const KurumiIcon(KurumiIcons.close),
+                            onPressed: () => Navigator.of(context).pop(),
+                          )
+                        : TextButton(
+                            child: Text(context.t.generic.action.ok),
+                            onPressed: () => _submit(context),
+                          ),
                   ),
                 ),
               ),
@@ -105,10 +131,38 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
         ValueListenableBuilder(
           valueListenable: controller,
           builder: (_, query, _) {
-            final target = ref
-                .watch(queryLanguageProvider(config))
-                .completion(query.text, multiToken: true);
+            final target = language.completion(query.text, multiToken: true);
             if (target.term.isEmpty) return const SizedBox.shrink();
+
+            if (catalog?.readValue(target.term)
+                case final MetatagNumberInput input) {
+              void update(String token) {
+                final next = '${target.before}${target.prefix}$token';
+                controller.value = TextEditingValue(
+                  text: next,
+                  selection: TextSelection.collapsed(
+                    offset: next.length,
+                  ),
+                );
+              }
+
+              return Flexible(
+                child: SingleChildScrollView(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: MetatagValuePanel(
+                      input: input,
+                      commitLabel: context.t.generic.action.save,
+                      onChanged: update,
+                      onCommitted: (token) {
+                        update(token);
+                        _submit(context);
+                      },
+                    ),
+                  ),
+                ),
+              );
+            }
 
             final tags = ref.watch(
               suggestionProvider((config, '${target.prefix}${target.term}')),
@@ -149,9 +203,6 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
               },
             );
           },
-        ),
-        const Expanded(
-          child: SizedBox.shrink(),
         ),
       ],
     );

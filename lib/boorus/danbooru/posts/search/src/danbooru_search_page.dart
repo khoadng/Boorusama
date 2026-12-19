@@ -8,7 +8,6 @@ import '../../../../../core/posts/count/widgets.dart';
 import '../../../../../core/search/search/routes.dart';
 import '../../../../../core/search/search/widgets.dart';
 import '../../../../../core/search/syntax/providers.dart';
-import '../../../../../foundation/utils/flutter_utils.dart';
 import '../../listing/widgets.dart';
 import '../../post/providers.dart';
 import 'widgets/danbooru_metatags_section.dart';
@@ -152,11 +151,7 @@ class _Metatags extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DanbooruMetatagsSection(
-      onOptionTap: (value) {
-        controller.tapRawMetaTag(value);
-        controller.focus.requestFocus();
-        controller.textController.setTextAndCollapseSelection('$value:');
-      },
+      onOptionTap: controller.tapRawMetaTag,
     );
   }
 }

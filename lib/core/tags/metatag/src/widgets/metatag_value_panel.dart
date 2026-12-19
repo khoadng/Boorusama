@@ -1,3 +1,6 @@
+// Flutter imports:
+import 'package:flutter/services.dart';
+
 // Package imports:
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
@@ -17,6 +20,7 @@ class MetatagValuePanel extends StatelessWidget {
     required this.onCommitted,
     super.key,
     this.dateMetatag,
+    this.commitLabel,
   });
 
   final MetatagValueInput input;
@@ -25,9 +29,11 @@ class MetatagValuePanel extends StatelessWidget {
 
   /// Offered from a relative time as a way to pick exact dates instead.
   final Metatag? dateMetatag;
+  final String? commitLabel;
 
   @override
   Widget build(BuildContext context) => switch (input) {
+    final MetatagNumberInput input => _scorePanel(context, input),
     final MetatagDateInput input => KurumiQueryPanel(
       padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
       child: KurumiDateQueryPicker(
@@ -67,6 +73,158 @@ class MetatagValuePanel extends StatelessWidget {
       ),
     ),
   };
+
+  Widget _scorePanel(BuildContext context, MetatagNumberInput input) {
+    final values = context.t.search.metatags.values;
+    final t = values.score;
+    final comparisons = {
+      '>=': t.at_least,
+      '>': t.more_than,
+      '': t.exactly,
+      '<=': t.at_most,
+      '<': t.less_than,
+    };
+    final op = input.comparator;
+    final label = comparisons[op]!;
+    final amount = int.tryParse(input.number);
+    final shown = amount ?? (input.number == '-' ? 0 : 10);
+    String token(int n) => '${input.name}:$op$n';
+
+    return KurumiQueryPanel(
+      header: KurumiQueryHeader(name: input.name, text: t.hint),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          KurumiQueryControls(
+            addLabel: commitLabel ?? values.add,
+            onAdd: amount == null ? null : () => onCommitted(token(amount)),
+            children: [
+              KurumiQueryDropdown(
+                label: label,
+                selected: op,
+                options: comparisons,
+                onSelected: (next) {
+                  final number = input.number.isEmpty ? '$shown' : input.number;
+                  onChanged('${input.name}:$next$number');
+                },
+              ),
+              KurumiQueryStepper(
+                amount: shown,
+                editor: _ScoreField(
+                  number: input.number,
+                  onChanged: (text) => onChanged('${input.name}:$op$text'),
+                  onSubmitted: (value) => onCommitted(token(value)),
+                ),
+                muted: amount == null,
+                min: -2147483648,
+                max: 2147483647,
+                fewer: values.relative_time.fewer,
+                more: values.relative_time.more,
+                onStep: (delta) => onChanged(token(shown + delta)),
+              ),
+            ],
+          ),
+          Divider(
+            height: 17,
+            color: Kurumi.themeOf(context).colorScheme.outlineVariant,
+          ),
+          for (final n in [10, 50, 100])
+            KurumiQueryPresetRow(
+              label: t.preset(comparison: label, amount: n),
+              caption: token(n),
+              selected: amount == n,
+              onTap: () => onCommitted(token(n)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScoreField extends StatefulWidget {
+  const _ScoreField({
+    required this.number,
+    required this.onChanged,
+    required this.onSubmitted,
+  });
+  final String number;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<int> onSubmitted;
+
+  @override
+  State<_ScoreField> createState() => _ScoreFieldState();
+}
+
+class _ScoreFieldState extends State<_ScoreField> {
+  late final _controller = TextEditingController(text: widget.number);
+  static final _integer = RegExp(r'^-?[0-9]*$');
+
+  @override
+  void didUpdateWidget(_ScoreField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_controller.text != widget.number) {
+      _controller.value = TextEditingValue(
+        text: widget.number,
+        selection: TextSelection.collapsed(offset: widget.number.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Kurumi.themeOf(context).colorScheme;
+    return SizedBox(
+      width: 54,
+      height: 40,
+      child: TextField(
+        controller: _controller,
+        keyboardType: const TextInputType.numberWithOptions(signed: true),
+        textInputAction: TextInputAction.done,
+        textAlign: TextAlign.center,
+        textAlignVertical: TextAlignVertical.center,
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        decoration: InputDecoration(
+          hintText: '10',
+          hintStyle: TextStyle(color: colors.outline),
+          isDense: true,
+          filled: true,
+          fillColor: colors.surfaceContainerHigh,
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 9,
+            horizontal: 2,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: colors.primary),
+          ),
+        ),
+        inputFormatters: [
+          TextInputFormatter.withFunction(
+            (old, next) => _integer.hasMatch(next.text) ? next : old,
+          ),
+        ],
+        onTap: () => _controller.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _controller.text.length,
+        ),
+        onChanged: widget.onChanged,
+        onSubmitted: (text) {
+          if (int.tryParse(text) case final value?) widget.onSubmitted(value);
+        },
+      ),
+    );
+  }
 }
 
 KurumiDateQueryLabels _dateLabels(BuildContext context) {

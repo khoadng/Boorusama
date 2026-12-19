@@ -6,15 +6,151 @@ import 'package:boorusama/core/search/search/src/types/search_bar_position.dart'
 import 'package:boorusama/core/search/search/src/widgets/desktop_search_bar.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_app_bar.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_button.dart';
+import 'package:boorusama/core/search/search/src/widgets/search_controller.dart';
 import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart';
 import 'package:boorusama/core/search/suggestions/tag_suggestion_items.dart';
 import 'package:boorusama/core/settings/types.dart';
+import 'package:boorusama/core/tags/metatag/providers.dart';
+import 'package:boorusama/core/tags/metatag/types.dart';
+import 'package:boorusama/core/tags/metatag/widgets.dart';
 
 import 'support/app_flow_finders.dart';
 import 'support/fake_booru_backend.dart';
 import 'support/headless_app_harness.dart';
 
 void main() {
+  testWidgets(
+    'editing the score field keeps the comparison and tapping a chip reopens the picker',
+    (tester) async {
+      final harness = await _mountScore(tester, TestPhone.portrait);
+      final field = find.descendant(
+        of: find.byType(MetatagValuePanel),
+        matching: find.byType(EditableText),
+      );
+      InheritedSearchPageController.of(tester.element(_searchField))
+          .tapRawMetaTag('score');
+      await harness.pumpUntilFound(field);
+      await tester.tap(field);
+      await tester.enterText(field, '37');
+      await harness.settle();
+      expect(
+        tester.widget<EditableText>(_searchField).controller.text,
+        'score:>=37',
+      );
+      await tester.tap(find.text('Add'));
+      final chip = find.byType(SelectedTagChip);
+      await harness.pumpUntilFound(chip);
+      await harness.settle();
+      expect(
+        tester.widget<SelectedTagChip>(chip).tagSearchItem.originalTag,
+        'score:>=37',
+      );
+      await tester.tap(chip);
+      await harness.pumpUntilFound(field);
+      await harness.settle();
+      expect(tester.widget<EditableText>(field).controller.text, '37');
+      await tester.tap(field);
+      await tester.enterText(field, '42');
+      await tester.pump();
+      await harness.settle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(MetatagValuePanel),
+          matching: find.text('Save'),
+        ),
+      );
+      await harness.settle();
+      expect(
+        tester.widget<SelectedTagChip>(chip).tagSearchItem.originalTag,
+        'score:>=42',
+      );
+      await tester.tap(find.byType(SearchButton2));
+      await harness.pumpUntil(
+        () => harness.booruBackend.postRequests.last.query == 'score:>=42',
+      );
+      await harness.settle();
+    },
+  );
+
+  testWidgets('score comparisons preserve typed numbers and commit presets', (
+    tester,
+  ) async {
+    final harness = await _mountScore(tester, TestPhone.portrait);
+    await tester.enterText(_searchField, 'score:27');
+    await harness.pumpUntilFound(find.text('Exactly'));
+    await tester.tap(find.text('Exactly'));
+    await harness.settle();
+    await tester.tap(find.text('At least'));
+    await harness.settle();
+    await harness.pumpUntilFound(find.text('score:>=50'));
+    expect(
+      tester.widget<EditableText>(_searchField).controller.text,
+      'score:>=27',
+    );
+    await tester.tap(find.text('score:>=50'));
+    await harness.pumpUntilFound(find.byType(SelectedTagChip));
+    expect(
+      tester
+          .widget<SelectedTagChip>(find.byType(SelectedTagChip))
+          .tagSearchItem
+          .originalTag,
+      'score:>=50',
+    );
+    await harness.settle();
+    await tester.tap(find.byType(SearchButton2));
+    await harness.pumpUntil(
+      () => harness.booruBackend.postRequests.last.query == 'score:>=50',
+    );
+    await harness.settle();
+  });
+
+  testWidgets(
+    'score stepper and Add work above the keyboard on a small phone',
+    (tester) async {
+      final harness = await _mountScore(tester, TestPhone.smallPortrait);
+      InheritedSearchPageController.of(tester.element(_searchField))
+          .tapRawMetaTag('score');
+      await harness.pumpUntilFound(find.text('At least 10 points'));
+      expect(
+        tester.widget<EditableText>(_searchField).controller.text,
+        'score:>=',
+      );
+      expect(
+        harness.keyboard.coveredTargets({
+          'comparison': find.text('At least'),
+          'add': find.text('Add'),
+          'first preset': find.text('At least 10 points'),
+        }),
+        isEmpty,
+      );
+      await tester.tap(find.byTooltip('More'));
+      await harness.pumpUntilFound(find.text('11'));
+      expect(
+        tester.widget<EditableText>(_searchField).controller.text,
+        'score:>=11',
+      );
+      await tester.enterText(_searchField, 'score:<0');
+      await harness.pumpUntilFound(find.text('Less than'));
+      await tester.tap(find.byTooltip('Fewer'));
+      await harness.pumpUntilFound(find.text('-1'));
+      await tester.tap(find.text('Add'));
+      await harness.pumpUntilFound(find.byType(SelectedTagChip));
+      expect(
+        tester
+            .widget<SelectedTagChip>(find.byType(SelectedTagChip))
+            .tagSearchItem
+            .originalTag,
+        'score:<-1',
+      );
+      await harness.settle();
+      await tester.tap(find.byType(SearchButton2));
+      await harness.pumpUntil(
+        () => harness.booruBackend.postRequests.last.query == 'score:<-1',
+      );
+      await harness.settle();
+    },
+  );
+
   final cases = [
     for (final phone in [
       TestPhone.smallPortrait,
@@ -227,4 +363,33 @@ Future<void> _focusSearchField(HeadlessAppHarness harness) async {
     description: 'keyboard to open',
   );
   await harness.settle();
+}
+
+Future<HeadlessAppHarness> _mountScore(
+  WidgetTester tester,
+  TestPhone phone,
+) async {
+  final harness = await HeadlessAppHarness.mount(
+    tester,
+    phone: phone,
+    additionalOverrides: [
+      metatagCatalogProvider.overrideWith(
+        (ref, config) => MetatagCatalog.fromYaml(const {
+          'groups': {
+            'filter': [
+              {
+                'name': 'score',
+                'value': {'type': 'number'},
+              },
+            ],
+          },
+        }),
+      ),
+    ],
+  );
+  await harness.waitForListing(postId: 101);
+  await tester.tap(find.byType(HomeSearchBar));
+  await harness.pumpUntilFound(_searchField);
+  await _focusSearchField(harness);
+  return harness;
 }

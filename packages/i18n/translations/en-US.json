@@ -325,6 +325,15 @@
             "year": "Tap a year"
           }
         },
+        "score": {
+          "hint": "Tap the number to edit",
+          "at_least": "At least",
+          "more_than": "More than",
+          "exactly": "Exactly",
+          "at_most": "At most",
+          "less_than": "Less than",
+          "preset": "$comparison $amount points"
+        },
         "relative_time": {
           "newer": "Last",
           "older": "Older than",
