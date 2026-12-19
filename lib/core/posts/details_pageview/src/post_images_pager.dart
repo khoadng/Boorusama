@@ -150,6 +150,8 @@ class _PostImagesPagerState extends State<PostImagesPager> {
       gated.canDrag = _canDrag;
     }
     recognizer
+      // Match the parent viewer’s drag threshold so slow drags reach the pager first.
+      ..gestureSettings = MediaQuery.gestureSettingsOf(context)
       ..supportedDevices = devices
       ..onStart = _onDragStart
       ..onUpdate = _onDragUpdate

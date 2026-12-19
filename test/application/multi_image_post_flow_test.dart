@@ -1,3 +1,5 @@
+import 'dart:ui' show GestureSettings;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kurumi/kurumi.dart';
@@ -17,6 +19,28 @@ import 'support/keyboard_flow_driver.dart';
 import 'support/paged_posts.dart';
 
 void main() {
+  testWidgets(
+    'a gradual upward drag advances the image before opening details',
+    (tester) async {
+      tester.view.gestureSettings = const GestureSettings(physicalTouchSlop: 8);
+      addTearDown(tester.view.resetGestureSettings);
+      final flow = await _mount(tester, pageCount: 3);
+      await flow.driver.openPost(101);
+      await flow.harness.settle();
+
+      final start = tester.getCenter(postDetailsScaffold());
+      final drag = await tester.startGesture(start);
+      for (var step = 0; step < 45; step++) {
+        await drag.moveBy(const Offset(0, -10));
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      await drag.up();
+      await flow.harness.settle();
+      expect(flow.sheetOpen, isFalse);
+      expect(currentDetailPost(tester).pageIndex, 1);
+    },
+  );
+
   testWidgets(
     'swiping up shows the next image of the post and swiping sideways still '
     'changes the post',
