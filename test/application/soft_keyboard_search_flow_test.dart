@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialButton;
 
 import 'package:boorusama/core/home/src/widgets/home_search_bar.dart';
 import 'package:boorusama/core/search/search/src/types/search_bar_position.dart';
@@ -58,7 +57,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(MetatagValuePanel),
-          matching: find.text('Save'),
+          matching: find.text('Apply'),
         ),
       );
       await harness.settle();
@@ -77,7 +76,7 @@ void main() {
 
   for (final wide in [false, true]) {
     testWidgets(
-      'saving a score refreshes active results on ${wide ? "tablet" : "phone"}',
+      'applying a score refreshes active results on ${wide ? "tablet" : "phone"}',
       (tester) async {
         final harness = await _mountScore(
           tester,
@@ -112,23 +111,14 @@ void main() {
           );
         }
 
-        await setScore('37', 'Add');
-        await tester.tap(
-          wide
-              ? find
-                    .descendant(
-                      of: find.byType(DesktopSearchbar),
-                      matching: find.byType(MaterialButton),
-                    )
-                    .first
-              : find.byType(SearchButton2),
-        );
+        await setScore('37', wide ? 'Apply' : 'Add');
+        if (!wide) await tester.tap(find.byType(SearchButton2));
         await harness.pumpUntil(
           () => harness.booruBackend.postRequests.last.query == 'score:>=37',
         );
         await harness.settle();
         await tester.tap(chip);
-        await setScore('52', 'Save');
+        await setScore('52', 'Apply');
         await harness.pumpUntil(
           () => harness.booruBackend.postRequests.last.query == 'score:>=52',
         );
@@ -189,10 +179,10 @@ void main() {
         isEmpty,
       );
       await tester.tap(find.byTooltip('More'));
-      await harness.pumpUntilFound(find.text('11'));
+      await harness.pumpUntilFound(find.text('1'));
       expect(
         tester.widget<EditableText>(_searchField).controller.text,
-        'score:>=11',
+        'score:>=1',
       );
       await tester.enterText(_searchField, 'score:<0');
       await harness.pumpUntilFound(find.text('Less than'));

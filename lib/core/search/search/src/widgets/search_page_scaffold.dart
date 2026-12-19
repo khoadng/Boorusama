@@ -1,5 +1,6 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:rich_text_controller/rich_text_controller.dart';
@@ -18,6 +19,7 @@ import '../../../../posts/listing/providers.dart';
 import '../../../../posts/post/types.dart';
 import '../../../../settings/providers.dart';
 import '../../../../tags/metatag/providers.dart';
+import '../../../../tags/metatag/types.dart';
 import '../../../../tags/metatag/widgets.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../histories/providers.dart';
@@ -185,6 +187,7 @@ class _SearchPageScaffoldState<T extends Post>
             ),
         itemBuilder: widget.itemBuilder,
         searchSuggestions: DefaultSearchSuggestions(
+          onApply: () => _runSearch(_controller, _postController.value),
           multiSelectController: _searchModeController,
           config: ref.watchConfigAuth,
         ),
@@ -332,11 +335,7 @@ class DefaultSearchRegion extends ConsumerWidget {
           controller: controller,
           tagList: SelectedTagListWithData(
             submittedQuery: controller.tagString,
-            onSearch: () {
-              controller.search();
-              postControllerValue?.refresh();
-              controller.focus.unfocus();
-            },
+            onSearch: () => _runSearch(controller, postControllerValue),
             controller: controller.tagsController,
             optionsController: controller.optionsController,
             config: ref.watchConfig,
@@ -352,6 +351,12 @@ class DefaultSearchRegion extends ConsumerWidget {
       },
     );
   }
+}
+
+void _runSearch(SearchPageController controller, PostGridController? posts) {
+  controller.search();
+  posts?.refresh();
+  controller.focus.unfocus();
 }
 
 class DefaultInnerSearchButton extends StatelessWidget {
@@ -377,11 +382,7 @@ class DefaultInnerSearchButton extends StatelessWidget {
             right: 8,
           ),
           child: SearchButton2(
-            onTap: () {
-              controller.search();
-              postController?.refresh();
-              controller.focus.unfocus();
-            },
+            onTap: () => _runSearch(controller, postController),
           ),
         );
 
@@ -457,11 +458,13 @@ class DefaultTrailingSearchButton extends StatelessWidget {
 
 class DefaultSearchSuggestions extends ConsumerWidget {
   const DefaultSearchSuggestions({
+    required this.onApply,
     required this.multiSelectController,
     required this.config,
     super.key,
   });
 
+  final VoidCallback onApply;
   final SelectionModeController multiSelectController;
   final BooruConfigAuth config;
 
@@ -508,6 +511,8 @@ class DefaultSearchSuggestions extends ConsumerWidget {
 
                           if (catalog?.readValue(target.term) case final input?
                               when input.isPickable) {
+                            final apply =
+                                searchOnce && input is MetatagNumberInput;
                             return SingleChildScrollView(
                               reverse: reverse,
                               padding: const EdgeInsets.only(
@@ -521,7 +526,13 @@ class DefaultSearchSuggestions extends ConsumerWidget {
                                     .setTextAndCollapseSelection(
                                       '${target.before}${target.prefix}$token',
                                     ),
-                                onCommitted: controller.tapTag,
+                                commitLabel: apply
+                                    ? context.t.generic.action.apply
+                                    : null,
+                                onCommitted: (tag) {
+                                  controller.tapTag(tag);
+                                  if (apply) onApply();
+                                },
                               ),
                             );
                           }

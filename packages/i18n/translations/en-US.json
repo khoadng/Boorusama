@@ -326,7 +326,7 @@
           }
         },
         "score": {
-          "hint": "Tap the number to edit",
+          "hint": "Enter a score or choose a preset",
           "at_least": "At least",
           "more_than": "More than",
           "exactly": "Exactly",

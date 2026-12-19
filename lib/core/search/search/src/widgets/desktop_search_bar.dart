@@ -171,9 +171,10 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
       context: context,
       builder: (_) => SelectedTagEditDialog(
         initialText: '$prefix>=',
-        adding: true,
         onUpdated: (tag) {
-          if (mounted && tag.isNotEmpty) selectedTagController.addText(tag);
+          if (!mounted || tag.isEmpty) return;
+          selectedTagController.addText(tag);
+          widget.onSearch();
         },
       ),
     );

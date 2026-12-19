@@ -87,7 +87,7 @@ class MetatagValuePanel extends StatelessWidget {
     final op = input.comparator;
     final label = comparisons[op]!;
     final amount = int.tryParse(input.number);
-    final shown = amount ?? (input.number == '-' ? 0 : 10);
+    final shown = amount ?? 0;
     String token(int n) => '${input.name}:$op$n';
 
     return KurumiQueryPanel(
@@ -191,8 +191,6 @@ class _ScoreFieldState extends State<_ScoreField> {
         textAlignVertical: TextAlignVertical.center,
         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
         decoration: InputDecoration(
-          hintText: '10',
-          hintStyle: TextStyle(color: colors.outline),
           isDense: true,
           filled: true,
           fillColor: colors.surfaceContainerHigh,

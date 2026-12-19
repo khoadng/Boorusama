@@ -51,7 +51,11 @@ class SelectedTagList extends StatelessWidget {
         onClear: onClear,
         onBulkDownload: onBulkDownload,
         child: SizedBox(
-          height: 35,
+          height:
+              20 +
+              MediaQuery.textScalerOf(context)
+                  .scale(15)
+                  .clamp(15.0, double.infinity),
           child: ListView.builder(
             padding: EdgeInsets.zero,
             shrinkWrap: true,

@@ -19,12 +19,10 @@ class SelectedTagEditDialog extends ConsumerStatefulWidget {
   const SelectedTagEditDialog({
     required this.initialText,
     required this.onUpdated,
-    this.adding = false,
     super.key,
   });
 
   final String initialText;
-  final bool adding;
   final void Function(String tag)? onUpdated;
 
   @override
@@ -162,9 +160,7 @@ class _SelectedTagEditDialogState extends ConsumerState<SelectedTagEditDialog> {
                     color: Colors.transparent,
                     child: MetatagValuePanel(
                       input: input,
-                      commitLabel: widget.adding
-                          ? null
-                          : context.t.generic.action.save,
+                      commitLabel: context.t.generic.action.apply,
                       onChanged: update,
                       onCommitted: (token) {
                         update(token);

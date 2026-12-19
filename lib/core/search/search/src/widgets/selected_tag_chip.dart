@@ -64,6 +64,7 @@ class SelectedTagChip extends StatelessWidget {
         onDeleted: () => onDeleted?.call(),
         labelPadding: const EdgeInsets.symmetric(horizontal: 2),
         label: RichText(
+          textScaler: MediaQuery.textScalerOf(context),
           text: TextSpan(
             style: const TextStyle(
               fontWeight: FontWeight.w500,
