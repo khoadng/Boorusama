@@ -330,9 +330,13 @@ void main() {
 
       await flow.openQueryMenu();
       await flow.driver.tapText(
-        appStrings(tester).post.detail.add_to_favorites,
+        appStrings(tester).favorite_tags.save_search,
       );
       await flow.harness.pumpUntilFound(_picker);
+      expect(
+        find.text(appStrings(tester).favorite_tags.shared_site),
+        findsOneWidget,
+      );
       await flow.tapInPicker(appStrings(tester).favorite_tags.picker.new_list);
       await flow.harness.pumpUntilFound(_createListSheet);
       await tester.enterText(
@@ -370,7 +374,7 @@ void main() {
     await flow.driver.addSearchTag('samus aran');
 
     await flow.openQueryMenu();
-    await flow.driver.tapText(appStrings(tester).post.detail.add_to_favorites);
+    await flow.driver.tapText(appStrings(tester).favorite_tags.save_search);
     await flow.harness.pumpUntilFound(_picker);
     await flow.saveInPicker();
     await flow.harness.pumpUntil(() => flow.searches.isNotEmpty);
@@ -396,7 +400,7 @@ void main() {
 
       await flow.openQueryMenu();
       await flow.driver.tapText(
-        appStrings(tester).post.detail.add_to_favorites,
+        appStrings(tester).favorite_tags.save_search,
       );
       await flow.harness.pumpUntilFound(_picker);
       for (final list in c.checked) {
@@ -429,7 +433,7 @@ void main() {
 
       await flow.openQueryMenu();
       await flow.driver.tapText(
-        appStrings(tester).post.detail.add_to_favorites,
+        appStrings(tester).favorite_tags.save_search,
       );
       await flow.harness.pumpUntilFound(_picker);
       await flow.tapInPicker('artists');
@@ -464,7 +468,7 @@ void main() {
       await flow.driver.addSearchTag('dog');
       await flow.openQueryMenu();
       await flow.driver.tapText(
-        appStrings(tester).post.detail.add_to_favorites,
+        appStrings(tester).favorite_tags.save_search,
       );
       await flow.harness.pumpUntilFound(_picker);
 
@@ -613,7 +617,7 @@ void main() {
         await tester.pump();
         await flow.harness.pumpUntilFound(find.byType(KurumiContextMenuTile));
         await flow.driver.tapText(
-          appStrings(tester).post.detail.add_to_favorites,
+          appStrings(tester).favorite_tags.save_search,
         );
         await flow.harness.pumpUntilFound(_picker);
         await flow.saveInPicker();
@@ -1480,7 +1484,7 @@ void main() {
       await flow.openQueryMenu();
 
       expect(
-        find.text(appStrings(tester).post.detail.add_to_favorites),
+        find.text(appStrings(tester).favorite_tags.save_search),
         findsOneWidget,
       );
       expect(
@@ -1510,7 +1514,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text(appStrings(tester).post.detail.add_to_favorites),
+        find.text(appStrings(tester).favorite_tags.save_search),
         findsNothing,
       );
     },
@@ -1640,7 +1644,7 @@ final class _FavoriteFlow {
 
   Future<void> saveSearchAsFavorite({String? name}) async {
     await openQueryMenu();
-    await driver.tapText(appStrings(tester).post.detail.add_to_favorites);
+    await driver.tapText(appStrings(tester).favorite_tags.save_search);
     await harness.pumpUntilFound(_picker);
     if (name != null) {
       await tester.enterText(_nameField, name);

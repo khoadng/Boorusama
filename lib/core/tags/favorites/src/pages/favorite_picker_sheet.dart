@@ -192,7 +192,7 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
               title: switch (edit) {
                 FavoritePickerEdit(search: _?) =>
                   context.t.favorite_tags.editor.edit_title,
-                _ => strings.title,
+                _ => context.t.favorite_tags.save_search,
               },
               closeTooltip: context.t.generic.action.cancel,
               confirmTooltip: context.t.generic.action.save,
@@ -232,6 +232,7 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
                           ],
                         ),
                       ),
+                      _ScopeHint(everywhere: draft.siteUrl.isEmpty),
                       nameField,
                     ],
                     final FavoritePickerEdit edit => [
@@ -261,6 +262,7 @@ class _FavoritePickerSheetState extends ConsumerState<FavoritePickerSheet> {
                         onChanged: (value) =>
                             setState(() => everywhere = value),
                       ),
+                      _ScopeHint(everywhere: everywhere),
                     ],
                   },
                   Padding(
@@ -420,6 +422,26 @@ class _OptionsText extends ConsumerWidget {
         ),
       ),
     };
+  }
+}
+
+class _ScopeHint extends StatelessWidget {
+  const _ScopeHint({required this.everywhere});
+  final bool everywhere;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Kurumi.themeOf(context);
+    final strings = context.t.favorite_tags;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Text(
+        everywhere ? strings.shared_everywhere : strings.shared_site,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
   }
 }
 

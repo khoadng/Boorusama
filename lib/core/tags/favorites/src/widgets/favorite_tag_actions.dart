@@ -66,7 +66,7 @@ String favoriteMenuTitle(
   SavedSearchDraft draft,
 ) => isFavoriteSaved(ref, draft)
     ? context.t.favorite_tags.picker.remove
-    : context.t.post.detail.add_to_favorites;
+    : context.t.favorite_tags.save_search;
 
 Future<void> addOrRemoveFavorite(
   BuildContext context,
