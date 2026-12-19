@@ -80,6 +80,7 @@ export 'src/components/cross_scope_focus.dart';
 export 'src/components/focus_pane.dart';
 export 'src/components/focus_ring.dart';
 export 'src/components/listbox.dart';
+export 'src/components/query_controls.dart';
 export 'src/components/query_panel.dart';
 export 'src/components/radio_group.dart';
 export 'src/components/search_bar.dart';
