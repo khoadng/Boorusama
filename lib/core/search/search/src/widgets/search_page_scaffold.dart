@@ -329,6 +329,12 @@ class DefaultSearchRegion extends ConsumerWidget {
           autoFocusSearchBar: !hasInitialSearch && autoFocusSearchBar,
           controller: controller,
           tagList: SelectedTagListWithData(
+            submittedQuery: controller.tagString,
+            onSearch: () {
+              controller.search();
+              postControllerValue?.refresh();
+              controller.focus.unfocus();
+            },
             controller: controller.tagsController,
             optionsController: controller.optionsController,
             config: ref.watchConfig,

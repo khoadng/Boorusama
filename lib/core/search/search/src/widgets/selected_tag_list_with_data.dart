@@ -1,3 +1,6 @@
+// Flutter imports:
+import 'package:flutter/foundation.dart' show ValueListenable;
+
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
@@ -8,6 +11,8 @@ import '../../../../bulk_downloads/routes.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../configs/create/routes.dart';
 import '../../../../settings/providers.dart';
+import '../../../../tags/metatag/providers.dart';
+import '../../../../tags/metatag/types.dart';
 import '../../../options/types.dart';
 import '../../../queries/providers.dart';
 import '../../../selected_tags/providers.dart';
@@ -18,12 +23,16 @@ class SelectedTagListWithData extends ConsumerWidget {
   const SelectedTagListWithData({
     required this.controller,
     required this.config,
+    required this.submittedQuery,
+    required this.onSearch,
     super.key,
     this.flexibleBorderPosition = true,
     this.optionsController,
   });
 
   final SelectedTagController controller;
+  final ValueListenable<String> submittedQuery;
+  final VoidCallback onSearch;
   final SearchOptionsController? optionsController;
   final bool flexibleBorderPosition;
   final BooruConfig config;
@@ -75,7 +84,20 @@ class SelectedTagListWithData extends ConsumerWidget {
                     controller.removeTag(tag);
                   },
                   onUpdate: (oldTag, newTag) {
+                    if (oldTag.originalTag == newTag) return;
+                    // Don't submit other edits while composing a new search.
+                    final active =
+                        submittedQuery.value == controller.rawTagsString;
                     controller.editTag(oldTag, newTag);
+                    if (active &&
+                        ref
+                                .read(
+                                  metatagCatalogProvider(config.search.auth),
+                                )
+                                ?.readValue(newTag)
+                            is MetatagNumberInput) {
+                      onSearch();
+                    }
                   },
                   onBulkDownload: (tags) => goToBulkDownloadPage(
                     context,

@@ -1,6 +1,9 @@
 // Dart imports:
 import 'dart:math';
 
+// Flutter imports:
+import 'package:flutter/foundation.dart' show ValueListenable;
+
 // Package imports:
 import 'package:anchor_ui/anchor_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,12 +19,15 @@ import '../../../../boorus/booru/types.dart';
 import '../../../../boorus/engine/providers.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../tags/autocompletes/types.dart';
+import '../../../../tags/metatag/providers.dart';
+import '../../../../tags/metatag/types.dart';
 import '../../../options/types.dart';
 import '../../../options/widgets.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../suggestions/providers.dart';
 import '../../../suggestions/widgets.dart';
 import '../../../syntax/providers.dart';
+import '../pages/selected_tag_edit_dialog.dart';
 import '../types/constants.dart';
 import '../views/search_landing_view.dart';
 import 'search_app_bar.dart';
@@ -31,12 +37,14 @@ class DesktopSearchbar extends ConsumerStatefulWidget {
   const DesktopSearchbar({
     required this.onSearch,
     required this.selectedTagController,
+    required this.submittedQuery,
     super.key,
     this.optionsController,
   });
 
   final void Function() onSearch;
   final SelectedTagController selectedTagController;
+  final ValueListenable<String> submittedQuery;
   final SearchOptionsController? optionsController;
 
   @override
@@ -72,6 +80,8 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
         Consumer(
           builder: (context, ref, child) => SelectedTagListWithData(
             controller: selectedTagController,
+            submittedQuery: widget.submittedQuery,
+            onSearch: widget.onSearch,
             optionsController: widget.optionsController,
             flexibleBorderPosition: false,
             config: ref.watchConfig,
@@ -145,6 +155,26 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
           ),
           ?searchOptionsButton,
         ],
+      ),
+    );
+  }
+
+  void _pickMetatag(String value) {
+    final prefix = metatagQueryText(value);
+    final catalog = ref.read(metatagCatalogProvider(ref.readConfigAuth));
+    if (catalog?.readValue(prefix) is! MetatagNumberInput) {
+      textEditingController.setTextAndCollapseSelection(prefix);
+      return;
+    }
+    focus.unfocus();
+    showDialog<void>(
+      context: context,
+      builder: (_) => SelectedTagEditDialog(
+        initialText: '$prefix>=',
+        adding: true,
+        onUpdated: (tag) {
+          if (mounted && tag.isNotEmpty) selectedTagController.addText(tag);
+        },
       ),
     );
   }
@@ -233,13 +263,7 @@ class _DesktopSearchbarState extends ConsumerState<DesktopSearchbar> {
                         //FIXME: move this out of here
                         if (auth.booruType == BooruType.danbooru)
                           DanbooruMetatagsSection(
-                            onOptionTap: (value) {
-                              textEditingController.text = '$value:';
-                              textEditingController.setTextAndCollapseSelection(
-                                '$value:',
-                              );
-                              setState(() {});
-                            },
+                            onOptionTap: _pickMetatag,
                           ),
                         DefaultFavoriteTagsSection(
                           onTagTap: (search, options) {

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show MaterialButton;
 
 import 'package:boorusama/core/home/src/widgets/home_search_bar.dart';
 import 'package:boorusama/core/search/search/src/types/search_bar_position.dart';
@@ -45,6 +46,7 @@ void main() {
         tester.widget<SelectedTagChip>(chip).tagSearchItem.originalTag,
         'score:>=37',
       );
+      final beforeEdit = harness.booruBackend.postRequests.length;
       await tester.tap(chip);
       await harness.pumpUntilFound(field);
       await harness.settle();
@@ -64,6 +66,7 @@ void main() {
         tester.widget<SelectedTagChip>(chip).tagSearchItem.originalTag,
         'score:>=42',
       );
+      expect(harness.booruBackend.postRequests, hasLength(beforeEdit));
       await tester.tap(find.byType(SearchButton2));
       await harness.pumpUntil(
         () => harness.booruBackend.postRequests.last.query == 'score:>=42',
@@ -71,6 +74,68 @@ void main() {
       await harness.settle();
     },
   );
+
+  for (final wide in [false, true]) {
+    testWidgets(
+      'saving a score refreshes active results on ${wide ? "tablet" : "phone"}',
+      (tester) async {
+        final harness = await _mountScore(
+          tester,
+          wide ? TestPhone.largeLandscape : TestPhone.portrait,
+        );
+        if (wide) {
+          await harness.pumpUntilFound(find.text('score'));
+          await tester.tap(find.text('score'));
+        } else {
+          InheritedSearchPageController.of(tester.element(_searchField))
+              .tapRawMetaTag('score');
+        }
+        final panel = find.byType(MetatagValuePanel);
+        final number = find.descendant(
+          of: panel,
+          matching: find.byType(EditableText),
+        );
+        final chip = find.byType(SelectedTagChip);
+        Future<void> setScore(String value, String action) async {
+          await harness.pumpUntilFound(number);
+          await harness.settle();
+          await tester.tap(number);
+          await tester.enterText(number, value);
+          await harness.settle();
+          await tester.tap(
+            find.descendant(of: panel, matching: find.text(action)),
+          );
+          await harness.settle();
+          expect(
+            tester.widget<SelectedTagChip>(chip).tagSearchItem.originalTag,
+            'score:>=$value',
+          );
+        }
+
+        await setScore('37', 'Add');
+        await tester.tap(
+          wide
+              ? find
+                    .descendant(
+                      of: find.byType(DesktopSearchbar),
+                      matching: find.byType(MaterialButton),
+                    )
+                    .first
+              : find.byType(SearchButton2),
+        );
+        await harness.pumpUntil(
+          () => harness.booruBackend.postRequests.last.query == 'score:>=37',
+        );
+        await harness.settle();
+        await tester.tap(chip);
+        await setScore('52', 'Save');
+        await harness.pumpUntil(
+          () => harness.booruBackend.postRequests.last.query == 'score:>=52',
+        );
+        await harness.settle();
+      },
+    );
+  }
 
   testWidgets('score comparisons preserve typed numbers and commit presets', (
     tester,
@@ -373,6 +438,7 @@ Future<HeadlessAppHarness> _mountScore(
     tester,
     phone: phone,
     additionalOverrides: [
+      userMetatagsProvider.overrideWith(_TestMetatags.new),
       metatagCatalogProvider.overrideWith(
         (ref, config) => MetatagCatalog.fromYaml(const {
           'groups': {
@@ -388,8 +454,15 @@ Future<HeadlessAppHarness> _mountScore(
     ],
   );
   await harness.waitForListing(postId: 101);
-  await tester.tap(find.byType(HomeSearchBar));
+  if (find.byType(HomeSearchBar).evaluate().isNotEmpty) {
+    await tester.tap(find.byType(HomeSearchBar));
+  }
   await harness.pumpUntilFound(_searchField);
   await _focusSearchField(harness);
   return harness;
+}
+
+class _TestMetatags extends UserMetatagsNotifier {
+  @override
+  Future<List<String>> build(UserMetatagStore arg) async => ['score'];
 }

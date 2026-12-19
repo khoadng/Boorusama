@@ -138,6 +138,7 @@ class _SliverHomeSearchBarState
         child: DesktopSearchbar(
           key: ValueKey(widget.config),
           onSearch: _onSearch,
+          submittedQuery: selectedTagString,
           selectedTagController: selectedTagController,
           optionsController: widget.optionsController,
         ),
