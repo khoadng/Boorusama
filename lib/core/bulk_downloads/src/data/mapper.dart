@@ -10,6 +10,7 @@ import '../../../downloads/sidecar/types.dart';
 import '../types/download_record.dart';
 import '../types/download_session.dart';
 import '../types/download_task.dart';
+import '../types/saved_download_task.dart';
 
 DownloadTask mapToTask(Row row) {
   // Get column name with fallback
@@ -31,9 +32,22 @@ DownloadTask mapToTask(Row row) {
     perPage: row['per_page'] as int,
     concurrency: row['concurrency'] as int,
     tags: row['tags'] as String?,
+    blacklistedTags: row['blacklisted_tags'] as String?,
     sidecarFormat: row['sidecar_format'] == null
         ? null
         : SidecarFormat.parse(row['sidecar_format']),
+  );
+}
+
+SavedDownloadTask mapToSavedTask(Row row) {
+  return SavedDownloadTask(
+    id: row['id'] as int,
+    task: mapToTask(row),
+    name: row['name'] as String?,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
+    updatedAt: row['updated_at'] != null
+        ? DateTime.fromMillisecondsSinceEpoch(row['updated_at'] as int)
+        : null,
   );
 }
 
@@ -82,6 +96,7 @@ DownloadRecord mapToRecord(Row row) {
     fileSize: row['file_size'],
     fileName: row['file_name'],
     extension: row['extension'],
+    isVideo: row['is_video'] == null ? null : row['is_video'] == 1,
     error: row['error'],
     downloadId: row['download_id'],
     headers: headers,

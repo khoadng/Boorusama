@@ -30,6 +30,7 @@ import 'package:boorusama/core/downloads/downloader/types.dart' as d;
 import 'package:boorusama/core/downloads/filename/providers.dart';
 import 'package:boorusama/core/downloads/filename/types.dart';
 import 'package:boorusama/core/downloads/urls/providers.dart';
+import 'package:boorusama/core/downloads/urls/types.dart';
 import 'package:boorusama/core/http/client/providers.dart';
 import 'package:boorusama/core/posts/post/providers.dart';
 import 'package:boorusama/core/posts/post/types.dart';
@@ -154,6 +155,11 @@ class DownloadTestConstants {
 }
 
 class DummyPostRepository implements PostRepository {
+  DummyPostRepository({List<DummyPost>? posts})
+    : _posts = posts ?? DownloadTestConstants.posts;
+
+  final List<DummyPost> _posts;
+
   @override
   PostsOrError<Post> getPosts(
     String tags,
@@ -161,7 +167,7 @@ class DummyPostRepository implements PostRepository {
     int? limit,
     PostFetchOptions? options,
   }) {
-    final posts = DownloadTestConstants.posts
+    final posts = _posts
         .skip((page - 1) * DownloadTestConstants.perPage)
         .take(DownloadTestConstants.perPage)
         .toList();
@@ -183,7 +189,7 @@ class DummyPostRepository implements PostRepository {
 
     if (numericId == null) return TaskEither.right(null);
 
-    final post = DownloadTestConstants.posts.firstWhere(
+    final post = _posts.firstWhere(
       (element) => element.id == numericId.value,
     );
 
@@ -271,6 +277,8 @@ const emptyTaskUpdateStream = Stream<TaskUpdate>.empty();
 ProviderContainer createBulkDownloadContainer({
   required DownloadRepository downloadRepository,
   required MockBooruBuilder booruBuilder,
+  List<DummyPost>? posts,
+  Set<String> Function()? readBlacklist,
   MediaPermissionManager? mediaPermissionManager,
   DeviceInfo? deviceInfo,
   bool hasPremium = true,
@@ -281,6 +289,8 @@ ProviderContainer createBulkDownloadContainer({
   final container = ProviderContainer(
     overrides: getTestOverrides(
       downloadRepository: downloadRepository,
+      posts: posts,
+      readBlacklist: readBlacklist,
       mediaPermissionManager:
           mediaPermissionManager ?? AlwaysGrantedPermissionManager(),
       booruBuilder: booruBuilder,
@@ -302,6 +312,8 @@ ProviderContainer createBulkDownloadContainer({
 
 List<Override> getTestOverrides({
   required DownloadRepository downloadRepository,
+  List<DummyPost>? posts,
+  Set<String> Function()? readBlacklist,
   MediaPermissionManager? mediaPermissionManager,
   BooruBuilder? booruBuilder,
   DeviceInfo? deviceInfo,
@@ -319,7 +331,7 @@ List<Override> getTestOverrides({
       overrideConfig ?? booruConfigAuth,
     ),
     currentReadOnlyBooruConfigProvider.overrideWithValue(booruConfig),
-    postRepoProvider.overrideWith((_, _) => DummyPostRepository()),
+    postRepoProvider.overrideWith((_, _) => DummyPostRepository(posts: posts)),
     downloadServiceProvider.overrideWith((_) => DummyDownloadService()),
     downloadFilenameBuilderProvider.overrideWith(
       (_, _) => dummyDownloadFileNameBuilder,
@@ -339,7 +351,9 @@ List<Override> getTestOverrides({
     booruBuilderProvider.overrideWith(
       (_, _) => booruBuilder ?? MockBooruBuilder(),
     ),
-    blacklistTagsProvider.overrideWith((_, _) => {}),
+    blacklistTagsProvider.overrideWith(
+      (_, _) => readBlacklist?.call() ?? <String>{},
+    ),
     hasPremiumProvider.overrideWithValue(hasPremium),
     downloadTaskStreamProvider.overrideWith(
       (_) => taskUpdateStream ?? emptyTaskUpdateStream,
@@ -375,7 +389,7 @@ class MockAsyncFilenameBuilder implements DownloadFilenameGenerator<DummyPost> {
     Settings settings,
     BooruConfigDownload config,
     DummyPost post, {
-    required String downloadUrl,
+    required ResolvedDownloadMedia media,
     Map<String, String>? metadata,
     CancelToken? cancelToken,
     Duration? asyncTokenDelay,
@@ -434,7 +448,7 @@ class MockAsyncFilenameBuilder implements DownloadFilenameGenerator<DummyPost> {
     Settings settings,
     BooruConfigDownload config,
     DummyPost post, {
-    required String downloadUrl,
+    required ResolvedDownloadMedia media,
     Map<String, String>? metadata,
     CancelToken? cancelToken,
   }) async => 'test.jpg';

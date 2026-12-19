@@ -1,6 +1,6 @@
 // Package imports:
 import 'package:booru_clients/e621.dart';
-import 'package:path/path.dart' show extension;
+import 'package:coreutils/coreutils.dart';
 
 // Project imports:
 import '../../../core/posts/post/types.dart';
@@ -22,11 +22,10 @@ E621Post? postDtoToPost(PostDto dto, PostMetadata? metadata) {
     for (final variant in videoVariantsList) variant.type: variant,
   };
   final videoUrl = extractSampleVideoUrl(videoVariants);
-  final videoFormat = videoUrl.isNotEmpty
-      ? extension(videoUrl).substring(1)
-      : '';
-
-  final format = videoFormat.isNotEmpty ? videoFormat : file.ext ?? '';
+  final videoExtension = urlExtension(videoUrl);
+  final format =
+      (videoExtension.isNotEmpty ? videoExtension.substring(1) : file.ext ?? '')
+          .toLowerCase();
   final isGif = format.toLowerCase() == 'gif' || format.toLowerCase() == '.gif';
   final previewUrl = dto.preview?.url ?? '';
   final sampleUrl = dto.sample?.url;

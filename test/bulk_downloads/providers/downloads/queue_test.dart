@@ -79,11 +79,14 @@ void main() {
     });
 
     test(
-      'queued metadata choice survives settings changes before preparation',
+      'queued downloads keep quality, exclusions and the resolved metadata format',
       () async {
         final notifier = container.read(bulkDownloadProvider.notifier);
         await notifier.queueDownloadLater(
-          downloadOptions,
+          downloadOptions.copyWith(
+            quality: () => 'sample',
+            blacklistedTags: () => '["tag3"]',
+          ),
           downloadConfigs: downloadConfigs.copyWith(
             settings: Settings.defaultSettings.copyWith(
               downloadSidecarFormat: SidecarFormat.json,
@@ -104,7 +107,11 @@ void main() {
           ),
         );
         final records = await repository.getRecordsBySessionId(session.id);
-        expect(records, isNotEmpty);
+        expect(records.first.url, 'test-sample-url-1');
+        expect(
+          records.map((record) => record.url),
+          isNot(contains('test-sample-url-2')),
+        );
         expect(
           records.map((record) => record.sidecar!.format),
           everyElement(SidecarFormat.json),

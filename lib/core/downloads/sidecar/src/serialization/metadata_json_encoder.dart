@@ -14,5 +14,10 @@ String encodeMetadataJson(SidecarSnapshot snapshot, String filename) =>
         },
       'tags': snapshot.tags,
       'urls': snapshot.urls,
-      'media': {'filename': filename, 'quality': snapshot.quality},
+      'media': {
+        'filename': filename,
+        'quality': snapshot.quality,
+        'page_index': ?snapshot.pageIndex,
+        'source_hash': ?snapshot.sourceHash?.toJson(),
+      },
     })}\n';

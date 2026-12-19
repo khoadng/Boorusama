@@ -50,21 +50,28 @@ final class MoebooruDownloadSource implements DownloadSourceProvider {
       if (post.thumbnailImageUrl.isNotEmpty)
         DownloadSource(
           url: post.thumbnailImageUrl,
+          quality: downloadQualityForUrl(post, post.thumbnailImageUrl),
           name: context.t.settings.download.qualities.preview,
         ),
-      if (post case final MoebooruPost moePost)
+      if (post case final MoebooruPost moePost
+          when moePost.largeImageUrl.isNotEmpty)
         DownloadSource(
           url: moePost.largeImageUrl,
+          quality: moePost.largeImageUrl == post.originalImageUrl
+              ? 'original'
+              : 'large',
           name: context.t.settings.download.qualities.large,
         ),
       if (post.sampleImageUrl.isNotEmpty)
         DownloadSource(
           url: post.sampleImageUrl,
+          quality: downloadQualityForUrl(post, post.sampleImageUrl),
           name: context.t.settings.download.qualities.sample,
         ),
       if (post.originalImageUrl.isNotEmpty)
         DownloadSource(
           url: post.originalImageUrl,
+          quality: 'original',
           name: context.t.settings.download.qualities.original,
         ),
     ];

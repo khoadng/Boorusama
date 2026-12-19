@@ -25,6 +25,7 @@ import '../../../downloads/downloader/providers.dart';
 import '../../../downloads/downloader/types.dart';
 import '../../../downloads/filename/types.dart';
 import '../../../downloads/sidecar/types.dart';
+import '../../../downloads/urls/types.dart';
 import '../../../http/client/providers.dart';
 import '../../../posts/post/providers.dart';
 import '../../../posts/post/types.dart';
@@ -286,16 +287,27 @@ class BookmarkNotifier extends AsyncNotifier<BookmarkState> {
           null => (auth: auth, download: download),
         };
         final headers = ref.read(httpHeadersProvider(bookmarkAuth));
+        final post = bookmark.toPost();
+        final booru = intToBooruType(bookmark.booruId);
+        // Anime Pictures only stores a preview in the bookmarked post.
+        final media = ResolvedDownloadMedia.fromPost(
+          post,
+          DownloadUrlData.urlOnly(
+            bookmark.originalUrl,
+            quality: booru == BooruType.animePictures ? 'sample' : 'original',
+          ),
+          booru: booru,
+        );
         final fileName = await fileNameBuilder.generate(
           settings,
           bookmarkDownload,
-          bookmark.toPost(),
-          downloadUrl: bookmark.originalUrl,
+          post,
+          media: media,
         );
 
         final request = ref
             .read(networkSettingsProvider(bookmarkAuth))
-            .resolveMedia(bookmark.originalUrl, headers: headers);
+            .resolveMedia(media.url, headers: headers);
         final bypassHeaders = request.overridden
             ? await ref.read(bypassDdosHeadersProvider(request.url).future)
             : const <String, String>{};
@@ -305,11 +317,10 @@ class BookmarkNotifier extends AsyncNotifier<BookmarkState> {
             config: bookmarkDownload,
             sidecar: settings.downloadSidecarFormat == SidecarFormat.off
                 ? null
-                : SidecarSnapshot(
+                : SidecarSnapshot.fromPost(
+                    post,
                     format: settings.downloadSidecarFormat,
-                    quality: DownloadQuality.original.name,
-                    tags: bookmark.tags,
-                    postId: bookmark.sitePostId,
+                    media: media,
                     site: bookmark.sourceUrl,
                     urls: [?bookmark.realSourceUrl],
                   ),
@@ -317,7 +328,8 @@ class BookmarkNotifier extends AsyncNotifier<BookmarkState> {
             metadata: DownloaderMetadata(
               mediaHostOverridden: request.overridden,
               thumbnailUrl: bookmark.thumbnailUrl,
-              fileSize: null,
+              fileSize: media.fileSize,
+              isVideo: media.isVideo,
               siteUrl: bookmark.sourceUrl,
               group: null,
             ),

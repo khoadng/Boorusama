@@ -729,8 +729,10 @@ final class _FakeDownloadFileUrlExtractor implements DownloadFileUrlExtractor {
   Future<DownloadUrlData> getDownloadFileUrl({
     required Post post,
     required String quality,
-  }) async =>
-      DownloadUrlData.urlOnly('$normalizedBaseUrl/posts/${post.id}.jpg');
+  }) async => DownloadUrlData.urlOnly(
+    '$normalizedBaseUrl/posts/${post.id}.jpg',
+    quality: 'original',
+  );
 }
 
 final class _FakePostRepository implements PostRepository<Post> {

@@ -1,6 +1,5 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart';
 
 // Project imports:
 import '../../../../foundation/filesystem.dart';
@@ -24,11 +23,7 @@ class FileSystemDownloadExistChecker implements DownloadExistChecker {
   final AppFileSystem fs;
 
   @override
-  bool exists(String filename, String path) {
-    final filePath = join(path, filename);
-
-    return fs.fileExistsSync(filePath);
-  }
+  bool exists(String filePath) => fs.fileExistsSync(filePath);
 }
 
 class FileSystemDirectoryExistChecker implements DirectoryExistChecker {

@@ -4,7 +4,6 @@ import 'dart:async';
 // Package imports:
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart';
 
 // Project imports:
 import '../../../../foundation/loggers.dart';
@@ -13,8 +12,10 @@ import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
 import '../../../downloads/filename/providers.dart';
 import '../../../downloads/filename/types.dart';
+import '../../../downloads/path/types.dart';
 import '../../../downloads/sidecar/types.dart';
 import '../../../downloads/urls/providers.dart';
+import '../../../downloads/urls/resolve.dart';
 import '../../../http/client/providers.dart';
 import '../../../http/client/types.dart';
 import '../../../posts/post/providers.dart';
@@ -80,7 +81,7 @@ class DryRunNotifier extends FamilyAsyncNotifier<DryRunState, String> {
         postFetcherProvider((
           filter: config.filter,
           config: config.search,
-          downloadConfigs: downloadConfigs,
+          blacklistedTags: downloadConfigs?.blacklistedTags,
         )).notifier,
       );
       final fallbackSettings = ref.read(settingsProvider);
@@ -178,52 +179,51 @@ class DryRunNotifier extends FamilyAsyncNotifier<DryRunState, String> {
           }
 
           final item = rawPosts[i];
-          final urlData = await downloadFileUrlExtractor?.getDownloadFileUrl(
+          final media = await downloadFileUrlExtractor?.resolveDownload(
             post: item,
+            booru: config.auth.booruType,
             quality: task.quality ?? settings.downloadQuality.name,
           );
 
-          if (urlData == null || urlData.url.isEmpty) continue;
+          if (media == null) continue;
 
-          final fileName = await fileNameBuilder.generateForBulkDownload(
+          final generatedName = await fileNameBuilder.generateForBulkDownload(
             settings,
             config.download,
             item,
             metadata: {
               'index': cumulativeIndex.toString(),
             },
-            downloadUrl: urlData.url,
+            media: media,
             cancelToken: cancelToken,
             asyncTokenDelay: asyncTokenDelay,
           );
+          final destination = DownloadDestination(
+            directory: task.path,
+            filename: generatedName,
+          );
 
-          l._log('Resolved filename for post ${item.id}: $fileName');
-
-          if (task.skipIfExists) {
-            final exists = fileExistChecker.exists(fileName, task.path);
-            if (exists) {
-              cumulativeIndex++;
-              l._log(
-                'Skipping post ${item.id} because file already exists: $fileName',
-              );
-              continue;
-            }
+          if (task.skipIfExists && fileExistChecker.exists(destination.path)) {
+            cumulativeIndex++;
+            l._log('Skipping post ${item.id} because its file already exists');
+            continue;
           }
 
           records.add(
             DownloadRecord(
-              url: urlData.url,
-              fileName: fileName,
-              fileSize: item.fileSize,
+              url: media.url,
+              fileName: destination.filename,
+              fileSize: media.fileSize,
               sessionId: sessionId,
               status: DownloadRecordStatus.pending,
-              extension: extension(fileName),
+              isVideo: media.isVideo,
+              extension: media.extension.isEmpty ? null : '.${media.extension}',
               page: page,
               pageIndex: i,
               createdAt: DateTime.now(),
               headers: {
                 ...?headers,
-                AppHttpHeaders.cookieHeader: ?urlData.cookie,
+                AppHttpHeaders.cookieHeader: ?media.cookie,
               },
               thumbnailImageUrl: item.thumbnailImageUrl,
               sourceUrl: config.url,
@@ -232,7 +232,7 @@ class DryRunNotifier extends FamilyAsyncNotifier<DryRunState, String> {
                   : SidecarSnapshot.fromPost(
                       item,
                       format: sidecarFormat,
-                      quality: task.quality ?? settings.downloadQuality.name,
+                      media: media,
                       site: config.url,
                       postUrl: ref
                           .read(postLinkGeneratorProvider(config.auth))
@@ -241,9 +241,7 @@ class DryRunNotifier extends FamilyAsyncNotifier<DryRunState, String> {
             ),
           );
 
-          l._log(
-            'Post ${item.id} processed, fileName: $fileName, downloadUrl: ${urlData.url}',
-          );
+          l._log('Post ${item.id} processed');
           cumulativeIndex++;
         }
 

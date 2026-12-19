@@ -14,18 +14,7 @@ import '../types/download_options.dart';
 class CreateDownloadOptionsNotifier
     extends AutoDisposeFamilyNotifier<DownloadOptions, DownloadOptions> {
   @override
-  DownloadOptions build(DownloadOptions arg) {
-    return DownloadOptions(
-      path: arg.path,
-      skipIfExists: arg.skipIfExists,
-      quality: arg.quality,
-      perPage: arg.perPage,
-      concurrency: arg.concurrency,
-      tags: arg.tags,
-      blacklistedTags: arg.blacklistedTags,
-      sidecarFormat: arg.sidecarFormat,
-    );
-  }
+  DownloadOptions build(DownloadOptions arg) => arg;
 
   void addFromSearchHistory(SearchHistory history) {
     state = state.copyWith(
@@ -62,7 +51,7 @@ class CreateDownloadOptionsNotifier
 
   void setQuality(String? quality) {
     state = state.copyWith(
-      quality: quality,
+      quality: () => quality,
     );
   }
 

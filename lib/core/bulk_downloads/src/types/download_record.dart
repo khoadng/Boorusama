@@ -31,6 +31,7 @@ class DownloadRecord extends Equatable {
     required this.fileName,
     this.fileSize,
     this.extension,
+    this.isVideo,
     this.error,
     this.downloadId,
     this.headers,
@@ -48,6 +49,7 @@ class DownloadRecord extends Equatable {
   final int? fileSize;
   final String fileName;
   final String? extension;
+  final bool? isVideo;
   final String? error;
   final String? downloadId;
   final Map<String, String>? headers;
@@ -65,6 +67,7 @@ class DownloadRecord extends Equatable {
     int? fileSize,
     String? fileName,
     String? extension,
+    bool? isVideo,
     String? error,
     String? downloadId,
     Map<String, String>? headers,
@@ -81,6 +84,7 @@ class DownloadRecord extends Equatable {
       fileSize: fileSize ?? this.fileSize,
       fileName: fileName ?? this.fileName,
       extension: extension ?? this.extension,
+      isVideo: isVideo ?? this.isVideo,
       error: error ?? this.error,
       downloadId: downloadId ?? this.downloadId,
       headers: headers ?? this.headers,
@@ -101,6 +105,7 @@ class DownloadRecord extends Equatable {
     fileSize,
     fileName,
     extension,
+    isVideo,
     error,
     downloadId,
     headers,

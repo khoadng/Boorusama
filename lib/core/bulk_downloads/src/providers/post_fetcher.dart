@@ -9,7 +9,6 @@ import '../../../posts/filter/types.dart';
 import '../../../posts/post/providers.dart';
 import '../../../posts/post/types.dart';
 import '../../../search/selected_tags/types.dart';
-import '../types/download_configs.dart';
 import '../types/download_task.dart';
 
 class PostFetcherState extends Equatable {
@@ -28,7 +27,7 @@ class PostFetcherState extends Equatable {
 typedef PostFetcherParams = ({
   BooruConfigFilter filter,
   BooruConfigSearch config,
-  DownloadConfigs? downloadConfigs,
+  Set<String>? blacklistedTags,
 });
 
 class PostResult extends Equatable {
@@ -59,17 +58,15 @@ class PostFetcher
   Future<PostFetcherState> build(
     PostFetcherParams arg,
   ) async {
-    final (:filter, :config, :downloadConfigs) = arg;
+    final (:filter, :config, :blacklistedTags) = arg;
     final postRepo = ref.watch(postRepoProvider(config));
 
-    final fallbackBlacklistedTags = await ref.read(
-      blacklistTagsProvider(filter).future,
-    );
-    final blacklistedTags =
-        downloadConfigs?.blacklistedTags ?? fallbackBlacklistedTags;
+    final patterns =
+        blacklistedTags ??
+        await ref.watch(blacklistTagsProvider(filter).future);
 
     return PostFetcherState(
-      blacklistedPatterns: _parsePatterns(blacklistedTags),
+      blacklistedPatterns: _parsePatterns(patterns),
       postRepo: postRepo,
     );
   }

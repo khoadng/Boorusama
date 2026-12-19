@@ -81,6 +81,12 @@ class DownloadRepositoryEmpty implements DownloadRepository {
   Future<void> createRecords(List<DownloadRecord> records) async {}
 
   @override
+  Future<void> removePendingRecords(
+    String sessionId,
+    List<String> urls,
+  ) async {}
+
+  @override
   Future<List<DownloadRecord>> getRecordsBySessionId(
     String sessionId, {
     DownloadRecordStatus? status,

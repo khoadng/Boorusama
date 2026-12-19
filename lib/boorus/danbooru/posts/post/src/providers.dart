@@ -22,6 +22,7 @@ import '../../../users/user/providers.dart';
 import '../../votes/providers.dart';
 import 'converter.dart';
 import 'danbooru_post.dart';
+import 'post_variant.dart';
 
 final danbooruPostRepoProvider =
     Provider.family<PostRepository<DanbooruPost>, BooruConfigSearch>((
@@ -125,34 +126,33 @@ final class DanbooruDownloadSource implements DownloadSourceProvider {
       if (post.thumbnailImageUrl.isNotEmpty)
         DownloadSource(
           url: post.thumbnailImageUrl,
+          quality: downloadQualityForUrl(post, post.thumbnailImageUrl),
           name: context.t.settings.download.qualities.preview,
         ),
-      if (post case final DanbooruPost danPost
-          when danPost.url180x180.isNotEmpty)
-        DownloadSource(
-          url: danPost.url180x180,
-          name: '180x180',
-        ),
-      if (post case final DanbooruPost danPost
-          when danPost.url360x360.isNotEmpty)
-        DownloadSource(
-          url: danPost.url360x360,
-          name: '360x360',
-        ),
-      if (post case final DanbooruPost danPost
-          when danPost.url720x720.isNotEmpty)
-        DownloadSource(
-          url: danPost.url720x720,
-          name: '720x720',
-        ),
+      if (post case final DanbooruPost danPost)
+        for (final (type, url) in [
+          (PostQualityType.v180x180, danPost.url180x180),
+          (PostQualityType.v360x360, danPost.url360x360),
+          (PostQualityType.v720x720, danPost.url720x720),
+        ])
+          if (url.isNotEmpty)
+            DownloadSource(
+              url: url,
+              quality: danPost.variants.getUrl(type).isEmpty
+                  ? downloadQualityForUrl(post, url)
+                  : type.value,
+              name: type.value,
+            ),
       if (post.sampleImageUrl.isNotEmpty)
         DownloadSource(
           url: post.sampleImageUrl,
+          quality: downloadQualityForUrl(post, post.sampleImageUrl),
           name: context.t.settings.download.qualities.sample,
         ),
       if (post.originalImageUrl.isNotEmpty)
         DownloadSource(
           url: post.originalImageUrl,
+          quality: 'original',
           name: context.t.settings.download.qualities.original,
         ),
     ];

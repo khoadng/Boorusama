@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart' as material_ui;
 import 'package:material_ui/material_ui.dart';
 
 // Project imports:
+import 'package:boorusama/core/downloads/sidecar/types.dart';
 import 'package:boorusama/core/downloads/urls/providers.dart';
 import 'package:boorusama/core/downloads/urls/types.dart';
 import 'package:boorusama/core/posts/post/types.dart';
+import 'package:boorusama/core/settings/types.dart';
 
 import '../support/boorusama_test_runtime.dart';
 import 'support/app_flow_driver.dart';
@@ -16,18 +18,18 @@ import 'support/headless_app_harness.dart';
 
 void main() {
   testWidgets(
-    'routes quality menu choices through the extractor and preserves direct URLs',
+    'resolves quality choices and preserves direct URLs with their media details',
     (tester) async {
       final service = MemoryDownloadService();
       final extractor = _RecordingDownloadExtractor();
       final sources = [
-        const DownloadSource.quality(
-          quality: 'sample',
-          name: 'Sample',
-        ),
-        const DownloadSource.quality(
-          quality: 'original',
-          name: 'Original',
+        const DownloadSource.sample(name: 'Sample'),
+        const DownloadSource.original(name: 'Original'),
+        const DownloadSource(
+          url: 'https://listing.invalid/variant.mp4',
+          quality: '720p',
+          fileSize: 2048,
+          name: 'HD video',
         ),
         const DownloadSource(
           url: 'https://listing.invalid/guessed.jpg',
@@ -36,8 +38,12 @@ void main() {
       ];
       final harness = await HeadlessAppHarness.mount(
         tester,
-        createRuntime: (backend) =>
-            backend.createRuntime(downloadService: service),
+        createRuntime: (backend) => backend.createRuntime(
+          downloadService: service,
+          settings: Settings.defaultSettings.copyWith(
+            downloadSidecarFormat: SidecarFormat.json,
+          ),
+        ),
         additionalOverrides: [
           downloadSourceProvider.overrideWith(
             (ref, config) => _TestDownloadSourceProvider(sources),
@@ -71,7 +77,7 @@ void main() {
         await tester.pump();
         await harness.settle();
         final items = find.byType(KurumiPopupMenuItem);
-        expect(items, findsNWidgets(3));
+        expect(items, findsNWidgets(sources.length));
         await tester.tap(items.at(index));
         await harness.pumpUntil(
           () => service.requests.length >= expectedRequestCount,
@@ -81,6 +87,7 @@ void main() {
       await selectSource(1);
       await selectSource(0);
       await selectSource(2);
+      await selectSource(3);
 
       expect(extractor.qualities, ['original', 'sample']);
       expect(
@@ -88,9 +95,15 @@ void main() {
         [
           'https://authoritative.test/posts/101/original.jpg',
           'https://authoritative.test/posts/101/sample.jpg',
+          'https://listing.invalid/variant.mp4',
           'https://listing.invalid/guessed.jpg',
         ],
       );
+      expect(
+        service.requests.map((request) => request.sidecar?.quality),
+        ['original', 'sample', '720p', 'unknown'],
+      );
+      expect(service.requests[2].metadata?.fileSize, 2048);
     },
   );
 
@@ -143,6 +156,7 @@ final class _RecordingDownloadExtractor implements DownloadFileUrlExtractor {
     qualities.add(quality);
     return DownloadUrlData.urlOnly(
       'https://authoritative.test/posts/${post.id}/$quality.jpg',
+      quality: quality,
     );
   }
 }

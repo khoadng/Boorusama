@@ -5,7 +5,8 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:cache_manager/cache_manager.dart';
 import 'package:foundation/foundation.dart';
-import 'package:path/path.dart';
+import 'package:path/path.dart' as p;
+import 'package:uuid/uuid.dart';
 
 // Project imports:
 import '../../../foundation/filesystem.dart';
@@ -15,11 +16,11 @@ import '../downloader/types.dart';
 import '../path/types.dart';
 import '../sidecar/data.dart';
 import '../sidecar/types.dart';
-import 'file_downloader_ex.dart';
 
 class BackgroundDownloader implements DownloadService {
   const BackgroundDownloader({
     this.videoCacheManager,
+    this.fileDownloader,
     this.androidSdkInt,
     this.logger,
     required this.fs,
@@ -27,10 +28,13 @@ class BackgroundDownloader implements DownloadService {
   });
 
   final VideoCacheManager? videoCacheManager;
+  final FileDownloader? fileDownloader;
   final int? androidSdkInt;
   final Logger? logger;
   final AppFileSystem fs;
   final Future<SidecarStore> sidecarStore;
+
+  FileDownloader get _downloader => fileDownloader ?? FileDownloader();
 
   @override
   Future<DownloadResult> download(DownloadOptions options) async {
@@ -93,21 +97,17 @@ class BackgroundDownloader implements DownloadService {
 
   @override
   Future<bool> cancelAll(String group) {
-    return FileDownloader().cancelAll(group: group);
+    return _downloader.cancelAll(group: group);
   }
 
   @override
   Future<void> pauseAll(String group) {
-    return FileDownloader().pauseAll(group: group);
+    return _downloader.pauseAll(group: group);
   }
 
   @override
   Future<void> resumeAll(String group) {
-    return FileDownloader().resumeAll(group: group);
-  }
-
-  String _sanitizeFilename(String filename) {
-    return filename.replaceAll('/', '_');
+    return _downloader.resumeAll(group: group);
   }
 
   Future<DownloadResult> _executeDownload({
@@ -116,15 +116,18 @@ class BackgroundDownloader implements DownloadService {
     required DownloadOptions options,
   }) async {
     try {
+      final destination = DownloadDestination(
+        directory: targetDir ?? await Task.baseDirectoryPath(baseDirectory),
+        filename: options.filename,
+      );
+      final skipIfExists = options.skipIfExists ?? false;
       var task = DownloadTask(
         url: options.url,
-        filename: _sanitizeFilename(
-          options.filename,
-        ),
+        filename: destination.filename,
         allowPause: true,
         retries: 1,
         baseDirectory: baseDirectory,
-        directory: targetDir ?? '',
+        directory: targetDir == null ? '' : destination.directory,
         updates: Updates.statusAndProgress,
         metaData: options.metadata?.toJsonString() ?? '',
         headers: options.headers,
@@ -132,14 +135,26 @@ class BackgroundDownloader implements DownloadService {
         requiresWiFi: options.networkConstraint.requiresWiFi,
       );
 
+      // The plugin strips a leading separator, which can redirect UNC paths.
+      if (!p.equals(await task.filePath(), destination.path)) {
+        return DownloadFailure(
+          _createInvalidPathError(destination.filename, destination.directory),
+        );
+      }
+      final info = DownloadTaskInfo(path: destination.path, id: task.taskId);
+      if (skipIfExists && fs.fileExistsSync(info.path)) {
+        return DownloadSkipped(info);
+      }
+
       SidecarStore? sidecars;
       var metadataSkipped = false;
-      if (options.sidecar case final snapshot?) {
-        final path = await task.filePath();
-        if ((options.skipIfExists ?? false) && fs.fileExistsSync(path)) {
-          return DownloadSkipped(DownloadTaskInfo(path: path, id: task.taskId));
-        }
-        sidecars = await _prepareSidecar(task.taskId, path, snapshot);
+      if (options.sidecar case final snapshot?
+          when snapshot.format != SidecarFormat.off) {
+        sidecars = await _prepareSidecar(
+          task.taskId,
+          destination.path,
+          snapshot,
+        );
         if (sidecars == null) {
           metadataSkipped = true;
         } else {
@@ -153,40 +168,27 @@ class BackgroundDownloader implements DownloadService {
         }
       }
 
-      final cacheResult = await _tryDownloadFromCache(
-        targetDir: targetDir,
-        options: options,
-      );
-      if (cacheResult case final result?) {
-        if (sidecars != null) {
-          if (result case DownloadCompleted(:final info)) {
-            try {
-              await sidecars.complete(task.taskId, info.path);
-            } catch (error) {
-              logger?.error(
-                'BackgroundDownloader',
-                'Metadata finalization failed: ${error.runtimeType}',
-                sensitiveMessage: error.toString(),
-              );
-            }
-          } else {
-            await sidecars.discard(task.taskId);
-          }
+      DownloadResult? result;
+      try {
+        result =
+            await _tryDownloadFromCache(info, options) ??
+            await _enqueueIfNeeded(task, info, skipIfExists);
+      } finally {
+        if (result is! DownloadEnqueued && result is! DownloadCompleted) {
+          await sidecars?.discard(task.taskId);
         }
-        return metadataSkipped ? result.withMetadataSkipped() : result;
       }
 
-      _log(
-        'Starting download: ${options.url} to $targetDir/${options.filename}',
-      );
-
-      final result = await FileDownloader().enqueueIfNeeded(
-        task,
-        skipIfExists: options.skipIfExists,
-        fs: fs,
-      );
-      if (sidecars != null && result is! DownloadEnqueued) {
-        await sidecars.discard(task.taskId);
+      if (result case DownloadCompleted(:final info) when sidecars != null) {
+        try {
+          await sidecars.complete(task.taskId, info.path);
+        } catch (error) {
+          logger?.error(
+            'BackgroundDownloader',
+            'Metadata finalization failed: ${error.runtimeType}',
+            sensitiveMessage: error.toString(),
+          );
+        }
       }
       return metadataSkipped ? result.withMetadataSkipped() : result;
     } on FileSystemException catch (e) {
@@ -208,29 +210,50 @@ class BackgroundDownloader implements DownloadService {
     }
   }
 
-  Future<DownloadResult?> _tryDownloadFromCache({
-    required String? targetDir,
-    required DownloadOptions options,
-  }) async {
+  Future<DownloadResult> _enqueueIfNeeded(
+    DownloadTask task,
+    DownloadTaskInfo info,
+    bool skipIfExists,
+  ) async {
+    if (skipIfExists && fs.fileExistsSync(info.path)) {
+      return DownloadSkipped(info);
+    }
+    _log('Enqueueing download');
+    if (!await _downloader.enqueue(task)) {
+      return DownloadFailure(
+        GenericDownloadError(
+          savedPath: const None(),
+          fileName: task.filename,
+          message: 'Download could not be enqueued',
+        ),
+      );
+    }
+    return DownloadEnqueued(info);
+  }
+
+  Future<DownloadResult?> _tryDownloadFromCache(
+    DownloadTaskInfo info,
+    DownloadOptions options,
+  ) async {
     final isVideo = options.metadata?.isVideo ?? false;
 
-    if (videoCacheManager case final vcm? when isVideo && targetDir != null) {
-      final cachedPath = await vcm.getCachedVideoPath(options.url);
-      if (cachedPath case final cp?) {
-        try {
-          final result = await _copyCachedContentToTarget(
-            cp,
-            targetDir,
-            options.filename,
-            options.skipIfExists,
-          );
-          _log(
-            'Downloaded from video cache: ${options.url} to $targetDir/${options.filename}',
-          );
-          return result;
-        } catch (e) {
-          // Fall back to normal download if cache copy fails
-        }
+    if (videoCacheManager case final vcm? when isVideo) {
+      try {
+        final cachedPath = await vcm.getCachedVideoPath(options.url);
+        if (cachedPath == null) return null;
+        final result = await _copyCachedContentToTarget(
+          cachedPath,
+          info,
+          options.skipIfExists ?? false,
+        );
+        if (result is DownloadCompleted) _log('Downloaded from video cache');
+        return result;
+      } catch (error) {
+        logger?.debug(
+          'BackgroundDownloader',
+          'Video cache unavailable: ${error.runtimeType}',
+          sensitiveMessage: error.toString(),
+        );
       }
     }
 
@@ -280,41 +303,35 @@ class BackgroundDownloader implements DownloadService {
 
   Future<DownloadResult> _copyCachedContentToTarget(
     String cachedPath,
-    String targetDir,
-    String filename,
-    bool? skipIfExists,
+    DownloadTaskInfo info,
+    bool skipIfExists,
   ) async {
-    if (!fs.fileExistsSync(cachedPath)) {
-      throw Exception('Cached file not found: $cachedPath');
+    final directory = p.dirname(info.path);
+    if (!fs.directoryExistsSync(directory)) {
+      await fs.createDirectory(directory, recursive: true);
+    }
+    if (skipIfExists && fs.fileExistsSync(info.path)) {
+      return DownloadSkipped(info);
     }
 
-    // Ensure target directory exists
-    if (!fs.directoryExistsSync(targetDir)) {
-      await fs.createDirectory(targetDir, recursive: true);
-    }
-
-    final targetPath = join(targetDir, filename);
-
-    // Check if target file already exists
-    if ((skipIfExists ?? false) && fs.fileExistsSync(targetPath)) {
-      return DownloadSkipped(
-        DownloadTaskInfo(
-          path: targetPath,
-          id: 'existing_${DateTime.now().millisecondsSinceEpoch}',
-        ),
-      );
-    }
-
-    // Copy cached file to target location
-    await fs.copyFile(cachedPath, targetPath);
-
-    return DownloadCompleted(
-      DownloadTaskInfo(
-        path: targetPath,
-        id: 'cached_${DateTime.now().millisecondsSinceEpoch}',
-      ),
-      source: DownloadCompletionSource.cache,
+    // A failed copy must not leave a partial file that the network fallback
+    // would skip. Keep the extension for folders that only accept media.
+    final temporary = p.join(
+      directory,
+      '.boorusama-${const Uuid().v4()}${p.extension(info.path)}',
     );
+    var published = false;
+    try {
+      await fs.copyFile(cachedPath, temporary);
+      if (skipIfExists && fs.fileExistsSync(info.path)) {
+        return DownloadSkipped(info);
+      }
+      await fs.renameFile(temporary, info.path);
+      published = true;
+      return DownloadCompleted(info, source: DownloadCompletionSource.cache);
+    } finally {
+      if (!published) await fs.deleteFileIfExists(temporary);
+    }
   }
 
   /// Shared media folders such as Android's Pictures only accept media files,

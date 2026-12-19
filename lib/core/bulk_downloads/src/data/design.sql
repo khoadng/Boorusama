@@ -61,6 +61,7 @@ CREATE TABLE download_records (
     file_size INTEGER,
     file_name TEXT NOT NULL,
     extension TEXT,
+    is_video INTEGER,
     error TEXT,
     download_id TEXT,
     headers TEXT,           

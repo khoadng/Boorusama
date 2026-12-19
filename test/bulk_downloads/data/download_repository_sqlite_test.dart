@@ -15,7 +15,7 @@ import '../providers/downloads/common.dart';
 final _options = DownloadOptions(
   path: '/test/path',
   skipIfExists: true,
-  quality: 'high',
+  quality: 'sample',
   perPage: 100,
   concurrency: 5,
   tags: SearchTagSet.fromList(const ['tag1', 'tag2']),
@@ -38,20 +38,15 @@ void main() {
 
   group('DownloadRepositorySqlite', () {
     test(
-      'preserves sidecar choice and snapshot through saved jobs and sessions',
+      'restores the same options across task lookups and session snapshots',
       () async {
-        final task = await repository.createTask(
-          _options.copyWith(sidecarFormat: () => SidecarFormat.json),
+        final options = _options.copyWith(
+          skipIfExists: false,
+          blacklistedTags: () => '["tag3", "tag4 tag5"]',
+          sidecarFormat: () => SidecarFormat.json,
         );
+        final task = await repository.createTask(options);
         final saved = await repository.createSavedTask(task, 'With metadata');
-        expect(
-          (await repository.getSavedTask(saved.id))!.task.sidecarFormat,
-          SidecarFormat.json,
-        );
-        expect(
-          (await repository.getSavedTasks()).single.task.sidecarFormat,
-          SidecarFormat.json,
-        );
 
         final session = await repository.createSession(task, _auth);
         final snapshot = SidecarSnapshot(
@@ -75,56 +70,97 @@ void main() {
         );
 
         final reloaded = DownloadRepositorySqlite(db);
-        expect(
-          (await reloaded.getTask(task.id))!.sidecarFormat,
-          SidecarFormat.json,
-        );
-        expect(
-          (await reloaded.getSession(session.id))!.task!.sidecarFormat,
-          SidecarFormat.json,
-        );
+        for (final restored in [
+          (await reloaded.getTask(task.id))!,
+          (await reloaded.getTasks()).single,
+          (await reloaded.getTasksByIds([task.id])).single,
+          (await reloaded.getSavedTask(saved.id))!.task,
+          (await reloaded.getSavedTasks()).single.task,
+        ]) {
+          expect(restored.id, task.id);
+          expect(DownloadOptions.fromTask(restored), options);
+        }
+        await reloaded.editTask(_options.toTask(id: task.id));
+        expect((await reloaded.getSession(session.id))!.task, task);
+        final active = (await reloaded.getActiveSessions()).single;
+        expect(active.task, task);
+        expect(active.session.auth, session.auth);
         expect(
           (await reloaded.getRecordsBySessionId(session.id)).single.sidecar,
           snapshot,
         );
+        await reloaded.completeSession(session.id);
+        final completed = (await reloaded.getCompletedSessions()).single;
+        expect(completed.task, task);
+        expect(completed.session.auth, session.auth);
       },
     );
 
     test(
-      'upgrade from version 1 preserves existing saved jobs and records',
+      'active sessions without a snapshot recover the linked task',
       () async {
-        final task = await repository.createTask(_options);
-        final saved = await repository.createSavedTask(task, 'Existing job');
-        final session = await repository.createSession(task, _auth);
-        await repository.createRecord(
-          DownloadRecord(
-            url: 'https://example.org/existing.jpg',
-            sessionId: session.id,
-            status: DownloadRecordStatus.pending,
-            page: 1,
-            pageIndex: 0,
-            createdAt: DateTime.now(),
-            fileName: 'existing.jpg',
-          ),
+        final options = _options.copyWith(
+          quality: () => null,
+          blacklistedTags: () => '["tag3"]',
+          sidecarFormat: () => SidecarFormat.off,
         );
-        db
-          ..execute('ALTER TABLE download_tasks DROP COLUMN sidecar_format')
-          ..execute('ALTER TABLE download_records DROP COLUMN sidecar')
-          ..execute('DELETE FROM migrations_history WHERE version = 2')
-          ..userVersion = 1;
+        final task = await repository.createTask(options);
+        final session = await repository.createSession(task, _auth);
+        db.execute('UPDATE download_sessions SET task = ? WHERE id = ?', [
+          'null',
+          session.id,
+        ]);
 
-        final migrated = DownloadRepositorySqlite(db)..initialize();
-        final savedTask = (await migrated.getSavedTask(saved.id))!;
-        expect(savedTask.name, 'Existing job');
-        expect(savedTask.task.path, task.path);
-        expect(savedTask.task.sidecarFormat, isNull);
-        final records = await migrated.getRecordsBySessionId(session.id);
-        expect(records.single.fileName, 'existing.jpg');
-        expect(records.single.status, DownloadRecordStatus.pending);
-        expect(records.single.sidecar, isNull);
-        expect(db.userVersion, 2);
+        final restored = (await repository.getActiveSessions()).single;
+        expect(restored.task.id, task.id);
+        expect(DownloadOptions.fromTask(restored.task), options);
       },
     );
+
+    for (final version in [1, 2]) {
+      test(
+        'upgrade from version $version preserves existing saved jobs and records',
+        () async {
+          final task = await repository.createTask(_options);
+          final saved = await repository.createSavedTask(task, 'Existing job');
+          final session = await repository.createSession(task, _auth);
+          await repository.createRecord(
+            DownloadRecord(
+              url: 'https://example.org/existing.jpg',
+              sessionId: session.id,
+              status: DownloadRecordStatus.pending,
+              page: 1,
+              pageIndex: 0,
+              createdAt: DateTime.now(),
+              fileName: 'existing.jpg',
+            ),
+          );
+          if (version == 1) {
+            db
+              ..execute('ALTER TABLE download_tasks DROP COLUMN sidecar_format')
+              ..execute('ALTER TABLE download_records DROP COLUMN sidecar');
+          }
+          db
+            ..execute('ALTER TABLE download_records DROP COLUMN is_video')
+            ..execute('DELETE FROM migrations_history WHERE version > ?', [
+              version,
+            ])
+            ..userVersion = version;
+
+          final migrated = DownloadRepositorySqlite(db)..initialize();
+          final savedTask = (await migrated.getSavedTask(saved.id))!;
+          expect(savedTask.name, 'Existing job');
+          expect(savedTask.task.path, task.path);
+          expect(savedTask.task.sidecarFormat, isNull);
+          final records = await migrated.getRecordsBySessionId(session.id);
+          expect(records.single.fileName, 'existing.jpg');
+          expect(records.single.status, DownloadRecordStatus.pending);
+          expect(records.single.sidecar, isNull);
+          expect(records.single.isVideo, isNull);
+          expect(db.userVersion, 3);
+        },
+      );
+    }
 
     test('migrates version 0 tasks without presentation state', () async {
       final migrationDb = sqlite3.openInMemory();
@@ -162,7 +198,7 @@ void main() {
 
       expect(columns, isNot(contains('notifications')));
       expect((await migrated.getTask('legacy'))?.path, '/downloads');
-      expect(migrationDb.userVersion, 2);
+      expect(migrationDb.userVersion, 3);
     });
 
     group('core operations', () {

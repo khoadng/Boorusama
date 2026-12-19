@@ -1,5 +1,4 @@
 // Package imports:
-import 'package:coreutils/coreutils.dart';
 import 'package:dio/dio.dart';
 import 'package:filename_generator/filename_generator.dart';
 import 'package:foundation/foundation.dart';
@@ -12,6 +11,7 @@ import '../../../../foundation/path.dart';
 import '../../../configs/config/types.dart';
 import '../../../posts/post/types.dart';
 import '../../../settings/types.dart';
+import '../../urls/types.dart';
 import 'async_token_resolver.dart';
 import 'generator.dart';
 import 'token_handler.dart';
@@ -29,16 +29,14 @@ class DownloadFileNameBuilder<T extends Post>
     this.asyncTokenHandlers = const [],
     bool hasRating = true,
     bool hasMd5 = true,
-    DownloadFilenameTokenHandler<T>? extensionHandler,
   }) {
     final customHandlers = tokenHandlers.toMap();
 
     baseTokenHandlers = {
       'id': (post, config) => post.sitePostId,
       'tags': (post, config) => post.tags.join(' '),
-      'extension':
-          extensionHandler ??
-          (post, config) => _extensionFromUrlOrPost(post, config.downloadUrl),
+      'extension': (post, config) => config.media.extension,
+      // Keep the legacy post token stable across qualities and existing folders.
       if (hasMd5) 'md5': (post, config) => post.md5,
       if (hasRating) 'rating': (post, config) => post.rating.name,
       'index': (post, config) => config.index?.toString(),
@@ -93,23 +91,17 @@ class DownloadFileNameBuilder<T extends Post>
     ];
   }
 
-  String _joinFileWithExtension(String rawFileName, String fileExt) {
-    final fileName = normalizeUrl(rawFileName);
-
-    // check if file already has extension
-    final fileNameExt = extension(fileName);
-    if (fileNameExt.isNotEmpty) return fileName;
-
-    if (fileExt.isEmpty) return fileName;
-
-    final ext = fileExt.startsWith('.') ? fileExt : '.$fileExt';
-
-    // make sure to clean up the file name to avoid invalid file names
-    final cleanedFileName = fileName.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
-
-    return cleanedFileName.endsWith(ext)
-        ? cleanedFileName
-        : '$cleanedFileName$ext';
+  String _fallbackName(ResolvedDownloadMedia media, T post) {
+    // Drop query parameters before taking the basename. Signed URLs can
+    // contain path separators in their query.
+    final path = Uri.tryParse(media.url)?.path ?? '';
+    final name = basename(path);
+    final stem = switch (name) {
+      '' || '.' || '..' || '/' => media.sitePostId ?? post.id.toString(),
+      _ => withoutExtension(name),
+    };
+    final cleaned = stem.replaceAll(RegExp(r'[<>:"/\\|?*]'), '_');
+    return media.extension.isEmpty ? cleaned : '$cleaned.${media.extension}';
   }
 
   Future<Map<String, String?>> _resolveAsyncTokens(
@@ -182,18 +174,18 @@ class DownloadFileNameBuilder<T extends Post>
     String? format,
     T post, {
     required Map<String, String>? metadata,
-    required String downloadUrl,
+    required ResolvedDownloadMedia media,
     CancelToken? cancelToken,
     Duration? asyncTokenDelay,
   }) async {
-    final fallbackName = basename(downloadUrl);
+    final fallbackName = _fallbackName(media, post);
 
     if (format == null || format.isEmpty) {
-      return _joinFileWithExtension(fallbackName, post.format);
+      return fallbackName;
     }
 
     final options = DownloadFilenameTokenOptions(
-      downloadUrl: downloadUrl,
+      media: media,
       fallbackFilename: fallbackName,
       format: format,
       metadata: metadata,
@@ -221,9 +213,15 @@ class DownloadFileNameBuilder<T extends Post>
     );
 
     if (fileName.isEmpty) {
-      return _joinFileWithExtension(fallbackName, post.format);
+      return fallbackName;
     }
 
+    if (media.extension.isEmpty &&
+        format.endsWith('.{extension}') &&
+        fileName.endsWith('.') &&
+        fileName.length > 1) {
+      return fileName.substring(0, fileName.length - 1);
+    }
     return fileName;
   }
 
@@ -232,7 +230,7 @@ class DownloadFileNameBuilder<T extends Post>
     Settings settings,
     BooruConfigDownload config,
     T post, {
-    required String downloadUrl,
+    required ResolvedDownloadMedia media,
     Map<String, String>? metadata,
     CancelToken? cancelToken,
   }) => _generate(
@@ -241,7 +239,7 @@ class DownloadFileNameBuilder<T extends Post>
     config.fileNameFormat ?? defaultFileNameFormat,
     post,
     metadata: metadata,
-    downloadUrl: downloadUrl,
+    media: media,
     cancelToken: cancelToken,
   );
 
@@ -250,7 +248,7 @@ class DownloadFileNameBuilder<T extends Post>
     Settings settings,
     BooruConfigDownload config,
     T post, {
-    required String downloadUrl,
+    required ResolvedDownloadMedia media,
     Map<String, String>? metadata,
     CancelToken? cancelToken,
     Duration? asyncTokenDelay,
@@ -260,8 +258,9 @@ class DownloadFileNameBuilder<T extends Post>
     config.bulkFileNameFormat ?? defaultBulkDownloadFileNameFormat,
     post,
     metadata: metadata,
-    downloadUrl: downloadUrl,
+    media: media,
     cancelToken: cancelToken,
+    asyncTokenDelay: asyncTokenDelay,
   );
 
   @override
@@ -382,13 +381,6 @@ class DownloadFileNameBuilder<T extends Post>
 
   @override
   final String defaultFileNameFormat;
-
-  String _extensionFromUrlOrPost(T post, String downloadUrl) {
-    final ext = urlExtension(downloadUrl);
-    final fallback = ext.isNotEmpty ? ext : post.format;
-
-    return fallback.startsWith('.') ? fallback.substring(1) : fallback;
-  }
 }
 
 bool _formatContainsAsyncTokens(
@@ -406,8 +398,6 @@ final fallbackFileNameBuilder = DownloadFileNameBuilder<Post>(
   defaultBulkDownloadFileNameFormat: fallbackFileNameFormat,
   sampleData: [],
   hasRating: false,
-  extensionHandler: (post, config) =>
-      post.format.startsWith('.') ? post.format.substring(1) : post.format,
   tokenHandlers: [
     TokenHandler('width', (post, config) => post.width.toString()),
     TokenHandler('height', (post, config) => post.height.toString()),

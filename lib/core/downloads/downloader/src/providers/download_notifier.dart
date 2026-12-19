@@ -20,6 +20,7 @@ import '../../../../router.dart';
 import '../../../../settings/types.dart';
 import '../../../filename/types.dart';
 import '../../../sidecar/types.dart';
+import '../../../urls/resolve.dart';
 import '../../../urls/types.dart';
 import '../types/download.dart';
 import '../types/download_network_policy.dart';
@@ -64,8 +65,7 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
 
   Future<DownloadTaskInfo?> download(
     Post post, {
-    String? overrideUrl,
-    String? quality,
+    DownloadSource? source,
   }) async {
     final perm = await _getPermissionStatus();
     final observer = arg.observer;
@@ -75,8 +75,7 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
       post,
       params: arg,
       permission: perm,
-      overrideUrl: overrideUrl,
-      quality: quality,
+      source: source,
       onStarted: () {
         observer?.onSingleDownloadStart();
       },
@@ -141,9 +140,7 @@ Future<DownloadTaskInfo?> _download(
   String? downloadPath,
   Map<String, String>? bulkMetadata,
   void Function()? onStarted,
-  //FIXME: bad solution, need better design
-  String? overrideUrl,
-  String? quality,
+  DownloadSource? source,
   DownloadNetworkConstraint? networkConstraint,
 }) async {
   final downloadConfig = params.download;
@@ -157,27 +154,19 @@ Future<DownloadTaskInfo?> _download(
     deviceStoragePermissionProvider.notifier,
   );
 
-  final effectiveQuality = quality ?? params.settings.downloadQuality.name;
-  final urlData = overrideUrl != null
-      ? DownloadUrlData.urlOnly(overrideUrl)
-      : await params.downloadFileUrlExtractor.getDownloadFileUrl(
-          post: downloadable,
-          quality: effectiveQuality,
-        );
-
   if (fileNameBuilder == null) {
     logger.error('Single Download', 'No file name builder found, aborting...');
-    // if (ref.context.mounted) {
-    //   Kurumi.showErrorToast(ref.context, 'Download aborted, cannot create file name');
-    // }
     return null;
   }
 
-  if (urlData == null || urlData.url.isEmpty) {
+  final media = await params.downloadFileUrlExtractor.resolveDownload(
+    post: downloadable,
+    booru: params.auth.booruType,
+    quality: params.settings.downloadQuality.name,
+    source: source,
+  );
+  if (media == null) {
     logger.error('Single Download', 'No download url found, aborting...');
-    // if (ref.context.mounted) {
-    //   Kurumi.showErrorToast(ref.context, 'Download aborted, no download url found');
-    // }
     return null;
   }
 
@@ -196,24 +185,23 @@ Future<DownloadTaskInfo?> _download(
             downloadConfig,
             downloadable,
             metadata: bulkMetadata,
-            downloadUrl: urlData.url,
+            media: media,
           )
         : fileNameBuilder.generate(
             params.settings,
             downloadConfig,
             downloadable,
-            downloadUrl: urlData.url,
+            media: media,
           );
 
     final fileName = await fileNameFuture;
 
     final network = ref.read(networkSettingsProvider(params.auth));
     final request = network.resolveMedia(
-      urlData.url,
+      media.url,
       headers: {
         ...headers,
-        if (urlData.cookie != null)
-          AppHttpHeaders.cookieHeader: urlData.cookie!,
+        AppHttpHeaders.cookieHeader: ?media.cookie,
       },
     );
     final pendingDownloads = ref.read(pendingDownloadsProvider);
@@ -234,7 +222,7 @@ Future<DownloadTaskInfo?> _download(
               : SidecarSnapshot.fromPost(
                   downloadable,
                   format: params.settings.downloadSidecarFormat,
-                  quality: effectiveQuality,
+                  media: media,
                   site: params.auth.url,
                   postUrl: ref
                       .read(postLinkGeneratorProvider(params.auth))
@@ -243,19 +231,18 @@ Future<DownloadTaskInfo?> _download(
           metadata: DownloaderMetadata(
             mediaHostOverridden: request.overridden,
             thumbnailUrl: downloadable.thumbnailImageUrl,
-            fileSize: downloadable.fileSize,
+            fileSize: media.fileSize,
             siteUrl: params.auth.url,
             profileIconUrl: params.profileIconUrl,
             group: group,
-            isVideo: downloadable.isVideo,
+            isVideo: media.isVideo,
           ),
           url: request.url,
           filename: fileName,
           headers: {
             ...request.headers,
             ...bypassHeaders,
-            if (!request.overridden && urlData.cookie != null)
-              AppHttpHeaders.cookieHeader: urlData.cookie!,
+            if (!request.overridden) AppHttpHeaders.cookieHeader: ?media.cookie,
           },
           customPath: downloadPath,
           networkConstraint: resolvedNetworkConstraint,

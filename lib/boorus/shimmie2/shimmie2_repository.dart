@@ -70,8 +70,6 @@ class Shimmie2Repository extends BooruRepositoryDefault {
       defaultBulkDownloadFileNameFormat: kDefaultCustomDownloadFileNameFormat,
       sampleData: kDanbooruPostSamples,
       hasRating: false,
-      extensionHandler: (post, config) =>
-          post.format.startsWith('.') ? post.format.substring(1) : post.format,
       tokenHandlers: [
         WidthTokenHandler(),
         HeightTokenHandler(),

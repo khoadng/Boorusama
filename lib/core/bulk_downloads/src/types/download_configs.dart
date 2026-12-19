@@ -87,7 +87,7 @@ class DownloadConfigs {
 }
 
 abstract class DownloadExistChecker {
-  bool exists(String fileName, String path);
+  bool exists(String filePath);
 }
 
 abstract interface class DirectoryExistChecker {

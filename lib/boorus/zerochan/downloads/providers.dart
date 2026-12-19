@@ -24,16 +24,9 @@ final class ZerochanDownloadSource implements DownloadSourceProvider {
 
   @override
   List<DownloadSource> getDownloadSources(BuildContext context, Post post) => [
-    DownloadSource.quality(
-      quality: 'preview',
-      name: context.t.settings.download.qualities.preview,
-    ),
-    DownloadSource.quality(
-      quality: 'sample',
-      name: context.t.settings.download.qualities.sample,
-    ),
-    DownloadSource.quality(
-      quality: 'original',
+    DownloadSource.preview(name: context.t.settings.download.qualities.preview),
+    DownloadSource.sample(name: context.t.settings.download.qualities.sample),
+    DownloadSource.original(
       name: context.t.settings.download.qualities.original,
     ),
   ];

@@ -7,10 +7,16 @@ import 'package:sqlite3/sqlite3.dart';
 // Project imports:
 import 'package:boorusama/core/bulk_downloads/src/data/repo_sqlite.dart';
 import 'package:boorusama/core/bulk_downloads/src/providers/bulk_download_notifier.dart';
+import 'package:boorusama/core/bulk_downloads/src/providers/create_download_options_notifier.dart';
 import 'package:boorusama/core/bulk_downloads/src/types/bulk_download_error.dart';
+import 'package:boorusama/core/bulk_downloads/src/types/download_options.dart';
 import 'package:boorusama/core/bulk_downloads/src/types/download_record.dart';
 import 'package:boorusama/core/bulk_downloads/src/types/download_session.dart';
+import 'package:boorusama/core/downloads/downloader/types.dart'
+    show DownloadQuality;
+import 'package:boorusama/core/downloads/sidecar/types.dart';
 import 'package:boorusama/core/search/selected_tags/search_tag_set.dart';
+import 'package:boorusama/core/settings/types.dart';
 
 import 'common.dart';
 
@@ -41,7 +47,7 @@ void main() {
     test('downloads images in specified quality', () async {
       final task = await repository.createTask(
         _options.copyWith(
-          quality: 'sample',
+          quality: () => 'sample',
         ),
       );
 
@@ -60,7 +66,7 @@ void main() {
 
     test('completes session as allSkipped when all files exist', () async {
       final existChecker = ExistCheckerMock();
-      when(() => existChecker.exists(any(), any())).thenReturn(true);
+      when(() => existChecker.exists(any())).thenReturn(true);
 
       final task = await repository.createTask(_options);
       final notifier = container.read(bulkDownloadProvider.notifier);
@@ -76,8 +82,18 @@ void main() {
       expect(sessions.first.status, equals(DownloadSessionStatus.allSkipped));
     });
 
-    test('creates a cloned task with a new ID for a saved task', () async {
-      final originalTask = await repository.createTask(_options);
+    test('saving a copy preserves all options under a new ID', () async {
+      final options = DownloadOptions(
+        path: _options.path,
+        skipIfExists: false,
+        quality: 'sample',
+        perPage: 23,
+        concurrency: 3,
+        tags: _options.tags,
+        blacklistedTags: '["tag1", "tag3 tag4"]',
+        sidecarFormat: SidecarFormat.json,
+      );
+      final originalTask = await repository.createTask(options);
       final notifier = container.read(bulkDownloadProvider.notifier);
 
       final savedTask = await notifier.createSavedTask(
@@ -87,12 +103,57 @@ void main() {
 
       expect(savedTask, isNotNull);
       expect(savedTask!.task.id, isNot(equals(originalTask.id)));
-      expect(savedTask.task.tags, equals(originalTask.tags));
-      expect(savedTask.task.path, equals(originalTask.path));
-      expect(savedTask.task.quality, equals(originalTask.quality));
-      expect(savedTask.task.perPage, equals(originalTask.perPage));
-      expect(savedTask.task.skipIfExists, equals(originalTask.skipIfExists));
+      expect(DownloadOptions.fromTask(savedTask.task), options);
+      final restored = await repository.getSavedTask(savedTask.id);
+      expect(DownloadOptions.fromTask(restored!.task), options);
     });
+
+    for (final c in [
+      (label: 'explicit', quality: 'sample', firstUrl: 'test-sample-url-2'),
+      (label: 'inherited', quality: null, firstUrl: 'test-thumbnail-url-2'),
+    ]) {
+      test(
+        'edited tasks use ${c.label} quality and respect exclusions when run',
+        () async {
+          final notifier = container.read(bulkDownloadProvider.notifier);
+          final saved = (await notifier.createSavedTaskFromOptions(
+            _options.copyWith(
+              quality: () => 'sample',
+              blacklistedTags: () => '["tag1"]',
+              sidecarFormat: () => SidecarFormat.json,
+            ),
+          ))!;
+          final editor = createDownloadOptionsProvider(
+            DownloadOptions.fromTask(saved.task),
+          );
+          final edits = container.read(editor.notifier);
+          if (c.quality == null) edits.setQuality(null);
+          edits.setSkipIfExists(false);
+          await notifier.editSavedTask(
+            saved.copyWith(
+              task: container.read(editor).toTask(id: saved.task.id),
+            ),
+          );
+
+          final restored = (await repository.getSavedTasks()).single;
+          expect(restored.task.quality, c.quality);
+          expect(restored.task.skipIfExists, isFalse);
+          await notifier.runSavedTask(
+            restored,
+            downloadConfigs: _defaultConfigs.copyWith(
+              settings: Settings.defaultSettings.copyWith(
+                downloadQuality: DownloadQuality.preview,
+              ),
+            ),
+          );
+
+          final session = (await repository.getActiveSessions()).single;
+          final records = await repository.getRecordsBySessionId(session.id);
+          expect(records.first.url, c.firstUrl);
+          expect(records.first.sidecar?.quality, c.quality ?? 'preview');
+        },
+      );
+    }
 
     test('reflects saved task changes in active sessions', () async {
       final originalTask = await repository.createTask(_options);

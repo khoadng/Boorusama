@@ -64,6 +64,11 @@ class AnimePicturesRepository extends BooruRepositoryDefault {
   }
 
   @override
+  DownloadSourceProvider downloadSource(BooruConfigAuth config) {
+    return const AnimePicturesDownloadSource();
+  }
+
+  @override
   DownloadFilenameGenerator downloadFilenameBuilder(BooruConfigAuth config) {
     return ref.read(animePicturesDownloadFilenameGeneratorProvider(config));
   }

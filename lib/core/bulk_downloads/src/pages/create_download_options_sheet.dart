@@ -242,14 +242,16 @@ class _CreateDownloadOptionsRawSheetState
                 KurumiSettingsTile(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   title: Text(context.t.settings.download.quality),
-                  selectedOption:
-                      options.quality ?? d.DownloadQuality.original.name,
-                  items: d.DownloadQuality.values.map((e) => e.name).toList(),
-                  onChanged: (value) {
-                    notifier.setQuality(value);
-                  },
+                  selectedOption: options.quality ?? 'default',
+                  items: [
+                    'default',
+                    ...d.DownloadQuality.values.map((quality) => quality.name),
+                  ],
+                  onChanged: (value) =>
+                      notifier.setQuality(value == 'default' ? null : value),
                   optionBuilder: (value) => Text(
                     switch (value) {
+                      'default' => context.t.generic.kDefault,
                       'original' =>
                         context.t.settings.download.qualities.original,
                       'sample' => context.t.settings.download.qualities.sample,

@@ -93,23 +93,30 @@ final class E621DownloadFileUrlExtractor implements DownloadFileUrlExtractor {
     required Post post,
     required String quality,
   }) async {
-    if (post case final E621Post p
-        when p.isVideo && p.videoVariants.isNotEmpty) {
-      final url = switch (quality) {
-        'original' =>
-          p.videoVariants[E621VideoVariantType.original]?.url ??
-              p.originalImageUrl,
-        'sample' =>
-          p.videoVariants[E621VideoVariantType.v720p]?.url ??
-              p.videoVariants[E621VideoVariantType.v480p]?.url ??
-              p.videoUrl,
-        'preview' => p.thumbnailImageUrl,
-        _ =>
-          p.videoVariants[E621VideoVariantType.original]?.url ??
-              p.originalImageUrl,
-      };
+    if (post case final E621Post p when p.isVideo && quality != 'preview') {
+      DownloadUrlData? variant(E621VideoVariantType type) {
+        final video = p.videoVariants[type];
+        if (video == null || video.url.trim().isEmpty) return null;
+        return DownloadUrlData.urlOnly(
+          video.url,
+          quality: type.value,
+          fileSize: video.size > 0 ? video.size : null,
+        );
+      }
 
-      return url.isNotEmpty ? DownloadUrlData.urlOnly(url) : null;
+      if (quality == '480p') return variant(E621VideoVariantType.v480p);
+      if (quality == '720p') return variant(E621VideoVariantType.v720p);
+
+      final original = variant(E621VideoVariantType.original);
+      if (quality == 'sample' ||
+          (original == null && p.originalImageUrl.trim().isEmpty)) {
+        final sample =
+            variant(E621VideoVariantType.v720p) ??
+            variant(E621VideoVariantType.v480p) ??
+            variant(E621VideoVariantType.sample);
+        if (sample != null) return sample;
+      }
+      if (original != null) return original;
     }
 
     return const UrlInsidePostExtractor().getDownloadFileUrl(
@@ -128,28 +135,32 @@ final class E621DownloadSource implements DownloadSourceProvider {
       if (post.thumbnailImageUrl.isNotEmpty)
         DownloadSource(
           url: post.thumbnailImageUrl,
+          quality: downloadQualityForUrl(post, post.thumbnailImageUrl),
           name: context.t.settings.download.qualities.preview,
         ),
       if (post.sampleImageUrl.isNotEmpty)
         DownloadSource(
           url: post.sampleImageUrl,
+          quality: downloadQualityForUrl(post, post.sampleImageUrl),
           name: context.t.settings.download.qualities.sample,
         ),
-      if (post case final E621Post e621Post) ...[
-        if (e621Post.videoVariants[E621VideoVariantType.v480p] case final v?)
-          DownloadSource(
-            url: v.url,
-            name: '480p',
-          ),
-        if (e621Post.videoVariants[E621VideoVariantType.v720p] case final v?)
-          DownloadSource(
-            url: v.url,
-            name: '720p',
-          ),
-      ],
+      if (post case final E621Post e621Post)
+        for (final type in const [
+          E621VideoVariantType.v480p,
+          E621VideoVariantType.v720p,
+        ])
+          if (e621Post.videoVariants[type] case final variant?
+              when variant.url.isNotEmpty)
+            DownloadSource(
+              url: variant.url,
+              quality: type.value,
+              fileSize: variant.size > 0 ? variant.size : null,
+              name: type.getLabel(context),
+            ),
       if (post.originalImageUrl.isNotEmpty)
         DownloadSource(
           url: post.originalImageUrl,
+          quality: 'original',
           name: context.t.settings.download.qualities.original,
         ),
     ];

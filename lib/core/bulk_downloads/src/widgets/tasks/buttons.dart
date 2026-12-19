@@ -76,6 +76,22 @@ class _StopDryRunButton extends ConsumerWidget {
   }
 }
 
+DownloadConfigs _sessionConfigs(
+  BuildContext context,
+  BulkDownloadSession session,
+) {
+  return DownloadConfigs(
+    authChangedConfirmation: () async {
+      if (!context.mounted) return false;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AuthConfigChangedDialog(session: session),
+      );
+      return confirmed ?? false;
+    },
+  );
+}
+
 class _StartPendingButton extends ConsumerWidget {
   const _StartPendingButton(
     this.session,
@@ -93,7 +109,10 @@ class _StartPendingButton extends ConsumerWidget {
         KurumiIcons.playFa,
       ),
       onPressed: () {
-        notifier.startPendingSession(sessionId);
+        notifier.startPendingSession(
+          sessionId,
+          downloadConfigs: _sessionConfigs(context, session),
+        );
       },
     );
   }
@@ -220,17 +239,7 @@ class _ResumeSuspensionButton extends ConsumerWidget {
             .read(bulkDownloadProvider.notifier)
             .resumeSuspendedSession(
               sessionId,
-              downloadConfigs: DownloadConfigs(
-                authChangedConfirmation: () async {
-                  final confirmed = await showDialog<bool>(
-                    context: context,
-                    builder: (context) =>
-                        AuthConfigChangedDialog(session: session),
-                  );
-
-                  return confirmed ?? false;
-                },
-              ),
+              downloadConfigs: _sessionConfigs(context, session),
             );
       },
     );
@@ -257,17 +266,7 @@ class _ResumeAllButton extends ConsumerWidget {
             .read(bulkDownloadProvider.notifier)
             .resumeSession(
               sessionId,
-              downloadConfigs: DownloadConfigs(
-                authChangedConfirmation: () async {
-                  final confirmed = await showDialog<bool>(
-                    context: context,
-                    builder: (context) =>
-                        AuthConfigChangedDialog(session: session),
-                  );
-
-                  return confirmed ?? false;
-                },
-              ),
+              downloadConfigs: _sessionConfigs(context, session),
             );
       },
     );

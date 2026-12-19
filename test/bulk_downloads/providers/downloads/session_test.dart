@@ -14,6 +14,7 @@ import 'package:boorusama/core/bulk_downloads/src/types/bulk_download_error.dart
 import 'package:boorusama/core/bulk_downloads/src/types/download_record.dart';
 import 'package:boorusama/core/bulk_downloads/src/types/download_session.dart';
 import 'package:boorusama/core/configs/config/types.dart';
+import 'package:boorusama/core/downloads/downloader/types.dart' as d;
 import 'package:boorusama/core/search/selected_tags/types.dart';
 
 import 'common.dart';
@@ -182,6 +183,72 @@ void main() {
   });
 
   group('Session Resume', () {
+    for (final c in [
+      (status: DownloadSessionStatus.pending, snapshot: true),
+      (status: DownloadSessionStatus.paused, snapshot: true),
+      (status: DownloadSessionStatus.suspended, snapshot: true),
+      (status: DownloadSessionStatus.pending, snapshot: false),
+    ]) {
+      test(
+        c.snapshot
+            ? '${c.status.name} downloads keep their folder and skip policy after a saved task edit'
+            : 'downloads without a snapshot use the linked task options',
+        () async {
+          final notifier = container.read(bulkDownloadProvider.notifier);
+          final saved = (await notifier.createSavedTaskFromOptions(_options))!;
+          final session = await repository.createSession(saved.task, _auth);
+          if (!c.snapshot) {
+            db.execute('UPDATE download_sessions SET task = ? WHERE id = ?', [
+              'null',
+              session.id,
+            ]);
+          }
+          if (c.status != DownloadSessionStatus.pending) {
+            await repository.createRecord(
+              DownloadRecord(
+                url: 'https://example.org/1.jpg',
+                fileName: '1.jpg',
+                sessionId: session.id,
+                createdAt: session.startedAt,
+                status: DownloadRecordStatus.pending,
+                page: 1,
+                pageIndex: 0,
+              ),
+            );
+            await repository.updateSession(
+              session.id,
+              status: c.status,
+              totalPages: 1,
+            );
+          }
+
+          final edited = saved.task.copyWith(
+            path: '/other',
+            skipIfExists: false,
+          );
+          await notifier.editSavedTask(saved.copyWith(task: edited));
+          final downloader = _RecordingDownloader();
+          final start = switch (c.status) {
+            DownloadSessionStatus.pending => notifier.startPendingSession,
+            DownloadSessionStatus.paused => notifier.resumeSession,
+            DownloadSessionStatus.suspended => notifier.resumeSuspendedSession,
+            _ => throw StateError('Unexpected status'),
+          };
+          await start(
+            session.id,
+            downloadConfigs: _defaultConfigs.copyWith(downloader: downloader),
+          );
+
+          final expected = c.snapshot ? saved.task : edited;
+          expect(downloader.requests, isNotEmpty);
+          for (final request in downloader.requests) {
+            expect(request.path, expected.path);
+            expect(request.skipIfExists, expected.skipIfExists);
+          }
+        },
+      );
+    }
+
     test('should mark dry run session as pending when interrupted', () async {
       // Arrange
       var myContainer = createBulkDownloadContainer(
@@ -591,6 +658,56 @@ void main() {
   });
 
   group('Session Auth Config Integrity', () {
+    for (final c in [
+      (label: 'unavailable', confirmation: null),
+      (label: 'declined', confirmation: false),
+      (label: 'accepted', confirmation: true),
+    ]) {
+      final shouldStart = c.confirmation ?? false;
+      test(
+        'queued downloads ${shouldStart ? "start" : "stay pending"} when profile confirmation is ${c.label}',
+        () async {
+          final task = await repository.createTask(_options);
+          final previousProfile = BooruConfigAuth(
+            booruId: _auth.booruId,
+            booruIdHint: _auth.booruIdHint,
+            url: _auth.url,
+            apiKey: 'previous-key',
+            login: null,
+            passHash: null,
+            proxySettings: null,
+            networkSettings: null,
+          );
+          final session = await repository.createSession(task, previousProfile);
+          var prompted = false;
+          final notifier = container.read(bulkDownloadProvider.notifier);
+          await notifier.startPendingSession(
+            session.id,
+            downloadConfigs: _defaultConfigs.copyWith(
+              authChangedConfirmation: switch (c.confirmation) {
+                null => null,
+                final confirmed => () async {
+                  prompted = true;
+                  return confirmed;
+                },
+              },
+            ),
+          );
+
+          expect(prompted, c.confirmation != null);
+          final updated = await repository.getSession(session.id);
+          final records = await repository.getRecordsBySessionId(session.id);
+          if (shouldStart) {
+            expect(updated?.status, DownloadSessionStatus.running);
+            expect(records, isNotEmpty);
+          } else {
+            expect(updated?.status, DownloadSessionStatus.pending);
+            expect(records, isEmpty);
+          }
+        },
+      );
+    }
+
     test(
       'should allow resume of suspended session with different auth config when confirmed',
       () async {
@@ -598,6 +715,18 @@ void main() {
         final task = await repository.createTask(_options);
         final initialConfig = DownloadTestConstants.defaultAuthConfig;
         final session = await repository.createSession(task, initialConfig);
+
+        await repository.createRecord(
+          DownloadRecord(
+            url: 'https://example.org/1.jpg',
+            fileName: '1.jpg',
+            sessionId: session.id,
+            createdAt: session.startedAt,
+            status: DownloadRecordStatus.pending,
+            page: 1,
+            pageIndex: 0,
+          ),
+        );
 
         // Manually set session to suspended
         await repository.updateSession(
@@ -698,6 +827,16 @@ void main() {
       },
     );
   });
+}
+
+class _RecordingDownloader extends DummyDownloadService {
+  final requests = <d.DownloadOptions>[];
+
+  @override
+  Future<d.DownloadResult> download(d.DownloadOptions options) {
+    requests.add(options);
+    return super.download(options);
+  }
 }
 
 Future<void> _eventually(

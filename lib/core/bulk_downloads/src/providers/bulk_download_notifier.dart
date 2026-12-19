@@ -17,7 +17,7 @@ import '../../../ddos/handler/providers.dart';
 import '../../../download_manager/providers.dart';
 import '../../../downloads/downloader/providers.dart';
 import '../../../downloads/downloader/types.dart' as d;
-import '../../../posts/sources/types.dart';
+import '../../../posts/post/types.dart' show isFormatVideo;
 import '../../../premiums/providers.dart';
 import '../../../settings/providers.dart';
 import '../data/filesystem.dart';
@@ -322,6 +322,13 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
     return;
   }
 
+  Future<DownloadTask?> _taskForSession(DownloadSession session) async {
+    if (session.task case final snapshot?) return snapshot;
+    final taskId = session.taskId;
+    if (taskId == null) return null;
+    return _withRepo((repo) => repo.getTask(taskId));
+  }
+
   Future<void> startPendingSession(
     String sessionId, {
     DownloadConfigs? downloadConfigs,
@@ -343,23 +350,19 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
       return;
     }
 
-    final taskId = session.taskId;
-
-    if (taskId == null) {
-      state = state.copyWith(
-        error: TaskNotFoundError.new,
-      );
-      return;
-    }
-
-    final task = await _withRepo((repo) => repo.getTask(taskId));
-
+    final task = await _taskForSession(session);
     if (task == null) {
       state = state.copyWith(
         error: TaskNotFoundError.new,
       );
       return;
     }
+
+    final authOk = await _ensureAuthConfigIntegrity(
+      session,
+      downloadConfigs: downloadConfigs,
+    );
+    if (!authOk) return;
 
     await _startDownloadWithSession(
       task,
@@ -645,6 +648,23 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
     }
   }
 
+  // A final cache hit or skip can finish while the session is being stopped.
+  // In that case there will be no background event to complete it on resume.
+  Future<bool> _finishIfNoWorkLeft(String sessionId) async {
+    final repo = await ref.read(downloadRepositoryProvider.future);
+    final completed = await repo.getRecordsCountBySessionId(
+      sessionId,
+      status: DownloadRecordStatus.completed,
+    );
+    final total = await repo.getRecordsCountBySessionId(sessionId);
+    if (completed != total) return false;
+    await tryCompleteSession(
+      sessionId,
+      countInfo: (total: total, completed: completed),
+    );
+    return true;
+  }
+
   Future<void> resumeSuspendedSession(
     String sessionId, {
     DownloadConfigs? downloadConfigs,
@@ -675,15 +695,7 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
         return;
       }
 
-      final taskId = session.taskId;
-      if (taskId == null) {
-        state = state.copyWith(
-          error: TaskNotFoundError.new,
-        );
-        return;
-      }
-
-      final task = await _withRepo((repo) => repo.getTask(taskId));
+      final task = await _taskForSession(session);
       if (task == null) {
         state = state.copyWith(
           error: TaskNotFoundError.new,
@@ -699,6 +711,8 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
       if (!authOk) {
         return;
       }
+
+      if (await _finishIfNoWorkLeft(sessionId)) return;
 
       // Reset to initial page so we can start from the beginning
       // This is to ensure that we don't miss any items, completed items will be skipped anyway
@@ -757,13 +771,7 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
         return;
       }
 
-      final taskId = currentSession.taskId;
-      if (taskId == null) {
-        state = state.copyWith(error: TaskNotFoundError.new);
-        return;
-      }
-
-      final task = await _withRepo((repo) => repo.getTask(taskId));
+      final task = await _taskForSession(currentSession);
       if (task == null) {
         state = state.copyWith(error: TaskNotFoundError.new);
         return;
@@ -778,27 +786,7 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
         return;
       }
 
-      // Check if download is already 100% completed
-      final completedCount = await _withRepo(
-        (repo) => repo.getRecordsCountBySessionId(
-          sessionId,
-          status: DownloadRecordStatus.completed,
-        ),
-      );
-      final totalRecords = await _withRepo(
-        (repo) => repo.getRecordsCountBySessionId(sessionId),
-      );
-
-      if (completedCount == totalRecords) {
-        await tryCompleteSession(
-          sessionId,
-          countInfo: (
-            total: totalRecords,
-            completed: completedCount,
-          ),
-        );
-        return;
-      }
+      if (await _finishIfNoWorkLeft(sessionId)) return;
 
       var page = currentSession.currentPage;
       final totalPages = currentSession.totalPages;
@@ -815,7 +803,7 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
       if (networkConstraint == null) return;
 
       // Handle data race that causes page equal to totalPages but not all records are completed
-      if (totalPages == page && completedCount < totalRecords) {
+      if (totalPages == page) {
         await _updateSession(
           sessionId,
           currentPage: 1,
@@ -1060,6 +1048,12 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
     total ??= await _withRepo(
       (repo) => repo.getRecordsCountBySessionId(sessionId),
     );
+    if (total == 0) {
+      await _updateSession(sessionId, status: DownloadSessionStatus.allSkipped);
+      _cancelSessionToken(sessionId);
+      await progressNotifier.removeSession(sessionId);
+      return;
+    }
     completed ??= await _withRepo(
       (repo) => repo.getRecordsCountBySessionId(
         sessionId,
@@ -1385,6 +1379,7 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
 
     if (records.isEmpty) return;
 
+    final skipped = <String>[];
     for (final record in records) {
       // Check if session is still running
       final currentSession = await _withRepoNull(
@@ -1408,13 +1403,14 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
           path: task.path,
           filename: record.fileName,
           sidecar: record.sidecar,
-          skipIfExists: false, // We already handled this in the dry run
+          skipIfExists: task.skipIfExists,
           headers: {...request.headers, ...bypassHeaders},
           metadata: d.DownloaderMetadata(
             mediaHostOverridden: request.overridden,
             thumbnailUrl: record.thumbnailImageUrl,
             fileSize: record.fileSize,
-            siteUrl: PostSource.from(record.thumbnailImageUrl).url,
+            siteUrl: record.sourceUrl,
+            isVideo: record.isVideo ?? isFormatVideo(record.extension),
             group: sessionId,
           ),
           networkConstraint: networkConstraint,
@@ -1440,7 +1436,9 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
               status: DownloadRecordStatus.downloading,
             ),
           );
-        case d.DownloadCompleted(:final info) || d.DownloadSkipped(:final info):
+        case d.DownloadSkipped():
+          skipped.add(record.url);
+        case d.DownloadCompleted(:final info):
           await _withRepo(
             (repo) => repo.updateRecord(
               url: record.url,
@@ -1459,6 +1457,14 @@ class BulkDownloadNotifier extends Notifier<BulkDownloadState> {
       } else {
         await const Duration(milliseconds: 200).future;
       }
+    }
+
+    if (skipped.isNotEmpty) {
+      // Match the dry run. Files already on disk don't contribute to the
+      // count or size of downloads completed by this session.
+      await _withRepo((repo) => repo.removePendingRecords(sessionId, skipped));
+      await tryCompleteSession(sessionId);
+      await _loadTasks();
     }
   }
 

@@ -24,13 +24,14 @@ class AnimePicturesDownloadFileUrlExtractor
     orElse: () async {
       final data = await client.getDownloadUrl(post.id);
 
-      if (data == null) {
+      if (data == null || data.url.trim().isEmpty) {
         return null;
       }
 
       return DownloadUrlData(
         url: data.url,
         cookie: data.cookie,
+        quality: 'original',
       );
     },
   );

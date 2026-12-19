@@ -14,23 +14,76 @@ import 'package:boorusama/core/bulk_downloads/providers.dart';
 import 'package:boorusama/core/bulk_downloads/src/data/repo_sqlite.dart';
 import 'package:boorusama/core/bulk_downloads/src/pages/bulk_download_page.dart';
 import 'package:boorusama/core/bulk_downloads/src/types/download_configs.dart';
+import 'package:boorusama/core/bulk_downloads/src/types/download_options.dart';
 import 'package:boorusama/core/bulk_downloads/src/types/download_record.dart';
 import 'package:boorusama/core/bulk_downloads/src/types/download_session.dart';
 import 'package:boorusama/core/bulk_downloads/src/widgets/tasks/task_tile.dart';
 import 'package:boorusama/core/download_manager/src/pages/download_manager_page.dart';
 import 'package:boorusama/core/download_manager/src/widgets/simple_download_tile.dart';
 import 'package:boorusama/core/downloads/downloader/providers.dart';
+import 'package:boorusama/core/downloads/sidecar/types.dart';
 import 'package:boorusama/core/downloads/urls/providers.dart';
 import 'package:boorusama/core/posts/post/providers.dart';
 import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/foundation/permissions.dart';
 
 import '../bulk_downloads/providers/downloads/common.dart';
+import 'support/app_flow_finders.dart';
 import 'support/controlled_download_service.dart';
 import 'support/download_event_driver.dart';
 import 'support/headless_app_harness.dart';
 
 void main() {
+  testWidgets(
+    'resetting saved quality to default preserves exclusions and other options',
+    (tester) async {
+      final database = sqlite3.openInMemory();
+      addTearDown(database.close);
+      final repository = DownloadRepositorySqlite(database)..initialize();
+      final options = DownloadTestConstants.defaultOptions.copyWith(
+        quality: () => 'sample',
+        skipIfExists: false,
+        blacklistedTags: () => '["excluded_tag"]',
+        sidecarFormat: () => SidecarFormat.json,
+      );
+      final task = await repository.createTask(options);
+      final saved = await repository.createSavedTask(task, 'Saved search');
+      final harness = await HeadlessAppHarness.mount(
+        tester,
+        viewportSize: kMobileViewport,
+        additionalOverrides: [
+          internalDownloadRepositoryProvider.overrideWith((_) => repository),
+        ],
+      );
+      final strings = appStrings(tester);
+      final context = tester.element(find.byType(Navigator).first);
+      unawaited(GoRouter.of(context).push('/bulk_downloads/saved'));
+      await harness.pumpUntilFound(find.text(task.prettyTags!));
+      await harness.settle();
+
+      await harness.driver.tapText(task.prettyTags!);
+      await harness.driver.tapText(
+        strings.settings.download.qualities.sample,
+        ensureVisible: true,
+      );
+      await harness.driver.tapText(strings.generic.kDefault);
+      await harness.driver.tapText(
+        strings.generic.action.save,
+        ensureVisible: true,
+      );
+
+      final restored = await repository.getSavedTask(saved.id);
+      expect(
+        DownloadOptions.fromTask(restored!.task),
+        options.copyWith(quality: () => null),
+      );
+      await harness.driver.tapText(task.prettyTags!);
+      expect(find.text(strings.generic.kDefault), findsOneWidget);
+      expect(find.text('excluded tag'), findsOneWidget);
+      expect(find.text(strings.settings.download.sidecar.json), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'pauses, opens details, returns, and stops a bulk download',
     (tester) async {

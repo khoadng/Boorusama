@@ -3,14 +3,12 @@ import 'dart:convert';
 
 // Package imports:
 import 'package:flutter_sqlite3_migration/flutter_sqlite3_migration.dart';
-import 'package:foundation/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:uuid/uuid.dart';
 
 // Project imports:
 import '../../../../foundation/database/utils.dart';
 import '../../../configs/config/types.dart';
-import '../../../downloads/sidecar/types.dart';
 import '../types/bulk_download_session.dart';
 import '../types/download_options.dart';
 import '../types/download_record.dart';
@@ -21,7 +19,7 @@ import '../types/download_task.dart';
 import '../types/saved_download_task.dart';
 import 'mapper.dart';
 
-const _kDownloadVersion = 2;
+const _kDownloadVersion = 3;
 
 class DownloadRepositorySqlite
     with DatabaseUtilsMixin
@@ -40,6 +38,15 @@ class DownloadRepositorySqlite
       db: db,
       targetVersion: _kDownloadVersion,
       migrations: [
+        BasicMigration(
+          version: 3,
+          description: 'Preserve video classification for extensionless URLs',
+          onUp: (context) {
+            context.execute(
+              'ALTER TABLE download_records ADD COLUMN is_video INTEGER',
+            );
+          },
+        ),
         BasicMigration(
           version: 2,
           description: 'Persist download metadata format and snapshots',
@@ -205,20 +212,7 @@ class DownloadRepositorySqlite
 
   @override
   Future<DownloadTask> createTask(DownloadOptions options) async {
-    final now = DateTime.now();
-    final task = DownloadTask(
-      id: _uuid.v4(),
-      path: options.path,
-      skipIfExists: options.skipIfExists,
-      quality: options.quality,
-      createdAt: now,
-      updatedAt: now,
-      perPage: options.perPage,
-      concurrency: options.concurrency,
-      tags: options.tags.toString(),
-      blacklistedTags: options.blacklistedTags?.toString(),
-      sidecarFormat: options.sidecarFormat,
-    );
+    final task = options.toTask(id: _uuid.v4(), createdAt: DateTime.now());
 
     db.execute(
       '''
@@ -358,25 +352,21 @@ class DownloadRepositorySqlite
     return results.map(mapToSession).toList();
   }
 
+  static const _joinedTaskColumns = '''
+    t.path, t.skip_if_exists, t.quality, t.sidecar_format,
+    t.created_at as task_created_at, t.updated_at as task_updated_at,
+    t.per_page, t.concurrency, t.tags, t.blacklisted_tags
+  ''';
+
   @override
   Future<List<BulkDownloadSession>> getActiveSessions() async {
     final results = db.select(
       '''
-      SELECT 
+      SELECT
         s.*,
-        t.id as task_id,
-        t.path,
-        t.skip_if_exists,
-        t.quality,
-        t.sidecar_format,
-        t.created_at as task_created_at,
-        t.updated_at as task_updated_at,
-        t.per_page,
-        t.concurrency,
-        t.tags,
-        t.blacklisted_tags,
+        $_joinedTaskColumns,
         r.thumbnail_url as cover_url,
-        r.source_url as site_url,
+        r.source_url as stats_site_url,
         COUNT(r.url) as total_items,
         SUM(CASE WHEN r.file_size IS NOT NULL THEN r.file_size ELSE 0 END) as total_size
       FROM download_sessions s
@@ -391,36 +381,17 @@ class DownloadRepositorySqlite
 
     return results.map((row) {
       final session = mapToSession(row);
-      final task = DownloadTask(
-        id: row['task_id'] as String,
-        path: row['path'] as String,
-        skipIfExists: row['skip_if_exists'] == 1,
-        quality: row['quality'] as String?,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(
-          row['task_created_at'] as int,
-        ),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(
-          row['task_updated_at'] as int,
-        ),
-        perPage: row['per_page'] as int,
-        concurrency: row['concurrency'] as int,
-        tags: row['tags'] as String?,
-        blacklistedTags: row['blacklisted_tags'] as String?,
-        sidecarFormat: row['sidecar_format'] == null
-            ? null
-            : SidecarFormat.parse(row['sidecar_format']),
-      );
       final stats = DownloadSessionStats(
         id: null,
         sessionId: session.id,
         coverUrl: row['cover_url'] as String?,
         totalItems: row['total_items'] as int,
-        siteUrl: row['site_url'] as String?,
+        siteUrl: row['stats_site_url'] as String?,
         totalSize: row['total_size'] as int?,
       );
 
       return BulkDownloadSession(
-        task: session.task ?? task,
+        task: session.task ?? mapToTask(row),
         session: session,
         stats: stats,
       );
@@ -459,18 +430,10 @@ class DownloadRepositorySqlite
     final query =
         '''
       SELECT 
-        s.id as session_id,
-        s.task_id,
-        s.started_at,
-        s.completed_at,
-        s.current_page,
-        s.status as session_status,
-        s.total_pages,
-        s.error,
-        s.task,
+        s.*,
         stats.id as stats_id,
         stats.cover_url,
-        stats.site_url,
+        stats.site_url as stats_site_url,
         stats.total_files,
         stats.total_size,
         stats.average_duration,
@@ -497,38 +460,12 @@ class DownloadRepositorySqlite
     final results = db.select(query, params);
 
     return results.map((row) {
-      final taskJson = tryDecodeJson<Map<String, dynamic>?>(
-        row['task'],
-      ).getOrElse((_) => null);
-      final task = taskJson != null ? DownloadTask.fromJson(taskJson) : null;
-
-      final session = DownloadSession(
-        id: row['session_id'] as String,
-        taskId: row['task_id'] as String,
-        task: task,
-        startedAt: DateTime.fromMillisecondsSinceEpoch(
-          row['started_at'] as int,
-        ),
-        completedAt: row['completed_at'] != null
-            ? DateTime.fromMillisecondsSinceEpoch(row['completed_at'] as int)
-            : null,
-        currentPage: row['current_page'] as int,
-        status: DownloadSessionStatus.values.byName(
-          row['session_status'] as String,
-        ),
-        totalPages: row['total_pages'] as int?,
-        error: row['error'] as String?,
-        auth: DownloadSessionAuth(
-          authHash: row['auth_hash'] as String?,
-          siteUrl: row['site_url'] as String?,
-        ),
-      );
-
+      final session = mapToSession(row);
       final stats = DownloadSessionStats(
         id: row['stats_id'] as int?,
         sessionId: session.id,
         coverUrl: row['cover_url'] as String?,
-        siteUrl: row['site_url'] as String?,
+        siteUrl: row['stats_site_url'] as String?,
         totalItems: row['total_files'] as int? ?? 0,
         totalSize: row['total_size'] as int?,
         averageDuration: row['average_duration'] != null
@@ -549,7 +486,7 @@ class DownloadRepositorySqlite
       );
 
       return BulkDownloadSession(
-        task: task ?? DownloadTask.empty(),
+        task: session.task ?? DownloadTask.empty(),
         session: session,
         stats: stats,
       );
@@ -642,9 +579,9 @@ class DownloadRepositorySqlite
       '''
       INSERT OR IGNORE INTO download_records (
         url, session_id, status, page, page_index, created_at,
-        file_size, file_name, extension, error, download_id,
+        file_size, file_name, extension, is_video, error, download_id,
         headers, thumbnail_url, source_url, sidecar
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ''',
       [
         record.url,
@@ -656,6 +593,7 @@ class DownloadRepositorySqlite
         record.fileSize,
         record.fileName,
         record.extension,
+        record.isVideo,
         record.error,
         record.downloadId,
         if (record.headers != null) jsonEncode(record.headers) else null,
@@ -676,9 +614,9 @@ class DownloadRepositorySqlite
     final batch = db.prepare('''
       INSERT OR IGNORE INTO download_records (
         url, session_id, status, page, page_index, created_at,
-        file_size, file_name, extension, error, download_id,
+        file_size, file_name, extension, is_video, error, download_id,
         headers, thumbnail_url, source_url, sidecar
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ''');
 
     try {
@@ -694,6 +632,7 @@ class DownloadRepositorySqlite
             record.fileSize,
             record.fileName,
             record.extension,
+            record.isVideo,
             record.error,
             record.downloadId,
             if (record.headers != null) jsonEncode(record.headers) else null,
@@ -709,6 +648,18 @@ class DownloadRepositorySqlite
     } finally {
       batch.close();
     }
+  }
+
+  @override
+  Future<void> removePendingRecords(String sessionId, List<String> urls) async {
+    if (urls.isEmpty) return;
+    db.execute(
+      '''
+      DELETE FROM download_records
+      WHERE session_id = ? AND status = ? AND url IN (${urls.map((_) => '?').join(',')})
+      ''',
+      [sessionId, DownloadRecordStatus.pending.name, ...urls],
+    );
   }
 
   @override
@@ -1012,63 +963,17 @@ class DownloadRepositorySqlite
     );
   }
 
+  static const _savedTasksQuery =
+      '''
+    SELECT s.*, $_joinedTaskColumns
+    FROM saved_download_tasks s
+    INNER JOIN download_tasks t ON s.task_id = t.id
+  ''';
+
   @override
   Future<List<SavedDownloadTask>> getSavedTasks() async {
-    final results = db.select('''
-      SELECT 
-        s.id,
-        s.task_id,
-        s.name,
-        s.created_at,
-        s.updated_at,
-        t.path, 
-        t.skip_if_exists,
-        t.quality,
-        t.created_at as task_created_at,
-        t.updated_at as task_updated_at,
-        t.per_page,
-        t.concurrency,
-        t.tags,
-        t.blacklisted_tags, t.sidecar_format
-      FROM saved_download_tasks s
-      INNER JOIN download_tasks t ON s.task_id = t.id
-      ORDER BY s.created_at DESC
-    ''');
-
-    return results.map((row) {
-      final task = DownloadTask(
-        id: row['task_id'] as String,
-        path: row['path'] as String,
-        skipIfExists: row['skip_if_exists'] == 1,
-        quality: row['quality'] as String?,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(
-          row['task_created_at'] as int,
-        ),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(
-          row['task_updated_at'] as int,
-        ),
-        perPage: row['per_page'] as int,
-        concurrency: row['concurrency'] as int,
-        tags: row['tags'] as String?,
-        blacklistedTags: row['blacklisted_tags'] as String?,
-      );
-
-      return SavedDownloadTask(
-        id: row['id'] as int,
-        task: task.copyWith(
-          sidecarFormat: () => row['sidecar_format'] == null
-              ? null
-              : SidecarFormat.parse(row['sidecar_format']),
-        ),
-        name: row['name'] as String?,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(
-          row['created_at'] as int,
-        ),
-        updatedAt: row['updated_at'] != null
-            ? DateTime.fromMillisecondsSinceEpoch(row['updated_at'] as int)
-            : null,
-      );
-    }).toList();
+    final results = db.select('$_savedTasksQuery ORDER BY s.created_at DESC');
+    return results.map(mapToSavedTask).toList();
   }
 
   @override
@@ -1080,62 +985,9 @@ class DownloadRepositorySqlite
 
   @override
   Future<SavedDownloadTask?> getSavedTask(int id) async {
-    final results = db.select(
-      '''
-      SELECT 
-        s.id,
-        s.task_id,
-        s.name,
-        s.created_at,
-        s.updated_at,
-        t.path, 
-        t.skip_if_exists,
-        t.quality,
-        t.created_at as task_created_at,
-        t.updated_at as task_updated_at,
-        t.per_page,
-        t.concurrency,
-        t.tags,
-        t.blacklisted_tags, t.sidecar_format
-      FROM saved_download_tasks s
-      INNER JOIN download_tasks t ON s.task_id = t.id
-      WHERE s.id = ?
-    ''',
-      [id],
-    );
-
+    final results = db.select('$_savedTasksQuery WHERE s.id = ?', [id]);
     if (results.isEmpty) return null;
-
-    final row = results.first;
-    final task = DownloadTask(
-      id: row['task_id'] as String,
-      sidecarFormat: row['sidecar_format'] == null
-          ? null
-          : SidecarFormat.parse(row['sidecar_format']),
-      path: row['path'] as String,
-      skipIfExists: row['skip_if_exists'] == 1,
-      quality: row['quality'] as String?,
-      createdAt: DateTime.fromMillisecondsSinceEpoch(
-        row['task_created_at'] as int,
-      ),
-      updatedAt: DateTime.fromMillisecondsSinceEpoch(
-        row['task_updated_at'] as int,
-      ),
-      perPage: row['per_page'] as int,
-      concurrency: row['concurrency'] as int,
-      tags: row['tags'] as String?,
-      blacklistedTags: row['blacklisted_tags'] as String?,
-    );
-
-    return SavedDownloadTask(
-      id: row['id'] as int,
-      task: task,
-      name: row['name'] as String?,
-      createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
-      updatedAt: row['updated_at'] != null
-          ? DateTime.fromMillisecondsSinceEpoch(row['updated_at'] as int)
-          : null,
-    );
+    return mapToSavedTask(results.first);
   }
 
   @override

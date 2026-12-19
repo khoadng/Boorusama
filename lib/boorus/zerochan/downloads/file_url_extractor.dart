@@ -26,18 +26,28 @@ class ZerochanDownloadFileUrlExtractor implements DownloadFileUrlExtractor {
     required Post post,
     required String quality,
   }) async {
-    if (quality == 'preview' && post.thumbnailImageUrl.isNotEmpty) {
-      return DownloadUrlData.urlOnly(post.thumbnailImageUrl);
+    if (quality == 'preview' && post.thumbnailImageUrl.trim().isNotEmpty) {
+      return DownloadUrlData.urlOnly(
+        post.thumbnailImageUrl,
+        quality: 'preview',
+      );
     }
 
     final urls = await _getUrls(post.id);
-    final url = switch (quality) {
-      'preview' => urls?.medium ?? urls?.small,
-      'sample' => urls?.large ?? urls?.full,
-      _ => urls?.full,
-    };
+    if (urls == null) return null;
 
-    return url != null ? DownloadUrlData.urlOnly(url) : null;
+    DownloadUrlData? variant(String? url, String quality) =>
+        url == null || url.trim().isEmpty
+        ? null
+        : DownloadUrlData.urlOnly(url, quality: quality);
+
+    return switch (quality) {
+      'preview' =>
+        variant(urls.medium, 'preview') ?? variant(urls.small, 'preview'),
+      'sample' when urls.large != urls.full =>
+        variant(urls.large, 'sample') ?? variant(urls.full, 'original'),
+      _ => variant(urls.full, 'original'),
+    };
   }
 
   Future<ZerochanDownloadUrls?> _getUrls(int postId) async {

@@ -37,6 +37,7 @@ class DownloadOptions extends Equatable {
     return DownloadOptions(
       path: task.path,
       skipIfExists: task.skipIfExists,
+      quality: task.quality,
       perPage: task.perPage,
       concurrency: task.concurrency,
       tags: SearchTagSet.fromString(task.tags),
@@ -47,13 +48,16 @@ class DownloadOptions extends Equatable {
 
   DownloadTask toTask({
     required String id,
+    DateTime? createdAt,
   }) {
+    final timestamp = createdAt ?? DateTime(1);
     return DownloadTask(
       id: id,
       path: path,
       skipIfExists: skipIfExists,
-      createdAt: DateTime(1),
-      updatedAt: DateTime(1),
+      quality: quality,
+      createdAt: timestamp,
+      updatedAt: timestamp,
       perPage: perPage,
       concurrency: concurrency,
       tags: tags.toString(),
@@ -74,7 +78,7 @@ class DownloadOptions extends Equatable {
   DownloadOptions copyWith({
     String? path,
     bool? skipIfExists,
-    String? quality,
+    String? Function()? quality,
     int? perPage,
     int? concurrency,
     SearchTagSet? tags,
@@ -84,7 +88,7 @@ class DownloadOptions extends Equatable {
     return DownloadOptions(
       path: path ?? this.path,
       skipIfExists: skipIfExists ?? this.skipIfExists,
-      quality: quality ?? this.quality,
+      quality: quality != null ? quality() : this.quality,
       perPage: perPage ?? this.perPage,
       concurrency: concurrency ?? this.concurrency,
       tags: tags ?? this.tags,

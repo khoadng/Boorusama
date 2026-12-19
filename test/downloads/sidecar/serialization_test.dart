@@ -9,6 +9,28 @@ import 'package:boorusama/core/downloads/sidecar/serialization.dart';
 import 'package:boorusama/core/downloads/sidecar/types.dart';
 
 void main() {
+  test('legacy snapshots and malformed optional digests remain readable', () {
+    final legacy = <String, dynamic>{
+      'format': 'json',
+      'tags': ['cat'],
+      'urls': <String>[],
+      'quality': 'original',
+      'post_id': '42',
+    };
+    final snapshot = SidecarSnapshot.fromJson(legacy);
+    expect(snapshot.pageIndex, isNull);
+    expect(snapshot.sourceHash, isNull);
+    final invalid = SidecarSnapshot.fromJson({
+      ...legacy,
+      'source_hash': const {'algorithm': 'md5', 'value': '12345678'},
+    });
+    expect(invalid, snapshot);
+    expect(jsonDecode(encodeMetadataJson(invalid, '42.png'))['media'], {
+      'filename': '42.png',
+      'quality': 'original',
+    });
+  });
+
   test('JSON exports deterministic provenance without request credentials', () {
     final snapshot = SidecarSnapshot(
       format: SidecarFormat.json,

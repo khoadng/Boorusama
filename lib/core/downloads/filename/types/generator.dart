@@ -8,6 +8,7 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 import '../../../configs/config/types.dart';
 import '../../../posts/post/types.dart';
 import '../../../settings/types.dart';
+import '../../urls/types.dart';
 import 'token_options.dart';
 
 enum TokenType { sync, async }
@@ -37,7 +38,7 @@ abstract class DownloadFilenameGenerator<T extends Post> {
     Settings settings,
     BooruConfigDownload config,
     T post, {
-    required String downloadUrl,
+    required ResolvedDownloadMedia media,
     Map<String, String>? metadata,
     CancelToken? cancelToken,
   });
@@ -46,7 +47,7 @@ abstract class DownloadFilenameGenerator<T extends Post> {
     Settings settings,
     BooruConfigDownload config,
     T post, {
-    required String downloadUrl,
+    required ResolvedDownloadMedia media,
     Map<String, String>? metadata,
     CancelToken? cancelToken,
     Duration? asyncTokenDelay,

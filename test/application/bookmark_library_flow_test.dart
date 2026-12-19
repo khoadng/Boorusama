@@ -7,6 +7,7 @@ import 'package:boorusama/core/bookmarks/src/data/bookmark_convert.dart';
 import 'package:boorusama/core/bookmarks/src/pages/bookmark_page.dart';
 import 'package:boorusama/core/bookmarks/src/widgets/bookmark_appbar.dart';
 import 'package:boorusama/core/configs/config/types.dart';
+import 'package:boorusama/core/downloads/sidecar/types.dart';
 import 'package:boorusama/core/posts/details_parts/widgets.dart';
 import 'package:boorusama/core/posts/listing/widgets.dart';
 import 'package:boorusama/core/posts/post/types.dart';
@@ -104,6 +105,7 @@ void main() {
         tags: const {'site_a_marker'},
         sourceUrl: 'https://source.test/site-a/101',
         imageUrl: 'https://images.test/site-a-101.png',
+        md5: '0123456789abcdef0123456789abcdef',
       );
       final postB = _post(
         202,
@@ -116,6 +118,9 @@ void main() {
       final store = ApplicationTestStore.withProfiles(
         profileA,
         additional: [profileB],
+      );
+      await store.settingsRepository.save(
+        store.settings.copyWith(downloadSidecarFormat: SidecarFormat.json),
       );
       final downloads = MemoryDownloadService();
       final harness = await store.mount(
@@ -174,6 +179,13 @@ void main() {
         'https://images.test/site-a-101.png': '/folders/a',
         'https://images.test/site-b-202.png': '/folders/b',
       });
+      final requestA = downloads.requests.singleWhere(
+        (r) => r.path == '/folders/a',
+      );
+      expect(requestA.sidecar?.postId, '101');
+      expect(requestA.sidecar?.sourceHash?.value, postA.md5);
+      expect(requestA.sidecar?.urls, ['https://source.test/site-a/101']);
+      expect(requestA.filename, endsWith('.png'));
     },
   );
 
@@ -525,8 +537,10 @@ TestPost _post(
   required Set<String> tags,
   required String sourceUrl,
   String? imageUrl,
+  String md5 = '',
 }) => TestPost(
   id: id,
+  md5: md5,
   tags: tags,
   source: RawWebSource(
     faviconUrl: null,

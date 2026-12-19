@@ -51,16 +51,19 @@ final class DefaultDownloadSource implements DownloadSourceProvider {
       if (post.thumbnailImageUrl.isNotEmpty)
         DownloadSource(
           url: post.thumbnailImageUrl,
+          quality: downloadQualityForUrl(post, post.thumbnailImageUrl),
           name: context.t.settings.download.qualities.preview,
         ),
       if (post.sampleImageUrl.isNotEmpty)
         DownloadSource(
           url: post.sampleImageUrl,
+          quality: downloadQualityForUrl(post, post.sampleImageUrl),
           name: context.t.settings.download.qualities.sample,
         ),
       if (post.originalImageUrl.isNotEmpty)
         DownloadSource(
           url: post.originalImageUrl,
+          quality: 'original',
           name: context.t.settings.download.qualities.original,
         ),
     ];
@@ -75,17 +78,18 @@ final class UrlInsidePostExtractor implements DownloadFileUrlExtractor {
     required Post post,
     required String quality,
   }) async {
-    final urls = post.isVideo
-        ? [post.originalImageUrl, post.videoUrl, post.thumbnailImageUrl]
-        : [post.originalImageUrl, post.sampleImageUrl, post.thumbnailImageUrl];
+    final sample = post.isVideo ? post.videoUrl : post.sampleImageUrl;
+    final url = [
+      if (quality != 'preview' && quality != 'sample') post.originalImageUrl,
+      if (quality != 'preview') sample,
+      post.thumbnailImageUrl,
+    ].firstWhereOrNull((url) => url.trim().isNotEmpty);
 
-    final url = switch (quality) {
-      'original' => urls.firstWhereOrNull((e) => e.isNotEmpty),
-      'sample' => urls.skip(1).firstWhereOrNull((e) => e.isNotEmpty),
-      'preview' => post.thumbnailImageUrl,
-      _ => urls.firstWhereOrNull((e) => e.isNotEmpty),
-    };
-
-    return url != null ? DownloadUrlData.urlOnly(url) : null;
+    return url == null
+        ? null
+        : DownloadUrlData.urlOnly(
+            url,
+            quality: downloadQualityForUrl(post, url),
+          );
   }
 }

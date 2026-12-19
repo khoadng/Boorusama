@@ -467,5 +467,5 @@ class _SkipFirstExistingFile implements DownloadExistChecker {
   var _checks = 0;
 
   @override
-  bool exists(String fileName, String path) => _checks++ == 0;
+  bool exists(String filePath) => _checks++ == 0;
 }

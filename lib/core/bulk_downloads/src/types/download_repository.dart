@@ -54,6 +54,7 @@ abstract class DownloadRepository {
 
   Future<void> createRecord(DownloadRecord record);
   Future<void> createRecords(List<DownloadRecord> records);
+  Future<void> removePendingRecords(String sessionId, List<String> urls);
   Future<List<DownloadRecord>> getRecordsBySessionId(
     String sessionId, {
     DownloadRecordStatus? status,

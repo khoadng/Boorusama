@@ -65,22 +65,9 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
       controller: _controller,
       items: [
         ...?sources?.map(
-          (e) => KurumiPopupMenuItem(
-            title: Text(e.name),
-            onTap: () {
-              final quality = e.quality;
-              if (quality != null) {
-                notifier.download(
-                  widget.post,
-                  quality: quality,
-                );
-              } else {
-                notifier.download(
-                  widget.post,
-                  overrideUrl: e.url,
-                );
-              }
-            },
+          (source) => KurumiPopupMenuItem(
+            title: Text(source.name),
+            onTap: () => notifier.download(widget.post, source: source),
           ),
         ),
         if (widget.post.hasPages)
