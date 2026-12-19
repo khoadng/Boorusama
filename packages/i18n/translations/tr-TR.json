@@ -881,6 +881,7 @@
     "month": "Ay"
   },
   "booru": {
+    "use_default_profile": "Varsayılan profili kullan",
     "api_key_instructions": {
       "variants_1": "*Tarayıcıdan hesabına giriş yap ve API anahtarını almak için <b><a href=\"api-credentials\">My Account > Options > API Access Credentials</a></b> bölümüne git. <b>&api_key=&user_id=<your_id></b> şeklinde boş bir API anahtarı görüyorsan, yeni bir anahtar oluşturmak için <b>Generate New Key?</b> kutucuğunu işaretle ve en alttaki <b>Save</b> butonuna tıkla. Aksi takdirde anahtarı kopyalayıp yukarıdaki alana yapıştır. Ayrıca <b>API Access Credentials</b> bölümündeki tüm metni kopyalayıp aşağıdaki butona da dokunabilirsin.",
       "variants_2": "*Tarayıcıdan hesabına giriş yap ve <b>My Account > Options > API Access Credentials</b> bölümüne git. Orada olup olmadığını kontrol et. Yoksa site kimlik bilgilerini desteklemiyor demektir, bunu görmezden gelebilirsin.",

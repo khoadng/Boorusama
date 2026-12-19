@@ -922,6 +922,7 @@
     "month": "Месяц"
   },
   "booru": {
+    "use_default_profile": "Использовать профиль по умолчанию",
     "booru_engine_input_label": "Движок источника (*)",
     "config_name_label": "Имя профиля (*)",
     "site_url_label": "Ссылка на сайт",

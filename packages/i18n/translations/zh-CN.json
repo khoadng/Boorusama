@@ -792,6 +792,7 @@
     "month": "月"
   },
   "booru": {
+    "use_default_profile": "使用默认配置",
     "booru_engine_input_label": "Booru引擎 (*)",
     "config_name_label": "配置名 (*)",
     "site_url_label": "网站地址",

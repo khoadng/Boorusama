@@ -13,6 +13,41 @@ import 'support/fake_booru_backend.dart';
 import 'support/headless_app_harness.dart';
 
 void main() {
+  for (final viewport in [kMobileViewport, const Size(1280, 800)]) {
+    testWidgets('default profile is opt-in and survives restart at $viewport', (
+      tester,
+    ) async {
+      final store = ApplicationTestStore.freshInstall();
+      final harness = await store.mount(
+        tester,
+        backend: FakeBooruBackend(),
+        viewportSize: viewport,
+      );
+      final strings = appStrings(tester).booru;
+      final button = find.text(strings.use_default_profile);
+      await harness.pumpUntilFound(button);
+      expect(store.configs, isEmpty);
+      expect(find.textContaining('safebooru'), findsNothing);
+      await tester.tap(button);
+      await harness.pumpUntil(
+        () =>
+            store.configs.isNotEmpty &&
+            store.settings.currentBooruConfigId == store.configs.single.id,
+      );
+      await harness.settle();
+      expect(button, findsNothing);
+      final profile = store.configs.single;
+      expect(profile.name, 'Default profile');
+      expect(profile.url, 'https://safebooru.donmai.us/');
+      expect(profile.login, isNull);
+      expect(profile.apiKey, isNull);
+      final restarted = await store.remount(tester, previous: harness);
+      await restarted.settle();
+      expect(store.configs.single.id, profile.id);
+      expect(button, findsNothing);
+    });
+  }
+
   final languageCases = [
     (device: [const Locale('zh', 'CN')], language: 'zh-CN'),
     (

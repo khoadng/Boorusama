@@ -836,6 +836,7 @@
     "month": "เดือน"
   },
   "booru": {
+    "use_default_profile": "ใช้โปรไฟล์เริ่มต้น",
     "booru_engine_input_label": "เอนจินของ Booru (*)",
     "config_name_label": "ชื่อโปรไฟล์ (*)",
     "site_url_label": "ลิงค์เว็บไซต์",

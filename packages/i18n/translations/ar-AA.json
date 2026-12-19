@@ -855,6 +855,7 @@
     "month": "الشهر"
   },
   "booru": {
+    "use_default_profile": "استخدام الملف الشخصي الافتراضي",
     "api_key_instructions": {
       "variants_1": "سجل الدخول إلى حسابك عبر المتصفح، ثم انتقل إلى <b><a href=\"api-credentials\">My Account > Options > API Access Credentials</a></b> للحصول على مفتاح الـ API الخاص بك. إذا ظهر لك مفتاح فارغ بالشكل <b>&api_key=&user_id=<your_id></b>، ضع علامة صح على خيار <b>Generate New Key?</b> ثم اضغط على زر <b>Save</b> الموجود في أسفل الصفحة لإنشاء مفتاح جديد. بخلاف ذلك، قم بنسخ المفتاح والصقه في الحقل أعلاه. يمكنك أيضاً نسخ النص بالكامل من قسم <b>API Access Credentials</b> والضغط على الزر أدناه.",
       "variants_2": "قم بتسجيل الدخول إلى حسابك عبر المتصفح، ثم انتقل إلى <b>My Account > Options > API Access Credentials</b>. تحقق من وجودها هناك؛ إذا لم تكن موجودة، فهذا يعني أن الموقع لا يدعم بيانات الاعتماد هذه، ويمكنك تجاهل هذا الأمر.",

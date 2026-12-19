@@ -874,6 +874,7 @@
     "month": "Місяць"
   },
   "booru": {
+    "use_default_profile": "Використати типовий профіль",
     "booru_engine_input_label": "Booru двигун (*)",
     "config_name_label": "Ім'я профілю (*)",
     "site_url_label": "Посилання на сайт",

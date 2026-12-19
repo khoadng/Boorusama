@@ -792,6 +792,7 @@
     "month": "한달"
   },
   "booru": {
+    "use_default_profile": "기본 프로필 사용",
     "booru_engine_input_label": "Booru 엔진 (*)",
     "config_name_label": "프로필 이름 (*)",
     "site_url_label": "사이트 주소",

@@ -1,4 +1,7 @@
 {
+  "booru": {
+    "use_default_profile": "Выкарыстаць стандартны профіль"
+  },
   "generic": {
     "done": "Зроблена",
     "errors": {

@@ -413,6 +413,7 @@
     "month": "Mese"
   },
   "booru": {
+    "use_default_profile": "Usa il profilo predefinito",
     "booru_engine_input_label": "Motore Booru (*)",
     "config_name_label": "Nome profilo (*)",
     "site_url_label": "URL del sito",

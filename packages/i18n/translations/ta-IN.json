@@ -791,6 +791,7 @@
     "month": "மாதம்"
   },
   "booru": {
+    "use_default_profile": "இயல்புநிலை சுயவிவரத்தைப் பயன்படுத்து",
     "booru_engine_input_label": "பூரூ எஞ்சின் (*)",
     "config_name_label": "சுயவிவர பெயர் (*)",
     "site_url_label": "தள முகவரி",

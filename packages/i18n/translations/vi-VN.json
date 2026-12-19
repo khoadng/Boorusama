@@ -804,6 +804,7 @@
     "month": "Tháng"
   },
   "booru": {
+    "use_default_profile": "Dùng hồ sơ mặc định",
     "api_key_instructions": {
       "variants_1": "*Đăng nhập tài khoản trên trình duyệt, vào <b><a href=\"api-credentials\">My Account > Options > API Access Credentials</a></b> để lấy API key. Nếu thấy API key trống như <b>&api_key=&user_id=<your_id></b>, hãy tick <b>Generate New Key?</b> rồi bấm <b>Save</b> ở cuối trang để tạo API key mới. Nếu đã có key, chỉ cần copy và dán vào ô bên trên. Bạn cũng có thể copy toàn bộ chuỗi trong phần <b>API Access Credentials</b> rồi bấm nút bên dưới.",
       "variants_2": "*Đăng nhập tài khoản trên trình duyệt, vào <b>My Account > Options > API Access Credentials</b>. Nếu có key thì dùng, nếu không thì trang này không hỗ trợ và bạn có thể bỏ qua.",

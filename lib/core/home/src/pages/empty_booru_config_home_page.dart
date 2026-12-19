@@ -9,9 +9,11 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../boorus/booru/providers.dart';
+import '../../../configs/config/types.dart';
 import '../../../configs/create/create.dart';
 import '../../../configs/create/routes.dart';
 import '../../../configs/create/widgets.dart';
+import '../../../configs/manage/providers.dart';
 import '../../../settings/routes.dart';
 import '../controllers/home_page_controller.dart';
 import '../widgets/side_bar_menu.dart';
@@ -106,7 +108,9 @@ class _CompactWelcome extends ConsumerWidget {
             children: [
               const _WelcomeText(),
               const SizedBox(height: 32),
-              FilledButton(
+              const _DefaultProfileButton(),
+              const SizedBox(height: 8),
+              OutlinedButton(
                 onPressed: () => goToAddBooruConfigPage(ref),
                 child: Text(context.t.booru.add_a_site),
               ),
@@ -139,6 +143,8 @@ class _WideWelcome extends ConsumerWidget {
             children: [
               const _WelcomeText(),
               const SizedBox(height: 28),
+              const _DefaultProfileButton(),
+              const SizedBox(height: 24),
               BooruUrlForm(
                 inline: true,
                 onSubmit: (url) => goToAddBooruConfigPage(
@@ -159,6 +165,41 @@ class _WideWelcome extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _DefaultProfileButton extends ConsumerStatefulWidget {
+  const _DefaultProfileButton();
+
+  @override
+  ConsumerState<_DefaultProfileButton> createState() =>
+      _DefaultProfileButtonState();
+}
+
+class _DefaultProfileButtonState extends ConsumerState<_DefaultProfileButton> {
+  var saving = false;
+
+  Future<void> _start() async {
+    if (saving || ref.read(booruConfigProvider).isNotEmpty) return;
+    setState(() => saving = true);
+    await ref
+        .read(booruConfigProvider.notifier)
+        .add(
+          data: BooruConfigData.defaultProfile(),
+          setAsCurrent: true,
+          onFailure: (message) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(message)));
+          },
+        );
+    if (mounted) setState(() => saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: saving ? null : _start,
+    child: Text(context.t.booru.use_default_profile),
+  );
 }
 
 class _WelcomeText extends StatelessWidget {

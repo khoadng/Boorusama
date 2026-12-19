@@ -232,6 +232,7 @@
     "month": "Måned"
   },
   "booru": {
+    "use_default_profile": "Bruk standardprofil",
     "booru_engine_input_label": "Booru-motor (*)",
     "config_name_label": "Profilnavn (*)",
     "password_api_key_label": "API-nøkkel",

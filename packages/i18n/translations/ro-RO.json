@@ -385,6 +385,7 @@
     "month": "Lună"
   },
   "booru": {
+    "use_default_profile": "Folosește profilul implicit",
     "booru_engine_input_label": "Motor Booru (*)",
     "config_name_label": "Nume de profil (*)",
     "site_url_label": "URL Site",

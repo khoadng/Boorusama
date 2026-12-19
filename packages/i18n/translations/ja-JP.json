@@ -577,6 +577,7 @@
     "month": "月"
   },
   "booru": {
+    "use_default_profile": "デフォルトのプロフィールを使う",
     "booru_engine_input_label": "Booruエンジン (*)",
     "config_name_label": "プロフィール名 (*)",
     "site_url_label": "サイトURL",

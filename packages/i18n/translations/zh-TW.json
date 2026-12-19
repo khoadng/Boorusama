@@ -364,6 +364,7 @@
     "month": "月"
   },
   "booru": {
+    "use_default_profile": "使用預設設定檔",
     "booru_engine_input_label": "Booru Engine (*)",
     "config_name_label": "設定檔名稱 (*)",
     "site_url_label": "網址",

@@ -1,4 +1,7 @@
 {
+  "booru": {
+    "use_default_profile": "डिफ़ॉल्ट प्रोफ़ाइल इस्तेमाल करें"
+  },
   "favorite_tags": {
     "title": "पसंदीदा खोजें",
     "save_search": "खोज सेव करें",

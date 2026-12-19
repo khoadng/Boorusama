@@ -932,6 +932,7 @@
     "month": "Bulan"
   },
   "booru": {
+    "use_default_profile": "Gunakan profil bawaan",
     "api_key_instructions": {
       "variants_1": "*Masuk ke akun anda di peramban, kunjungi <b><a href=\"api-credentials\">Akun Saya > Opsi > Kredensial Akses API</a></b> untuk mendapatkan kunci API anda. Jika anda melihat kunci API kosong seperti <b>&kunci_api=&id_pengguna=<id_anda></b>, kutu <b>Hasilkan Kunci Baru?</b> dan klik <b>Simpan</b> tombol di bagian paling bawah untuk membuat kunci API baru. Atau, salin kuncinya dan tempelkan ke kolom di atas. Anda juga dapat menyalin seluruh string dari <b>Kredensial Akses API</b> bagian ini dan ketuk tombol di bawah.",
       "variants_2": "*Masuk ke akun anda di peramban, kunjungi <b>Akun Saya > Opsi > Kredensial Akses API</b>. Periksa apakah opsi tersebut ada. Jika tidak, situs tersebut tidak mendukung kredensial, dan anda dapat mengabaikannya.",

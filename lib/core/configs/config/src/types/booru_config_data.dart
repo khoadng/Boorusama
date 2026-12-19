@@ -2,8 +2,10 @@
 import 'package:equatable/equatable.dart';
 
 // Project imports:
+import '../../../../../boorus/danbooru/constants.dart';
 import '../../../../../foundation/utils/int_utils.dart';
 import '../../../../boorus/booru/types.dart';
+import '../../../../downloads/filename/types.dart';
 import '../../../../posts/listing/types.dart';
 import '../../../../posts/rating/types.dart';
 import '../../../../proxy/types.dart';
@@ -47,6 +49,19 @@ class BooruConfigData extends Equatable {
     required this.networkSettings,
     required this.profileIcon,
   });
+
+  factory BooruConfigData.defaultProfile() => BooruConfigData.anonymous(
+    booru: BooruType.danbooru,
+    booruHint: BooruType.danbooru,
+    name: 'Default profile',
+    filter: BooruConfigRatingFilter.none,
+    url: kDanbooruSafeUrl,
+    customDownloadFileNameFormat: kBoorusamaCustomDownloadFileNameFormat,
+    customBulkDownloadFileNameFormat:
+        kBoorusamaBulkDownloadCustomFileNameFormat,
+    imageDetaisQuality: null,
+    videoQuality: null,
+  );
 
   factory BooruConfigData.anonymous({
     required BooruType booru,

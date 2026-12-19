@@ -922,6 +922,7 @@
     "month": "Mês"
   },
   "booru": {
+    "use_default_profile": "Usar perfil padrão",
     "booru_engine_input_label": "Motor de booru (*)",
     "config_name_label": "Nome de perfil (*)",
     "site_url_label": "URL do site",

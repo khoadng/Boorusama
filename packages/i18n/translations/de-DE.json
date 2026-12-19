@@ -775,6 +775,7 @@
     "month": "Monat"
   },
   "booru": {
+    "use_default_profile": "Standardprofil verwenden",
     "booru_engine_input_label": "Booru Engine (*)",
     "config_name_label": "Konfigurationsname (*)",
     "site_url_label": "Seiten-URL",

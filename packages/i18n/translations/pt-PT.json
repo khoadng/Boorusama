@@ -846,6 +846,7 @@
     "month": "Mês"
   },
   "booru": {
+    "use_default_profile": "Usar perfil predefinido",
     "api_key_instructions": {
       "variants_1": "*Inicie sessão na sua conta no navegador, visite <b><a href=\"api-credentials\">A Minha Conta > Opções > Credenciais de Acesso da API</a></b> para obter a sua chave API. Se ver uma chave API vazia como por exemplo <b>&api_key=&user_id=<your_id></b>, verifique <b>Gerar Nova Chave?</b> e clique no botão <b>Guardar</b> no fundo para gerar uma nova chave API. Caso contrário, copie a chave e cole-a no campo acima. Também pode copiar a string inteira a partir da secção <b>Credenciais de Acesso API</b> e toque no botão abaixo.",
       "variants_2": "*Inicie sessão da sua conta no navegador, visite <b>A Minha Conta> Opções > Credenciais de Acesso API</b>. Verifica se ainda lá está. Caso contrário, o site não suporta credenciais, e pode ignorar isto.",
