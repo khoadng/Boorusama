@@ -701,6 +701,14 @@
     "backup_and_restore": {
       "backup_and_restore": "Backup and Restore",
       "advanced_backup": "Advanced Backup",
+      "received": "Import complete",
+      "partial": "Some categories could not be imported",
+      "merge": "Merge with existing data",
+      "replace": "Replace existing data",
+      "records": "Bookmarks and downloads contain records only. Image and video files are not included.",
+      "selection": "$selected of $total categories selected",
+      "categories": "Categories",
+      "importing": "Importing…",
       "exporting": "Exporting...",
       "export": "Export",
       "import": "Import",
@@ -721,8 +729,8 @@
       "backup_in_progress": "Backup already in progress",
       "export_operation_failed": "Export failed: {error}",
       "import_operation_failed": "Import failed: {error}",
-      "export_partial_success": "Exported {exported}/{total} items. {failed} failed.",
-      "export_complete_success": "Successfully exported {exported} items",
+      "export_partial_success": "Exported {exported}/{total} categories. {failed} failed.",
+      "export_complete_success": "Exported {exported} categories",
       "export_no_items": "Export failed: No items could be exported",
       "import_results": "Import completed: {results}",
       "import_no_items": "Import failed: No items could be imported",
@@ -754,8 +762,8 @@
           "running": "Running"
         },
         "how_to_transfer": "How to transfer",
-        "how_to_send(rich)": "• On receiving device, go to ${settings(_)}\n• Select ${receive(_)} to start importing data from this device\n• Stay on this page until transfer completes",
-        "disclaimer": "Transfer might not work on public WiFi networks (coffee shops, libraries) due to security restrictions. Please use a private network like your home WiFi.",
+        "how_to_send(rich)": "• On receiving device, go to ${settings(_)}\n• Select ${receive(_)} to start importing data from this device\n• Close this screen when the other device finishes importing",
+        "disclaimer": "Use trusted Wi-Fi. While this screen is open, other devices on the network can access your data, including saved API keys.",
         "no_networks_error": "WiFi connection required to transfer data. Please connect to a WiFi network and try again."
       },
       "backward_import": {

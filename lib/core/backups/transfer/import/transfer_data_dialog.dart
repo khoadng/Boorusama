@@ -8,6 +8,7 @@ import 'package:kurumi/material.dart';
 import '../../../settings/providers.dart';
 import '../../../settings/types.dart';
 import '../../../widgets/widgets.dart';
+import '../../widgets/import_summary.dart';
 import 'import_data_notifier.dart';
 
 class TransferDataDialog extends ConsumerWidget {
@@ -34,12 +35,14 @@ class TransferDataDialog extends ConsumerWidget {
             ),
           ),
         ),
-        child: switch (step) {
-          ImportStep.selection => SelectDataStep(url: url),
-          _ => ImportingStep(
-            url: url,
-          ),
-        },
+        child: SingleChildScrollView(
+          child: switch (step) {
+            ImportStep.selection => SelectDataStep(url: url),
+            _ => ImportingStep(
+              url: url,
+            ),
+          },
+        ),
       ),
     );
   }
@@ -57,9 +60,15 @@ class ImportingStep extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     final tasks = ref.watch(importDataProvider(url).select((s) => s.tasks));
-    final isDone = tasks.every((element) {
-      return element.importStatus is ImportDone;
-    });
+    final finished = ref.watch(
+      importDataProvider(url).select((v) => v.step == ImportStep.done),
+    );
+    final strings = context.t.settings.backup_and_restore;
+    final isDone =
+        finished &&
+        tasks.every((element) {
+          return element.importStatus is ImportDone;
+        });
 
     final theme = Kurumi.themeOf(context);
     final colorScheme = theme.colorScheme;
@@ -76,7 +85,11 @@ class ImportingStep extends ConsumerWidget {
       children: [
         const SizedBox(height: 12),
         Text(
-          'Importing...'.hc,
+          !finished
+              ? strings.importing
+              : isDone
+              ? strings.received
+              : strings.partial,
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -152,8 +165,8 @@ class ImportingStep extends ConsumerWidget {
             ],
           ),
         ),
-        if (!isDone)
-          _buildCancelButton(context, isDone, reloadPayload, settings)
+        if (!finished)
+          _buildCancelButton(context, finished, reloadPayload, settings)
         else if (forceRestart)
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -225,7 +238,7 @@ class ImportingStep extends ConsumerWidget {
               const SizedBox(height: 8),
               _buildCancelButton(
                 context,
-                isDone,
+                finished,
                 reloadPayload,
                 settings,
               ),
@@ -252,11 +265,11 @@ class ImportingStep extends ConsumerWidget {
 
   Widget _buildCancelButton(
     BuildContext context,
-    bool isDone,
+    bool finished,
     ReloadPayload? reloadPayload,
     Settings settings,
   ) {
-    return !isDone
+    return !finished
         ? FilledButton(
             onPressed: () {
               Navigator.of(context).pop();
@@ -384,9 +397,17 @@ class SelectDataStep extends ConsumerWidget {
             ),
           ],
         ),
+        ImportSummary(
+          selected: options
+              .where((e) => e.status == SelectStatus.selected)
+              .length,
+          total: options.length,
+        ),
+        const SizedBox(height: 8),
         ...options.map(
           (e) => CheckboxListTile(
             title: Text(e.name),
+            subtitle: Text(importEffect(context, e.id)),
             value: e.status == SelectStatus.selected,
             onChanged: (value) {
               if (value == null) return;

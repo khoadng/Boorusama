@@ -6,7 +6,7 @@ import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
-import '../types/backup_data_source.dart';
+import '../widgets/import_summary.dart';
 import 'types.dart';
 
 class ZipPreviewDialog extends ConsumerStatefulWidget {
@@ -23,6 +23,13 @@ class ZipPreviewDialog extends ConsumerStatefulWidget {
 
 class _ZipPreviewDialogState extends ConsumerState<ZipPreviewDialog> {
   late Set<String> selectedSourceIds;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -55,51 +62,40 @@ class _ZipPreviewDialogState extends ConsumerState<ZipPreviewDialog> {
             ),
             const SizedBox(height: 16),
 
-            _buildInfo(theme),
-
-            const SizedBox(height: 16),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Select data to import:'.hc,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+            Flexible(
+              child: Scrollbar(
+                controller: _scroll,
+                thumbVisibility: true,
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildInfo(theme),
+                      const SizedBox(height: 16),
+                      ImportSummary(
+                        selected: selectedSourceIds.length,
+                        total: availableSources.length,
+                      ),
+                      const SizedBox(height: 8),
+                      for (final source in availableSources)
+                        CheckboxListTile(
+                          title: Text(source.displayName),
+                          subtitle: Text(importEffect(context, source.id)),
+                          value: selectedSourceIds.contains(source.id),
+                          onChanged: (value) =>
+                              _toggleSource(source.id, value ?? false),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-
-            const SizedBox(height: 8),
-
-            if (availableSources.isNotEmpty) ...[
-              _buildSources(availableSources),
-            ],
-
             const SizedBox(height: 12),
 
             _buildActions(context, theme),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSources(List<BackupDataSource> availableSources) {
-    return Container(
-      constraints: const BoxConstraints(maxHeight: 300),
-      child: SingleChildScrollView(
-        child: Column(
-          children: availableSources.map((source) {
-            final isSelected = selectedSourceIds.contains(source.id);
-            return CheckboxListTile(
-              title: Text(source.displayName),
-              value: isSelected,
-              onChanged: (value) => _toggleSource(source.id, value ?? false),
-              contentPadding: EdgeInsets.zero,
-            );
-          }).toList(),
         ),
       ),
     );
@@ -166,7 +162,7 @@ class _ZipPreviewDialogState extends ConsumerState<ZipPreviewDialog> {
               value: manifest.appVersion!,
             ),
           _InfoRow(
-            label: 'Total:',
+            label: context.t.settings.backup_and_restore.categories,
             value: '${manifest.sources.length}',
           ),
         ],

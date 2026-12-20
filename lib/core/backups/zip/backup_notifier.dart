@@ -471,7 +471,34 @@ class BackupNotifier extends AutoDisposeNotifier<BackupState> {
           : context.t.settings.backup_and_restore.export_complete_success
                 .replaceAll('{exported}', result.exported.length.toString());
 
-      Kurumi.showSuccessToast(context, message);
+      final registry = ref.read(backupRegistryProvider);
+      final names = result.exported.map(
+        (id) => registry.getSource(id)?.displayName ?? id,
+      );
+      showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(message),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                SelectableText(result.filePath),
+                Text(names.join(', ')),
+                Text(context.t.settings.backup_and_restore.records),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(context.t.generic.done),
+            ),
+          ],
+        ),
+      );
     } else {
       Kurumi.showErrorToast(
         context,

@@ -245,11 +245,12 @@ class ImportDataNotifier
     );
   }
 
-  Future<void> startImport() async {
-    state = state.copyWith(
-      step: ImportStep.importing,
-    );
+  var _disposed = false;
 
+  Future<void> startImport() async {
+    if (state.step != ImportStep.selection || !state.atLeastOneSelected) return;
+    ref.onDispose(() => _disposed = true);
+    state = state.copyWith(step: ImportStep.importing);
     final selectedTasks = state.tasks.where((element) {
       return element.status == SelectStatus.selected;
     });
@@ -288,9 +289,11 @@ class ImportDataNotifier
 
       // Artificial delay to make sure user sees the loading indicator
       await Future.delayed(const Duration(milliseconds: 250));
+      if (_disposed) return;
 
       try {
         await _handleTask(task, arg);
+        if (_disposed) return;
 
         state = state.copyWith(
           tasks: [
@@ -302,6 +305,7 @@ class ImportDataNotifier
           ],
         );
       } catch (e) {
+        if (_disposed) return;
         state = state.copyWith(
           tasks: [
             for (final tsk in state.tasks)
@@ -314,10 +318,14 @@ class ImportDataNotifier
       }
     }
 
-    final importedTaskIds = selectedTasks.map((t) => t.id).toSet();
+    final importedTaskIds = state.tasks
+        .where((t) => t.importStatus is ImportDone)
+        .map((t) => t.id)
+        .toSet();
     if (importedTaskIds.contains('profiles')) {
       final configRepo = ref.read(booruConfigRepoProvider);
       final configs = await configRepo.getAll();
+      if (_disposed) return;
 
       if (configs.isNotEmpty) {
         state = state.copyWith(
@@ -329,6 +337,7 @@ class ImportDataNotifier
         );
       }
     }
+    state = state.copyWith(step: ImportStep.done);
   }
 
   Future<void> _handleTask(ImportTask task, String serverUrl) async {

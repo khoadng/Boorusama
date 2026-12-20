@@ -38,7 +38,8 @@ class _ExportDataPageState extends ConsumerState<ExportDataPage> {
                   builder: (context, ref, _) => ref
                       .watch(exportDataProvider)
                       .when(
-                        data: (data) => _buildBody(data),
+                        data: (data) =>
+                            SingleChildScrollView(child: _buildBody(data)),
                         error: (error, _) => Text('Error: $error'),
                         loading: () => const Center(
                           child: CircularProgressIndicator(),

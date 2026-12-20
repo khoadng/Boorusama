@@ -36,7 +36,7 @@ class FavoriteTagsBackupSource
       );
 
   @override
-  String get displayName => 'Favorites';
+  String get displayName => 'Favorite searches';
 
   @override
   Widget buildTile(BuildContext context) {
