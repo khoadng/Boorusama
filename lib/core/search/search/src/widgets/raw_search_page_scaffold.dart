@@ -1,6 +1,9 @@
 // Dart imports:
 import 'dart:math';
 
+// Flutter imports:
+import 'package:flutter/rendering.dart' show RenderSliver;
+
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
@@ -156,22 +159,31 @@ class _SearchPageScaffoldState<T extends Post>
     });
   }
 
+  final _resultHeadersKey = GlobalKey();
+  var _selectionOffsetChange = 0.0;
+
   void _onMultiSelectChanged() {
-    final currentSelected = _selectionModeController.isActive;
+    final active = _selectionModeController.isActive;
+    if (_previousMultiSelectState == active) return;
+    _previousMultiSelectState = active;
+    if (!_scrollController.hasClients) return;
 
-    if (_previousMultiSelectState != currentSelected) {
-      final currentOffset = _scrollController.offset;
-      final offsetSearchHeight = _calcSearchRegionHeight(_tagsController.value);
-      final sign = currentSelected ? -1 : 1;
-      final jumpTo =
-          (currentOffset + sign * (offsetSearchHeight + _kMultiSelectTopHeight))
-              .clamp(0, double.infinity)
-              .toDouble();
-
-      // Scroll backward to compensate for the change in height
-      _scrollController.jumpTo(jumpTo);
-
-      _previousMultiSelectState = currentSelected;
+    final offset = _scrollController.offset;
+    if (active) {
+      // Selection replaces the result headers with a toolbar. Near the top
+      // only part of that difference can be absorbed by scrolling.
+      final headers = _resultHeadersKey.currentContext?.findRenderObject();
+      final height = headers is RenderSliver
+          ? headers.geometry?.scrollExtent
+          : null;
+      _selectionOffsetChange = height == null
+          ? 0
+          : min(offset, height - _kMultiSelectTopHeight);
+    }
+    if (_selectionOffsetChange != 0) {
+      _scrollController.jumpTo(
+        max(0, offset + (active ? -1 : 1) * _selectionOffsetChange),
+      );
     }
   }
 
@@ -407,26 +419,31 @@ class _SearchPageScaffoldState<T extends Post>
             },
           ),
           sliverHeaders: [
-            if (searchBarPosition == SearchBarPosition.top)
-              SliverToBoxAdapter(
-                child: _Displacement(
-                  selectionModeController: _selectionModeController,
+            SliverMainAxisGroup(
+              key: _resultHeadersKey,
+              slivers: [
+                if (searchBarPosition == SearchBarPosition.top)
+                  SliverToBoxAdapter(
+                    child: _Displacement(
+                      selectionModeController: _selectionModeController,
+                    ),
+                  ),
+                const SearchResultAnalyticsAnchor(),
+                if (widget.extraHeaders != null)
+                  ...widget.extraHeaders!(
+                    context,
+                    controller,
+                  ),
+                SliverToBoxAdapter(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      widget.resultHeader,
+                      const Spacer(),
+                    ],
+                  ),
                 ),
-              ),
-            const SearchResultAnalyticsAnchor(),
-            if (widget.extraHeaders != null)
-              ...widget.extraHeaders!(
-                context,
-                controller,
-              ),
-            SliverToBoxAdapter(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  widget.resultHeader,
-                  const Spacer(),
-                ],
-              ),
+              ],
             ),
           ],
         ),
