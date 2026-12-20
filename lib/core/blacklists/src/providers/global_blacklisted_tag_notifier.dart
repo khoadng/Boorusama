@@ -4,6 +4,7 @@ import 'dart:async';
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
+import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
@@ -32,7 +33,7 @@ class GlobalBlacklistedTagsNotifier
 
   Future<void> addTag(
     String tag, {
-    void Function()? onSuccess,
+    void Function(BlacklistedTag)? onSuccess,
     void Function()? onError,
   }) async {
     try {
@@ -44,7 +45,7 @@ class GlobalBlacklistedTagsNotifier
 
       state = AsyncValue.data((await future).add(newTag));
 
-      onSuccess?.call();
+      onSuccess?.call(newTag);
     } catch (e) {
       onError?.call();
     }
@@ -97,6 +98,10 @@ class GlobalBlacklistedTagsNotifier
     }
   }
 
+  Future<void> _undoAddition(BlacklistedTag added) async {
+    if ((await future).contains(added)) await removeTag(added);
+  }
+
   Future<void> updateTag({
     required BlacklistedTag oldTag,
     required String newTag,
@@ -120,10 +125,37 @@ class GlobalBlacklistedTagsNotifier
 
 extension GlobalBlacklistedTagsNotifierX on GlobalBlacklistedTagsNotifier {
   Future<void> addTagWithToast(BuildContext context, String tag) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final t = context.t;
     await addTag(
       tag,
-      onSuccess: () => Kurumi.showSuccessToast(context, 'Tag added'),
-      onError: () => Kurumi.showErrorToast(context, 'Failed to add tag'),
+      onSuccess: (added) {
+        if (!messenger.mounted) return;
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              persist: false,
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: colors.inverseSurface,
+              content: Text(
+                t.blacklisted_tags.added_global(tag: tag),
+                style: TextStyle(color: colors.onInverseSurface),
+              ),
+              action: SnackBarAction(
+                label: t.favorite_tags.undo,
+                textColor: colors.onInverseSurface,
+                onPressed: () => _undoAddition(added),
+              ),
+            ),
+          );
+      },
+      onError: () {
+        if (context.mounted) {
+          Kurumi.showErrorToast(context, 'Failed to add tag');
+        }
+      },
     );
   }
 

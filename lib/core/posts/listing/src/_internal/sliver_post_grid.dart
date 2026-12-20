@@ -175,10 +175,33 @@ class SliverPostGrid<T extends Post> extends StatelessWidget {
                     ),
                   ),
                 }
-              : const SliverToBoxAdapter(
+              : SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.only(bottom: 48),
-                    child: NoDataBox(),
+                    padding: const EdgeInsets.only(bottom: 48),
+                    child: ValueListenableBuilder(
+                      valueListenable: postController.visibleHiddenTags,
+                      builder: (context, tags, _) {
+                        final active = tags.where(
+                          (tag) => tag.active && tag.count > 0,
+                        );
+                        final ids = {
+                          for (final tag in active)
+                            ...?postController.tagCounts.value[tag.name],
+                        };
+                        if (ids.isEmpty || ids.length != postController.total) {
+                          return const NoDataBox();
+                        }
+                        final t = context.t.blacklisted_tags;
+                        return NoDataBox(
+                          message: active.length == 1
+                              ? t.hidden_by(
+                                  count: ids.length,
+                                  tag: active.single.name,
+                                )
+                              : t.hidden_all(count: ids.length),
+                        );
+                      },
+                    ),
                   ),
                 );
         },

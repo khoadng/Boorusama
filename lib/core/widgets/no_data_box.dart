@@ -5,7 +5,8 @@ import 'package:kurumi/material.dart';
 import 'package:lottie/lottie.dart';
 
 class NoDataBox extends StatelessWidget {
-  const NoDataBox({super.key});
+  const NoDataBox({this.message, super.key});
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +17,7 @@ class NoDataBox extends StatelessWidget {
         height: 300,
         fit: BoxFit.contain,
       ),
-      message: context.t.generic.errors.no_data,
+      message: message ?? context.t.generic.errors.no_data,
     );
   }
 }

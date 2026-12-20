@@ -854,8 +854,11 @@
     "failed_to_add": "Failed to add tag",
     "failed_to_remove": "Failed to remove tag",
     "blacklisted_header_title": "Blacklisted",
-    "disable_all": "Disable all",
-    "reenable_all": "Re-enable all"
+    "hidden_all": "All $count loaded posts are hidden by your blacklist.",
+    "hidden_by": "All $count loaded posts are hidden by $tag.",
+    "added_global": "Added $tag to your global blacklist",
+    "disable_all": "Show temporarily",
+    "reenable_all": "Hide again"
   },
   "download": {
     "download": "Download",

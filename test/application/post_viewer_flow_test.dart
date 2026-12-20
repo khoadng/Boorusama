@@ -8,6 +8,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart'
     show CircularProgressIndicator, Icons, ListTile;
 
+import 'package:boorusama/core/blacklists/providers.dart';
 import 'package:boorusama/core/errors/error.dart';
 import 'package:boorusama/core/home/src/pages/entry_page.dart';
 import 'package:boorusama/core/search/search/widgets.dart';
@@ -319,6 +320,51 @@ void main() {
       await flow.driver.goBack();
       await flow.harness.settle();
       expect(flow.isOnScreen(postTile(113)), isTrue);
+    },
+  );
+
+  testWidgets(
+    'blacklisting every loaded post explains the empty grid and can be undone',
+    (tester) async {
+      final flow = await _mount(
+        tester,
+        posts: _tagged(101, 106),
+        viewport: const Size(430, 932),
+      );
+      final grid = postController(tester);
+
+      await flow.harness
+          .read(globalBlacklistedTagsProvider.notifier)
+          .addTagWithToast(
+            tester.element(postTile(103)),
+            'shared',
+          );
+      for (var i = 0; i < 100 && grid.items.any((p) => p.id == 103); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      expect(grid.items.map((p) => p.id), isNot(contains(103)));
+
+      await tester.pump(const Duration(milliseconds: 400));
+      final strings = appStrings(tester);
+      final message = find.text(
+        strings.blacklisted_tags.hidden_by(count: 6, tag: 'shared'),
+      );
+      await flow.harness.pumpUntilFound(message);
+      await tester.tap(find.text(strings.favorite_tags.undo));
+      for (var i = 0; i < 100 && grid.items.isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      expect(grid.items, hasLength(6));
+      await flow.harness.pumpUntil(
+        () => message.evaluate().isEmpty,
+        description: 'blacklist notice to disappear after Undo',
+      );
     },
   );
 
