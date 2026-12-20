@@ -718,6 +718,7 @@ class _FavoriteTagTile extends ConsumerWidget {
       content: Text(context.t.favorite_tags.deleted),
       action: SnackBarAction(
         label: context.t.favorite_tags.undo,
+        textColor: Theme.of(context).colorScheme.onInverseSurface,
         onPressed: () {
           if (restored) return;
           restored = true;
