@@ -79,7 +79,10 @@ class BooruSelectorItem extends StatelessWidget {
                 hideLabel: hideLabel && !dragController.isDragging,
                 direction: direction,
                 config: config,
-                child: _build(context, logoSize),
+                child: Semantics(
+                  selected: selected,
+                  child: _build(context, logoSize),
+                ),
               ),
             ),
           ),
