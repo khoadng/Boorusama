@@ -40,6 +40,7 @@ class PostGrid<T extends Post> extends ConsumerStatefulWidget {
     required this.controller,
     super.key,
     this.sliverHeaders,
+    this.persistentSliverHeaders = const [],
     this.scrollController,
     this.blacklistedIdString,
     this.selectionModeController,
@@ -53,6 +54,9 @@ class PostGrid<T extends Post> extends ConsumerStatefulWidget {
   });
 
   final List<Widget>? sliverHeaders;
+
+  /// Headers that stay in place while the selection toolbar is visible.
+  final List<Widget> persistentSliverHeaders;
   final AutoScrollController? scrollController;
   final bool safeArea;
   final String? blacklistedIdString;
@@ -133,6 +137,7 @@ class _PostGridState<T extends Post> extends ConsumerState<PostGrid<T>> {
             imageListingSettingsProvider.select((v) => v.gridSize),
           ),
         ),
+        persistentSliverHeaders: widget.persistentSliverHeaders,
         sliverHeaders: [
           ...widget.sliverHeaders ?? [],
           _DisableGridItemHeroOnPop(disableHero: _disableHero),

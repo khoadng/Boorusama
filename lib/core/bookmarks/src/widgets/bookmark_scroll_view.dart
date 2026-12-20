@@ -158,22 +158,10 @@ class _BookmarkScrollViewState extends ConsumerState<BookmarkScrollView> {
                 MultiSelectButton(
                   onPressed: selectedPosts.isNotEmpty
                       ? () {
-                          final bookmarks = selectedPosts
-                              .map((e) => e.bookmark)
-                              .toList();
-
-                          ref
-                              .read(bookmarkProvider.notifier)
-                              .removeBookmarks(bookmarks)
-                              .then((_) {
-                                if (context.mounted) {
-                                  controller.remove(
-                                    selectedPosts.map((e) => e.id).toList(),
-                                    (e) => e.id,
-                                  );
-                                }
-                              });
-
+                          ref.bookmarks.removeWithUndo(
+                            context,
+                            selectedPosts.map((post) => post.bookmark).toList(),
+                          );
                           _selectionModeController.disable();
                         }
                       : null,
@@ -221,6 +209,8 @@ class _BookmarkScrollViewState extends ConsumerState<BookmarkScrollView> {
                   controller: controller,
                 ),
               ),
+            ],
+            persistentSliverHeaders: [
               SliverToBoxAdapter(
                 child: BookmarkSearchBar(
                   controller: widget.searchController,
@@ -315,12 +305,8 @@ class _BookmarkScrollViewState extends ConsumerState<BookmarkScrollView> {
                 child: KurumiCircularIconButton(
                   padding: const EdgeInsets.all(4),
                   icon: const KurumiIcon(KurumiIcons.close),
-                  onPressed: () => ref.bookmarks.removeBookmark(
-                    post.bookmark,
-                    onSuccess: () {
-                      controller.remove([post.id], (e) => e.id);
-                    },
-                  ),
+                  onPressed: () =>
+                      ref.bookmarks.removeWithUndo(context, [post.bookmark]),
                 ),
               ),
           ],
@@ -352,7 +338,7 @@ class BookmarkContextMenu extends ConsumerWidget {
     final download = ref.watchConfigDownload;
 
     return KurumiContextMenu(
-      menuItemsBuilder: (context) => [
+      menuItemsBuilder: (_) => [
         KurumiContextMenuTile(
           title: context.t.download.download,
           onTap: () => ref.bookmarks.downloadBookmarks(
@@ -363,12 +349,7 @@ class BookmarkContextMenu extends ConsumerWidget {
         ),
         KurumiContextMenuTile(
           title: context.t.post.detail.remove_from_bookmark,
-          onTap: () => ref.bookmarks.removeBookmark(
-            post.bookmark,
-            onSuccess: () {
-              controller.remove([post.id], (e) => e.id);
-            },
-          ),
+          onTap: () => ref.bookmarks.removeWithUndo(context, [post.bookmark]),
         ),
         if (!loginDetails.hasStrictSFW)
           KurumiContextMenuTile(

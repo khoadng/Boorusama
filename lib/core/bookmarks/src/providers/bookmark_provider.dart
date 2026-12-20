@@ -1,9 +1,6 @@
 // Dart imports:
 import 'dart:async';
 
-// Flutter imports:
-import 'package:flutter/widgets.dart';
-
 // Package imports:
 import 'package:cache_manager/cache_manager.dart';
 import 'package:collection/collection.dart';
@@ -12,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
+import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../boorus/booru/types.dart';
@@ -156,65 +154,6 @@ class BookmarkNotifier extends AsyncNotifier<BookmarkState> {
     }
   }
 
-  Future<void> removeBookmarkFromId(
-    BookmarkUniqueId bookmarkId, {
-    void Function()? onSuccess,
-    void Function()? onError,
-  }) async {
-    final bookmarks = await (await bookmarkRepository).getAllBookmarksOrEmpty(
-      imageUrlResolver: (booruId) =>
-          ref.read(bookmarkUrlResolverProvider(booruId)),
-    );
-
-    final bookmark = bookmarks.firstWhereOrNull(
-      (b) => b.uniqueId == bookmarkId,
-    );
-
-    if (bookmark == null) {
-      onError?.call();
-      return;
-    }
-
-    return removeBookmark(
-      bookmark,
-      onSuccess: onSuccess,
-      onError: onError,
-    );
-  }
-
-  Future<void> removeBookmark(
-    Bookmark bookmark, {
-    void Function()? onSuccess,
-    void Function()? onError,
-  }) async {
-    try {
-      await (await bookmarkRepository).removeBookmark(bookmark);
-      if (_cacheManager case final cache?) {
-        // Clear all image variants
-        await Future.wait([
-          cache.clearCache(
-            cache.generateCacheKey(bookmark.originalUrl),
-          ),
-          cache.clearCache(
-            cache.generateCacheKey(bookmark.sampleUrl),
-          ),
-          cache.clearCache(
-            cache.generateCacheKey(bookmark.thumbnailUrl),
-          ),
-        ]);
-      }
-      onSuccess?.call();
-      final currentState = await future;
-      state = AsyncValue.data(
-        currentState.copyWith(
-          bookmarks: currentState.bookmarks.remove(bookmark.uniqueId),
-        ),
-      );
-    } catch (e) {
-      onError?.call();
-    }
-  }
-
   Future<void> removeBookmarks(
     Iterable<Bookmark> bookmarks, {
     void Function()? onSuccess,
@@ -253,6 +192,23 @@ class BookmarkNotifier extends AsyncNotifier<BookmarkState> {
     } catch (e) {
       onError?.call();
     }
+  }
+
+  Future<void> restoreBookmarks(List<Bookmark> removed) async {
+    final existing = (await future).bookmarks;
+    final missing = removed
+        .where((b) => !existing.contains(b.uniqueId))
+        .toList();
+    if (missing.isEmpty) return;
+    await (await bookmarkRepository).addBookmarkWithBookmarks(missing);
+    final current = await future;
+    state = AsyncValue.data(
+      current.copyWith(
+        bookmarks: current.bookmarks.addAll(
+          missing.map((b) => b.uniqueId).toISet(),
+        ),
+      ),
+    );
   }
 
   /// Each bookmark downloads with the profile of the site it came from, so it
@@ -437,14 +393,73 @@ extension BookmarkCubitToastX on BookmarkNotifier {
       return;
     }
 
-    await removeBookmarkFromId(
-      bookmarkId,
+    final bookmarks = await (await bookmarkRepository).getAllBookmarksOrEmpty(
+      imageUrlResolver: (booruId) =>
+          ref.read(bookmarkUrlResolverProvider(booruId)),
+    );
+    if (!context.mounted) return;
+    final bookmark = bookmarks.firstWhereOrNull(
+      (b) => b.uniqueId == bookmarkId,
+    );
+    if (bookmark == null) {
+      Kurumi.showErrorToast(context, context.t.bookmark.failed_to_remove);
+      return;
+    }
+    await removeWithUndo(context, [bookmark], onSuccess: onSuccess);
+  }
+
+  Future<void> removeWithUndo(
+    BuildContext context,
+    List<Bookmark> removed, {
+    void Function()? onSuccess,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final t = context.t;
+    final colors = Theme.of(context).colorScheme;
+    await removeBookmarks(
+      removed,
       onSuccess: () {
-        Kurumi.showSuccessToast(context, context.t.bookmark.removed);
         onSuccess?.call();
+        if (!messenger.mounted) return;
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              persist: false,
+              behavior: SnackBarBehavior.floating,
+              margin: const EdgeInsets.fromLTRB(12, 4, 12, kToolbarHeight + 16),
+              backgroundColor: colors.inverseSurface,
+              content: Text(
+                removed.length == 1
+                    ? t.bookmark.removed
+                    : t.bookmark.removed_many(count: removed.length),
+                style: TextStyle(color: colors.onInverseSurface),
+              ),
+              action: SnackBarAction(
+                label: t.favorite_tags.undo,
+                textColor: colors.onInverseSurface,
+                onPressed: () async {
+                  try {
+                    await restoreBookmarks(removed);
+                  } catch (_) {
+                    if (messenger.mounted) {
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(t.bookmark.failed_to_add_many)),
+                      );
+                    }
+                  }
+                },
+              ),
+            ),
+          );
       },
-      onError: () =>
-          Kurumi.showErrorToast(context, context.t.bookmark.failed_to_remove),
+      onError: () {
+        if (messenger.mounted) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(t.bookmark.failed_to_remove)),
+          );
+        }
+      },
     );
   }
 }

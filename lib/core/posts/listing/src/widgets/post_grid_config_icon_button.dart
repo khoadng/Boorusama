@@ -42,9 +42,13 @@ class PostGridConfigIconButton<T> extends ConsumerWidget {
     return ListenableBuilder(
       listenable: selectionModeController,
       builder: (context, _) {
-        return !selectionModeController.isActive
-            ? _buildMenuButton(context, ref)
-            : const SizedBox.shrink();
+        return Visibility(
+          visible: !selectionModeController.isActive,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: _buildMenuButton(context, ref),
+        );
       },
     );
   }

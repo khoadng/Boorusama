@@ -1339,6 +1339,7 @@
     "many_added": "{0} bookmarks added",
     "failed_to_add_many": "Failed to add bookmarks",
     "removed": "Bookmark removed",
+    "removed_many": "$count bookmarks removed",
     "failed_to_remove": "Failed to remove bookmark",
     "shuffle_tooltip": "Shuffle bookmarks",
     "counter": {

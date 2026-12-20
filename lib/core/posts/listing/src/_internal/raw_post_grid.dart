@@ -45,6 +45,7 @@ class RawPostGrid<T extends Post> extends StatefulWidget {
     required this.selectionOptions,
     super.key,
     this.sliverHeaders,
+    this.persistentSliverHeaders = const [],
     this.scrollController,
     this.footer,
     this.blacklistedIdString,
@@ -57,6 +58,9 @@ class RawPostGrid<T extends Post> extends StatefulWidget {
   final void Function() onNextPage;
   final void Function() onPreviousPage;
   final List<Widget>? sliverHeaders;
+
+  /// Headers that stay in place while the selection toolbar is visible.
+  final List<Widget> persistentSliverHeaders;
   final AutoScrollController? scrollController;
 
   final bool refreshAtStart;
@@ -250,6 +254,14 @@ class _RawPostGridState<T extends Post> extends State<RawPostGrid<T>>
                                 sliver: e,
                               );
                             },
+                          ),
+                        ),
+                      for (final header in widget.persistentSliverHeaders)
+                        ListenableBuilder(
+                          listenable: _selectionModeController,
+                          builder: (_, _) => SliverIgnorePointer(
+                            ignoring: _selectionModeController.isActive,
+                            sliver: header,
                           ),
                         ),
                       ConditionalValueListenableBuilder(

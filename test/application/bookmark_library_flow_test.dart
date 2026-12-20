@@ -59,6 +59,18 @@ void main() {
       await harness.pumpUntilFound(
         bookmarkTile(postId: 101, booruId: saved.booruId),
       );
+      await harness.settle();
+      final tile = bookmarkTile(postId: 101, booruId: saved.booruId);
+      final before = tester.getCenter(tile);
+      final selection = tester
+          .widget<PostGrid<BookmarkPost>>(find.byType(PostGrid<BookmarkPost>))
+          .selectionModeController!;
+      selection.enable(initialSelected: [0]);
+      await harness.settle();
+      expect(tester.getCenter(tile), before);
+      selection.disable();
+      await harness.settle();
+      expect(tester.getCenter(tile), before);
       await driver.openBookmarkDetails(
         postId: 101,
         booruId: saved.booruId,
@@ -503,10 +515,23 @@ void main() {
 
         expect(repository.bookmarks, hasLength(1));
 
+        final saved = repository.bookmarks.single;
         await harness.driver.openPostMenu(101, via: via);
         await harness.driver.choosePostMenuAction(strings.remove_from_bookmark);
 
         expect(repository.bookmarks, isEmpty);
+        final undo = find.text(appStrings(tester).favorite_tags.undo);
+        await harness.pumpUntilFound(undo);
+        await tester.ensureVisible(undo);
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.tap(undo);
+        await harness.pumpUntil(
+          () => repository.bookmarks.isNotEmpty,
+          description: 'Undo to restore the bookmark',
+        );
+        expect(repository.bookmarks.single.createdAt, saved.createdAt);
+        expect(repository.bookmarks.single.tags, saved.tags);
+        expect(repository.bookmarks.single.uniqueId, saved.uniqueId);
       },
     );
   }
