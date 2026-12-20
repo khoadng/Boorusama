@@ -48,6 +48,7 @@ class VideoPlaybackManager extends ChangeNotifier {
   }
 
   Future<void> pauseVideo(int id) async {
+    _pendingPlayback.remove(id);
     _isVideoPlaying.value = false;
     final player = _players[id];
     if (player != null) {

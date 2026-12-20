@@ -200,6 +200,12 @@ class ImageViewerSettingsSection extends ConsumerWidget {
           },
         ),
         KurumiSwitchListTile(
+          title: Text(context.t.settings.image_viewer.auto_play_videos),
+          value: viewer.autoPlayVideos,
+          onChanged: (value) =>
+              onUpdate(viewer.copyWith(autoPlayVideos: value)),
+        ),
+        KurumiSwitchListTile(
           title: Text(context.t.settings.image_viewer.mute_video),
           value: viewer.videoAudioDefaultState.muteByDefault,
           onChanged: (value) => onUpdate(

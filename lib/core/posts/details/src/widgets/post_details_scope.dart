@@ -308,6 +308,7 @@ class _PostDetailsLayoutSwitcherState<T extends Post>
       initialThumbnailUrl: widget.initialThumbnailUrl,
       posts: () => _posts,
       dislclaimer: widget.dislclaimer,
+      autoPlayVideos: viewerSettings.autoPlayVideos,
       doubleTapSeekDuration: viewerSettings.doubleTapSeekDuration,
     )..currentPost.addListener(_onCurrentPostChanged);
 

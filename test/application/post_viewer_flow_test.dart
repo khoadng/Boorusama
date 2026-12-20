@@ -25,6 +25,7 @@ import 'package:boorusama/core/posts/post/types.dart';
 import 'package:boorusama/core/posts/post/widgets.dart';
 import 'package:boorusama/core/posts/slideshow/types.dart';
 import 'package:boorusama/core/settings/types.dart';
+import 'package:boorusama/core/videos/player/widgets.dart';
 import 'package:boorusama/foundation/platform.dart';
 
 import 'support/app_flow_driver.dart';
@@ -34,6 +35,84 @@ import 'support/headless_app_harness.dart';
 import 'support/keyboard_flow_driver.dart';
 
 void main() {
+  testWidgets(
+    'manual video playback lets slides advance without loading the clip',
+    (tester) async {
+      const defaults = Settings.defaultSettings;
+      final flow = await _mount(
+        tester,
+        settings: defaults.copyWith(
+          viewer: defaults.viewer.copyWith(
+            autoPlayVideos: false,
+            slideshowInterval: 1,
+          ),
+        ),
+        posts: [
+          TestPost(id: 101),
+          TestPost(id: 102, format: '.mp4'),
+          TestPost(id: 103),
+        ],
+      );
+      await flow.driver.openPost(101);
+      await flow.startSlideshow();
+      expect(await flow.nextSlides(1), [102]);
+      expect(find.byType(BooruVideo, skipOffstage: false), findsNothing);
+      expect(await flow.nextSlides(1), [103]);
+      await flow.driver.goBack();
+    },
+  );
+
+  testWidgets('manual video playback waits for Play on every visit', (
+    tester,
+  ) async {
+    const defaults = Settings.defaultSettings;
+    final flow = await _mount(
+      tester,
+      settings: defaults.copyWith(
+        viewer: defaults.viewer.copyWith(autoPlayVideos: false),
+      ),
+      posts: [
+        TestPost(id: 101, format: '.mp4'),
+        TestPost(id: 102, format: '.webm'),
+        TestPost(id: 103),
+      ],
+    );
+    await flow.driver.openPost(101);
+    final play = find.byWidgetPredicate(
+      (w) => w is KurumiCircularIconButton && w.semanticLabel == 'Play video',
+    );
+    final player = find.byType(BooruVideo, skipOffstage: false);
+    await flow.harness.pumpUntilFound(play);
+    await tester.pump(const Duration(seconds: 5));
+    expect(player, findsNothing);
+    await tester.tap(play);
+    await flow.harness.pumpUntilFound(player);
+    expect(tester.widget<BooruVideo>(player).shouldInitialize, isTrue);
+    await flow.swipe(_Swipe.next);
+    expect(currentDetailPost(tester).id, 102);
+    expect(player, findsNothing);
+    expect(play, findsOneWidget);
+    await flow.swipe(_Swipe.previous);
+    expect(player, findsNothing);
+    expect(play, findsOneWidget);
+  });
+
+  testWidgets(
+    'videos initialize automatically with the default viewer settings',
+    (tester) async {
+      final flow = await _mount(
+        tester,
+        posts: [TestPost(id: 101, format: '.mp4')],
+      );
+      await flow.driver.openPost(101);
+      await flow.harness.settle();
+      expect(
+        tester.widget<BooruVideo>(find.byType(BooruVideo)).shouldInitialize,
+        isTrue,
+      );
+    },
+  );
+
   testWidgets(
     'swiping in the viewer moves through the grid posts and stops at both ends',
     (tester) async {

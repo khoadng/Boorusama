@@ -23,6 +23,7 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
     required List<T> Function() posts,
     required this.initialThumbnailUrl,
     required this.dislclaimer,
+    required this.autoPlayVideos,
     required this.doubleTapSeekDuration,
   }) : currentPage = ValueNotifier(initialPage),
        _initialPage = initialPage,
@@ -37,6 +38,9 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
   final String? initialThumbnailUrl;
   final String? dislclaimer;
   final int doubleTapSeekDuration;
+  final bool autoPlayVideos;
+  // A pause keeps the player alive. Leaving the page requires a fresh Play.
+  final manuallyStartedVideo = ValueNotifier<int?>(null);
 
   late ValueNotifier<int?> currentSettledPage;
   late ValueNotifier<int> currentPage;
@@ -70,6 +74,9 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
 
     final page = index.clamp(0, post.pageCount - 1);
     if (selectedPageOf(post) != page) {
+      if (post.id == _settledPostId) {
+        _onMediaChanged(postPageAt(post, page));
+      }
       selectedPages.value = {...selectedPages.value, post.id: page};
     }
 
@@ -95,12 +102,22 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
 
     currentSettledPage.value = page;
     _settledPostId = post?.id;
+    _onMediaChanged(post == null ? null : resolvePage(post));
+  }
 
-    if (post != null) {
-      _playback.resetProgress();
-
+  void _onMediaChanged(T? post) {
+    _playback.resetProgress();
+    if (!autoPlayVideos) {
+      manuallyStartedVideo.value = null;
+      _playback.isVideoPlaying.value = false;
+      return;
+    }
+    if (post != null && post.isVideo) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        playVideo(post.id);
+        if (_settledPostId == post.id &&
+            selectedPageOf(post) == post.pageIndex) {
+          playVideo(post.id);
+        }
       });
     }
   }
@@ -129,6 +146,10 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
     int id, {
     bool showAnimation = false,
   }) async {
+    if (!autoPlayVideos) {
+      if (id != _settledPostId || !currentPost.value.isVideo) return;
+      manuallyStartedVideo.value = id;
+    }
     if (currentPost.value.id == id && showAnimation) {
       _showPlayPauseAnimation(PlayPauseAction.play);
     }
@@ -251,6 +272,8 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
 
   @override
   void dispose() {
+    _settledPostId = null;
+    manuallyStartedVideo.dispose();
     _playback.dispose();
     _seekDirection.dispose();
     _playPauseAction.dispose();

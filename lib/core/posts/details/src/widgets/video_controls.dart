@@ -245,7 +245,10 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
               controller.pauseVideo(post.id);
             },
             onDragEnd: () {
-              controller.playVideo(post.id);
+              if (controller.autoPlayVideos ||
+                  controller.manuallyStartedVideo.value == post.id) {
+                controller.playVideo(post.id);
+              }
             },
             seekTo: (position) => controller.onVideoSeekTo(position, post.id),
             barHeight: 3,

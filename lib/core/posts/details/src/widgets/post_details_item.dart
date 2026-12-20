@@ -205,13 +205,12 @@ class _PostDetailsItemState<T extends Post>
                   final details = widget.detailsController;
 
                   return ListenableBuilder(
-                    listenable: switch (post.hasPages) {
-                      true => Listenable.merge([
-                        details.currentSettledPage,
-                        details.selectedPages,
-                      ]),
-                      false => details.currentSettledPage,
-                    },
+                    listenable: Listenable.merge([
+                      details.currentSettledPage,
+                      if (post.hasPages) details.selectedPages,
+                      if (post.isVideo && !details.autoPlayVideos)
+                        details.manuallyStartedVideo,
+                    ]),
                     builder: (_, _) {
                       final isPageSettled =
                           details.currentSettledPage.value == widget.index &&

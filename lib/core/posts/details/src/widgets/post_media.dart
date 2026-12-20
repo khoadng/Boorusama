@@ -1,6 +1,8 @@
 // Package imports:
 import 'package:cache_manager/cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:i18n/i18n.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
@@ -11,6 +13,7 @@ import '../../../../ddos/handler/providers.dart';
 import '../../../../developer_options/blocked_media_placeholder.dart';
 import '../../../../developer_options/providers.dart';
 import '../../../../http/client/providers.dart';
+import '../../../../images/booru_image.dart';
 import '../../../../settings/providers.dart';
 import '../../../../settings/routes.dart';
 import '../../../../videos/cache/providers.dart';
@@ -72,6 +75,46 @@ class PostMedia<T extends Post> extends ConsumerWidget {
             : mediaAspectRatioBuilder?.call(post) ??
                   post.effectiveSampleAspectRatio,
         isVideo: post.isVideo,
+      );
+    }
+
+    final playback = details.controller;
+    if (post.isVideo &&
+        !playback.autoPlayVideos &&
+        (!isPageSettled || playback.manuallyStartedVideo.value != post.id)) {
+      final thumbnail = post.videoThumbnailUrl;
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          if (thumbnail.isNotEmpty && thumbnail != post.videoUrl)
+            Positioned.fill(
+              child: KurumiHero(
+                tag: heroTag,
+                child: BooruImage(
+                  config: config,
+                  borderRadius: BorderRadius.zero,
+                  aspectRatio:
+                      videoAspectRatioBuilder?.call(post) ??
+                      post.effectiveVideoAspectRatio,
+                  imageUrl: thumbnail,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+          if (isPageSettled)
+            Center(
+              child: KurumiCircularIconButton(
+                semanticLabel: context.t.settings.image_viewer.play_video,
+                padding: const EdgeInsets.all(14),
+                icon: const KurumiIcon(
+                  KurumiIcons.play,
+                  size: 32,
+                  filled: true,
+                ),
+                onPressed: () => playback.playVideo(post.id),
+              ),
+            ),
+        ],
       );
     }
 

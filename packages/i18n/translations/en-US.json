@@ -520,6 +520,8 @@
         "vertical": "Vertical",
         "vertical_description": "TikTok-style up/down swiping. Popular on short video platforms. Portrait mode only."
       },
+      "auto_play_videos": "Auto-play videos",
+      "play_video": "Play video",
       "mute_video": "Mute video by default",
       "double_tap_seek": "Double-tap to seek",
       "video_section_title": "Video",

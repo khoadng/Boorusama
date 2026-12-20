@@ -166,6 +166,7 @@ class Settings extends Equatable {
       slideshowVideoBehavior: SlideshowVideoBehavior.defaultValue,
       videoAudioDefaultState: VideoAudioDefaultState.defaultValue,
       videoPlayerEngine: VideoPlayerEngine.defaultValue,
+      autoPlayVideos: true,
       enableVideoCache: true,
       doubleTapSeekDuration: 5,
     ),
@@ -566,6 +567,7 @@ class ImageViewerSettings extends Equatable {
     required this.slideshowVideoBehavior,
     required this.videoAudioDefaultState,
     required this.videoPlayerEngine,
+    required this.autoPlayVideos,
     required this.enableVideoCache,
     required this.doubleTapSeekDuration,
   });
@@ -589,6 +591,7 @@ class ImageViewerSettings extends Equatable {
       videoPlayerEngine = VideoPlayerEngine.parse(
         json['videoPlayerEngine'],
       ),
+      autoPlayVideos = json['autoPlayVideos'] ?? true,
       enableVideoCache = json['enableVideoCache'] ?? true,
       doubleTapSeekDuration = json['doubleTapSeekDuration'] ?? 10;
 
@@ -600,6 +603,7 @@ class ImageViewerSettings extends Equatable {
   final SlideshowVideoBehavior slideshowVideoBehavior;
   final VideoAudioDefaultState videoAudioDefaultState;
   final VideoPlayerEngine videoPlayerEngine;
+  final bool autoPlayVideos;
   final bool enableVideoCache;
   final int doubleTapSeekDuration;
 
@@ -612,6 +616,7 @@ class ImageViewerSettings extends Equatable {
     SlideshowVideoBehavior? slideshowVideoBehavior,
     VideoAudioDefaultState? videoAudioDefaultState,
     VideoPlayerEngine? videoPlayerEngine,
+    bool? autoPlayVideos,
     bool? enableVideoCache,
     int? doubleTapSeekDuration,
   }) {
@@ -628,6 +633,7 @@ class ImageViewerSettings extends Equatable {
       videoAudioDefaultState:
           videoAudioDefaultState ?? this.videoAudioDefaultState,
       videoPlayerEngine: videoPlayerEngine ?? this.videoPlayerEngine,
+      autoPlayVideos: autoPlayVideos ?? this.autoPlayVideos,
       enableVideoCache: enableVideoCache ?? this.enableVideoCache,
       doubleTapSeekDuration:
           doubleTapSeekDuration ?? this.doubleTapSeekDuration,
@@ -643,6 +649,7 @@ class ImageViewerSettings extends Equatable {
     'slideshowVideoBehavior': slideshowVideoBehavior.toData(),
     'videoAudioDefaultState': videoAudioDefaultState.toData(),
     'videoPlayerEngine': videoPlayerEngine.toData(),
+    'autoPlayVideos': autoPlayVideos,
     'enableVideoCache': enableVideoCache,
     'doubleTapSeekDuration': doubleTapSeekDuration,
   };
@@ -657,6 +664,7 @@ class ImageViewerSettings extends Equatable {
     slideshowVideoBehavior,
     videoAudioDefaultState,
     videoPlayerEngine,
+    autoPlayVideos,
     enableVideoCache,
     doubleTapSeekDuration,
   ];

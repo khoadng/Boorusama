@@ -8,6 +8,7 @@ import 'package:boorusama/core/posts/details/src/widgets/post_details_item.dart'
 import 'package:boorusama/core/posts/details/types.dart';
 import 'package:boorusama/core/posts/post/types.dart';
 import 'package:boorusama/core/settings/types.dart';
+import 'package:boorusama/core/videos/player/widgets.dart';
 import 'package:boorusama/foundation/platform.dart';
 
 import 'support/app_flow_driver.dart';
@@ -19,6 +20,29 @@ import 'support/keyboard_flow_driver.dart';
 import 'support/paged_posts.dart';
 
 void main() {
+  testWidgets(
+    'playing one video in a multi-page post leaves the next one unloaded',
+    (tester) async {
+      final flow = await _mount(
+        tester,
+        pageCount: 2,
+        videoPages: {0, 1},
+        autoPlayVideos: false,
+      );
+      await flow.driver.openPost(101);
+      final play = find.byWidgetPredicate(
+        (w) => w is KurumiCircularIconButton && w.semanticLabel == 'Play video',
+      );
+      await flow.harness.pumpUntilFound(play);
+      await flow.tap(play);
+      expect(find.byType(BooruVideo), findsOneWidget);
+      await flow.swipe(const Offset(0, -300));
+      expect(currentDetailPost(tester).pageIndex, 1);
+      expect(find.byType(BooruVideo, skipOffstage: false), findsNothing);
+      expect(play, findsOneWidget);
+    },
+  );
+
   testWidgets('the counter arrows move within the same post', (tester) async {
     final flow = await _mount(tester, pageCount: 3);
     await flow.driver.openPost(101);
@@ -205,6 +229,8 @@ Finder _button(String tooltip) => find.byWidgetPredicate(
 Future<_Flow> _mount(
   WidgetTester tester, {
   int pageCount = 30,
+  Set<int> videoPages = const {},
+  bool autoPlayVideos = true,
   Size viewport = kMobileViewport,
   AppPlatform platform = AppPlatform.unknown,
   PostDetailsSwipeMode? swipeMode,
@@ -214,7 +240,7 @@ Future<_Flow> _mount(
     ..enqueuePosts(
       page: 1,
       posts: <Post>[
-        testPagedPost(101, pageCount: pageCount),
+        testPagedPost(101, pageCount: pageCount, videoPages: videoPages),
         ...testPostRange(102, 104),
       ],
     )
@@ -226,10 +252,10 @@ Future<_Flow> _mount(
     runtime: backend.createRuntime(
       platform: platform,
       settings: settings.copyWith(
-        viewer: switch (swipeMode) {
-          final mode? => settings.viewer.copyWith(swipeMode: mode),
-          null => settings.viewer,
-        },
+        viewer: settings.viewer.copyWith(
+          swipeMode: swipeMode,
+          autoPlayVideos: autoPlayVideos,
+        ),
       ),
     ),
     viewportSize: viewport,

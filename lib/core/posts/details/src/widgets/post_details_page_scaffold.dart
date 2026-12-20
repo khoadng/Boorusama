@@ -126,7 +126,7 @@ class _PostDetailPageScaffoldState<T extends Post>
     super.dispose();
   }
 
-  var _previouslyPlaying = false;
+  int? _resumeVideoId;
 
   void _stepPostPage(int delta) {
     if (!widget.controller.currentPost.value.hasPages) return;
@@ -260,13 +260,17 @@ class _PostDetailPageScaffoldState<T extends Post>
 
           if (info.visibleFraction == 0) {
             visibilityNotifier.value = false;
-            _previouslyPlaying = widget.controller.isVideoPlaying.value;
-            if (_previouslyPlaying) {
+            if (widget.controller.isVideoPlaying.value) {
+              _resumeVideoId = widget.controller.currentPost.value.id;
               widget.controller.pauseCurrentVideo();
             }
           } else if (info.visibleFraction == 1) {
             visibilityNotifier.value = true;
-            if (_previouslyPlaying) {
+            final resumeId = _resumeVideoId;
+            _resumeVideoId = null;
+            if (resumeId == widget.controller.currentPost.value.id &&
+                (widget.controller.autoPlayVideos ||
+                    widget.controller.manuallyStartedVideo.value == resumeId)) {
               widget.controller.playCurrentVideo();
             }
           }
