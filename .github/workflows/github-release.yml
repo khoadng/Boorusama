@@ -94,6 +94,7 @@ jobs:
         with:
           flutter-version-file: .fvmrc
           cache: true
+          pub-cache-path: ${{ runner.os == 'Windows' && 'D:/p' || 'default' }}
 
       - name: Set up Xcode
         if: runner.os == 'macOS'
@@ -111,7 +112,14 @@ jobs:
         if: matrix.target == 'apk'
         shell: bash
         working-directory: dev/boorusama_cli
-        run: dart run boorusama_cli:boorusama setup android-sdk --ci
+        run: |
+          set -euo pipefail
+          dart run boorusama_cli:boorusama setup android-sdk --ci
+          # Flutter's native asset hooks otherwise use the runner's default NDK.
+          ndk_version=$(sed -n 's/^boorusama\.android\.ndk=//p' "$GITHUB_WORKSPACE/android/gradle.properties")
+          ndk_home="$ANDROID_HOME/ndk/${ndk_version:?Missing boorusama.android.ndk}"
+          test -d "$ndk_home/toolchains/llvm"
+          echo "ANDROID_NDK_HOME=$ndk_home" >> "$GITHUB_ENV"
 
       # Without key.properties Gradle silently signs with a throwaway debug key,
       # so published APKs could not update each other.
