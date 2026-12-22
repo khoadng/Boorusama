@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 // Package imports:
 import 'package:archive/archive.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kurumi/material.dart';
@@ -33,6 +34,7 @@ import 'package:boorusama/core/search/selected_tags/types.dart';
 import 'package:boorusama/core/settings/src/pages/backup_and_restore_page.dart';
 import 'package:boorusama/core/settings/types.dart';
 import 'package:boorusama/core/tags/favorites/types.dart';
+import 'package:boorusama/core/widgets/reboot.dart';
 import 'package:boorusama/foundation/applock/types.dart';
 import 'package:boorusama/foundation/filesystem.dart';
 import 'package:boorusama/foundation/networking.dart';
@@ -440,22 +442,32 @@ void main() {
   );
 
   testWidgets(
-    'sending data broadcasts this device and stops when leaving the page',
+    'Send uses current Wi-Fi after restart and stops when Wi-Fi is lost',
     (tester) async {
       final server = _FakeTransferServer();
+      final changes = StreamController<List<ConnectivityResult>>.broadcast();
+      addTearDown(changes.close);
       final harness = await HeadlessAppHarness.mount(
         tester,
         additionalOverrides: [
           deterministicFaviconDioOverride(),
           deterministicImageDioOverride(),
           dataSyncServerProvider.overrideWithValue(server),
-          connectedToWifiProvider.overrideWithValue(true),
+          connectivityProvider.overrideWith((_) => changes.stream),
           localIPAddressProvider.overrideWith((_) => '192.168.1.24'),
         ],
         createRuntime: (backend) =>
             backend.createRuntime(platform: AppPlatform.android),
       );
       await harness.settle();
+      // The connectivity plugin only reports changes. Restarting after
+      // import leaves the device connected to the same Wi-Fi network.
+      final oldScope = harness.container;
+      Reboot.start(tester.element(find.byType(MaterialApp).first), null);
+      await tester.pump();
+      await tester.pump();
+      await harness.settle();
+      expect(harness.container, isNot(same(oldScope)));
       await harness.driver.openSettings(section: 'Backup and Restore');
       expect(find.byType(BackupAndRestorePage), findsOneWidget);
 
@@ -463,6 +475,16 @@ void main() {
       await tester.pump();
       await harness.pumpUntilFound(find.text('Broadcasting'));
       expect(find.text('http://192.168.1.24:8765'), findsOneWidget);
+
+      changes.add([ConnectivityResult.mobile]);
+      await tester.pump();
+      await harness.settle();
+      expect(find.text('Broadcasting'), findsNothing);
+      expect(server.isRunning, isFalse);
+
+      changes.add([ConnectivityResult.wifi]);
+      await tester.pump();
+      await harness.pumpUntilFound(find.text('Broadcasting'));
 
       await tester.binding.handlePopRoute();
       await tester.pump();

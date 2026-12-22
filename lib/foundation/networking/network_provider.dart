@@ -17,6 +17,8 @@ final connectivityProvider = StreamProvider<List<ConnectivityResult>>((ref) {
   return ref.watch(connectivityServiceProvider).changes;
 });
 
+// The plugin shares a broadcast stream with the background downloader.
+// After an in-app restart it may not emit again until the network changes.
 final currentConnectivityProvider = FutureProvider<List<ConnectivityResult>>((
   ref,
 ) {
@@ -28,7 +30,7 @@ final currentConnectivityProvider = FutureProvider<List<ConnectivityResult>>((
 
 final networkStateProvider = Provider<NetworkState>((ref) {
   return ref
-      .watch(connectivityProvider)
+      .watch(currentConnectivityProvider)
       .when(
         data: (result) {
           if (result.isEmpty || result.contains(ConnectivityResult.none)) {
@@ -44,15 +46,8 @@ final networkStateProvider = Provider<NetworkState>((ref) {
 
 final localIPAddressProvider = FutureProvider.autoDispose<String?>((ref) async {
   final logger = ref.watch(loggerProvider);
-  final connectivityResult = await ref.watch(connectivityProvider.future);
-
-  // listen to changes in network state
-  ref.listen(
-    connectivityProvider,
-    (previous, next) {
-      // if the network state changes, we want to update the IP address
-      ref.invalidateSelf();
-    },
+  final connectivityResult = await ref.watch(
+    currentConnectivityProvider.future,
   );
 
   // If WiFi isn't active, return immediately.
@@ -110,7 +105,7 @@ final localIPAddressProvider = FutureProvider.autoDispose<String?>((ref) async {
 });
 
 final connectedToWifiProvider = Provider<bool>((ref) {
-  final connectivityResult = ref.watch(connectivityProvider);
+  final connectivityResult = ref.watch(currentConnectivityProvider);
 
   return connectivityResult.when(
     data: (data) => data.contains(ConnectivityResult.wifi),
