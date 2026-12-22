@@ -7,6 +7,7 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../../foundation/info/package_info.dart';
+import '../../../../foundation/networking.dart';
 import '../../../../foundation/version.dart';
 import '../../preparation/version_mismatch_alert_dialog.dart';
 import '../../servers/discovery_client.dart';
@@ -88,6 +89,11 @@ class _NearbyDevicesViewState extends ConsumerState<_NearbyDevicesView> {
   Widget build(BuildContext context) {
     final colorScheme = Kurumi.themeOf(context).colorScheme;
     final currentVersion = ref.watch(appVersionProvider);
+    // Discovery can return our own cached announcement after leaving Send.
+    final localIp = ref.watch(localIPAddressProvider).valueOrNull;
+    final nearbyDevices = discoveredServices.where(
+      (service) => service.resolvedHost != localIp,
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -128,9 +134,9 @@ class _NearbyDevicesViewState extends ConsumerState<_NearbyDevicesView> {
             ],
           ),
           const SizedBox(height: 12),
-          if (discoveredServices.isNotEmpty)
+          if (nearbyDevices.isNotEmpty)
             Column(
-              children: discoveredServices.map((service) {
+              children: nearbyDevices.map((service) {
                 final appVersion = Version.tryParse(
                   service.attributes['version'] ?? '',
                 );
