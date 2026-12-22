@@ -70,12 +70,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # The dav1d header bundled with libavif fails on MSVC 19.52 (C7780).
+        # Use VS 2022 until libavif includes dav1d a34e068.
         include: ${{ fromJSON(inputs.windows_only && !inputs.smoke_run &&
-          '[{"target":"windows-zip","os":"windows-latest","artifact_name":"boorusama-windows-zip"}]' ||
+          '[{"target":"windows-zip","os":"windows-2022","artifact_name":"boorusama-windows-zip"}]' ||
           '[{"target":"apk","os":"ubuntu-latest","artifact_name":"boorusama-apk"},
             {"target":"linux-tar.gz","os":"ubuntu-latest","artifact_name":"boorusama-linux-tar-gz"},
             {"target":"appimage","os":"ubuntu-latest","artifact_name":"boorusama-appimage"},
-            {"target":"windows-zip","os":"windows-latest","artifact_name":"boorusama-windows-zip"},
+            {"target":"windows-zip","os":"windows-2022","artifact_name":"boorusama-windows-zip"},
             {"target":"ipa","os":"macos-latest","artifact_name":"boorusama-ipa"},
             {"target":"dmg","os":"macos-latest","artifact_name":"boorusama-dmg"}]') }}
 
