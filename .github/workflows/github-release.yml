@@ -193,10 +193,14 @@ jobs:
           "PATH=$env:PATH" | Add-Content -Path $env:GITHUB_ENV
           Get-Command Compress-Archive
 
-      - name: Select Visual Studio CMake for Windows native builds
+      - name: Set up Windows native builds
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          # MSVC expands RUNNER~1 to runneradmin, breaking Dart's path matching.
+          "TEMP=$env:RUNNER_TEMP" | Add-Content -Path $env:GITHUB_ENV
+          "TMP=$env:RUNNER_TEMP" | Add-Content -Path $env:GITHUB_ENV
+
           $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
           $installation = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project -property installationPath
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
