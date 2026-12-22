@@ -7,6 +7,11 @@ import 'package:shelf/shelf.dart' as shelf;
 import '../../../foundation/filesystem.dart';
 
 const _kChecksumHeader = 'X-File-Checksum';
+const _kMissingDatabase = 'Database file not found';
+
+final class SourceDatabaseNotFound implements Exception {
+  const SourceDatabaseNotFound();
+}
 
 Future<shelf.Response> createDbStreamResponse({
   required AppFileSystem fs,
@@ -16,7 +21,7 @@ Future<shelf.Response> createDbStreamResponse({
   String checksumHeader = _kChecksumHeader,
 }) async {
   if (!fs.fileExistsSync(filePath)) {
-    return shelf.Response.notFound('Database file not found');
+    return shelf.Response.notFound(_kMissingDatabase);
   }
 
   // Calculate checksum by consuming the file stream.
@@ -43,13 +48,27 @@ Future<void> downloadAndReplaceDb({
   required String filePath,
   String checksumHeader = _kChecksumHeader,
 }) async {
-  final tempFilePath = '$filePath.tmp';
-  final sink = await fs.openWrite(tempFilePath);
-
-  final response = await dio.get(
-    url,
-    options: Options(responseType: ResponseType.stream),
-  );
+  final Response<ResponseBody> response;
+  try {
+    response = await dio.get<ResponseBody>(
+      url,
+      options: Options(responseType: ResponseType.stream),
+    );
+  } on DioException catch (error) {
+    // 4.6.x also uses 404 for unknown routes. Only a missing database
+    // means the sender has no data for this category.
+    final body = error.response?.data;
+    if (error.response?.statusCode == 404 && body is ResponseBody) {
+      final bytes = await body.stream
+          .expand((chunk) => chunk)
+          .take(_kMissingDatabase.length + 1)
+          .toList();
+      if (String.fromCharCodes(bytes) == _kMissingDatabase) {
+        throw const SourceDatabaseNotFound();
+      }
+    }
+    rethrow;
+  }
 
   // Retrieve expected checksum from headers.
   final expectedChecksum = response.headers.value(checksumHeader);
@@ -57,8 +76,13 @@ Future<void> downloadAndReplaceDb({
     throw Exception('No checksum provided in header.');
   }
 
-  await sink.addStream(response.data.stream.cast<List<int>>());
-  await sink.close();
+  final tempFilePath = '$filePath.tmp';
+  final sink = await fs.openWrite(tempFilePath);
+  try {
+    await sink.addStream(response.data!.stream);
+  } finally {
+    await sink.close();
+  }
 
   final checksum = await computeFileChecksum(fs: fs, filePath: tempFilePath);
   if (checksum != expectedChecksum) {

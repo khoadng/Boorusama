@@ -11,6 +11,7 @@ import '../../../settings/providers.dart';
 import '../../../settings/types.dart';
 import '../../sources/providers.dart';
 import '../../types/types.dart';
+import '../../utils/db_transfer.dart';
 
 final exportCategoriesProvider = Provider<List<ExportCategory>>((ref) {
   // Ensure all backup sources are registered
@@ -113,6 +114,10 @@ final class ImportQueued extends ImportStatus {
 
 final class ImportDone extends ImportStatus {
   const ImportDone();
+}
+
+final class ImportNoData extends ImportStatus {
+  const ImportNoData();
 }
 
 final class ImportError extends ImportStatus {
@@ -291,31 +296,22 @@ class ImportDataNotifier
       await Future.delayed(const Duration(milliseconds: 250));
       if (_disposed) return;
 
+      ImportStatus status;
       try {
         await _handleTask(task, arg);
-        if (_disposed) return;
-
-        state = state.copyWith(
-          tasks: [
-            for (final tsk in state.tasks)
-              if (tsk.id == task.id)
-                task.copyWith(importStatus: const ImportDone())
-              else
-                tsk,
-          ],
-        );
+        status = const ImportDone();
+      } on SourceDatabaseNotFound {
+        status = const ImportNoData();
       } catch (e) {
-        if (_disposed) return;
-        state = state.copyWith(
-          tasks: [
-            for (final tsk in state.tasks)
-              if (tsk.id == task.id)
-                task.copyWith(importStatus: ImportError(e.toString()))
-              else
-                tsk,
-          ],
-        );
+        status = ImportError(e.toString());
       }
+      if (_disposed) return;
+      state = state.copyWith(
+        tasks: [
+          for (final tsk in state.tasks)
+            if (tsk.id == task.id) task.copyWith(importStatus: status) else tsk,
+        ],
+      );
     }
 
     final importedTaskIds = state.tasks

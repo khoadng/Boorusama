@@ -72,16 +72,19 @@ abstract class SqliteBackupSource implements BackupDataSource {
   }
 
   Future<void> _executeServerImport(String serverUrl) async {
-    final dio = Dio(BaseOptions(baseUrl: serverUrl));
     final dbPath = await dbPathGetter();
     final fs = ref.read(appFileSystemProvider);
-
-    await downloadAndReplaceDb(
-      fs: fs,
-      dio: dio,
-      url: '/$id',
-      filePath: dbPath,
-    );
+    final dio = Dio(BaseOptions(baseUrl: serverUrl));
+    try {
+      await downloadAndReplaceDb(
+        fs: fs,
+        dio: dio,
+        url: '/$id',
+        filePath: dbPath,
+      );
+    } finally {
+      dio.close(force: true);
+    }
 
     onImportComplete();
   }

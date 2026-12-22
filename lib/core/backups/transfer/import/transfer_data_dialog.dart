@@ -64,11 +64,7 @@ class ImportingStep extends ConsumerWidget {
       importDataProvider(url).select((v) => v.step == ImportStep.done),
     );
     final strings = context.t.settings.backup_and_restore;
-    final isDone =
-        finished &&
-        tasks.every((element) {
-          return element.importStatus is ImportDone;
-        });
+    final hasErrors = tasks.any((task) => task.importStatus is ImportError);
 
     final theme = Kurumi.themeOf(context);
     final colorScheme = theme.colorScheme;
@@ -87,9 +83,9 @@ class ImportingStep extends ConsumerWidget {
         Text(
           !finished
               ? strings.importing
-              : isDone
-              ? strings.received
-              : strings.partial,
+              : hasErrors
+              ? strings.partial
+              : strings.received,
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -125,6 +121,28 @@ class ImportingStep extends ConsumerWidget {
                         task.name,
                         style: TextStyle(
                           color: colorScheme.hintColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  ImportNoData _ => Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      KurumiIcon(
+                        KurumiIcons.remove,
+                        color: context.kurumiColors.contentSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(task.name),
+                            Text(
+                              context.t.generic.errors.no_data,
+                              style: context.kurumiText.caption,
+                            ),
+                          ],
                         ),
                       ),
                     ],
