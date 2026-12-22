@@ -1,3 +1,14 @@
+# 4.7.0
+- Support browsing and slideshows across pages in the image viewer
+- Replace Favorite tags with Favorite searches
+- Add custom names, collections and site filters to Favorite searches
+- Add search to the metatag picker
+- Add score, date and age pickers on supported sites
+- Add an option to disable video autoplay
+- Improve download quality selection and bulk download reliability
+- Add undo for removed bookmarks and newly blacklisted tags
+- Improve backup and data transfer
+
 # 4.6.3
 - Add PIN app lock and app-preview blur for privacy
 - Add an option to download only over Wi-Fi
