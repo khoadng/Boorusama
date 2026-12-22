@@ -227,6 +227,10 @@
         auth:
           required: true
           instructions-key: "booru.api_key_instructions.variants_1"
+          signed-session:
+            user-cookie: r34_uid
+            session-cookie: __Host-session
+            account-path: "/index.php?page=account&s=home"
         overrides:
           posts:
             endpoint: "https://api.rule34.xxx/index.php?page=dapi&s=post&q=index&json=1"

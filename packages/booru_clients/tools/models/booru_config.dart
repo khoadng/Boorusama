@@ -84,6 +84,12 @@ class SiteConfig {
   final AuthConfig? auth;
 }
 
+typedef SignedSessionConfig = ({
+  String userCookie,
+  String sessionCookie,
+  String accountPath,
+});
+
 class AuthConfig {
   const AuthConfig({
     this.apiKeyUrl,
@@ -91,6 +97,7 @@ class AuthConfig {
     this.loginUrl,
     this.required,
     this.cookie,
+    this.signedSession,
   });
 
   final String? apiKeyUrl;
@@ -98,6 +105,7 @@ class AuthConfig {
   final String? loginUrl;
   final bool? required;
   final String? cookie;
+  final SignedSessionConfig? signedSession;
 }
 
 class OverrideConfig {

@@ -22,7 +22,7 @@ class CookieAccessWebViewPage extends ConsumerStatefulWidget {
   });
 
   final String url;
-  final void Function(List<Cookie> cookies) onGet;
+  final Future<void> Function(List<Cookie> cookies) onGet;
 
   @override
   ConsumerState<CookieAccessWebViewPage> createState() =>
@@ -70,10 +70,8 @@ class _CookieAccessWebViewPageState
           !identical(_session, session)) {
         return;
       }
-      _log(
-        'cookie access count=${cookies.length} passHashPresent=${cookies.any((c) => c.name == 'pass_hash')} userIdPresent=${cookies.any((c) => c.name == 'user_id')}',
-      );
-      widget.onGet(cookies);
+      _log('cookie access count=${cookies.length}');
+      await widget.onGet(cookies);
     } catch (error) {
       if (mounted && generation == _generation) {
         setState(() => _error = 'Cookie access failed. Please retry.');

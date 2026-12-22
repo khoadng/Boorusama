@@ -187,6 +187,22 @@ class DataExtractor {
       loginUrl: authMap['login-url'] as String?,
       required: authMap['required'] as bool?,
       cookie: authMap['cookie'] as String?,
+      signedSession: switch (authMap['signed-session']) {
+        null => null,
+        {
+          'user-cookie': final String userCookie,
+          'session-cookie': final String sessionCookie,
+          'account-path': final String accountPath,
+        } =>
+          (
+            userCookie: userCookie,
+            sessionCookie: sessionCookie,
+            accountPath: accountPath,
+          ),
+        _ => throw const FormatException(
+          'Invalid signed-session configuration',
+        ),
+      },
     );
   }
 
@@ -208,6 +224,7 @@ class DataExtractor {
         loginUrl: _resolveUrl(defaultAuth.loginUrl, siteUrl),
         required: defaultAuth.required,
         cookie: defaultAuth.cookie,
+        signedSession: defaultAuth.signedSession,
       );
     }
 
@@ -219,6 +236,7 @@ class DataExtractor {
       loginUrl: siteAuth.loginUrl ?? _resolveUrl(defaultAuth.loginUrl, siteUrl),
       required: siteAuth.required ?? defaultAuth.required,
       cookie: siteAuth.cookie ?? defaultAuth.cookie,
+      signedSession: siteAuth.signedSession ?? defaultAuth.signedSession,
     );
   }
 

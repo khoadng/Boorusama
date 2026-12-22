@@ -1,5 +1,6 @@
 // Package imports:
 import 'package:collection/collection.dart';
+import 'package:coreutils/coreutils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
@@ -17,6 +18,7 @@ class AdvancedAuthSection extends ConsumerWidget {
     required this.getLoginUrl,
     this.onCookiesReceived,
     this.onGetCookies,
+    this.verifySession,
     super.key,
     this.showWarningContainer = false,
     this.warningTitle,
@@ -27,6 +29,10 @@ class AdvancedAuthSection extends ConsumerWidget {
   final String? Function() getLoginUrl;
   final void Function(List<dynamic> cookies)? onCookiesReceived;
   final void Function(List<dynamic> cookies)? onGetCookies;
+  final Future<({String userId, String passHash})?> Function(
+    Map<String, String>,
+  )?
+  verifySession;
   final bool showWarningContainer;
   final String? warningTitle;
   final String? warningDescription;
@@ -165,7 +171,27 @@ class AdvancedAuthSection extends ConsumerWidget {
         settings: const RouteSettings(name: 'cookie_access_web_view'),
         builder: (context) => CookieAccessWebViewPage(
           url: loginUrl,
-          onGet: (cookies) {
+          onGet: (cookies) async {
+            if (verifySession case final verify?) {
+              final session = await verify(cookies.cookieMap);
+              if (!context.mounted ||
+                  !ref.context.mounted ||
+                  ModalRoute.of(context)?.isCurrent != true) {
+                return;
+              }
+              if (session == null) {
+                Kurumi.showErrorToast(
+                  context,
+                  'Could not verify your account. Finish signing in and try again.',
+                );
+                return;
+              }
+              ref.editNotifier.updatePassHash(session.passHash);
+              ref.editNotifier.updateLogin(session.userId);
+              loginController.text = session.userId;
+              Navigator.of(context).pop();
+              return;
+            }
             if (cookies.isNotEmpty) {
               if (onGetCookies != null) {
                 logger.info(

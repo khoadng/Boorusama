@@ -1,5 +1,4 @@
 // Package imports:
-import 'package:coreutils/coreutils.dart';
 import 'package:dio/dio.dart';
 
 import 'gelbooru_session.dart';
@@ -34,12 +33,10 @@ mixin GelbooruClientFavorites {
       queryParameters: {
         'id': postId,
       },
-      options: Options(
-        headers: buildGelbooruSessionHeaders(
-          userId: currentUserId,
-          passHash: currentPassHash,
-        ),
-        extra: stateChangingRequestExtra,
+      options: gelbooruActionOptions(
+        endpoint: Uri.parse(dio.options.baseUrl),
+        userId: currentUserId,
+        passHash: currentPassHash,
       ),
     );
 
@@ -67,13 +64,11 @@ mixin GelbooruClientFavorites {
         's': 'delete',
         'id': postId,
       },
-      options: Options(
+      options: gelbooruActionOptions(
         validateStatus: (status) => status == 200 || status == 302,
-        headers: buildGelbooruSessionHeaders(
-          userId: currentUserId,
-          passHash: currentPassHash,
-        ),
-        extra: stateChangingRequestExtra,
+        endpoint: Uri.parse(dio.options.baseUrl),
+        userId: currentUserId,
+        passHash: currentPassHash,
       ),
     );
   }

@@ -3,6 +3,15 @@ import '../models/booru_config.dart';
 import 'feature_generator.dart';
 
 class SiteGenerator extends TemplateGenerator<BooruConfig> {
+  Map<String, String>? _signedSession(SignedSessionConfig? config) =>
+      config == null
+      ? null
+      : {
+          'userCookie': config.userCookie,
+          'sessionCookie': config.sessionCookie,
+          'accountPath': config.accountPath,
+        };
+
   @override
   String get templateName => 'site_capabilities.mustache';
 
@@ -69,6 +78,7 @@ class SiteGenerator extends TemplateGenerator<BooruConfig> {
         'required': site.auth?.required,
         'hasRequired': site.auth?.required != null,
         'cookie': site.auth?.cookie ?? '',
+        'signedSession': _signedSession(site.auth?.signedSession),
         'hasCookie': site.auth?.cookie != null,
         'isLast': index == config.sites.length - 1,
       };
@@ -89,6 +99,9 @@ class SiteGenerator extends TemplateGenerator<BooruConfig> {
               'required': config.defaultAuth!.required,
               'hasRequired': config.defaultAuth!.required != null,
               'cookie': config.defaultAuth!.cookie,
+              'signedSession': _signedSession(
+                config.defaultAuth!.signedSession,
+              ),
               'hasCookie': config.defaultAuth!.cookie != null,
             }
           : null,

@@ -1,11 +1,13 @@
 // Package imports:
 import 'package:booru_clients/core.dart' as c;
+import 'package:booru_clients/gelbooru.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../core/configs/auth/widgets.dart';
+import '../../../core/configs/config/types.dart';
 import '../../../core/configs/create/providers.dart';
 import '../../../core/configs/create/widgets.dart';
 import '../../../core/configs/gesture/types.dart';
@@ -13,6 +15,7 @@ import '../../../core/configs/gesture/widgets.dart';
 import '../../../core/configs/search/widgets.dart';
 import '../../../core/configs/viewer/widgets.dart';
 import '../../gelbooru/configs/_internal_widgets.dart';
+import '../client_provider.dart';
 import 'internal_widgets.dart';
 
 const _kGelbooruV2SpecificGestureActions = {
@@ -147,10 +150,24 @@ class _GelbooruV2AuthViewState extends ConsumerState<GelbooruV2AuthView> {
                   )
                 : null,
           ),
-          if (authConfig?.loginUrl case final loginUrl?)
+          if (authConfig case c.AuthConfig(loginUrl: final loginUrl?))
             AdvancedAuthSection(
               loginController: loginController,
               getLoginUrl: () => loginUrl,
+              verifySession: authConfig.signedSession != null
+                  ? (cookies) async {
+                      final config = ref.read(initialBooruConfigProvider);
+                      final dio = ref.read(gelbooruV2DioProvider(config.auth));
+                      final session = await SignedCookieSession.verify(
+                        dio,
+                        authConfig,
+                        cookies,
+                      );
+                      return session == null
+                          ? null
+                          : (userId: session.userId, passHash: session.encoded);
+                    }
+                  : null,
               showWarningContainer: passHash != null,
               warningTitle: context
                   .t

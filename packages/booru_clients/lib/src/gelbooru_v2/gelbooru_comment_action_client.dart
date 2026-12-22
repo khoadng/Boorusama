@@ -116,13 +116,13 @@ final class GelbooruCommentActionClient {
         ActionRequestMethod.get => await _dio.get(
           _withQueryParameters(endpoint, requestParams).toString(),
           cancelToken: cancelToken,
-          options: _optionsFor(action),
+          options: _optionsFor(action, endpoint),
         ),
         ActionRequestMethod.post => await _dio.post(
           endpoint.toString(),
           data: requestParams,
           cancelToken: cancelToken,
-          options: _optionsFor(action),
+          options: _optionsFor(action, endpoint),
         ),
       };
 
@@ -147,21 +147,21 @@ final class GelbooruCommentActionClient {
     }
   }
 
-  Options _optionsFor(FeatureActionEndpoint action) {
-    final headers = switch (action.auth) {
-      ActionAuthMode.none => null,
-      ActionAuthMode.sessionCookie => buildGelbooruSessionHeaders(
+  Options _optionsFor(FeatureActionEndpoint action, Uri endpoint) {
+    bool success(int? status) =>
+        status != null && status >= 200 && status < 300;
+    return switch (action.auth) {
+      ActionAuthMode.none => Options(
+        validateStatus: success,
+        extra: stateChangingRequestExtra,
+      ),
+      ActionAuthMode.sessionCookie => gelbooruActionOptions(
+        endpoint: endpoint,
         userId: _userId!,
         passHash: _passHash!,
+        validateStatus: success,
       ),
     };
-
-    return Options(
-      validateStatus: (status) =>
-          status != null && status >= 200 && status < 300,
-      headers: headers,
-      extra: stateChangingRequestExtra,
-    );
   }
 
   Object? _decodeResponse(FeatureActionEndpoint action, dynamic data) {

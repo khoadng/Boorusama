@@ -11,7 +11,12 @@ static final _defaults = <BooruFeatureId, BooruFeature>{
       loginUrl: {{#hasLoginUrl}}'$siteUrl{{{loginUrl}}}'{{/hasLoginUrl}}{{^hasLoginUrl}}null{{/hasLoginUrl}},
       required: {{#hasRequired}}{{required}}{{/hasRequired}}{{^hasRequired}}false{{/hasRequired}},
       cookie: {{#hasCookie}}'{{{cookie}}}'{{/hasCookie}}{{^hasCookie}}null{{/hasCookie}},
-{{/defaultAuth}}{{^defaultAuth}}      apiKeyUrl: null,
+{{#signedSession}}      signedSession: (
+        userCookie: '{{{userCookie}}}',
+        sessionCookie: '{{{sessionCookie}}}',
+        accountPath: '{{{accountPath}}}',
+      ),
+{{/signedSession}}{{/defaultAuth}}{{^defaultAuth}}      apiKeyUrl: null,
       instructionsKey: null,
       loginUrl: null,
       required: false,
@@ -48,7 +53,12 @@ static final _defaults = <BooruFeatureId, BooruFeature>{
 {{/instructionsKey}}{{#loginUrl}}        loginUrl: '{{{loginUrl}}}',
 {{/loginUrl}}{{#hasRequired}}        required: {{required}},
 {{/hasRequired}}{{#hasCookie}}        cookie: '{{{cookie}}}',
-{{/hasCookie}}      ),{{/hasAuth}}
+{{/hasCookie}}{{#signedSession}}        signedSession: (
+          userCookie: '{{{userCookie}}}',
+          sessionCookie: '{{{sessionCookie}}}',
+          accountPath: '{{{accountPath}}}',
+        ),
+{{/signedSession}}      ),{{/hasAuth}}
     ),
 {{/sites}}
   };
