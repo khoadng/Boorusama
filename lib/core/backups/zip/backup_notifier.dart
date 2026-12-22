@@ -477,26 +477,37 @@ class BackupNotifier extends AutoDisposeNotifier<BackupState> {
       );
       showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(message),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
-              children: [
-                SelectableText(result.filePath),
-                Text(names.join(', ')),
-                Text(context.t.settings.backup_and_restore.records),
-              ],
-            ),
+        builder: (context) => KurumiDialog(
+          semanticLabel: message,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 12,
+                    children: [
+                      Text(message, style: context.kurumiText.title),
+                      SelectableText(result.filePath),
+                      Text(names.join(', ')),
+                      Text(context.t.settings.backup_and_restore.records),
+                    ],
+                  ),
+                ),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(context.t.generic.done),
+                ),
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(context.t.generic.done),
-            ),
-          ],
         ),
       );
     } else {

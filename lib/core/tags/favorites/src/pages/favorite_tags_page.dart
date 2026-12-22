@@ -214,9 +214,9 @@ class _SearchAndFilterControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Kurumi.themeOf(context).colorScheme;
+    final colors = context.kurumiColors;
     final filterButtonBorder = BorderSide(
-      color: colorScheme.outlineVariant,
+      color: colors.border,
     );
 
     return Column(
@@ -244,7 +244,7 @@ class _SearchAndFilterControls extends StatelessWidget {
                 KurumiOptionDropDownButton<FavoriteSiteFilter>(
                   value: siteFilter,
                   backgroundColor: siteFilter != FavoriteSiteFilter.thisSite
-                      ? colorScheme.primary.withValues(alpha: 0.14)
+                      ? colors.accent.withValues(alpha: 0.14)
                       : Colors.transparent,
                   borderSide: filterButtonBorder,
                   elevation: 0,
@@ -260,7 +260,7 @@ class _SearchAndFilterControls extends StatelessWidget {
                   selectedItemBuilder: (filter) => Text(
                     _siteLabel(filter, context),
                     maxLines: 1,
-                    style: Kurumi.themeOf(context).textTheme.bodyMedium,
+                    style: context.kurumiText.label,
                   ),
                   onChanged: (value) {
                     if (value != null) onSiteFilterSelected(value);
@@ -277,7 +277,7 @@ class _SearchAndFilterControls extends StatelessWidget {
                 KurumiOptionDropDownButton<String>(
                   value: selectedLabel,
                   backgroundColor: selectedLabel.isNotEmpty
-                      ? colorScheme.primary.withValues(alpha: 0.14)
+                      ? colors.accent.withValues(alpha: 0.14)
                       : Colors.transparent,
                   borderSide: filterButtonBorder,
                   elevation: 0,
@@ -299,7 +299,7 @@ class _SearchAndFilterControls extends StatelessWidget {
                           : label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Kurumi.themeOf(context).textTheme.bodyMedium,
+                      style: context.kurumiText.label,
                     ),
                   ),
                   onPressed: () => _showLabelPicker(context),
@@ -319,7 +319,7 @@ class _SearchAndFilterControls extends StatelessWidget {
                 KurumiOptionDropDownButton<FavoriteTagGroupType>(
                   value: groupType,
                   backgroundColor: groupType != FavoriteTagGroupType.none
-                      ? colorScheme.primary.withValues(alpha: 0.14)
+                      ? colors.accent.withValues(alpha: 0.14)
                       : Colors.transparent,
                   borderSide: filterButtonBorder,
                   elevation: 0,
@@ -335,7 +335,7 @@ class _SearchAndFilterControls extends StatelessWidget {
                   selectedItemBuilder: (type) => Text(
                     _groupLabel(type, context),
                     maxLines: 1,
-                    style: Kurumi.themeOf(context).textTheme.bodyMedium,
+                    style: context.kurumiText.label,
                   ),
                   onChanged: (value) {
                     if (value != null) onGroupSelected(value);
@@ -353,7 +353,7 @@ class _SearchAndFilterControls extends StatelessWidget {
                   value: sortType,
                   backgroundColor:
                       sortType != FavoriteTagsSortType.recentlyAdded
-                      ? colorScheme.primary.withValues(alpha: 0.14)
+                      ? colors.accent.withValues(alpha: 0.14)
                       : Colors.transparent,
                   borderSide: filterButtonBorder,
                   elevation: 0,
@@ -369,7 +369,7 @@ class _SearchAndFilterControls extends StatelessWidget {
                   selectedItemBuilder: (type) => Text(
                     _sortLabel(type, context),
                     maxLines: 1,
-                    style: Kurumi.themeOf(context).textTheme.bodyMedium,
+                    style: context.kurumiText.label,
                   ),
                   onChanged: (value) {
                     if (value != null) onSortSelected(value);
@@ -435,9 +435,7 @@ class _FavoriteTagsList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dividerColor = Kurumi.themeOf(
-      context,
-    ).colorScheme.outlineVariant.withValues(alpha: 0.4);
+    final dividerColor = context.kurumiColors.border.withValues(alpha: 0.4);
 
     if (groupType == FavoriteTagGroupType.none) {
       return ListView.separated(
@@ -602,8 +600,8 @@ class _FavoriteTagTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watchConfigAuth;
     final language = ref.watch(queryLanguageByNameProvider(tag.booruTypeName));
-    final colorScheme = Kurumi.themeOf(context).colorScheme;
-    final mutedStyle = TextStyle(color: colorScheme.hintColor);
+    final muted = context.kurumiColors.contentSecondary;
+    final mutedStyle = TextStyle(color: muted);
     final changes = ref.watchFavoriteOptionChanges(context, tag);
     final onThisSite = tag.isShownOn(savedSearchSiteOf(config.url));
     final details = [
@@ -621,7 +619,7 @@ class _FavoriteTagTile extends ConsumerWidget {
             KurumiIcon(
               KurumiIcons.options,
               size: 14,
-              color: colorScheme.hintColor,
+              color: muted,
             ),
             Flexible(
               child: Text(
