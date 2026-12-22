@@ -134,6 +134,10 @@ class E621Repository extends BooruRepositoryDefault {
   }
 
   @override
+  NewerPostsQueryBuilder newerPostsQueryBuilder(BooruConfigAuth config) =>
+      (sitePostId) => 'id:>=$sitePostId order:id';
+
+  @override
   TextMatcher queryMatcher(BooruConfigAuth config) =>
       ref.watch(e621QueryMatcherProvider);
 }

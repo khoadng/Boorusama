@@ -96,6 +96,10 @@ abstract class BooruRepositoryDefault implements BooruRepository {
   PostLinkGenerator<Post> postLinkGenerator(BooruConfigAuth config);
 
   @override
+  NewerPostsQueryBuilder? newerPostsQueryBuilder(BooruConfigAuth config) =>
+      null;
+
+  @override
   Ref<Object?> get ref;
 
   @override

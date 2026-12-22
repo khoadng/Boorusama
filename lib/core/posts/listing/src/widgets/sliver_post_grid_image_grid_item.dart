@@ -6,10 +6,14 @@ import 'package:kurumi/material.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
+import '../../../../bookmarks/providers.dart';
 import '../../../../boorus/engine/providers.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../configs/gesture/types.dart';
+import '../../../../configs/listing/providers.dart';
+import '../../../../configs/listing/types.dart';
 import '../../../../settings/providers.dart';
+import '../../../../themes/theme/types.dart';
 import '../../../post/tags.dart';
 import '../../../post/types.dart';
 import '../../../post/widgets.dart';
@@ -38,6 +42,7 @@ class SliverPostGridImageGridItem<T extends Post> extends ConsumerWidget {
     super.key,
     this.blockOverlay,
     this.leadingIcons,
+    this.showBookmarkIndicator = true,
   });
 
   final T post;
@@ -50,6 +55,7 @@ class SliverPostGridImageGridItem<T extends Post> extends ConsumerWidget {
   final BlockOverlayItem? blockOverlay;
   final bool multiSelectEnabled;
   final List<Widget>? leadingIcons;
+  final bool showBookmarkIndicator;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,6 +89,29 @@ class SliverPostGridImageGridItem<T extends Post> extends ConsumerWidget {
       imageListingSettingsProvider.select((v) => v.imageListType),
     );
 
+    final isBookmarked =
+        showBookmarkIndicator &&
+        ref.watch(
+          imageListingSettingsProvider.select(
+            (value) => value.markBookmarkedPosts,
+          ),
+        ) &&
+        ref.watch(
+          bookmarkProvider.select(
+            (state) =>
+                state.valueOrNull?.isBookmarked(post, auth.booruIdHint) ??
+                false,
+          ),
+        );
+
+    final hasBookmarkButton =
+        quickActionButton != null &&
+        ref.watch(
+          thumbnailActionsProvider.select(
+            (value) => value.actions.contains(ThumbnailAction.bookmark),
+          ),
+        );
+
     return GestureDetector(
       onLongPress: gestures.canLongPress && booruRepo != null
           ? () => booruRepo.handlePostGesture(
@@ -94,7 +123,15 @@ class SliverPostGridImageGridItem<T extends Post> extends ConsumerWidget {
       child: Stack(
         children: [
           ImageGridItem(
-            leadingIcons: leadingIcons,
+            leadingIcons: [
+              ...?leadingIcons,
+              if (isBookmarked && !hasBookmarkButton)
+                ImageOverlayIcon(
+                  icon: KurumiIcons.bookmark.data,
+                  color: context.colors.upvoteColor,
+                  fill: 1,
+                ),
+            ],
             borderRadius: BorderRadius.circular(imageBorderRadius),
             isGif: post.isGif,
             isAI: post.isAI,

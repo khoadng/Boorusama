@@ -62,6 +62,7 @@ import 'posts/listing/providers.dart';
 import 'posts/listing/types.dart';
 import 'posts/post/providers.dart';
 import 'posts/post/types.dart';
+import 'posts/restoration/utils.dart';
 import 'posts/votes/providers.dart';
 import 'syntax/providers.dart';
 import 'tags/tag/providers.dart';
@@ -140,6 +141,10 @@ class DanbooruRepository extends BooruRepositoryDefault {
   GridThumbnailUrlGenerator gridThumbnailUrlGenerator(BooruConfigAuth config) {
     return const DanbooruGridThumbnailUrlGenerator();
   }
+
+  @override
+  NewerPostsQueryBuilder newerPostsQueryBuilder(BooruConfigAuth config) =>
+      buildNewerPostsQuery;
 
   @override
   TextMatcher queryMatcher(BooruConfigAuth config) {

@@ -70,26 +70,27 @@ class FileDetailsSection extends StatelessWidget {
         final ratingText = rating.name.getFirstCharacter().toUpperCase();
 
         final children = [
-          FileDetailTile(
-            title: 'ID',
-            valueLabel: post.id.toString(),
-            valueTrailing: FileDetailsInWell(
-              borderRadius: BorderRadius.circular(4),
-              child: Transform.scale(
-                scale: 0.8,
-                child: const KurumiIcon(
-                  KurumiIcons.copyFa,
-                  size: 20,
+          if (post.sitePostId case final sitePostId?)
+            FileDetailTile(
+              title: 'ID',
+              valueLabel: sitePostId,
+              valueTrailing: FileDetailsInWell(
+                borderRadius: BorderRadius.circular(4),
+                child: Transform.scale(
+                  scale: 0.8,
+                  child: const KurumiIcon(
+                    KurumiIcons.copyFa,
+                    size: 20,
+                  ),
                 ),
+                onTap: () {
+                  AppClipboard.copyWithDefaultToast(
+                    context,
+                    sitePostId,
+                  );
+                },
               ),
-              onTap: () {
-                AppClipboard.copyWithDefaultToast(
-                  context,
-                  post.id.toString(),
-                );
-              },
             ),
-          ),
           FileDetailTile(
             title: context.t.post.detail.rating,
             valueLabel: rating.name.pascalCase,
