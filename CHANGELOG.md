@@ -1,32 +1,13 @@
-# 4.6.3
-- Add PIN app lock and app-preview blur for privacy
-- Add an option to download only over Wi-Fi
-- Add optional metadata files alongside downloads
-- Support up to two quick actions on post thumbnails
-- Add per-profile media host overrides
-- Improve favorite tag and label management
-- [Anime-Pictures/Zerochan] Add bulk download support
-- Add Arabic and Indonesian, update Turkish, Tamil, and Spanish translations
-
-# 4.6.2
-- Add PIN app lock and app-preview blur for privacy
-- Add an option to download only over Wi-Fi
-- Add optional metadata files alongside downloads
-- Support up to two quick actions on post thumbnails
-- Add per-profile media host overrides
-- Improve favorite tag and label management
-- [Anime-Pictures/Zerochan] Add bulk download support
-- Add Arabic and Indonesian, update Turkish, Tamil, and Spanish translations
-
-# 4.6.1
-- Add PIN app lock and app-preview blur for privacy
-- Add an option to download only over Wi-Fi
-- Add optional metadata files alongside downloads
-- Support up to two quick actions on post thumbnails
-- Add per-profile media host overrides
-- Improve favorite tag and label management
-- [Anime-Pictures/Zerochan] Add bulk download support
-- Add Arabic and Indonesian, update Turkish, Tamil, and Spanish translations
+# 4.7.0
+- Support browsing and slideshows across pages in the image viewer
+- Replace Favorite tags with Favorite searches
+- Add custom names, collections and site filters to Favorite searches
+- Add search to the metatag picker
+- Add score, date and age pickers on supported sites
+- Add an option to disable video autoplay
+- Improve download quality selection and bulk download reliability
+- Add undo for removed bookmarks and newly blacklisted tags
+- Improve backup and data transfer
 
 # 4.6.0
 - Add PIN app lock and app-preview blur for privacy
